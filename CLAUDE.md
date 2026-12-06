@@ -346,8 +346,19 @@ voice, not by rearranging theirs.
 - Every claim is true and checked against the code or the upstream docs.
   Numbers carry their conditions ("0.28 seconds on the owner's machine").
   If it cannot be backed, cut it.
-- The agent is "the agent" or "the lead agent"; Workbench's subagents are
-  "subagents". The startup buffer is "the emacs-os commander".
+- One name for each concept, everywhere below the introduction:
+  - "the agent": the one the user talks to. Not "the AI", "the lead agent",
+    "the orchestrator" or "Claude". What you need says once that Workbench
+    calls it the lead agent.
+  - "subagents": the ones the agent hands work to.
+  - "the commander": the buffer on C-` and F12; "the emacs-os commander" at
+    first mention in a chapter.
+  - "the personal file" (`~/.personal.el`), "lisp.d", and "the user file"
+    (`lisp.d/user.el`).
+  - "the house style", not "the house rules".
+  - "AI" only as an adjective: AI-native, AI completion (minuet).
+  - The company and product names (Claude Code, OpenCode) only for those
+    programs.
 - Brand names sparingly where the story is told; full lists (providers,
   models, media tools) live in the technical sections, such as Models and
   media.
@@ -363,6 +374,14 @@ voice, not by rearranging theirs.
   edited outside Emacs: add, rename or remove its lines by hand, and update
   every link to a renamed heading. Check that every `[[#...]]` link has a
   heading before committing.
+- Say each thing once. A key table, a setup step or a list has one home;
+  everywhere else gets a sentence and a link to it.
+- Setup has one path: Quick start, ending in `M-x eaalm-connect`. The steps
+  by hand live only in Commander setup.
+- Explain a term where it first appears, in Quick start (What you need).
+- Nothing that expires: no release dates or "distro X ships version Y".
+  Link to a page that stays current.
+- No jokes or asides in the reference sections.
 - Raw HTML only where Org cannot do it (the small caption under the tour
   video); everything else is plain Org.
 - Do not copy the READMEs of Workbench, emacs-os-mcp or the commander:

@@ -97,6 +97,7 @@ The chapters, in the order to read them:
 
 * Table of Contents                                       :TOC_4_gh:noexport:
 - [[#quick-start][Quick start]]
+  - [[#what-you-need][What you need]]
   - [[#workbench-first][Workbench first]]
   - [[#install][Install]]
   - [[#connect-emacs-to-workbench][Connect Emacs to Workbench]]
@@ -118,10 +119,10 @@ The chapters, in the order to read them:
   - [[#installation-and-setup][Installation and setup]]
   - [[#getting-started][Getting started]]
     - [[#key-binding-notation][Key binding notation]]
+    - [[#talk-to-the-agent][Talk to the agent]]
     - [[#emacs-keys-no-modes][Emacs keys, no modes]]
     - [[#start-the-emacs-tutorial][Start the Emacs tutorial]]
     - [[#m-x-runs-any-command][M-x runs any command]]
-    - [[#talk-to-the-agent][Talk to the agent]]
     - [[#buffers-windows-and-frames][Buffers, windows and frames]]
     - [[#tabs][Tabs]]
     - [[#accessing-files][Accessing files]]
@@ -145,7 +146,7 @@ The chapters, in the order to read them:
   - [[#highlighted-features][Highlighted features]]
   - [[#who-can-benefit-from-this][Who can benefit from this]]
   - [[#update-and-rollback][Update and rollback]]
-    - [[#update-the-configuration][Update the configuration]]
+    - [[#update-eaalm][Update EaaLM]]
     - [[#update-packages][Update packages]]
     - [[#roll-back][Roll back]]
   - [[#how-the-modules-fit-together][How the modules fit together]]
@@ -235,7 +236,7 @@ The chapters, in the order to read them:
     - [[#packages][Packages]]
     - [[#tree-sitter][Tree-sitter]]
     - [[#language-servers][Language servers]]
-    - [[#the-ais-tools][The AI's tools]]
+    - [[#the-agents-tools][The agent's tools]]
     - [[#minimal-bug-reports][Minimal bug reports]]
 - [[#modules][Modules]]
   - [[#description][Description]]
@@ -293,11 +294,7 @@ The chapters, in the order to read them:
   - [[#key-bindings-conventions][Key bindings conventions]]
     - [[#reserved-prefixes][Reserved prefixes]]
     - [[#function-key-meanings][Function key meanings]]
-    - [[#code-navigation][Code navigation]]
-    - [[#documentation-keys][Documentation keys]]
-    - [[#refactoring-and-formatting][Refactoring and formatting]]
-    - [[#errors][Errors]]
-    - [[#language-server][Language server]]
+    - [[#code-keys][Code keys]]
     - [[#debugging][Debugging]]
     - [[#evaluation-and-repls][Evaluation and REPLs]]
     - [[#confirm-and-abort][Confirm and abort]]
@@ -318,7 +315,7 @@ The chapters, in the order to read them:
   - [[#contributing-a-module][Contributing a module]]
   - [[#contributing-a-language][Contributing a language]]
   - [[#contributing-a-key-binding][Contributing a key binding]]
-  - [[#working-with-an-ai][Working with an AI]]
+  - [[#working-with-the-agent][Working with the agent]]
   - [[#reviewing-pull-requests][Reviewing pull requests]]
     - [[#testing-pull-requests-with-magit][Testing pull requests with Magit]]
   - [[#testing][Testing]]
@@ -333,15 +330,38 @@ The chapters, in the order to read them:
 #+ATTR_HTML: :align left :width 320
 [[file:images/promo/eaalm-1.jpg]]
 
+** What you need
+| What                                  | Why                                                   |
+|---------------------------------------+-------------------------------------------------------|
+| the Claude Code CLI                   | runs the agent you talk to from Emacs                 |
+| [[https://github.com/a-schaefers/workbench][Workbench]] and what its README lists   | the agent's plugin, and its subagents                 |
+| =tmux=                                | keeps the agent running in the background             |
+| Emacs 31 or newer, git, a C compiler  | EaaLM itself                                          |
+
+The names you will meet:
+
+- /Workbench/ is the plugin that turns a coding CLI into a studio.
+- /The agent/ is the one you talk to. Workbench calls it the lead agent.
+- /Subagents/ do the work the agent hands out.
+- /emacs-os-mcp/ is the agent's hands: a server inside Emacs that lets it
+  press keys, run commands and see the screen. MCP, the Model Context
+  Protocol, is how agents use tools.
+- /The emacs-os commander/, or the commander, is the buffer in Emacs where
+  you type to the agent: ~C-`~ or ~F12~, from anywhere.
+- /emacs-os/ is the [[https://github.com/emacs-os][GitHub organization]] where those two Emacs packages live.
+- /Elpaca/ installs Emacs packages. /Eglot/, built into Emacs, talks to
+  language servers, the programs that understand your code.
+
 ** Workbench first
-EaaLM is built to be driven by an agent, and the agent comes from
+EaaLM is built to be driven by the agent, and the agent comes from
 [[https://github.com/a-schaefers/workbench][Workbench]], so set it up before Emacs:
 
-1. Install the Claude Code or OpenCode CLI, then the Workbench plugin, as
-   Workbench's README says.
+1. Install the Claude Code CLI, then the Workbench plugin, as Workbench's
+   README says. Workbench runs in the OpenCode CLI too, but the commander
+   starts Claude Code.
 2. In that CLI, type =/workbench=, then run =wb server on= for its web app
    at http://localhost:8090.
-3. Talk to the lead agent for a while, there or in the web app. Tell it
+3. Talk to the agent for a while, there or in the web app. Tell it
    how you work and what you have, and it sets up the rest with you: API
    only (Claude, OpenRouter and the like), hybrid with your GPU taking
    part of the work, or fully local. It tunes the setup as it learns.
@@ -349,15 +369,13 @@ EaaLM is built to be driven by an agent, and the agent comes from
 Come back when it works the way you want.
 
 ** Install
-Then Emacs: you need Emacs 31 or newer (it is developed on Emacs's master
-branch), git and a C compiler. Language servers, linters, debug adapters,
+Then Emacs, 31 or newer, with git and a C compiler. Language servers, linters, debug adapters,
 ripgrep and Universal Ctags make things better where they are installed
 and are never required.
 
-Emacs 31.1 came out in August 2026. Arch (=pacman -S emacs=), Homebrew
-(=brew install emacs=, or the =emacs-app= cask), Fedora Rawhide, FreeBSD
-and Gentoo already ship it. Debian is still on Emacs 30; there, build the
-release from source ([[https://ftp.gnu.org/gnu/emacs/][ftp.gnu.org/gnu/emacs]]: =./configure && make && sudo make install=).
+=emacs --version= says which Emacs you have. If your package manager's is
+older ([[https://repology.org/project/emacs/versions][who ships what]]), build a release from [[https://ftp.gnu.org/gnu/emacs/][ftp.gnu.org/gnu/emacs]]; the
+=INSTALL= file inside explains how.
 
 Move your own configuration out of the way, then clone this one:
 
@@ -384,26 +402,19 @@ Recommended, for the best of it:
 | =mpv=                                 | music and video                                         |
 
 ** Connect Emacs to Workbench
-Two pieces join them: [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]], the agent's hands in this Emacs,
-which comes with the configuration and starts with Emacs, and the
-emacs-os commander, the startup screen, a REPL to Workbench's lead agent.
+In Emacs, run =M-x eaalm-connect=. It checks each step, does the missing
+ones after asking, starts the agent and opens the commander. It reports
+in =*eaalm-connect*=, and running it again is safe.
 
-=M-x eaalm-connect= does it all in one go: it checks each step below, does
-the missing ones after asking, and reports in =*eaalm-connect*=. Running
-it again only checks. Until it is done, a message at startup says so.
+Then type what you want at the =λ= prompt. Two keys bring the commander to
+you from any buffer, and they are the ones to remember:
 
-By hand, once:
+- ~C-`~ (~Ctrl~ and the backtick) drops it down over whatever you are doing,
+  like the console in Quake. Ask, then press it again and it slides away.
+- ~F12~ opens it in a window, to keep beside your work. ~F12~ again hides it.
 
-1. Connect your agent to Emacs: =M-x emacs-os-mcp-claude-code-setup= copies
-   a =claude mcp add= command to paste in a terminal
-   (=M-x emacs-os-mcp-opencode-setup= gives OpenCode's entry).
-2. Restart Emacs. With =wb= on PATH, it now starts in =*emacs-os commander*=.
-3. Give the commander its token, as in [[#commander-setup][Commander setup]].
-4. Type =/start= in the commander. It launches the lead agent
-   (=claude /workbench=) in a tmux session, so tmux must be installed; the
-   header line turns green when it listens.
-
-From then on, type what you want at the =λ= prompt.
+The agent keeps working while the commander is hidden. To do the setup steps
+yourself, see [[#commander-setup][Commander setup]].
 
 ** Modules at a glance
 EaaLM is divided into self-contained units called /modules/,
@@ -448,9 +459,16 @@ The [[#modules][Modules]] chapter lists every module; the [[#modules-tutorial][M
 write one.
 
 ** The personal file
-Nothing personal is in the repository: clone it and it boots, with neutral
-defaults. What is yours lives in your home directory, where git never sees
-it:
+Two places are yours, and they differ in when they load:
+
+- /The personal file/, =~/.personal.el=, loads /before/ the modules. It says
+  who you are and what loads.
+- /lisp.d/, =~/.emacs.d/lisp.d/=, loads /after/ them. It changes how things
+  work. The /user file/, =lisp.d/user.el=, is the first file in it, made for
+  you.
+
+Nothing personal is in the repository. Accounts and settings live in your
+home directory, where git never sees them:
 
 | File             | What goes there                                                                  |
 |------------------+----------------------------------------------------------------------------------|
@@ -478,7 +496,7 @@ logged in =boot-log= as =lisp.d/NAME= and =M-x boot-reload= =lisp.d/NAME=
 applies it again.
 
 On the first start Emacs copies =user-defaults.el= to =lisp.d/user.el=, your
-user file. It holds the configuration's choices of taste that you may not
+user file. It holds EaaLM's choices of taste that you may not
 share, crux's smarter ~C-g~, ~C-a~, ~C-o~ and friends (see [[#the-user-file][The user file]]), and
 commented examples for a theme, a font, opacity, keys and packages. Keep,
 change or delete anything in it; delete the file for a fresh copy at the
@@ -489,7 +507,7 @@ next start.
   after a =git pull=, to take what is new.
 
 ** Where the files live
-- =~/.emacs.d/= -- the configuration, this repository. ~C-c i~ opens its
+- =~/.emacs.d/= -- EaaLM, this repository. ~C-c i~ opens its
   =init.el=.
 - =~/.emacs.d/modules/= -- the modules.
 - =~/.emacs.d/lib/= -- small local libraries the modules load.
@@ -518,19 +536,19 @@ Coming from Vim? An optional module gives you Vim keys and a ~SPC~ leader:
 see [[#vim-users][Vim users]].
 
 *** The function keys
-The function keys are the shortcuts you will use every day, the same in
-every buffer:
+These are the shortcuts you will use every day, the same in every buffer.
+The first two reach the agent:
 
 | Key       | What it does                                                         |
 |-----------+----------------------------------------------------------------------|
-| ~F1~      | this manual, read-only; ~F1~ again puts back the buffer you were in  |
 | ~C-`~     | drop the emacs-os commander down over the frame, Quake-style, and up |
+| ~F12~     | show or hide the emacs-os commander in a window                      |
+| ~F1~      | this manual, read-only; ~F1~ again puts back the buffer you were in  |
 | ~F5~      | compile or run: edit the command, it is remembered                   |
 | ~F6~      | indentation: the house style or Emacs's defaults                     |
 | ~F7~      | debug this program (~C-u F7~: the plain debugger)                    |
 | ~F8~      | theme: dark or light                                                 |
 | ~F9~      | set or clear a breakpoint on this line                               |
-| ~F12~     | show or hide the emacs-os commander in a window                      |
 
 Help stays on ~C-h~, where Emacs has always had it.
 
@@ -564,28 +582,15 @@ it does and lists its keys. To find where a package is configured:
   you type it, for those who like it.
 
 *** Describe functions
-Emacs describes itself. These are the keys to learn first:
-
-| Key       | Description                                        |
-|-----------+----------------------------------------------------|
-| ~C-h f~   | describe a function                                |
-| ~C-h v~   | describe a variable                                |
-| ~C-h k~   | describe a key: what it runs, and where it's bound |
-| ~C-h o~   | describe any symbol                                |
-| ~C-h m~   | describe the current modes and their keys          |
-| ~C-h x~   | describe a command                                 |
-| ~C-h i~   | the Info manuals, Emacs's and its packages'        |
-| ~C-h r~   | the Emacs manual                                   |
-| ~C-h t~   | the Emacs tutorial                                 |
-
-Each help buffer links to the source: one click from a key to the code
-behind it.
+Emacs describes itself. Learn three keys first: ~C-h k~ describes a key,
+~C-h f~ a function and ~C-h v~ a variable. Each help buffer links to the
+source. The rest are in [[#getting-help][Getting help]].
 
 ** How-tos
 Quick answers, each a link into the [[#documentation][Documentation]]:
 
-- Ask the agent for anything: type it at the commander, ~F12~ or ~C-`~
-  ([[#talk-to-the-agent][Talk to the agent]]).
+- Ask the agent for anything: ~C-`~ drops the commander down, ~F12~ opens it
+  in a window ([[#talk-to-the-agent][Talk to the agent]]).
 - Connect Emacs to Workbench: =M-x eaalm-connect= ([[#connect-emacs-to-workbench][Connect Emacs to Workbench]]).
 - Open a file of this project: ~C-c p f~ ([[#buffers-and-files][Buffers and files]]).
 - Search the whole project: ~C-c p s g~ ([[#searching][Searching]]).
@@ -601,19 +606,16 @@ Quick answers, each a link into the [[#documentation][Documentation]]:
 * Beginners tutorial
 ** Why EaaLM
 Because you can learn Emacs by asking it. An agent lives in this Emacs with
-you: tell it what you want and it does it on your screen, or shows you how,
-one key at a time. Around it you get a clean frame, legible themes, a tab
+you, one key away (~C-`~): tell it what you want and it does it on your
+screen, or shows you how, one key at a time. Around it you get a clean frame, legible themes, a tab
 bar of workspaces, a command palette and the same code keys in every
 language, plus mail, IRC, music, video and the web. Everything you learn
 here is plain Emacs, so it works in any Emacs. The [[#documentation][Documentation]] has
 the details.
 
 ** Installation and setup
-Set up Workbench first, as in [[#workbench-first][Workbench first]]. Then install Emacs 31 or
-newer, git and a C compiler from your system's package
-manager, then clone this repository into =~/.emacs.d= and start Emacs, as in
-[[#install][Install]]. The first start downloads and builds the packages; let it finish.
-Then connect it to Workbench, as in [[#connect-emacs-to-workbench][Connect Emacs to Workbench]].
+Follow the [[#quick-start][Quick start]] from [[#what-you-need][What you need]] to
+[[#connect-emacs-to-workbench][Connect Emacs to Workbench]], then come back here.
 
 ** Getting started
 *** Key binding notation
@@ -633,6 +635,28 @@ and ~c~ together, then ~p~, then ~f~". A key that starts a longer sequence, like
 
 ~C-g~ cancels whatever you are in the middle of: a half-typed key, a prompt,
 a running command. When in doubt, ~C-g~.
+
+*** Talk to the agent
+If you learn one key today, make it ~C-`~: hold ~Ctrl~ and press the backtick,
+the key above ~Tab~ on a US keyboard. The emacs-os commander drops down over
+your work. Type what you want in plain words at the =λ= prompt, press ~RET~,
+and the agent does it in this Emacs while you watch. ~C-`~ again slides it
+away.
+
+Try it now:
+
+1. Press ~C-`~.
+2. Type =show me how to split a window, step by step= and press ~RET~.
+3. Watch the agent do it and explain each key.
+4. Press ~C-`~ to go back to what you were doing.
+
+~F12~ opens the same commander in a window of its own, for a longer
+conversation beside your work. Use whichever suits the moment; it is one
+conversation.
+
+Ask for anything: "open my mail", "play some jazz", "find where this project
+reads its config". ~C-c C-c~ in the commander interrupts the agent.
+[[#the-emacs-os-commander][The emacs-os commander]] has every key and command.
 
 *** Emacs keys, no modes
 Some editors (Vim, and Spacemacs or Doom by default) edit /modally/: one mode
@@ -674,22 +698,6 @@ want, in any order (~buf kill~ finds =kill-buffer=), move with the arrows or
 it has one, and the first line of its documentation, so ~M-x~ is also how you
 learn the keys.
 
-*** Talk to the agent
-The emacs-os commander is the buffer Emacs starts in: the =λ= prompt is
-where you talk to Workbench's lead agent. Type a request in plain words
-and press ~RET~; the agent answers there and does the work in this Emacs,
-where you can watch it.
-
-- Ask for things: "open my mail", "play some jazz", "find where this
-  project reads its config".
-- Ask to be taught: "show me how to rename a symbol in this project, step
-  by step". It presses the keys on your screen and says what each does.
-- ~F12~ shows or hides the commander from anywhere; ~C-`~ drops it down over
-  the frame and back up.
-- ~C-c C-c~ interrupts it; ~C-c C-a~ answers a question it asks you.
-
-See [[#the-emacs-os-commander][The emacs-os commander]] for every key and command.
-
 *** Buffers, windows and frames
 Emacs is older than the words most programs use for these, so its names
 differ:
@@ -707,18 +715,8 @@ the other window. There, ~C-x b~ switches it to another buffer: type
 buffer stays open); ~C-1~ closes all the others. ~C-2~ splits one above the
 other.
 
-| Key                  | What it does                                     |
-|----------------------+--------------------------------------------------|
-| ~C-1~                | keep only this window                            |
-| ~C-2~                | split: a new window below                        |
-| ~C-3~                | split: a new window on the right                 |
-| ~C-0~                | close this window                                |
-| ~C-x o~              | go to the other window                           |
-| ~C-x C-o~            | the other window, or the last buffer when alone  |
-| ~S-<arrows>~         | make the window bigger or smaller                |
-| ~C-x b~              | switch buffer                                    |
-| ~C-x C-b~            | list all buffers (ibuffer)                       |
-| ~C-x k~              | kill a buffer                                    |
+~C-x C-b~ lists all buffers, and ~C-x k~ kills one. Every key is in
+[[#window-manipulation][Window manipulation]] and [[#buffers-and-files][Buffers and files]].
 
 *** Tabs
 The bar at the top of the frame holds /tabs/, one per workspace: each tab
@@ -821,7 +819,7 @@ Emacs. Finish with ~C-x #~. From a terminal outside Emacs:
 
 *** Swap Caps Lock and Ctrl
 Emacs keys lean on ~Ctrl~. Put it where Caps Lock is, the easiest key for the
-little finger, and your hands will thank you. On X11:
+little finger to reach. On X11:
 
 #+BEGIN_SRC sh
   setxkbmap -option ctrl:nocaps
@@ -833,7 +831,7 @@ their configuration.
 
 *** Troubleshooting and further info
 ~C-h m~ shows the keys of the buffer you are in, ~C-h k~ what a key does.
-Stuck? Ask the agent: it reads this manual, =boot-log= and your buffers
+Stuck? Press ~C-`~ and ask the agent: it reads this manual, =boot-log= and your buffers
 too. Something failed at startup? Evaluate =boot-log= (~M-:~ =boot-log= ~RET~) and
 see [[#troubleshoot][Troubleshoot]]. The rest of this manual, starting with the
 [[#documentation][Documentation]], has every key and every package. The Emacs manual is on
@@ -860,7 +858,7 @@ diagnostics on their line, code actions, docs at point, a debugger on
 ~F7~ and compile on ~F5~.
 
 *** One living Emacs, shared
-The AI drives this Emacs over MCP ([[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]): it sees what you see, opens
+The agent drives this Emacs over MCP ([[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]): it sees what you see, opens
 the files, runs the commands and steps the debugger while you watch. When it
 needs to see more, we build an MCP tool rather than install a package. Where that
 trust starts and stops: [[#trust-and-security][Trust and security]].
@@ -885,14 +883,12 @@ Beyond the pillars:
 - A creative studio, not only a coding tool: through Workbench the agent
   makes images, sprites, 3D, voice, sound, music and video, on your GPU or
   over an API. See [[#models-and-media][Models and media]].
-- Every model in its place: a strong lead agent plans and reviews while
+- Every model in its place: a strong model runs the agent, which plans and reviews, while
   cheaper or local subagents do the bulk, and minuet completes code at
   point on ~M-/~ through DeepSeek, or MiMo running locally when offline.
 - Each language indents as its formatter or community writes it (kernel C,
   rustfmt, gofmt, black, Prettier, dotnet format, RuboCop, mix format,
-  terraform fmt), which is also how Claude writes it. Every rule was tested
-  key by key until the copy matched the original, and ~F6~ switches to
-  Emacs's defaults and back. See [[#indentation][Indentation]].
+  terraform fmt), and ~F6~ switches to Emacs's defaults and back. See [[#indentation][Indentation]].
 - For Lisp, SLIME and paredit: the REPL is the IDE, a live image no
   language server can give.
 - A debugger in every language: dape over the Debug Adapter Protocol, the
@@ -913,7 +909,7 @@ Beyond the pillars:
   second.
 - Clone it and it's yours: passwords live in =~/.authinfo=, accounts in each
   package's own file, the rest in =~/.personal.el=.
-- Mail, IRC, music, video and the web, all within the AI's reach.
+- Mail, IRC, music, video and the web, all within the agent's reach.
 
 ** Who can benefit from this
 - People who work with agents: one that drives the same Emacs you use, on
@@ -941,7 +937,7 @@ options to toggle: EaaLM is opinionated, made to be read, forked and
 driven.
 
 ** Update and rollback
-*** Update the configuration
+*** Update EaaLM
 EaaLM is a git repository: update it with git, then restart
 Emacs.
 
@@ -1087,11 +1083,7 @@ again in the running Emacs. Exactly what that does:
 
 ** The personal file in depth
 *** What goes where
-| File             | What goes there                                                                                    |
-|------------------+----------------------------------------------------------------------------------------------------|
-| =~/.authinfo=    | passwords and tokens, read through auth-source; never anywhere else                                |
-| =~/.wl=          | your mail account: Wanderlust's own init file, as Gnus has =~/.gnus.el=                            |
-| =~/.personal.el= | the rest, for packages with no file of their own: name, nick, servers, trusted directories, clones |
+[[#the-personal-file][The personal file]] lists the files. The rules behind them:
 
 =~/.personal.el= (the variable =boot-personal-file=) loads before the modules
 and before Elpaca: it sets variables and hooks, and never uses =use-package=
@@ -1110,13 +1102,7 @@ Each takes effect at the next start.
 | =boot-disabled-packages= | packages whose =use-package= forms do nothing: nothing configured, bound or loaded |
 | =boot-enabled-modules=   | optional modules to load (=boot-optional-modules=): =(init-evil)=                  |
 
-#+BEGIN_SRC emacs-lisp
-  (setq boot-disabled-modules '(init-comms init-media)
-        boot-disabled-packages '(minuet spacious-padding)
-        boot-enabled-modules '(init-evil))
-#+END_SRC
-
-A disabled package is named as in its =use-package= form; Elpaca still
+[[#modules-at-a-glance][Modules at a glance]] has an example. A disabled package is named as in its =use-package= form; Elpaca still
 installs one that the form =:ensure='s. A form that has its own =:if= is left
 alone. Skipped modules are listed in =boot-skipped=, not =boot-log=.
 
@@ -1197,7 +1183,7 @@ can do it and falls back to something that works anywhere when it cannot:
 | ~M-?~        | references              | a ripgrep search for the name  |
 | ~C-c C-d d~  | the server's docs       | the language's manual          |
 | ~C-c l r~    | rename the symbol       | query-replace the whole word   |
-| ~C-c l f~    | format                  | indent by the house rules      |
+| ~C-c l f~    | format                  | indent by the house style      |
 
 The full table is in [[#language-servers-and-linters][Language servers and linters]].
 
@@ -1222,7 +1208,7 @@ whoever writes the code:
 
 - When you write it, a server gives completion as you type, diagnostics,
   code actions, exact references and renames, and the docs at point.
-- When the AI writes it, an agent driving this Emacs over MCP gets the same
+- When the agent writes it, driving this Emacs over MCP, it gets the same
   semantic tools from the same keys: references that know scope, the type at
   point, a rename that changes the symbol and leaves strings that spell it
   alone. A model writes plausible code fast; a linter or a type checker
@@ -1244,18 +1230,18 @@ How it behaves:
   loop. The editor's server and linters give a faster first look.
 
 /Isn't Workbench, MCP, tmux and local inference just another stack?/ Yes,
-and the AI carries it. A hand-kept LSP setup means a server configured per
+and the agent carries it. A hand-kept LSP setup means a server configured per
 language, per project and per machine, and you fix it when it breaks. Here a
 server starts itself if it's installed, and if it's missing or broken the
-keys fall back. The commander starts the orchestrator in tmux, the
-orchestrator drives Emacs over MCP, and the AI writes the Lisp libraries
+keys fall back. The commander starts the agent in tmux, and the
+agent drives Emacs over MCP, writes the Lisp libraries
 here and fixes them when they break. You keep the stack running by talking
 to it.
 
 EaaLM keeps growing around AI integration, organization,
-documentation, planning and review: a hub where the AI can run a computer,
+documentation, planning and review: a hub where the agent can run a computer,
 write emails, chat with your friends, remind you of things, dispatch work to
-other AIs, get your attention on the desktop and collaborate with you, on
+subagents, get your attention on the desktop and collaborate with you, on
 its own or with you at the keyboard.
 
 *** The house style
@@ -1419,7 +1405,7 @@ dired, each file's state.
 *** Motion
 Scrolling is smooth and pixel-precise, with momentum, PageUp and PageDown
 too. Pulsar flashes the line the cursor lands on after a jump, a search, a
-window switch, or anything the AI does over MCP, so it is easy to follow.
+window switch, or anything the agent does over MCP, so it is easy to follow.
 
 *** Command palette
 Prompts open in a floating box at the frame's center (vertico-posframe), up to
@@ -1437,17 +1423,17 @@ Emoji.
 org-modern draws Org's headings, bullets, tables, tags and code blocks
 cleanly, this manual included.
 
-No dashboard: friends don't let friends use dashboard. The startup buffer
+There is no dashboard. The startup buffer
 is the emacs-os commander where Workbench is installed, Emacs's own startup
 screen elsewhere.
 
 ** The emacs-os commander
 Where Workbench is installed, Emacs starts in =*emacs-os commander*=, a comint
-REPL whose other end is the [[https://github.com/a-schaefers/workbench][Workbench]] orchestrator: a Claude Code session
-in workbench mode in the package's own directory (its banner shows it; with
+REPL whose other end is the agent: a Claude Code session
+in [[https://github.com/a-schaefers/workbench][Workbench]] mode in the package's own directory (its banner shows it; with
 Elpaca, =~/.emacs.d/elpaca/sources/emacs-os-commander=), which answers by
-driving this Emacs over emacs-os-mcp. Elsewhere =M-x emacs-os-commander=
-opens it.
+driving this Emacs over emacs-os-mcp. From any other buffer, ~C-`~ drops it
+down over the frame and ~F12~ shows it in a window.
 
 *** Commander keys
 | Key or command       | What it does                                                        |
@@ -1459,7 +1445,7 @@ opens it.
 | ~C-c C-c~            | interrupt it (~ESC~ too, while it thinks)                           |
 | ~C-c C-a~            | answer its question or permission prompt                            |
 | =/help=              | its own commands                                                    |
-| =/start=             | launch the orchestrator in tmux                                     |
+| =/start=             | launch the agent in tmux                                            |
 | =/status=            | check that it listens                                               |
 | =/model=, =/effort=, =/mode= | what it runs with (alone: pick with completion)             |
 | =/usage=, =/compact=   | context and rate limits; compact the conversation                 |
@@ -1469,10 +1455,19 @@ opens it.
 | =M-x emacs-os-commander-send-region= | send the region from any buffer (also =-send-buffer=, =-send-file=) |
 
 Hidden, it keeps working: the mode line counts unseen replies. The header
-line ends with =tmux attach -t emacs-os-commander=, to watch the orchestrator
+line ends with =tmux attach -t emacs-os-commander=, to watch the agent
 or answer its prompts in a terminal.
 
 *** Commander setup
+=M-x eaalm-connect= does all of this. By hand:
+
+1. Start Workbench's chat: =wb server on=.
+2. Let the agent into Emacs: =M-x emacs-os-mcp-claude-code-setup= copies a
+   =claude mcp add= command; run it in a terminal.
+3. Make the commander's token, below.
+4. Type =/start= in the commander. The header line turns green when the lead
+   agent listens.
+
 Each line goes over Workbench's chat API (=wb server on=) with the agent
 token =emacs-os-commander=, scoped to the commander's directory and read
 from =~/.authinfo=. This makes it and saves it in one go, without showing
@@ -1486,8 +1481,6 @@ it:
     && echo saved
 #+END_SRC
 
-Then =/start= in the commander launches the orchestrator in tmux.
-
 =/answer=, =/new=, =/resume=, =/away=, =/back= and bypass mode also need a
 delegate token, which only you can make:
 =wb server token add emacs-os-commander-as-user --as-user=, saved as login
@@ -1496,7 +1489,7 @@ delegate token, which only you can make:
 *** Models and media
 What Workbench's subagents run on; its README has the details.
 
-- The lead agent: Claude Code or OpenCode.
+- The agent: Claude Code or OpenCode.
 - Code on your GPU: Ollama (the fullest support), llama.cpp's
   llama-server, LM Studio, vLLM or any OpenAI-compatible server, here or
   on your network. A local model needs tool calls and a 32K context
@@ -1517,8 +1510,8 @@ each registers under a name (automatic, or =M-x emacs-os-mcp-rename-instance=),
 and whichever holds port 8731 forwards calls to the others.
 
 ** Trust and security
-Giving an agent a persistent Emacs is a real trust boundary, and this
-configuration draws it explicitly. emacs-os-mcp gives the agent total control of Emacs, and through it of your
+Giving an agent a persistent Emacs is a real trust boundary, and EaaLM
+draws it explicitly. emacs-os-mcp gives the agent total control of Emacs, and through it of your
 user account; it has no allowlists by design. So who may connect, and what
 each connection may say, is decided before the agent gets in:
 
@@ -1528,17 +1521,17 @@ each connection may say, is decided before the agent gets in:
   web page can't reach it through DNS rebinding. Connect only agents you
   trust.
 - *The commander is a guest, not you.* The commander talks to the
-  orchestrator with a Workbench /agent/ token, scoped to its one directory,
-  not with a token that speaks as you. Its lines reach the orchestrator
+  agent with a Workbench /agent/ token, scoped to its one directory,
+  not with a token that speaks as you. Its lines reach the agent
   downgraded, marked =[agent emacs-os-commander]=, and it sees only its own
   conversation.
 - *Speaking as you stays yours.* What only you may do (answering a
   permission prompt, a mode that stops asking, telling Workbench you're
   away) needs a separate, optional delegate token. Workbench refuses to make
-  one from a model's shell, so no AI can mint it; the commander refuses those
+  one from a model's shell, so no agent can mint it; the commander refuses those
   commands while an emacs-os-mcp tool call is driving Emacs; and
   =wb server token revoke= ends it at once. That guards the commands, not the file: Lisp
-  evaluated in Emacs can read =~/.authinfo=, so the orchestrator's
+  evaluated in Emacs can read =~/.authinfo=, so the agent's
   instructions forbid it to read either token.
 - *Code you don't trust doesn't run.* Linters and language servers that run
   a project's code start only in =trusted-content= (see [[#trusted-content][Trusted content]]).
@@ -1639,12 +1632,12 @@ with ~C-u C-SPC~.
 | ~S-<right>~ / ~S-<left>~ | wider / narrower                                        |
 | ~S-<up>~ / ~S-<down>~  | taller / shorter                                          |
 | ~C-x +~                | balance the windows                                       |
+| ~C-c <left>~ / ~C-c <right>~ | undo / redo layout changes in this tab              |
+| ~C-x 5 2~              | a new frame                                               |
 
 The keys marked crux come from your user file, =lisp.d/user.el=; without
 crux's form there (or with the Evil module on) they are Emacs's own. See
 [[#the-user-file][The user file]].
-| ~C-c <left>~ / ~C-c <right>~ | undo / redo layout changes in this tab              |
-| ~C-x 5 2~              | a new frame                                               |
 
 After ~C-x o~ and other repeatable commands, the last key alone repeats
 (=repeat-mode=: ~C-x o o o~, ~C-x u u~).
@@ -1669,7 +1662,7 @@ Both file finders match fuzzily as you type: "ut py" or "utpy" finds
 =pkg/util.py=. Buffers with the same file name are told apart by their
 directory (=foo/init.el=, =bar/init.el=). Each file reopens where you left it
 (=save-place-mode=), files changed on disk reload by themselves (=auto-revert=,
-so you see the AI's edits), and backups go to =~/.emacs.d/backups=, not next to
+so you see the agent's edits), and backups go to =~/.emacs.d/backups=, not next to
 your files. A file that starts with =#!= is made executable when saved.
 
 In dired: ~RET~ opens, ~^~ goes up, ~m~ marks, ~C~ copies, ~R~ renames or moves, ~D~
@@ -1713,7 +1706,7 @@ by regexp. Across the project: ~C-x p r~ (=project-query-replace-regexp=), or
 | ~M-z~                  | kill up to a character, not including it              |
 | ~M-;~                  | comment or uncomment                                  |
 | ~C-x C-;~              | comment the line                                      |
-| ~M-/~                  | complete at point with an AI (see [[#completion-as-you-type][Completion as you type]]) |
+| ~M-/~                  | AI completion at point (see [[#completion-as-you-type][Completion as you type]]) |
 | ~M-y~                  | paste an earlier kill                                 |
 | ~C-x u~ or ~C-/~       | undo; ~C-?~ redo                                      |
 | ~M-q~                  | fill the paragraph; in code, reindent the function    |
@@ -1798,7 +1791,7 @@ The same keys whether a language server runs or not; with one, they ask it.
 |--------------+----------------------------------------------------------------------------------------------------------------------|
 | highlighting | tree-sitter, built into Emacs: every language with a tree-sitter mode uses it                                        |
 | indenting    | tree-sitter too, tuned per language to its own style                                                                 |
-| writing      | by hand, with the server's completion as you type and minuet on demand; or the AI, through the emacs-os commander   |
+| writing      | by hand, with the server's completion as you type and minuet on demand; or the agent, through the commander         |
 | navigating   | the server, else tags, for definitions (~M-.~ ~M-,~ ~M-?~); consult and ripgrep to find files and search them        |
 | checking     | the server's diagnostics, else a linter's, on their line as you type                                                 |
 | reviewing    | Magit, and ediff when it takes two files side by side                                                                |
@@ -1822,10 +1815,11 @@ anyway, Emacs's own is put in place over it the first time it's used.
 Emacs Lisp and Common Lisp use their classic modes, with paredit.
 
 *** Indentation
-Each language indents as its own style writes it. Every rule was proven by
-typing a demo file key by key in Emacs, in each language's hard cases, until
-the copy came out identical to the original (written as the language's
-formatter or community writes it).
+Each language indents as its formatter or community writes it. The rules
+were checked by retyping demo files in that style in Emacs and comparing the
+copy with the original. The demo files are not in the repository; to check a
+language yourself, retype a formatted file and compare the two with
+=M-x ediff-buffers=.
 
 | Language                | Style                                                                                                                                      |
 |-------------------------+--------------------------------------------------------------------------------------------------------------------------------------------|
@@ -1862,15 +1856,12 @@ and whatever the project's =.dir-locals.el= set.
 rules are one more thing to maintain, and the formatters are the authority
 anyway. The answers:
 
-- Code you type should match code the AI writes. Claude writes these styles
+- Code you type should match code the agent writes. It writes these styles
   by default (kernel C, rustfmt, gofmt, black, Prettier), so when you edit
   its code by hand, or it edits yours, the indentation stays the same. An
   editor that indents its own way makes a diff out of every line you touch.
-- The formatter is still the authority. These rules were proven against it,
-  typed until the copy came out identical, so =cargo fmt= or =gofmt= won't
-  fight them over the indentation.
-- The AI maintains these rules like any other code here, and a demo file
-  typed key by key is the test.
+- The formatter is still the authority. Where a rule here disagrees with
+  =cargo fmt= or =gofmt=, the rule is the bug.
 - ~F6~ drops to Emacs's defaults for the session, and =:disabled= on a
   language's =use-package= form drops it for good.
 
@@ -1946,7 +1937,7 @@ The keys, SLIME's where SLIME has one:
 | ~C-c C-d d~                   | the server's docs, in a window                      | the language's manual                       |
 | ~C-c C-d m~                   | the language's manual                               | the same                                    |
 | ~C-c l r~                     | rename the symbol in every file                     | query-replace the whole word in the project |
-| ~C-c l f~                     | format the region or buffer (clang-format, rustfmt) | indent it by the house rules                |
+| ~C-c l f~                     | format the region or buffer (clang-format, rustfmt) | indent it by the house style                |
 | ~C-c l a~ / ~C-c l o~         | code actions / organize imports                     | says it needs a server                      |
 | ~C-c l t~                     | the type's definition                               | the symbol's definition                     |
 | ~C-c C-w c~ / ~C-c C-w w~     | who calls this / what this calls                    | references / says it needs a server         |
@@ -2088,7 +2079,7 @@ symbols from the distribution's debuginfod, without asking.
 | =M-x magit-blame= | who changed each line                                      |
 
 The gutter shows what changed since the last commit as you type, and files
-the AI changes on disk reload by themselves.
+the agent changes on disk reload by themselves.
 
 *** Completion as you type
 Where a language server runs, its completion pops up as you type (corfu).
@@ -2378,7 +2369,7 @@ No server starts: ~C-c l l~ says which programs it looks for. Is the file in
 and see [[#environment-variables-and-path][Environment variables and PATH]])? =M-x eglot-events-buffer= shows what
 a running server says.
 
-*** The AI's tools
+*** The agent's tools
 The MCP tools are missing or refuse to connect: Emacs must be running, and
 started before the client. In Claude Code, =/mcp= reconnects. A change to
 emacs-os-mcp's own code needs Emacs restarted and the client reconnected.
@@ -2426,7 +2417,7 @@ Features:
   names; =save-place-mode=; =savehist-mode=; backups in one directory; ibuffer
   on ~C-x C-b~; ~M-z~ zaps up to a character.
 - ~y~ / ~n~ answers; recursive minibuffers; the prompt can't be edited.
-- Files reload when changed on disk (the AI's edits show at once); recent
+- Files reload when changed on disk (the agent's edits show at once); recent
   files remembered; typing replaces the selection; brackets close
   themselves; URLs clickable everywhere.
 - Strict TLS; passwords remembered for the session; symlinks into git
@@ -2614,13 +2605,13 @@ Features:
 ** AI
 [[file:modules/init-ai.el][modules/init-ai.el]]
 
-What lets an AI work in this Emacs, and AI completion for when you type.
+What lets the agent work in this Emacs, and AI completion for when you type.
 
 Features:
 - [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]: the MCP server that lets Claude Code and OpenCode drive this
   Emacs.
 - [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]: the startup buffer, a REPL to the Workbench
-  orchestrator, on ~F12~ and ~C-`~.
+  agent, on ~F12~ and ~C-`~.
 - =eaalm-connect= (=lib/eaalm-connect.el=): =M-x eaalm-connect= joins this
   Emacs to Workbench in one command.
 - [[https://github.com/milanglacier/minuet-ai.el][minuet]]: AI completion at point on ~M-/~, remote, local or offline.
@@ -2630,28 +2621,17 @@ Features:
 
 Vim keys, for those who come from Vim, Spacemacs or Doom. Optional: it loads
 only with =(setq boot-enabled-modules '(init-evil))= in =~/.personal.el= and a
-restart. See [[#vim-users][Vim users]].
-
-Features:
-- [[https://github.com/emacs-evil/evil][Evil]] with undo through Emacs's =undo-redo= (~u~, ~C-r~); ~C-u~ stays the
-  universal argument (~C-b~ scrolls up); ~C-z~ switches between Vim and Emacs
-  keys.
-- [[https://github.com/emacs-evil/evil-collection][evil-collection]]: Vim keys in Magit, Dired, help, the minibuffer, the
-  shells and most other modes.
-- [[https://github.com/linktohack/evil-commentary][evil-commentary]] (~gc~), [[https://github.com/emacs-evil/evil-surround][evil-surround]] (~ys~, ~cs~, ~ds~; ~S~ in visual) and
-  [[https://github.com/redguardtoo/evil-matchit][evil-matchit]] (~%~ between tags and keywords).
-- A ~SPC~ leader in normal, visual and motion states, its prefixes named by
-  the built-in which-key. See [[#the-leader-key][The leader key]].
+restart. [[#vim-users][Vim users]] lists its packages and keys.
 
 ** The user file
 [[file:user-defaults.el][user-defaults.el]], copied to =lisp.d/user.el= on the first start
 
 Not a module: the template of your user file, which loads after every module
-(see [[#your-own-lisp-lispd][Your own Lisp: lisp.d]]). It holds the configuration's choices of taste
+(see [[#your-own-lisp-lispd][Your own Lisp: lisp.d]]). It holds EaaLM's choices of taste
 that you may not share.
 
 Features:
-- [[https://github.com/bbatsov/crux][crux]], ten years of muscle memory: a smarter ~C-g~, ~C-a~ to the first
+- [[https://github.com/bbatsov/crux][crux]]: a smarter ~C-g~, ~C-a~ to the first
   non-blank character, ~C-o~ to open an indented line below, ~C-<tab>~ and
   ~C-x C-o~ (~C-c C-o~) for the other window or the last buffer, ~C-c d~ and
   ~C-c D~ to duplicate, ~C-c k~ (~C-c C-k~) to kill the whole line. It is not
@@ -2688,7 +2668,7 @@ one =use-package= form, you can write a module. The rest of this chapter is
 for doing it well.
 
 ** Nomenclature
-Packages, modules and libraries. What gives?
+Three words this chapter uses precisely:
 
 - Package :: A set of Emacs Lisp files that together provide a feature,
   installed from a package archive or a git repository (here, by Elpaca), or
@@ -2704,7 +2684,7 @@ Before writing a module, ask what you are after. A package that already does
 it? Configure it in the module for its concern, or in a new module if the
 concern is new. A feature nobody has written? Write it as a library in =lib/=
 (or as its own package, if others could use it), then configure it from a
-module. Visibility for the AI into Emacs? That is an MCP tool in
+module. Visibility for the agent into Emacs? That is an MCP tool in
 emacs-os-mcp, not a package here.
 
 ** The Emacs loading process
@@ -3184,58 +3164,17 @@ ending in ~ESC~ or ~C-g~ (crux's ~C-g~, in =user-defaults.el=, is the one
 deliberate exception).
 
 *** Function key meanings
-| Key     | Meaning, everywhere                         |
-|---------+---------------------------------------------|
-| ~F1~    | this manual                                 |
-| ~F5~    | compile or run                              |
-| ~F6~    | the house style, or Emacs's defaults        |
-| ~F7~    | debug (~C-u~: the plain debugger)           |
-| ~F8~    | dark or light                               |
-| ~F9~    | breakpoint                                  |
-| ~F12~   | the emacs-os commander                      |
+[[#the-function-keys][The function keys]] mean the same in every buffer.
 
 A mode that binds one of them to something else gives it back, as
 gdscript-mode gives back ~F6~, ~F7~ and ~F9~ (keeping ~F5~, since for Godot
 running is compiling).
 
-*** Code navigation
-| Key            | Meaning in every language                     |
-|----------------+-----------------------------------------------|
-| ~M-.~ / ~M-,~  | go to the definition / come back              |
-| ~M-?~, ~M-_~   | references                                    |
-| ~C-c C-w c~    | who calls this                                |
-| ~C-c C-w w~    | what this calls                               |
-| ~C-c C-w i~    | implementations                               |
-| ~C-c C-w t~    | type hierarchy                                |
-| ~C-c l t~      | type definition                               |
-
-*** Documentation keys
-| Key                      | Meaning in every language                     |
-|--------------------------+-----------------------------------------------|
-| ~C-c C-d d~, ~C-c C-d C-d~ | the documentation of the thing at point     |
-| ~C-c C-d m~              | the language's own manual                     |
-
-*** Refactoring and formatting
-| Key         | Meaning in every language            |
-|-------------+--------------------------------------|
-| ~C-c l r~   | rename                               |
-| ~C-c l f~   | format the region or the buffer      |
-| ~C-c l a~   | code actions                         |
-| ~C-c l o~   | organize imports                     |
-
-*** Errors
-| Key            | Meaning                                         |
-|----------------+-------------------------------------------------|
-| ~M-n~ / ~M-p~  | next / previous diagnostic                      |
-| ~C-c !~        | the list of diagnostics                         |
-| ~M-g n~ / ~M-g p~ | next / previous error of a compilation or search |
-
-*** Language server
-| Key            | Meaning                                         |
-|----------------+-------------------------------------------------|
-| ~C-c l l~      | which server, or start one                      |
-| ~C-c l q~      | stop it                                         |
-| ~C-c l s~      | restart it                                      |
+*** Code keys
+Navigation, documentation, refactoring, diagnostics and server keys mean the
+same in every language. The table in [[#language-servers-and-linters][Language servers and linters]] is the
+reference. ~M-g n~ and ~M-g p~ go through the errors of a compilation or a
+search.
 
 *** Debugging
 ~F7~ and ~F9~, and ~C-x C-a~ (GUD's prefix): a letter for dape, a control letter
@@ -3315,7 +3254,7 @@ Thanks!
 ** Asking for help
 Look first where the answer may be:
 
-- The agent: ask it at the commander. It reads this manual, your
+- The agent: press ~C-`~ or ~F12~ and ask. It reads this manual, your
   configuration and your buffers.
 - This manual: ~F1~ in Emacs, then ~C-s~ for what you're after.
 - Emacs's own help: ~C-h k~ on a key, ~C-h f~ on a command, ~C-h m~ in a buffer.
@@ -3427,12 +3366,12 @@ your fork's modules. A key worth sharing:
 read the [[#key-bindings-conventions][Key bindings conventions]] to find its place, and *always* document
 it here, in the same commit.
 
-** Working with an AI
-Most changes here are written by an AI and reviewed by a person, and the
-rules for the AI are in =CLAUDE.md=: propose before editing, test in a
+** Working with the agent
+Most changes here are written by the agent, and the
+rules for it are in =CLAUDE.md=: propose before editing, test in a
 throwaway Emacs, never commit secrets, document every change. If you work
 the same way, give your agent that file; if you work by hand, it is a good
-checklist too. When the AI needs to see more of Emacs, the answer is a tool
+checklist too. When the agent needs to see more of Emacs, the answer is a tool
 in emacs-os-mcp, not a package here.
 
 ** Reviewing pull requests
@@ -3501,8 +3440,6 @@ and restart Emacs. Elpaca installs Evil and its friends on that start.
 - paredit stays on in Lisp buffers and works in insert state.
 - crux, from the user file, is not loaded: ~C-g~, ~C-a~ and ~C-o~ keep their
   Vim and Emacs meanings.
-
-It was tested feature by feature in a throwaway Emacs.
 
 ** The leader key
 ~SPC~ in normal, visual and motion states, with the built-in which-key naming
