@@ -353,6 +353,11 @@ branch), git and a C compiler. Language servers, linters, debug adapters,
 ripgrep and Universal Ctags make things better where they are installed
 and are never required.
 
+Emacs 31.1 came out in August 2026. Arch (=pacman -S emacs=), Homebrew
+(=brew install emacs=, or the =emacs-app= cask), Fedora Rawhide, FreeBSD
+and Gentoo already ship it. Debian is still on Emacs 30; there, build the
+release from source ([[https://ftp.gnu.org/gnu/emacs/][ftp.gnu.org/gnu/emacs]]: =./configure && make && sudo make install=).
+
 Move your own configuration out of the way, then clone this one:
 
 #+BEGIN_SRC sh
@@ -381,7 +386,12 @@ Recommended, for the best of it:
 Two pieces join them: [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]], the agent's hands in this Emacs,
 which comes with the configuration and starts with Emacs, and the
 emacs-os commander, the startup screen, a REPL to Workbench's lead agent.
-Once:
+
+=M-x eaalm-connect= does it all in one go: it checks each step below, does
+the missing ones after asking, and reports in =*eaalm-connect*=. Running
+it again only checks. Until it is done, a message at startup says so.
+
+By hand, once:
 
 1. Connect your agent to Emacs: =M-x emacs-os-mcp-claude-code-setup= copies
    a =claude mcp add= command to paste in a terminal
@@ -2578,6 +2588,8 @@ Features:
   Emacs.
 - [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]: the startup buffer, a REPL to the Workbench
   orchestrator, on ~F12~ and ~C-`~.
+- =eaalm-connect= (=lib/eaalm-connect.el=): =M-x eaalm-connect= joins this
+  Emacs to Workbench in one command.
 - [[https://github.com/milanglacier/minuet-ai.el][minuet]]: AI completion at point on ~M-/~, remote, local or offline.
 
 ** Evil (optional)

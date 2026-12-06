@@ -27,7 +27,9 @@ Layout:
   `better-defaults.el` (vendored from technomancy), `themeit.el`,
   `env-manager.el`, `better-shell-lite.el`, `house-style.el` (F6: the
   house indentation style or Emacs's defaults), `eglot-autostart.el`
-  (starts Eglot when a language server is on PATH, in trusted content).
+  (starts Eglot when a language server is on PATH, in trusted content),
+  `eaalm-connect.el` (`M-x eaalm-connect`: joins this Emacs to Workbench,
+  each missing step done after asking).
 
 The startup buffer, the emacs-os commander (a comint REPL to the Workbench
 orchestrator), is its own package in `~/repos/emacs-os-commander`, loaded

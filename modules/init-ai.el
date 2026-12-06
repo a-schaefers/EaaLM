@@ -4,7 +4,8 @@
 ;;
 ;; The AI in this Emacs: the MCP server that lets Claude Code and
 ;; OpenCode drive it (future MCP tool configuration goes here too), the
-;; emacs-os commander, and minuet's code completion at point.
+;; emacs-os commander, `eaalm-connect' to join them to Workbench, and
+;; minuet's code completion at point.
 
 ;;; Code:
 
@@ -63,6 +64,18 @@
   (if (executable-find "wb")
       (setq initial-buffer-choice #'emacs-os-commander-buffer)
     (setq inhibit-startup-screen nil)))
+
+;; M-x eaalm-connect joins this Emacs to Workbench in one command: it
+;; checks each step of the manual's "Connect Emacs to Workbench", does
+;; the missing ones after asking (wb server on, claude mcp add, the
+;; commander's token in ~/.authinfo, /start) and reports in
+;; *eaalm-connect*.  At startup one message says what to do while the
+;; connection is not set up yet.
+(use-package eaalm-connect
+  :ensure nil
+  :load-path "lib"
+  :commands eaalm-connect
+  :hook (emacs-startup . eaalm-connect-hint))
 
 ;; Minuet: AI code completion at point, on demand.  The one IDE-ish
 ;; package here, on purpose: for writing real code in a pinch (in front
