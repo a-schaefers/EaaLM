@@ -70,6 +70,10 @@
   "File the commander's agent token is saved in."
   :type 'file)
 
+(defcustom eaalm-connect-claude-config-file "~/.claude.json"
+  "Claude Code's config file, where its user MCP servers are listed."
+  :type 'file)
+
 (defconst eaalm-connect--buffer-name "*eaalm-connect*"
   "Name of the buffer the report goes to.")
 
@@ -113,9 +117,18 @@
       (error nil))))
 
 (defun eaalm-connect--claude-knows-mcp-p ()
-  "Return t if Claude Code has emacs-os-mcp among its MCP servers."
-  (eql 0 (call-process "claude" nil nil nil
-                       "mcp" "get" emacs-os-mcp-server-name)))
+  "Return t if Claude Code has emacs-os-mcp among its user MCP servers.
+This reads Claude Code's config file rather than asking `claude mcp get',
+which checks the server's health: the server is this Emacs, busy waiting
+for the answer, so the check would hang until it times out."
+  (let ((file (expand-file-name eaalm-connect-claude-config-file)))
+    (and (file-readable-p file)
+         (let ((config (with-temp-buffer
+                         (insert-file-contents file)
+                         (json-parse-buffer :object-type 'alist))))
+           (and (assq (intern emacs-os-mcp-server-name)
+                      (alist-get 'mcpServers config))
+                t)))))
 
 (defun eaalm-connect--token-saved-p ()
   "Return t if auth-source has the commander's agent token."
