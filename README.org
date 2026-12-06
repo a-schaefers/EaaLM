@@ -29,10 +29,9 @@ that human and machine can inhabit, operate and extend together.
 
 EaaLM brings the Lisp machine into the age of AI.
 
-[[https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec][https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif]]
-
 #+BEGIN_HTML
-<p><sub>The look, tuned by hand into one calm, padded, tabbed whole: <a href="https://github.com/protesilaos/ef-themes">Ef themes</a> (<code>ef-dream</code> by night, <code>ef-reverie</code> by day, one key apart on F8), <a href="https://github.com/protesilaos/aporetic">Aporetic</a> type, <a href="https://github.com/protesilaos/spacious-padding">spacious-padding</a> for room to breathe and <a href="https://github.com/protesilaos/pulsar">pulsar</a> to flash the line after every jump, all by Protesilaos Stavrou; a <a href="https://github.com/tarsius/moody">moody</a> and <a href="https://github.com/tarsius/minions">minions</a> mode line from Jonas Bernoulli; layout ideas from Nicolas Rougier's NANO Emacs; <a href="https://github.com/rainstormstudio/nerd-icons.el">nerd-icons</a> in the tab bar, dired and completion; a floating command palette; tree-sitter color at its fullest; and <a href="https://github.com/minad/org-modern">org-modern</a> dressing this very manual. Thank you all. See <a href="#gui-elements">GUI elements</a>.</sub></p>
+<p><a href="https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec"><img src="https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif" alt="EaaLM tour"></a><br>
+<sub><sub>Style credit: Protesilaos Stavrou (Ef themes, Aporetic, spacious-padding, pulsar), Jonas Bernoulli (moody, minions), Nicolas Rougier (NANO Emacs), nerd-icons, org-modern.</sub></sub></p>
 #+END_HTML
 
 - *You and the AI, in the same Emacs.* Through
