@@ -1,7 +1,7 @@
 #+TITLE: EaaLM
 #+STARTUP: overview
 
-[[https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec][https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif]]
+*The Lisp machine reborn.*
 
 [[https://github.com/sponsors/a-schaefers][https://img.shields.io/badge/Sponsor%20me-on%20GitHub-ea4aaa.svg?style=for-the-badge&logo=githubsponsors&logoColor=white]]
 
@@ -9,8 +9,6 @@
 [[https://www.gnu.org/software/emacs/][https://img.shields.io/badge/Supports-Emacs%2031-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
 [[https://github.com/a-schaefers/EaaLM/releases][https://img.shields.io/github/v/release/a-schaefers/EaaLM.svg?style=flat-square&label=release]]
 [[https://github.com/a-schaefers/EaaLM/commits/master][https://img.shields.io/github/last-commit/a-schaefers/EaaLM/master.svg?style=flat-square&label=latest%20commit]]
-
-*The Lisp machine, back for the age of AI.*
 
 #+ATTR_HTML: :align right :width 320
 [[file:images/promo/eaalm-2.jpg]]
@@ -28,6 +26,8 @@ EaaLM (Emacs as a Lisp Machine) is a GNU Emacs 31+ configuration built
 on that: one running Lisp image for code, terminals, a debugger, mail,
 chat, music, movies and the web, shared by you and an AI.
 
+[[https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec][https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif]]
+
 - *You and the AI, in the same Emacs.* Through
   [[https://github.com/a-schaefers/emacs-os-mcp][emacs-os-mcp]] an agent
   works your running Emacs the way you do (=M-x=, buffers, the debugger,
@@ -40,19 +40,20 @@ chat, music, movies and the web, shared by you and an AI.
   commander, is a REPL to a [[https://github.com/a-schaefers/workbench][Workbench]]
   orchestrator that hands coding to agents and reviews their work.
 - *Your models.* Workbench runs on Claude Code or OpenCode, with models
-  from any provider or on your own GPU. Change them when prices or
-  models change; nothing here belongs to one AI company.
+  from your preferred provider or on your own GPU. Change them when
+  prices or models change; nothing here belongs to one AI company.
 - *Still a complete Emacs without the AI.* Language servers, completion,
   diagnostics, a debugger, compile on a key and the same code keys in
   every language. Write every line yourself if you like.
+
+*Fast.* 0.28 seconds to a ready Emacs on the owner's machine
+(=M-x emacs-init-time=, once the first start has installed the packages):
+everything is deferred, and there is no Electron underneath.
 
 Under the hood:
 
 - *Plain Emacs Lisp, no framework.* One module per concern, one
   =use-package= form per package. ~C-h f~ anything and jump to its source.
-- *0.28 seconds to a ready Emacs* on the owner's machine
-  (=M-x emacs-init-time=, once the first start has installed the
-  packages). Everything is deferred.
 - *Built-ins first.* Eglot, tree-sitter, project.el and which-key come
   with Emacs. A third-party package has to earn its place.
 - *Optional layers stay optional.* Language servers, linters and debug
