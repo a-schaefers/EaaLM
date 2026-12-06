@@ -43,21 +43,38 @@ EaaLM brings the Lisp machine into the age of AI.
   Lisp, evaluates it and starts using it, on its own and while Emacs
   runs: no restart, no rebuild. It is an autonomous Emacs that changes
   itself.
-- *A team, not one assistant.* The startup screen, the emacs-os
-  commander, is a REPL to [[https://github.com/a-schaefers/workbench][Workbench]].
+- *A creative studio, with Emacs as the hub.* The startup screen, the
+  emacs-os commander, is a REPL to [[https://github.com/a-schaefers/workbench][Workbench]].
   Workbench turns OpenCode and Claude Code into an orchestrated creative
   studio. The lead agent plans, reviews, and makes media while
-  subagents (local GPU or API) write, test, and execute the work.
-- *Your models.* The lead agent runs in Claude Code or OpenCode. The
-  subagents run on whatever you have: Ollama (the fullest support),
-  llama.cpp's llama-server, LM Studio, vLLM or any OpenAI-compatible
-  server on your GPU or your network; any API provider OpenCode connects
-  to (OpenRouter, DeepInfra and the rest); or a GitHub Copilot sign-in.
-  Change them when prices or models change; nothing here belongs to one
-  AI company.
-- *Still a complete Emacs without the AI.* Language servers, completion,
+  subagents (local GPU or API) write, test, and execute the work. Code is
+  one output; images, sprites, 3D, voice, sound, music and video are
+  others.
+- *Local or API, for code and for media.* The lead agent runs in Claude
+  Code or OpenCode. Coding subagents run on local models (Ollama with the
+  fullest support, llama.cpp's llama-server, LM Studio, vLLM or any
+  OpenAI-compatible server) or on API providers such as OpenRouter and
+  DeepInfra, or a GitHub Copilot sign-in. Media comes from a local stack
+  (ComfyUI, Blender, Aseprite, Kokoro and Qwen for speech, ACE-Step for
+  music) or from media API providers such as VidLab and Higgsfield, with
+  more than 130 models among them: Seedance, Kling and Veo for video,
+  Nano Banana Pro for stills, ElevenLabs for voice.
+- *Emacs underneath, keys and all.* Language servers, completion,
   diagnostics, a debugger, compile on a key and the same code keys in
-  every language. Write every line yourself if you like.
+  every language. Write every line yourself if you like; it is the floor
+  of the house, not the point of it.
+
+Beyond the editor, a day here can look like this. You ask how
+rectangles work, and the agent shows you on your own screen, one key at
+a time, saying what each one does as it presses it. A YouTube video
+plays in a buffer through embr, headless Chromium drawn inside Emacs; a
+movie plays in mpv. Three clips render at once, one on your GPU and two
+on paid APIs, while the lead agent retouches a still in PhotoCraft over
+MCP. Your mail gets checked every hour in the background, and only the
+message that matters gets your attention. Emacs has always stood
+between a person and their machine; with an agent at the second
+keyboard, that stops being a figure of speech. This is
+[[https://github.com/emacs-os][emacs-os]].
 
 *Fast.* 0.28 seconds to a ready Emacs on the owner's machine
 (=M-x emacs-init-time=, once the first start has installed the packages):
