@@ -24,9 +24,10 @@ machines, whose running systems could be inspected, extended and reshaped
 on the spot. The machines faded into history, but GNU Emacs carried their
 philosophy forward. Nearly seven decades later, that philosophy finds
 renewed purpose in artificial intelligence: a living computing environment
-that human and machine can inhabit, operate and extend together. EaaLM
-brings the Lisp machine into the age of AI.
+that human and machine can inhabit, operate and extend together.
 #+END_QUOTE
+
+EaaLM brings the Lisp machine into the age of AI.
 
 [[https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec][https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif]]
 
