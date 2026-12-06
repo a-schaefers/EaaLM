@@ -88,6 +88,11 @@ manifest and in `boot-optional-modules`.
 - Propose changes first; edit only after the owner approves. When the owner
   gives a direct instruction ("add it", "drop X"), do exactly that.
 - Never commit or push unless asked.
+- Before every commit, bring `README.org` up to date in the same commit:
+  any change to a key, command, module, package, requirement, file layout
+  or behavior the manual describes. Check the table of contents and the
+  links too (see "README.org" below). A commit that leaves the manual
+  wrong is not finished.
 - The repository is public. No secrets in tracked files: passwords and tokens
   live in `~/.authinfo` (read through auth-source), never in the config.
 - Test in a throwaway `emacs -Q --batch`, never by evaluating in the live
@@ -296,3 +301,73 @@ and feature-provided checks.
 
 No Unicode em-dashes, en-dashes or emojis in `CLAUDE.md` or code comments.
 Use `--` with spaces, or rewrite.
+
+## README.org
+
+`README.org` is the whole manual and the project's front page. It is
+written in the spirit of the Spacemacs documentation: simple, helpful,
+task first, technical only as far as the reader needs.
+
+### What EaaLM is (keep to it)
+
+- The name is EaaLM (Emacs as a Lisp Machine). Say "EaaLM", not "this
+  configuration" or "this distro".
+- The brand: "The Lisp machine reborn." The category: an open-source,
+  AI-native computing environment. The difference: humans and an AI
+  sharing one living, programmable system.
+- It is AI-native. The agent is the first user it is built for: it drives
+  Emacs on its own, makes code and media through Workbench, and extends
+  Emacs while it runs. Hand coding is welcome and always works, but it is
+  the floor, not the point.
+- Never advertise or advise using EaaLM without the AI (turning off
+  `init-ai`, "works without Workbench", copying modules out to leave the AI
+  behind). It may be possible; it is not what the project is about.
+- Review is optional. Never write that the user reviews the agent's work
+  as a requirement ("you review it in Magit"); the agent can work alone,
+  and following along is a choice.
+- It is a creative studio with Emacs as the hub, not only a coding tool:
+  images, sound, music and video as well as code, local or over an API.
+
+### The introduction is the owner's
+
+Everything above "This file is the whole manual" is the marketing
+introduction. Change it only when the owner asks, and when the owner gives
+wording, use it word for word; do not paraphrase it or "improve" it. When
+asked to write new copy there, write it in your own words in the same
+voice, not by rearranging theirs.
+
+### Voice and tone
+
+- Plain, confident and warm; short sentences; the reader is "you".
+- Show, don't sell: say what happens ("the agent opens your mail on your
+  screen"), not how great it is. No hype words, no slogans in the body, no
+  ratings or review scores, no competitor names (no "Electron", no "unlike
+  VS Code").
+- Every claim is true and checked against the code or the upstream docs.
+  Numbers carry their conditions ("0.28 seconds on the owner's machine").
+  If it cannot be backed, cut it.
+- The agent is "the agent" or "the lead agent"; Workbench's subagents are
+  "subagents". The startup buffer is "the emacs-os commander".
+- Brand names sparingly where the story is told; full lists (providers,
+  models, media tools) live in the technical sections, such as Models and
+  media.
+
+### Structure and markup
+
+- Lead each section with what the reader does or gets, then the details.
+  Keys in tables when there are more than three.
+- Org markup: keys as `~C-c p f~`, code, files and commands as `=M-x foo=`,
+  links as `[[#heading-name][Heading name]]` (GitHub's anchor: lower case,
+  punctuation dropped, spaces as hyphens).
+- The table of contents (`:TOC_4_gh:`) is not regenerated when the file is
+  edited outside Emacs: add, rename or remove its lines by hand, and update
+  every link to a renamed heading. Check that every `[[#...]]` link has a
+  heading before committing.
+- Raw HTML only where Org cannot do it (the small caption under the tour
+  video); everything else is plain Org.
+- Do not copy the READMEs of Workbench, emacs-os-mcp or the commander:
+  link to them and say only what is needed to wire them to EaaLM.
+- Repositories: emacs-os-mcp, emacs-os-commander and embr are under
+  github.com/emacs-os; Workbench is github.com/a-schaefers/workbench;
+  EaaLM is github.com/a-schaefers/EaaLM.
+- No em dashes or en dashes; use `--` with spaces in prose, or rewrite.

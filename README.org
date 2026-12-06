@@ -104,7 +104,7 @@ The chapters, in the order to read them:
   - [[#the-personal-file][The personal file]]
   - [[#your-own-lisp-lispd][Your own Lisp: lisp.d]]
   - [[#where-the-files-live][Where the files live]]
-  - [[#learning-this-configuration][Learning this configuration]]
+  - [[#finding-your-way][Finding your way]]
     - [[#editing-style][Editing style]]
     - [[#the-function-keys][The function keys]]
     - [[#the-emacs-tutorial][The Emacs tutorial]]
@@ -114,13 +114,14 @@ The chapters, in the order to read them:
     - [[#describe-functions][Describe functions]]
   - [[#how-tos][How-tos]]
 - [[#beginners-tutorial][Beginners tutorial]]
-  - [[#why-this-configuration][Why this configuration]]
+  - [[#why-eaalm][Why EaaLM]]
   - [[#installation-and-setup][Installation and setup]]
   - [[#getting-started][Getting started]]
     - [[#key-binding-notation][Key binding notation]]
     - [[#emacs-keys-no-modes][Emacs keys, no modes]]
     - [[#start-the-emacs-tutorial][Start the Emacs tutorial]]
     - [[#m-x-runs-any-command][M-x runs any command]]
+    - [[#talk-to-the-agent][Talk to the agent]]
     - [[#buffers-windows-and-frames][Buffers, windows and frames]]
     - [[#tabs][Tabs]]
     - [[#accessing-files][Accessing files]]
@@ -137,8 +138,8 @@ The chapters, in the order to read them:
     - [[#troubleshooting-and-further-info][Troubleshooting and further info]]
 - [[#documentation][Documentation]]
   - [[#core-pillars][Core pillars]]
-    - [[#ai-first-hand-coding-too][AI first, hand coding too]]
-    - [[#one-emacs-shared-with-the-ai][One Emacs shared with the AI]]
+    - [[#ai-native-and-self-driving][AI-native and self-driving]]
+    - [[#one-living-emacs-shared][One living Emacs, shared]]
     - [[#the-same-keys-everywhere][The same keys everywhere]]
     - [[#built-to-last][Built to last]]
   - [[#highlighted-features][Highlighted features]]
@@ -405,7 +406,7 @@ By hand, once:
 From then on, type what you want at the =λ= prompt.
 
 ** Modules at a glance
-This configuration is divided into self-contained units called /modules/,
+EaaLM is divided into self-contained units called /modules/,
 one file per concern: =modules/init-look.el= for how Emacs looks,
 =modules/init-code.el= for code in any language, =modules/init-comms.el= for
 mail and IRC, and so on. A module is nothing but plain =use-package= forms,
@@ -504,12 +505,12 @@ next start.
 The repository ignores everything but its own files (see =.gitignore=), so
 caches, history and packages never end up in a commit.
 
-** Learning this configuration
+** Finding your way
 *** Editing style
-Emacs keys, plain: this configuration is /holy mode/ by default, with no
+Emacs keys, plain: EaaLM is /holy mode/ by default, with no
 leader key and no modal editing. ~C-x C-f~ opens a file, ~C-x C-s~ saves
 it, ~M-x~ runs any command, as in every Emacs manual and every Emacs tutorial
-on the web. What this configuration adds sits on the keys Emacs reserves for
+on the web. What EaaLM adds sits on the keys Emacs reserves for
 the user (~C-c~ and a letter, ~F5~ to ~F9~) or on the keys each language
 already uses (SLIME's ~C-c C-d d~ for documentation, ~M-.~ for definitions).
 
@@ -583,6 +584,9 @@ behind it.
 ** How-tos
 Quick answers, each a link into the [[#documentation][Documentation]]:
 
+- Ask the agent for anything: type it at the commander, ~F12~ or ~C-`~
+  ([[#talk-to-the-agent][Talk to the agent]]).
+- Connect Emacs to Workbench: =M-x eaalm-connect= ([[#connect-emacs-to-workbench][Connect Emacs to Workbench]]).
 - Open a file of this project: ~C-c p f~ ([[#buffers-and-files][Buffers and files]]).
 - Search the whole project: ~C-c p s g~ ([[#searching][Searching]]).
 - Jump to a definition: ~M-.~, and back with ~M-,~ ([[#definitions][Definitions]]).
@@ -595,13 +599,14 @@ Quick answers, each a link into the [[#documentation][Documentation]]:
 - Something did not load: [[#troubleshoot][Troubleshoot]].
 
 * Beginners tutorial
-** Why this configuration
-It starts with a clean frame, legible themes, a tab bar of workspaces and a
-command palette. Code has the same keys in every language, with or without
-a language server, whether you type it or an AI working in the same Emacs
-does. It is built from plain =use-package= forms you can read in an
-afternoon, and it does mail, IRC, music, video and the web too. The
-[[#documentation][Documentation]] has the details.
+** Why EaaLM
+Because you can learn Emacs by asking it. An agent lives in this Emacs with
+you: tell it what you want and it does it on your screen, or shows you how,
+one key at a time. Around it you get a clean frame, legible themes, a tab
+bar of workspaces, a command palette and the same code keys in every
+language, plus mail, IRC, music, video and the web. Everything you learn
+here is plain Emacs, so it works in any Emacs. The [[#documentation][Documentation]] has
+the details.
 
 ** Installation and setup
 Set up Workbench first, as in [[#workbench-first][Workbench first]]. Then install Emacs 31 or
@@ -631,7 +636,7 @@ a running command. When in doubt, ~C-g~.
 
 *** Emacs keys, no modes
 Some editors (Vim, and Spacemacs or Doom by default) edit /modally/: one mode
-to move, another to type. Emacs, and this configuration, do not: you always
+to move, another to type. Emacs, and EaaLM, do not: you always
 type text, and commands live on chords with ~Ctrl~ and ~Alt~. Nothing to switch,
 nothing to forget you are in. (If your fingers know Vim, the optional Evil
 module is there: see [[#vim-users][Vim users]]. This tutorial teaches the Emacs keys.)
@@ -668,6 +673,22 @@ want, in any order (~buf kill~ finds =kill-buffer=), move with the arrows or
 ~C-n~ / ~C-p~, and press ~RET~. Beside each command the palette shows its key, if
 it has one, and the first line of its documentation, so ~M-x~ is also how you
 learn the keys.
+
+*** Talk to the agent
+The emacs-os commander is the buffer Emacs starts in: the =λ= prompt is
+where you talk to Workbench's lead agent. Type a request in plain words
+and press ~RET~; the agent answers there and does the work in this Emacs,
+where you can watch it.
+
+- Ask for things: "open my mail", "play some jazz", "find where this
+  project reads its config".
+- Ask to be taught: "show me how to rename a symbol in this project, step
+  by step". It presses the keys on your screen and says what each does.
+- ~F12~ shows or hides the commander from anywhere; ~C-`~ drops it down over
+  the frame and back up.
+- ~C-c C-c~ interrupts it; ~C-c C-a~ answers a question it asks you.
+
+See [[#the-emacs-os-commander][The emacs-os commander]] for every key and command.
 
 *** Buffers, windows and frames
 Emacs is older than the words most programs use for these, so its names
@@ -721,7 +742,7 @@ word. Recently opened files: ~M-x my/recentf-vertico~, or ~M-x recentf-open~.
 
 ** Configuring
 *** Adding languages and features: modules
-The configuration is a handful of /modules/, one file each in
+EaaLM is a handful of /modules/, one file each in
 =~/.emacs.d/modules/=, listed in =init.el=. ~C-c i~ opens =init.el=, and
 ~C-x d~ =~/.emacs.d/modules/= ~RET~ lists the modules' files. Each module starts with a
 commentary that says what it does and lists its keys.
@@ -812,7 +833,8 @@ their configuration.
 
 *** Troubleshooting and further info
 ~C-h m~ shows the keys of the buffer you are in, ~C-h k~ what a key does.
-Something failed at startup? Evaluate =boot-log= (~M-:~ =boot-log= ~RET~) and
+Stuck? Ask the agent: it reads this manual, =boot-log= and your buffers
+too. Something failed at startup? Evaluate =boot-log= (~M-:~ =boot-log= ~RET~) and
 see [[#troubleshoot][Troubleshoot]]. The rest of this manual, starting with the
 [[#documentation][Documentation]], has every key and every package. The Emacs manual is on
 ~C-h r~, and the Emacs community answers questions on the =#emacs= IRC
@@ -823,19 +845,21 @@ channel on Libera (~M-x irc~) and on the help-gnu-emacs mailing list.
 [[file:images/promo/eaalm-4.jpg]]
 
 ** Core pillars
-Four pillars: AI first with hand coding too, one Emacs shared with the AI,
-the same keys everywhere, and built to last. If something here breaks one
-of them, it is a bug: open an issue (see [[#contributing][Contributing]]).
+Four pillars: AI-native and self-driving, one living Emacs shared with the
+agent, the same keys everywhere, and built to last. If something here
+breaks one of them, it is a bug: open an issue (see [[#contributing][Contributing]]).
 
-*** AI first, hand coding too
-When the AI writes the code, it can work on its own, or you can follow
-along in Magit and ediff: changed lines show in the gutter as they change, files reload when the AI
-edits them on disk, and the status buffer is one key away. When you write
-code yourself, the tools are the ones you would expect: Eglot with any
-language server on PATH, completion as you type, diagnostics on their line,
-code actions, docs at point, a debugger on ~F7~ and compile on ~F5~.
+*** AI-native and self-driving
+The agent is the first user EaaLM is built for. It writes code, makes
+media, runs your errands in Emacs and extends Emacs itself, on its own for
+as long as you let it. Follow along when you like: changed lines show in
+the gutter as they change, files reload when the agent edits them on disk,
+and Magit's status buffer is one key away. Take the wheel when you like:
+Eglot with any language server on PATH, completion as you type,
+diagnostics on their line, code actions, docs at point, a debugger on
+~F7~ and compile on ~F5~.
 
-*** One Emacs shared with the AI
+*** One living Emacs, shared
 The AI drives this Emacs over MCP ([[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]): it sees what you see, opens
 the files, runs the commands and steps the debugger while you watch. When it
 needs to see more, we build an MCP tool rather than install a package. Where that
@@ -858,6 +882,12 @@ repository, so a clone is yours.
 ** Highlighted features
 Beyond the pillars:
 
+- A creative studio, not only a coding tool: through Workbench the agent
+  makes images, sprites, 3D, voice, sound, music and video, on your GPU or
+  over an API. See [[#models-and-media][Models and media]].
+- Every model in its place: a strong lead agent plans and reviews while
+  cheaper or local subagents do the bulk, and minuet completes code at
+  point on ~M-/~ through DeepSeek, or MiMo running locally when offline.
 - Each language indents as its formatter or community writes it (kernel C,
   rustfmt, gofmt, black, Prettier, dotnet format, RuboCop, mix format,
   terraform fmt), which is also how Claude writes it. Every rule was tested
@@ -868,9 +898,6 @@ Beyond the pillars:
 - A debugger in every language: dape over the Debug Adapter Protocol, the
   adapter fetched on the first ~F7~ if you say yes, and the plain gdb, pdb or
   jdb otherwise. See [[#debug][Debug]].
-- More than one AI provider. Frontier models through Claude Code or
-  OpenCode with [[https://github.com/a-schaefers/workbench][Workbench]] do the large jobs; minuet completes on demand
-  through DeepSeek, or MiMo running locally when offline.
 - Built-ins first: project.el, tab-bar, tree-sitter, Eglot, Flymake, GUD,
   eww, rcirc. A package has to earn its place, be ten years of muscle memory
   (paredit, and crux in the user file), or make Emacs a pleasure to live in.
@@ -889,26 +916,33 @@ Beyond the pillars:
 - Mail, IRC, music, video and the web, all within the AI's reach.
 
 ** Who can benefit from this
-- Developers who work with an AI: it drives the same Emacs you use, on
-  its own if you let it. Check its work as closely as you like, or take
-  over and write the code yourself with the same keys.
+- People who work with agents: one that drives the same Emacs you use, on
+  its own if you let it, while you watch, steer or take over.
+- Local inference tinkerers: put your GPU to work beside, or instead of,
+  paid APIs, and let Workbench learn which model suits which job.
+- Creators and game developers: art, sprites, sound, music and video made
+  from the same prompt that writes the code.
+- Lispers, for whom a live image is the IDE: SLIME and paredit for Common
+  Lisp, and Emacs Lisp all the way down.
+- Linux and open-source people who want to own their computing: GPL code
+  you can read, and models you choose.
 - Emacs users who want their Emacs to drive itself, on a framework small
   enough to read in an afternoon: the =boot= loader, its manifest and a
   few switches, with no layer system.
-- Newcomers to Emacs who want an editor that teaches the real Emacs keys,
-  the ones every manual and tutorial uses.
+- Newcomers, who can learn the real Emacs keys by asking the agent to show
+  them.
 - Polyglots who want the same keys in a dozen languages, and a debugger in
-  all of them, without configuring a language server per project.
-- Lispers, for whom SLIME and paredit are the IDE.
-- Vim users who want Vim keys in an Emacs they can read end to end: one
-  line in =~/.personal.el= turns on the Evil module (see [[#vim-users][Vim users]]).
+  all of them.
+- Vim users: one line in =~/.personal.el= turns on the Evil module (see
+  [[#vim-users][Vim users]]).
 
-It is not for those who want a curated distribution with hundreds of options to toggle: this is one
-person's working configuration, written to be read and forked.
+It is not for those who want a curated distribution with hundreds of
+options to toggle: EaaLM is opinionated, made to be read, forked and
+driven.
 
 ** Update and rollback
 *** Update the configuration
-The configuration is a git repository: update it with git, then restart
+EaaLM is a git repository: update it with git, then restart
 Emacs.
 
 #+BEGIN_SRC sh
@@ -1144,7 +1178,7 @@ Name each clone without =.el= (Elpaca strips that suffix from a local =:repo=).
 Emacs keys ("holy mode") by default: no leader key, no modal editing. The
 keys are Emacs's own, the keys of each package's manual, plus a few on the
 places Emacs reserves for the user (~C-c~ and a letter, ~F5~ to ~F9~). Learning
-this configuration is learning Emacs, and everything you learn here works in
+EaaLM is learning Emacs, and everything you learn here works in
 any Emacs.
 
 Vim keys are an optional module, =init-evil=, off unless you turn it on in
@@ -1215,11 +1249,10 @@ language, per project and per machine, and you fix it when it breaks. Here a
 server starts itself if it's installed, and if it's missing or broken the
 keys fall back. The commander starts the orchestrator in tmux, the
 orchestrator drives Emacs over MCP, and the AI writes the Lisp libraries
-here and fixes them when they break. None of it is needed to boot: without
-Workbench Emacs opens as usual, and local inference is only ~M-/~'s offline
-fallback.
+here and fixes them when they break. You keep the stack running by talking
+to it.
 
-The configuration keeps growing around AI integration, organization,
+EaaLM keeps growing around AI integration, organization,
 documentation, planning and review: a hub where the AI can run a computer,
 write emails, chat with your friends, remind you of things, dispatch work to
 other AIs, get your attention on the desktop and collaborate with you, on
@@ -1234,7 +1267,7 @@ finds the functions and options by those names). See [[#indentation][Indentation
 
 ** Environment variables and PATH
 Emacs started from a desktop launcher does not see your shell's environment.
-This configuration sets the environment itself, in =modules/init-env.el=,
+EaaLM sets the environment itself, in =modules/init-env.el=,
 through =lib/env-manager.el=:
 
 #+BEGIN_SRC emacs-lisp
@@ -1290,7 +1323,7 @@ key strings:
 Where to put a key:
 
 - ~C-c~ and a letter, and ~F5~ to ~F9~, are the user's: any module may use them.
-  This configuration uses ~C-c d~, ~C-c D~, ~C-c f~, ~C-c i~, ~C-c k~, ~C-c l~ and
+  EaaLM uses ~C-c d~, ~C-c D~, ~C-c f~, ~C-c i~, ~C-c k~, ~C-c l~ and
   ~C-c p~; the rest are free for you.
 - ~C-c~ and a control character, a digit, or one of ~{ } < > : ;~ belong to
   major modes; ~C-c~ and other punctuation to minor modes.
@@ -1577,7 +1610,7 @@ matching. In buffers, ~C-M-i~ completes the symbol at point.
 
 In a help buffer, a link goes to the source; ~l~ and ~r~ go back and forward,
 ~q~ quits. =M-x find-library= opens any package's source, =M-x describe-personal-keybindings=
-lists every key this configuration binds with =use-package=.
+lists every key EaaLM binds with =use-package=.
 
 **** Profiling
 Emacs slow? =M-x profiler-start= (=cpu=), do the slow thing, then
@@ -1630,7 +1663,7 @@ After ~C-x o~ and other repeatable commands, the last key alone repeats
 | ~C-x d~            | dired, the directory editor                                                      |
 | ~C-x C-j~          | dired at this file                                                               |
 | =M-x my/recentf-vertico= | a recently opened file                                                     |
-| ~C-c i~            | this configuration's =init.el=                                                   |
+| ~C-c i~            | EaaLM's =init.el=                                                                |
 
 Both file finders match fuzzily as you type: "ut py" or "utpy" finds
 =pkg/util.py=. Buffers with the same file name are told apart by their
@@ -2351,7 +2384,7 @@ started before the client. In Claude Code, =/mcp= reconnects. A change to
 emacs-os-mcp's own code needs Emacs restarted and the client reconnected.
 
 *** Minimal bug reports
-To tell whether a bug is this configuration's or a package's:
+To tell whether a bug is EaaLM's or a package's:
 
 1. Reproduce it here, with =M-x toggle-debug-on-error= on, and note the steps
    and the backtrace.
@@ -2660,7 +2693,7 @@ Packages, modules and libraries. What gives?
 - Package :: A set of Emacs Lisp files that together provide a feature,
   installed from a package archive or a git repository (here, by Elpaca), or
   built into Emacs. Magit is a package; so is project.el.
-- Module :: A file of this configuration, =modules/init-NAME.el=, that
+- Module :: A file of EaaLM, =modules/init-NAME.el=, that
   configures the packages of one concern: what to install, when to load
   it, its settings and its keys. =init-review= is a module.
 - Library :: A file of Emacs Lisp code in =lib/= that the modules load:
@@ -3076,7 +3109,7 @@ here.
 
 * Conventions
 All code here follows the [[https://www.gnu.org/prep/standards/][GNU Coding Standards]] and Emacs Lisp's [[https://www.gnu.org/software/emacs/manual/html_node/elisp/Tips.html][Tips and
-Conventions]]. Where this configuration differs from a package's
+Conventions]]. Where EaaLM differs from a package's
 conventions, it says so below.
 
 ** Code guidelines
@@ -3269,8 +3302,8 @@ this file in the same commit.
   does, then why. Write for someone who has never seen it.
 
 * Contributing
-This is a personal configuration, published to be read, forked and borrowed
-from, and contributions are welcome. A few guidelines:
+EaaLM is open source, made to be read, forked and borrowed from, and
+contributions are welcome. A few guidelines:
 
 - [[#asking-for-help][Asking for help]] if you have a question.
 - [[#reporting-issues][Reporting issues]] if something is broken.
@@ -3282,6 +3315,8 @@ Thanks!
 ** Asking for help
 Look first where the answer may be:
 
+- The agent: ask it at the commander. It reads this manual, your
+  configuration and your buffers.
 - This manual: ~F1~ in Emacs, then ~C-s~ for what you're after.
 - Emacs's own help: ~C-h k~ on a key, ~C-h f~ on a command, ~C-h m~ in a buffer.
 - The module's commentary, at the top of its file.
@@ -3305,7 +3340,7 @@ Issues go on the [[https://github.com/a-schaefers/EaaLM/issues][issue tracker]].
 
 ** Contributing code
 *** License
-The configuration is under the GNU General Public License, version 3 or
+EaaLM is under the GNU General Public License, version 3 or
 later (=LICENSE=). Vendored files keep their own license and header
 (=lib/better-defaults.el=); a new library in =lib/= carries the full header and
 the GPL notice.
@@ -3432,7 +3467,7 @@ hard cases, typed key by key in Emacs, until the copy matches the original.
 #+ATTR_HTML: :align right :width 320
 [[file:images/promo/eaalm-1.jpg]]
 
-This configuration speaks Emacs keys by default, and Vim keys when you ask:
+EaaLM speaks Emacs keys by default, and Vim keys when you ask:
 =modules/init-evil.el= is an optional module, off unless you turn it on.
 The rest of this manual uses the Emacs keys; with Evil on, the function keys,
 ~C-c l~ and most other chords still work as written.
@@ -3451,7 +3486,7 @@ and restart Emacs. Elpaca installs Evil and its friends on that start.
 ** What it brings
 - [[https://github.com/emacs-evil/evil][Evil]], Vim's keys and states, with undo through Emacs's own =undo-redo=
   (~u~ and ~C-r~).
-- ~C-u~ stays Emacs's universal argument, which this configuration's keys
+- ~C-u~ stays Emacs's universal argument, which EaaLM's keys
   rely on (~C-u F5~, ~C-u F7~, ~C-u M-/~); scroll up with ~C-b~.
 - ~C-z~ switches between Vim and Emacs keys in any buffer.
 - [[https://github.com/emacs-evil/evil-collection][evil-collection]]: Vim keys in Magit, Dired, help, the minibuffer, the
@@ -3513,14 +3548,15 @@ To [[https://github.com/doomemacs/doomemacs][Doom Emacs]] and Henrik Lissner, fo
 well-built Emacs looks like, and to both projects for being generous,
 welcoming members of the community, for years.
 
-To the authors whose work this configuration is mostly made of: Phil
+To the authors whose work EaaLM is mostly made of: Phil
 Hagelberg (better-defaults), Protesilaos Stavrou (the Ef themes, the
 Aporetic fonts, spacious-padding, pulsar), Nicolas Rougier (NANO Emacs's
 ideas), Jonas Bernoulli (Magit, moody, minions), Daniel Mendler (vertico,
 consult, corfu, marginalia, org-modern), Omar Antolín Camarena (orderless),
 progfolio (Elpaca), João Távora (Eglot), Daniel Pettersson (dape), Bozhidar
-Batsov (crux), the SLIME and paredit authors, and everyone behind the other
-packages in [[#modules][Modules]].
+Batsov (crux), Laurynas Biveinis (mcp-server-lib, which emacs-os-mcp's
+protocol layer grew from), the SLIME and paredit authors, and everyone
+behind the other packages in [[#modules][Modules]].
 
 And to Richard Stallman and everyone who has worked on GNU Emacs, for
 forty years of the best piece of software there is.
