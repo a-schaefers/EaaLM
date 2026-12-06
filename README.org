@@ -3,6 +3,9 @@
 
 *The Lisp machine reborn.*
 
+EaaLM (Emacs as a Lisp Machine) is a computing environment for humans
+and artificial intelligence to inhabit together.
+
 [[https://github.com/sponsors/a-schaefers][https://img.shields.io/badge/Sponsor%20me-on%20GitHub-ea4aaa.svg?style=for-the-badge&logo=githubsponsors&logoColor=white]]
 
 [[https://github.com/a-schaefers/EaaLM][https://img.shields.io/badge/Made%20with-Emacs%20as%20a%20Lisp%20machine-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
@@ -25,11 +28,6 @@ that human and machine can inhabit, operate and extend together. EaaLM
 brings the Lisp machine into the age of AI.
 #+END_QUOTE
 
-EaaLM (Emacs as a Lisp Machine) is a computing environment for humans
-and artificial intelligence to inhabit together. Both can operate it,
-inspect it and reshape it while it runs. GNU Emacs 31+ is its foundation;
-the Lisp machine is its philosophy.
-
 [[https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec][https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif]]
 
 - *You and the AI, in the same Emacs.* Through
@@ -41,8 +39,10 @@ the Lisp machine is its philosophy.
   writes the Lisp, evaluates it and uses it. No restart, no rebuild; what
   it keeps lands in a file you review in Magit.
 - *A team, not one assistant.* The startup screen, the emacs-os
-  commander, is a REPL to a [[https://github.com/a-schaefers/workbench][Workbench]]
-  orchestrator that hands coding to agents and reviews their work.
+  commander, is a REPL to [[https://github.com/a-schaefers/workbench][Workbench]].
+  Workbench turns OpenCode and Claude Code into an orchestrated creative
+  studio. The lead agent plans, reviews, and makes media while OpenCode
+  subagents (local GPU or API) write, test, and execute the work.
 - *Your models.* Workbench runs on Claude Code or OpenCode, with models
   from your preferred provider or on your own GPU. Change them when
   prices or models change; nothing here belongs to one AI company.
