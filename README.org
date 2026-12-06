@@ -33,7 +33,7 @@ the Lisp machine is its philosophy.
 [[https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec][https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif]]
 
 - *You and the AI, in the same Emacs.* Through
-  [[https://github.com/a-schaefers/emacs-os-mcp][emacs-os-mcp]] an agent
+  [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]] an agent
   works your running Emacs the way you do (=M-x=, buffers, the debugger,
   the music player) on the screen you are watching. Not a chatbot in a
   sidebar: a second pair of hands at the keyboard.
