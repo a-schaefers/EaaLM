@@ -13,18 +13,22 @@
 #+ATTR_HTML: :align right :width 320
 [[file:images/promo/eaalm-2.jpg]]
 
-In 1958 John McCarthy, who had just named the field of /artificial
-intelligence/, designed Lisp: a language whose programs are made of the
-same lists as its data, so a program can read, write and rewrite
-programs, itself included. MIT built whole computers on that idea, Lisp
-machines, where every part of the running system could be asked what it
-was and changed on the spot. The machines are gone; GNU Emacs kept the
-idea. And it turns out to be what an AI agent needs most: a live system
-it can question, change and use in the same breath.
+#+BEGIN_QUOTE
+In 1958, John McCarthy, who had helped give artificial intelligence its
+name, began designing Lisp: a language in which code is data and programs
+can rewrite themselves. MIT built entire computers around this idea, Lisp
+machines, whose running systems could be inspected, extended and reshaped
+on the spot. The machines faded into history, but GNU Emacs carried their
+philosophy forward. Nearly seven decades later, that philosophy finds
+renewed purpose in artificial intelligence: a living computing environment
+that human and machine can inhabit, operate and extend together. EaaLM
+brings the Lisp machine into the age of AI.
+#+END_QUOTE
 
-EaaLM (Emacs as a Lisp Machine) is a GNU Emacs 31+ configuration built
-on that: one running Lisp image for code, terminals, a debugger, mail,
-chat, music, movies and the web, shared by you and an AI.
+EaaLM (Emacs as a Lisp Machine) is a computing environment for humans
+and artificial intelligence to inhabit together. Both can operate it,
+inspect it and reshape it while it runs. GNU Emacs 31+ is its foundation;
+the Lisp machine is its philosophy.
 
 [[https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec][https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif]]
 
