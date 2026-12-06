@@ -36,9 +36,10 @@ EaaLM brings the Lisp machine into the age of AI.
   works your running Emacs the way you do (=M-x=, buffers, the debugger,
   the music player) on the screen you are watching. Not a chatbot in a
   sidebar: a second pair of hands at the keyboard.
-- *It changes the system while it runs.* Ask for a feature and the agent
-  writes the Lisp, evaluates it and uses it. No restart, no rebuild; what
-  it keeps lands in a file you review in Magit.
+- *A self-driving Emacs.* Ask for a feature and the agent writes the
+  Lisp, evaluates it and starts using it, on its own and while Emacs
+  runs: no restart, no rebuild. It is an autonomous Emacs that changes
+  itself, and what it keeps lands in a file you review in Magit.
 - *A team, not one assistant.* The startup screen, the emacs-os
   commander, is a REPL to [[https://github.com/a-schaefers/workbench][Workbench]].
   Workbench turns OpenCode and Claude Code into an orchestrated creative
