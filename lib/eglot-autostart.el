@@ -4,7 +4,7 @@
 
 ;; Author: Adam Schaefers
 ;; Keywords: languages, tools
-;; URL: https://github.com/a-schaefers/.emacs.d
+;; URL: https://github.com/a-schaefers/EaaLM
 
 ;; Permission is hereby granted, free of charge, to any person obtaining a copy
 ;; of this software and associated documentation files (the "Software"), to deal

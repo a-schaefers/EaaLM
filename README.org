@@ -1,18 +1,14 @@
-#+TITLE: .emacs.d
+#+TITLE: EaaLM
 #+STARTUP: overview
 
 [[https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec][https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif]]
 
-#+BEGIN_HTML
-<p><sub><a href="https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec">An LLM drives this Emacs as a Lisp machine</a> over emacs-os-mcp and gives a tour: the manual, Rust with rust-analyzer, a bug found and fixed in the dape debugger, music, a movie and a web browser, all inside Emacs.</sub></p>
-#+END_HTML
-
 [[https://github.com/sponsors/a-schaefers][https://img.shields.io/badge/Sponsor%20me-on%20GitHub-ea4aaa.svg?style=for-the-badge&logo=githubsponsors&logoColor=white]]
 
-[[https://github.com/a-schaefers/.emacs.d][https://img.shields.io/badge/Made%20with-Emacs%20as%20a%20Lisp%20machine-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
+[[https://github.com/a-schaefers/EaaLM][https://img.shields.io/badge/Made%20with-Emacs%20as%20a%20Lisp%20machine-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
 [[https://www.gnu.org/software/emacs/][https://img.shields.io/badge/Supports-Emacs%2031-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
-[[https://github.com/a-schaefers/.emacs.d/releases][https://img.shields.io/github/v/release/a-schaefers/.emacs.d.svg?style=flat-square&label=release]]
-[[https://github.com/a-schaefers/.emacs.d/commits/master][https://img.shields.io/github/last-commit/a-schaefers/.emacs.d/master.svg?style=flat-square&label=latest%20commit]]
+[[https://github.com/a-schaefers/EaaLM/releases][https://img.shields.io/github/v/release/a-schaefers/EaaLM.svg?style=flat-square&label=release]]
+[[https://github.com/a-schaefers/EaaLM/commits/master][https://img.shields.io/github/last-commit/a-schaefers/EaaLM/master.svg?style=flat-square&label=latest%20commit]]
 
 *Emacs as a Lisp machine.*
 
@@ -319,7 +315,7 @@ Move your own configuration out of the way, then clone this one:
 
 #+BEGIN_SRC sh
   mv ~/.emacs.d ~/.emacs.d.bak   # if you have one
-  git clone https://github.com/a-schaefers/.emacs.d ~/.emacs.d
+  git clone https://github.com/a-schaefers/EaaLM ~/.emacs.d
   emacs
 #+END_SRC
 
@@ -2792,7 +2788,7 @@ A library is code that grew too big, or too general, for a module's
   ;; Copyright (C) YEAR  Your Name
   ;; Author: Your Name
   ;; Keywords: convenience
-  ;; URL: https://github.com/a-schaefers/.emacs.d
+  ;; URL: https://github.com/a-schaefers/EaaLM
 
   ;; This program is free software ... (the GPL notice)
 
@@ -3192,10 +3188,10 @@ Look first where the answer may be:
 - The module's commentary, at the top of its file.
 - The package's own manual (~C-h i~) or README.
 
-Still stuck? Open an issue on [[https://github.com/a-schaefers/.emacs.d/issues][GitHub]] with your question.
+Still stuck? Open an issue on [[https://github.com/a-schaefers/EaaLM/issues][GitHub]] with your question.
 
 ** Reporting issues
-Issues go on the [[https://github.com/a-schaefers/.emacs.d/issues][issue tracker]]. Please:
+Issues go on the [[https://github.com/a-schaefers/EaaLM/issues][issue tracker]]. Please:
 
 - Search the tracker first: it may be known.
 - Update first (=git pull=, =M-x elpaca-update-all=, restart): it may be fixed.
