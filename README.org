@@ -10,47 +10,61 @@
 [[https://github.com/a-schaefers/EaaLM/releases][https://img.shields.io/github/v/release/a-schaefers/EaaLM.svg?style=flat-square&label=release]]
 [[https://github.com/a-schaefers/EaaLM/commits/master][https://img.shields.io/github/last-commit/a-schaefers/EaaLM/master.svg?style=flat-square&label=latest%20commit]]
 
-*Emacs as a Lisp machine.*
+*The Lisp machine, back for the age of AI.*
 
 #+ATTR_HTML: :align right :width 320
 [[file:images/promo/eaalm-2.jpg]]
 
-#+BEGIN_QUOTE
-In 1958 John McCarthy sat down to design a language. He based it on lambda
-calculus. He called it Lisp. The paper came out in 1960. It was called
-"Recursive Functions of Symbolic Expressions and Their Computation by
-Machine." The core idea was simple. Lists were data. Lists were also code.
-The language could rewrite itself. He had also coined the term /artificial
-intelligence/. Sixty-odd years on, Emacs is that Lisp machine, and the AI
-he imagined sits at its keyboard.
-#+END_QUOTE
+In 1958 John McCarthy, who had just named the field of /artificial
+intelligence/, designed Lisp: a language whose programs are made of the
+same lists as its data, so a program can read, write and rewrite
+programs, itself included. MIT built whole computers on that idea, Lisp
+machines, where every part of the running system could be asked what it
+was and changed on the spot. The machines are gone; GNU Emacs kept the
+idea. And it turns out to be what an AI agent needs most: a live system
+it can question, change and use in the same breath.
 
-A GNU Emacs 31 configuration for people who want Emacs to be the whole
-computer: code, terminals, a debugger, music, movies and the web, in one
-Lisp image you can read and change while it runs. An AI drives it over
-[[https://github.com/a-schaefers/emacs-os-mcp][emacs-os-mcp]]; your own hands drive it just as well.
+EaaLM (Emacs as a Lisp Machine) is a GNU Emacs 31+ configuration built
+on that: one running Lisp image for code, terminals, a debugger, mail,
+chat, music, movies and the web, shared by you and an AI.
 
-What it holds to:
+- *You and the AI, in the same Emacs.* Through
+  [[https://github.com/a-schaefers/emacs-os-mcp][emacs-os-mcp]] an agent
+  works your running Emacs the way you do (=M-x=, buffers, the debugger,
+  the music player) on the screen you are watching. Not a chatbot in a
+  sidebar: a second pair of hands at the keyboard.
+- *It changes the system while it runs.* Ask for a feature and the agent
+  writes the Lisp, evaluates it and uses it. No restart, no rebuild; what
+  it keeps lands in a file you review in Magit.
+- *A team, not one assistant.* The startup screen, the emacs-os
+  commander, is a REPL to a [[https://github.com/a-schaefers/workbench][Workbench]]
+  orchestrator that hands coding to agents and reviews their work.
+- *Your models.* Workbench runs on Claude Code or OpenCode, with models
+  from any provider or on your own GPU. Change them when prices or
+  models change; nothing here belongs to one AI company.
+- *Still a complete Emacs without the AI.* Language servers, completion,
+  diagnostics, a debugger, compile on a key and the same code keys in
+  every language. Write every line yourself if you like.
 
-- *Lisp all the way down.* One module per concern, one =use-package= form
-  per package, plain Elisp you can read in an afternoon. ~C-h f~ anything,
-  jump to its source, change it live.
-- *The AI drives, you review.* An agent writes the code and works this
-  same Emacs while you watch; every change lands in Magit for you to read.
+Under the hood:
+
+- *Plain Emacs Lisp, no framework.* One module per concern, one
+  =use-package= form per package. ~C-h f~ anything and jump to its source.
+- *0.28 seconds to a ready Emacs* on the owner's machine
+  (=M-x emacs-init-time=, once the first start has installed the
+  packages). Everything is deferred.
 - *Built-ins first.* Eglot, tree-sitter, project.el and which-key come
   with Emacs. A third-party package has to earn its place.
 - *Optional layers stay optional.* Language servers, linters and debug
-  adapters are used when installed; every key still works without them.
-- *Modules you choose.* Each concern is a module, and Evil is one more,
-  off until you turn it on.
-- *Quick to start.* Everything is deferred: 0.28 seconds to a ready Emacs
-  on the owner's machine (=M-x emacs-init-time=), once the first start has
-  installed the packages.
-- *You have the last word.* =~/.personal.el= decides what loads, and your
-  =lisp.d/= loads after everything else. Turn off a module or a package
-  without forking.
-- *Public config, private life.* Passwords live in =~/.authinfo=, names and
-  servers in =~/.personal.el=; nothing personal is in the repository.
+  adapters are used when installed; every key works without them.
+- *Yours to bend.* =~/.personal.el= decides what loads (Evil is one more
+  module, off until you turn it on), and your =lisp.d/= loads last. Turn
+  off any module or package without forking.
+- *Public config, private life.* Passwords live in =~/.authinfo=, names
+  and servers in =~/.personal.el=; nothing personal is in the repository.
+- *Honest about trust.* emacs-os-mcp is not a sandbox: a connected agent
+  can do anything you can do in Emacs. Connect only agents you trust; see
+  [[#trust-and-security][Trust and security]].
 
 #+CAPTION: How the human, Emacs, the commander, emacs-os-mcp and the models fit together.
 [[file:images/flow-chart.svg]]
