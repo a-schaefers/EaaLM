@@ -3,8 +3,8 @@
 
 *The Lisp machine reborn.*
 
-EaaLM (Emacs as a Lisp Machine) is a computing environment for humans
-and artificial intelligence to inhabit together.
+EaaLM (Emacs as a Lisp Machine) is an open-source, AI-native computing
+environment for humans and artificial intelligence to inhabit together.
 
 [[https://github.com/sponsors/a-schaefers][https://img.shields.io/badge/Sponsor%20me-on%20GitHub-ea4aaa.svg?style=for-the-badge&logo=githubsponsors&logoColor=white]]
 
@@ -87,8 +87,8 @@ This file is the whole manual; in Emacs, ~F1~ opens it.
 
 The chapters, in the order to read them:
 
-- [[#quick-start][Quick start]] -- for the impatient: install, the modules, the personal file,
-  your own Lisp, how to find your way.
+- [[#quick-start][Quick start]] -- for the impatient: Workbench, install, connecting the
+  two, the modules, the personal file, your own Lisp, how to find your way.
 - [[#beginners-tutorial][Beginners tutorial]] -- for those new to Emacs or to this configuration:
   keys, buffers and windows, files, first changes.
 - [[#documentation][Documentation]] -- every concept, every package, every key.
@@ -101,7 +101,9 @@ The chapters, in the order to read them:
 
 * Table of Contents                                       :TOC_4_gh:noexport:
 - [[#quick-start][Quick start]]
+  - [[#workbench-first][Workbench first]]
   - [[#install][Install]]
+  - [[#connect-emacs-to-workbench][Connect Emacs to Workbench]]
   - [[#modules-at-a-glance][Modules at a glance]]
   - [[#the-personal-file][The personal file]]
   - [[#your-own-lisp-lispd][Your own Lisp: lisp.d]]
@@ -333,11 +335,26 @@ The chapters, in the order to read them:
 #+ATTR_HTML: :align left :width 320
 [[file:images/promo/eaalm-1.jpg]]
 
+** Workbench first
+EaaLM is built to be driven by an agent, and the agent comes from
+[[https://github.com/a-schaefers/workbench][Workbench]], so set it up before Emacs:
+
+1. Install the Claude Code or OpenCode CLI, then the Workbench plugin, as
+   Workbench's README says.
+2. In that CLI, type =/workbench=, then run =wb server on= for its web app
+   at http://localhost:8090.
+3. Talk to the lead agent for a while, there or in the web app. Tell it
+   how you work and what you have, and it sets up the rest with you: API
+   only (Claude, OpenRouter and the like), hybrid with your GPU taking
+   part of the work, or fully local. It tunes the setup as it learns.
+
+Come back when it works the way you want.
+
 ** Install
-You need Emacs 31 or newer (it is developed on Emacs's master branch), git
-and a C compiler. Everything else is optional: language servers, linters,
-debug adapters, ripgrep and Universal Ctags make things better where they are
-installed and are never required.
+Then Emacs: you need Emacs 31 or newer (it is developed on Emacs's master
+branch), git and a C compiler. Language servers, linters, debug adapters,
+ripgrep and Universal Ctags make things better where they are installed
+and are never required.
 
 Move your own configuration out of the way, then clone this one:
 
@@ -362,6 +379,23 @@ Recommended, for the best of it:
 | a language server for your languages  | exact definitions, references, renames, completion      |
 | =sbcl=                                | Common Lisp through SLIME                               |
 | =mpv=                                 | music and video                                         |
+
+** Connect Emacs to Workbench
+Two pieces join them: [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]], the agent's hands in this Emacs,
+which comes with the configuration and starts with Emacs, and the
+emacs-os commander, the startup screen, a REPL to Workbench's lead agent.
+Once:
+
+1. Connect your agent to Emacs: =M-x emacs-os-mcp-claude-code-setup= copies
+   a =claude mcp add= command to paste in a terminal
+   (=M-x emacs-os-mcp-opencode-setup= gives OpenCode's entry).
+2. Restart Emacs. With =wb= on PATH, it now starts in =*emacs-os commander*=.
+3. Give the commander its token, as in [[#commander-setup][Commander setup]].
+4. Type =/start= in the commander. It launches the lead agent
+   (=claude /workbench=) in a tmux session, so tmux must be installed; the
+   header line turns green when it listens.
+
+From then on, type what you want at the =λ= prompt.
 
 ** Modules at a glance
 This configuration is divided into self-contained units called /modules/,
@@ -563,9 +597,11 @@ afternoon, and it does mail, IRC, music, video and the web too. The
 [[#documentation][Documentation]] has the details.
 
 ** Installation and setup
-Install Emacs 31 or newer, git and a C compiler from your system's package
+Set up Workbench first, as in [[#workbench-first][Workbench first]]. Then install Emacs 31 or
+newer, git and a C compiler from your system's package
 manager, then clone this repository into =~/.emacs.d= and start Emacs, as in
 [[#install][Install]]. The first start downloads and builds the packages; let it finish.
+Then connect it to Workbench, as in [[#connect-emacs-to-workbench][Connect Emacs to Workbench]].
 
 ** Getting started
 *** Key binding notation
@@ -849,9 +885,9 @@ Beyond the pillars:
 - Developers who work with an AI: it drives the same Emacs you use, on
   its own if you let it. Check its work as closely as you like, or take
   over and write the code yourself with the same keys.
-- Emacs users who want a small configuration they can own. Its framework
-  is small (the =boot= loader, its manifest and a few switches), with no
-  layer system. Copy a module into your own configuration and it works.
+- Emacs users who want their Emacs to drive itself, on a framework small
+  enough to read in an afternoon: the =boot= loader, its manifest and a
+  few switches, with no layer system.
 - Newcomers to Emacs who want an editor that teaches the real Emacs keys,
   the ones every manual and tutorial uses.
 - Polyglots who want the same keys in a dozen languages, and a debugger in
@@ -1368,8 +1404,10 @@ screen elsewhere.
 ** The emacs-os commander
 Where Workbench is installed, Emacs starts in =*emacs-os commander*=, a comint
 REPL whose other end is the [[https://github.com/a-schaefers/workbench][Workbench]] orchestrator: a Claude Code session
-in workbench mode in the package's own repository, which answers by driving
-this Emacs over emacs-os-mcp. Elsewhere =M-x emacs-os-commander= opens it.
+in workbench mode in the package's own directory (its banner shows it; with
+Elpaca, =~/.emacs.d/elpaca/sources/emacs-os-commander=), which answers by
+driving this Emacs over emacs-os-mcp. Elsewhere =M-x emacs-os-commander=
+opens it.
 
 *** Commander keys
 | Key or command       | What it does                                                        |
@@ -1395,13 +1433,20 @@ line ends with =tmux attach -t emacs-os-commander=, to watch the orchestrator
 or answer its prompts in a terminal.
 
 *** Commander setup
-Each line goes over Workbench's chat API with the agent token
-=emacs-os-commander=, made with
-=wb server token add emacs-os-commander --repo DIR= (=DIR= the package's repository) and read from =~/.authinfo=:
+Each line goes over Workbench's chat API (=wb server on=) with the agent
+token =emacs-os-commander=, scoped to the commander's directory and read
+from =~/.authinfo=. This makes it and saves it in one go, without showing
+it:
 
-#+BEGIN_EXAMPLE
-  machine localhost port 8090 login emacs-os-commander password wba-...
-#+END_EXAMPLE
+#+BEGIN_SRC sh
+  dir=~/.emacs.d/elpaca/sources/emacs-os-commander   # the directory in the banner
+  t=$(wb server token add emacs-os-commander --repo "$dir" | grep -o 'wba-[A-Za-z0-9_-]*' | head -1) \
+    && [ -n "$t" ] \
+    && printf 'machine localhost port 8090 login emacs-os-commander password %s\n' "$t" >> ~/.authinfo \
+    && echo saved
+#+END_SRC
+
+Then =/start= in the commander launches the orchestrator in tmux.
 
 =/answer=, =/new=, =/resume=, =/away=, =/back= and bypass mode also need a
 delegate token, which only you can make:
