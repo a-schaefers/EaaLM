@@ -31,7 +31,8 @@ EaaLM brings the Lisp machine into the age of AI.
 
 #+BEGIN_HTML
 <p><a href="https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec"><img src="https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif" alt="EaaLM tour"></a><br>
-<sub><sub>Style credit: Protesilaos Stavrou (Ef themes, Aporetic, spacious-padding, pulsar), Jonas Bernoulli (moody, minions), Nicolas Rougier (NANO Emacs), nerd-icons, org-modern.</sub></sub></p>
+<sub>This video demonstrates EaaLM as an autonomous, self-driving Emacs.</sub><br>
+<sub><sub>Style credits: Protesilaos Stavrou (Ef themes, Aporetic, spacious-padding, pulsar), Jonas Bernoulli (moody, minions), Nicolas Rougier (NANO Emacs), nerd-icons, org-modern.</sub></sub></p>
 #+END_HTML
 
 - *You and the AI, in the same Emacs.* Through
@@ -50,15 +51,10 @@ EaaLM brings the Lisp machine into the age of AI.
   subagents (local GPU or API) write, test, and execute the work. Code is
   one output; images, sprites, 3D, voice, sound, music and video are
   others.
-- *Local or API, for code and for media.* The lead agent runs in Claude
-  Code or OpenCode. Coding subagents run on local models (Ollama with the
-  fullest support, llama.cpp's llama-server, LM Studio, vLLM or any
-  OpenAI-compatible server) or on API providers such as OpenRouter and
-  DeepInfra, or a GitHub Copilot sign-in. Media comes from a local stack
-  (ComfyUI, Blender, Aseprite, Kokoro and Qwen for speech, ACE-Step for
-  music) or from media API providers such as VidLab and Higgsfield, with
-  more than 130 models among them: Seedance, Kling and Veo for video,
-  Nano Banana Pro for stills, ElevenLabs for voice.
+- *Local or API, for code and for media.* Subagents write code and make
+  images, sound and video on your own GPU, on paid APIs, or both. No
+  model is built in: swap one whenever a better or cheaper one comes out.
+  See [[#models-and-media][Models and media]].
 - *Emacs underneath, keys and all.* Language servers, completion,
   diagnostics, a debugger, compile on a key and the same code keys in
   every language. Write every line yourself if you like; it is the floor
@@ -188,6 +184,7 @@ The chapters, in the order to read them:
   - [[#the-emacs-os-commander][The emacs-os commander]]
     - [[#commander-keys][Commander keys]]
     - [[#commander-setup][Commander setup]]
+    - [[#models-and-media][Models and media]]
     - [[#the-mcp-server][The MCP server]]
   - [[#trust-and-security][Trust and security]]
   - [[#commands][Commands]]
@@ -1452,6 +1449,22 @@ Then =/start= in the commander launches the orchestrator in tmux.
 delegate token, which only you can make:
 =wb server token add emacs-os-commander-as-user --as-user=, saved as login
 =emacs-os-commander-as-user=.
+
+*** Models and media
+What Workbench's subagents run on; its README has the details.
+
+- The lead agent: Claude Code or OpenCode.
+- Code on your GPU: Ollama (the fullest support), llama.cpp's
+  llama-server, LM Studio, vLLM or any OpenAI-compatible server, here or
+  on your network. A local model needs tool calls and a 32K context
+  window (16K at least).
+- Code over an API: any provider OpenCode connects to, such as OpenRouter
+  or DeepInfra, or a GitHub Copilot sign-in.
+- Media on your GPU: ComfyUI, Blender, Aseprite, Kokoro and Qwen for
+  speech, ACE-Step for music, and more.
+- Media over an API: providers such as VidLab and Higgsfield, with more
+  than 130 models among them (Seedance, Kling and Veo for video, Nano
+  Banana Pro for stills, ElevenLabs for voice).
 
 *** The MCP server
 emacs-os-mcp starts with Emacs (=emacs-os-mcp-mode=, after init). Set up a
