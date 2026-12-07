@@ -70,4 +70,41 @@ which turns on a module itself, has answered it."
           (should (equal loaded boot-enabled-modules))
           (should (eq asked (and (eaalm-setup--unanswered) t))))))))
 
+(defvar wl-datevec)
+(defvar wl-fcc)
+
+(ert-deftest init-comms-wanderlust-dates-say-only-what-differs ()
+  "Today's mail shows the time, this year's the day, older mail month and
+year: the column stays eight wide, and the year is never lost."
+  (eaalm-test-define 'init-comms 'wl)
+  (let ((now (decode-time)))
+    (pcase-dolist (`(,date ,shown)
+                   `((,(vector (decoded-time-year now) (decoded-time-month now)
+                               (decoded-time-day now) 9 5)
+                      "09:05   ")
+                     (,(vector (decoded-time-year now) 1 31 9 5)
+                      ,(if (and (= 1 (decoded-time-month now))
+                                (= 31 (decoded-time-day now)))
+                           "09:05   "
+                         "31 Jan  "))
+                     (,(vector 2019 9 4 9 5) "Sep 2019")))
+      (let ((wl-datevec date))
+        (should (equal shown (eaalm-wl-summary-date)))))))
+
+(ert-deftest init-comms-what-you-sent-is-read-everywhere ()
+  "Wanderlust files a sent copy as new mail; without the fix, notmuch and
+the server count your own mail as unread."
+  (eaalm-test-define 'init-comms 'wl)
+  (eaalm-test-with-directory directory
+    (let ((wl-fcc (concat "." (expand-file-name "Sent" directory))))
+      (dolist (sub '("new" "cur" "tmp"))
+        (make-directory (expand-file-name sub (substring wl-fcc 1)) t))
+      (write-region "" nil (expand-file-name "Sent/new/1.host" directory))
+      (eaalm-wl-sent-read)
+      (should (equal '("1.host:2,S")
+                     (directory-files (expand-file-name "Sent/cur" directory)
+                                      nil "\\`[^.]")))
+      (should-not (directory-files (expand-file-name "Sent/new" directory)
+                                   nil "\\`[^.]")))))
+
 ;;; eaalm-test-init-comms.el ends here
