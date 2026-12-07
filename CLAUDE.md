@@ -361,6 +361,8 @@ Where they run:
   about (`eaalm-test-configure`), or only its functions
   (`eaalm-test-define`). What only a real start with every package can show
   goes in `tests/first-start.el`.
+- Indentation is tested by typing: a short file in the formatter's style in
+  `tests/typed/`, named in the module's test, which types it key by key.
 - See a new test fail without the code it is about before you trust it.
 
 ## Writing style

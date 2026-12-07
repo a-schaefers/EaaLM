@@ -1,0 +1,146 @@
+;;; eaalm-test-init.el --- What init.el promises about loading  -*- lexical-binding: t; -*-
+
+;;; Commentary:
+
+;; A configuration that does not start is worse than none, so most of
+;; init.el is about what happens when something in it is broken, and
+;; about who decides what loads.
+
+;;; Code:
+
+(require 'eaalm-helper)
+
+(defvar boot-log)
+(defvar boot-skipped)
+(defvar boot-lisp-directory)
+(defvar boot-user-file)
+(defvar boot-user-template)
+(defvar boot-modules-directory)
+(defvar boot-disabled-modules)
+(defvar boot-enabled-modules)
+(defvar boot-disabled-packages)
+
+;; Its definitions only: the rest of init.el starts the configuration.
+(dolist (form (eaalm-test-read "init.el"))
+  (when (memq (car form) '(defvar defun defmacro))
+    (eval form t)))
+
+(defvar eaalm-test-trace nil
+  "What the files a test loads say about themselves, newest first.")
+
+(defmacro eaalm-test--with-config (files &rest body)
+  "Run BODY with a configuration made of FILES, an alist (NAME . TEXT).
+It is in a temporary directory, with modules/ and lisp.d/ in it."
+  (declare (indent 1))
+  `(let* ((root (file-name-as-directory (make-temp-file "eaalm" t)))
+          (boot-modules-directory (expand-file-name "modules/" root))
+          (boot-lisp-directory (expand-file-name "lisp.d/" root))
+          (boot-user-file (expand-file-name "user.el" boot-lisp-directory))
+          (boot-user-template (expand-file-name "user-defaults.el" root))
+          (boot-log nil)
+          (boot-skipped nil)
+          (eaalm-test-trace nil)
+          (inhibit-message t))
+     (unwind-protect
+         (cl-letf (((symbol-function 'display-warning) #'ignore))
+           (pcase-dolist (`(,name . ,text) ,files)
+             (eaalm-test--write (expand-file-name name root) text))
+           ,@body)
+       (delete-directory root t))))
+
+(defun eaalm-test--write (file text)
+  "Write TEXT to FILE, making its directory."
+  (make-directory (file-name-directory file) t)
+  (write-region text nil file nil 'silent))
+
+(ert-deftest eaalm-init-a-broken-module-does-not-stop-the-others ()
+  "Emacs has to start, or nobody can fix the module with it."
+  (eaalm-test--with-config
+      '(("modules/eaalm-t-a.el" . "(error \"Broken\")")
+        ("modules/eaalm-t-b.el" . "(push 'b eaalm-test-trace)
+                                   (provide 'eaalm-t-b)"))
+    (boot eaalm-t-a eaalm-t-b)
+    (should (equal '(b) eaalm-test-trace))
+    (should (equal '(error "Broken") (nth 2 (assq 'eaalm-t-a boot-log))))
+    (should-not (boot-loaded-p 'eaalm-t-a))
+    (should (boot-loaded-p 'eaalm-t-b))))
+
+(ert-deftest eaalm-init-who-decides-what-loads ()
+  "Turning a module off always wins; an optional one has to be asked for."
+  (pcase-dolist
+      (`(,module ,disabled ,enabled ,wanted)
+       '((init-web  ()          ()          t)
+         (init-web  (init-web)  ()          nil)
+         (init-evil ()          ()          nil)
+         (init-evil ()          (init-evil) t)
+         (init-evil (init-evil) (init-evil) nil)))
+    (let ((boot-disabled-modules disabled)
+          (boot-enabled-modules enabled))
+      (ert-info ((format "%s, off: %s, on: %s" module disabled enabled))
+        (should (eq wanted (boot-wanted-p module)))))))
+
+(ert-deftest eaalm-init-a-disabled-package-does-nothing ()
+  "Not even its `:init', which runs whether or not the package loads.
+A form with an `:if' of its own has decided for itself."
+  (let ((use-package-defaults use-package-defaults)
+        (boot-disabled-packages '(eaalm-t-off eaalm-t-own))
+        (eaalm-test-trace nil))
+    (boot-disable-packages)
+    (eval '(progn
+             (use-package eaalm-t-off :defer t
+               :init (push 'off eaalm-test-trace))
+             (use-package eaalm-t-on :defer t
+               :init (push 'on eaalm-test-trace))
+             (use-package eaalm-t-own :defer t :if t
+               :init (push 'own eaalm-test-trace)))
+          t)
+    (should (equal '(own on) eaalm-test-trace))))
+
+(ert-deftest eaalm-init-the-user-file-is-written-once ()
+  "It starts as a copy of the template and is the user's from then on."
+  (eaalm-test--with-config
+      '(("user-defaults.el" . "(push 'template eaalm-test-trace)")
+        ("lisp.d/a.el" . "(push 'a eaalm-test-trace)")
+        ("lisp.d/z.el" . "(error \"Broken\")"))
+    (boot-lisp)
+    (should (equal '(template a) eaalm-test-trace))
+    (should (equal '(lisp.d/a lisp.d/user lisp.d/z) (mapcar #'car boot-log)))
+    (eaalm-test--write boot-user-file "(push 'mine eaalm-test-trace)")
+    (boot-lisp)
+    (should (eq 'mine (car eaalm-test-trace)))))
+
+(ert-deftest eaalm-init-a-reload-replaces-a-config-still-waiting ()
+  "An edited `:config' must not run in its old and its new version."
+  (eaalm-test--with-config
+      '(("eaalm-t-pkg.el" . "(provide 'eaalm-t-pkg)")
+        ("modules/eaalm-t-m.el"
+         . "(use-package eaalm-t-pkg :defer t
+              :config (push 'old eaalm-test-trace))
+            (provide 'eaalm-t-m)"))
+    (let ((load-path (cons root load-path)))
+      (boot eaalm-t-m)
+      (eaalm-test--write (expand-file-name "eaalm-t-m.el" boot-modules-directory)
+                         "(use-package eaalm-t-pkg :defer t
+                            :config (push 'new eaalm-test-trace))")
+      (boot-reload 'eaalm-t-m)
+      (require 'eaalm-t-pkg)
+      (should (equal '(new) eaalm-test-trace)))))
+
+(defvar eaalm-t-setting)
+
+(ert-deftest eaalm-init-a-failed-reload-leaves-no-variable-void ()
+  "Reloading clears a module's variables first, so that a new value counts.
+When the new version fails, the running Emacs goes on with the old."
+  (eaalm-test--with-config
+      '(("modules/eaalm-t-v.el" . "(defvar eaalm-t-setting 1)
+                                   (provide 'eaalm-t-v)"))
+    (let ((file (expand-file-name "eaalm-t-v.el" boot-modules-directory)))
+      (boot eaalm-t-v)
+      (eaalm-test--write file "(defvar eaalm-t-setting 2)")
+      (boot-reload 'eaalm-t-v)
+      (should (equal 2 (symbol-value 'eaalm-t-setting)))
+      (eaalm-test--write file "(error \"Broken\") (defvar eaalm-t-setting 3)")
+      (should-error (boot-reload 'eaalm-t-v))
+      (should (equal 2 (symbol-value 'eaalm-t-setting))))))
+
+;;; eaalm-test-init.el ends here

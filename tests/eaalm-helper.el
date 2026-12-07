@@ -24,6 +24,9 @@
 (setq user-emacs-directory eaalm-test-root
       use-package-ensure-function #'ignore)
 
+;; From better-defaults, which does too much else to load here.
+(setq-default indent-tabs-mode nil)
+
 ;;;; Configuration forms
 
 (defun eaalm-test-read (file)
@@ -58,6 +61,76 @@ configured, so it does not have to be installed."
       (dolist (definition (seq-take-while
                            #'consp (cdr (memq :preface form))))
         (eval definition t)))))
+
+;;;; The machine
+
+(defmacro eaalm-test-with-programs (programs &rest body)
+  "Run BODY on a machine where only PROGRAMS are on PATH, by their names."
+  (declare (indent 1))
+  `(cl-letf (((symbol-function 'executable-find)
+              (lambda (program &optional _remote)
+                (and (member program ,programs) (concat "/bin/" program)))))
+     ,@body))
+
+(defmacro eaalm-test-with-directory (directory &rest body)
+  "Run BODY with DIRECTORY, a variable, bound to a new temporary directory."
+  (declare (indent 1))
+  `(let ((,directory (file-name-as-directory
+                      (file-truename (make-temp-file "eaalm" t)))))
+     (unwind-protect
+         (progn ,@body)
+       (delete-directory ,directory t))))
+
+;;;; Typing
+
+(defun eaalm-test--press (char)
+  "Type CHAR as a person does, electric modes and hooks included."
+  (let ((last-command-event char))
+    (call-interactively (if (eq char ?\n) #'newline #'self-insert-command))))
+
+(defun eaalm-test--type (text)
+  "Type TEXT without the indentation of its lines, which the mode gives.
+Where a line starts further out than the mode has put it, press DEL
+first, as a person has to in Python and YAML."
+  (let ((lines (split-string text "\n")))
+    (while lines
+      (let* ((line (car lines))
+             (column (progn (string-match "\\`[ \t]*" line) (match-end 0)))
+             (last-command-event ?\d))
+        (unless (string-empty-p line)
+          (when (memq major-mode '(python-ts-mode yaml-ts-mode))
+            (while (> (current-column) column)
+              (call-interactively (key-binding (kbd "DEL"))))))
+        (mapc #'eaalm-test--press (substring line column)))
+      (setq lines (cdr lines))
+      (when lines
+        (eaalm-test--press ?\n)))))
+
+(defun eaalm-test-typing-differs (sample)
+  "Type the file SAMPLE, from tests/typed/, in its own major mode.
+Return nil if what comes out is SAMPLE, and otherwise the first line
+that is not, as (SAMPLE LINE WANTED GOT)."
+  (let* ((file (expand-file-name (concat "tests/typed/" sample)
+                                 eaalm-test-root))
+         (wanted (with-temp-buffer
+                   (insert-file-contents file)
+                   (buffer-string)))
+         (got (eaalm-test-with-directory directory
+                (with-current-buffer
+                    (find-file-noselect (expand-file-name sample directory))
+                  (unwind-protect
+                      (save-window-excursion
+                        (set-window-buffer nil (current-buffer))
+                        (eaalm-test--type wanted)
+                        (delete-trailing-whitespace)
+                        (buffer-string))
+                    (set-buffer-modified-p nil)
+                    (kill-buffer)))))
+         (line 1))
+    (cl-loop for a in (split-string wanted "\n")
+             for b in (append (split-string got "\n") '(nil nil nil))
+             unless (equal a b) return (list sample line a b)
+             do (cl-incf line))))
 
 ;;;; Running
 
