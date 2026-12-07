@@ -788,7 +788,7 @@ the mouse: ~+~ opens a tab, ~x~ closes one. See [[#tabs-and-workspaces][Tabs and
 | ~C-x d~    | browse a directory (dired)                              |
 
 In the file prompt, ~DEL~ deletes a whole directory at a time, and ~M-DEL~ a
-word. Recently opened files: ~M-x my/recentf-vertico~, or ~M-x recentf-open~.
+word. Recently opened files: ~M-x eaalm-recentf-vertico~, or ~M-x recentf-open~.
 
 ** Configuring
 *** Adding languages and features: modules
@@ -811,10 +811,10 @@ To turn a module or a package off, list it in =~/.personal.el= (see
 *** Changing the color theme
 ~F8~ switches between a dark theme (=ef-dream=) and its light sibling
 (=ef-reverie=). ~M-x ef-themes-select~ tries any of the Ef themes; to make one
-the default, set =my/theme-dark= (or =my/theme-light=) in =~/.personal.el=:
+the default, set =eaalm-theme-dark= (or =eaalm-theme-light=) in =~/.personal.el=:
 
 #+BEGIN_SRC emacs-lisp
-  (setq my/theme-dark 'ef-night)
+  (setq eaalm-theme-dark 'ef-night)
 #+END_SRC
 
 *** Your name, mail and chat
@@ -1214,18 +1214,18 @@ alone. Skipped modules are listed in =boot-skipped=, not =boot-log=.
 *** The variables
 Every one is optional; =personal-example.el= has them all, commented.
 
-| Variable                                         | What it sets                                                 |
-|--------------------------------------------------+--------------------------------------------------------------|
-| =user-full-name=, =user-mail-address=            | who you are, for mail and commits                            |
-| =rcirc-default-nick=, =rcirc-server-alist=, ...  | IRC: nick, names, servers and channels                       |
-| =jellyfin-server-url=                            | your Jellyfin server                                         |
-| =embr-passwd-encrypt-to=                         | the GPG key for embr's password vault                        |
-| =my/projects=                                    | where your repositories live (=~/repos=), for Magit and project.el |
-| =trusted-content=                                | directories whose code may run to be checked or served       |
-| =my/local-clones=, =my/local-clones-directory=   | packages to build from your own checkouts                    |
-| =eaalm-keys=                                     | the keys, =holy= or =evil=; set, it is not asked             |
-| =eaalm-channel=                                  | package versions, =stable= or =rolling=; set, it is not asked |
-| =my/theme-dark=, =my/theme-light=                | the two themes ~F8~ switches between                         |
+| Variable                                        | What it sets                                                       |
+|-------------------------------------------------+--------------------------------------------------------------------|
+| =user-full-name=, =user-mail-address=           | who you are, for mail and commits                                  |
+| =rcirc-default-nick=, =rcirc-server-alist=, ... | IRC: nick, names, servers and channels                             |
+| =jellyfin-server-url=                           | your Jellyfin server                                               |
+| =embr-passwd-encrypt-to=                        | the GPG key for embr's password vault                              |
+| =eaalm-projects=                                | where your repositories live (=~/repos=), for Magit and project.el |
+| =trusted-content=                               | directories whose code may run to be checked or served             |
+| =my/local-clones=, =my/local-clones-directory=  | packages to build from your own checkouts                          |
+| =eaalm-keys=                                    | the keys, =holy= or =evil=; set, it is not asked                   |
+| =eaalm-channel=                                 | package versions, =stable= or =rolling=; set, it is not asked      |
+| =eaalm-theme-dark=, =eaalm-theme-light=         | the two themes ~F8~ switches between                               |
 
 *** Passwords in authinfo
 One line per account, in =~/.authinfo= (or =~/.authinfo.gpg=, encrypted, which
@@ -1311,7 +1311,7 @@ character of the line, moves to ~M-m M-m~ (and ~C-a~ goes there too).
 Your own keys go in [[#your-own-lisp-lispd][lisp.d]]:
 
 #+BEGIN_SRC emacs-lisp
-  (keymap-set my/leader-map "o a" #'org-agenda)
+  (keymap-set eaalm-leader-map "o a" #'org-agenda)
 #+END_SRC
 
 *** The code keys
@@ -1389,7 +1389,7 @@ its own or with you at the keyboard.
 
 *** The house style
 Each language indents as its formatter or community writes it. Those rules
-are the /house style/: a mode hook function named =my/MODE-style= and the
+are the /house style/: a mode hook function named =eaalm-MODE-style= and the
 indentation options set in =:custom=. ~F6~ turns the house style off for every
 language at once, back to Emacs's own defaults, and on again (=lib/house-style.el=
 finds the functions and options by those names). See [[#indentation][Indentation]].
@@ -1400,25 +1400,25 @@ EaaLM sets the environment itself, in =modules/init-env.el=,
 through =lib/env-manager.el=:
 
 #+BEGIN_SRC emacs-lisp
-  (setq my/env '((EDITOR . "emacsclient")
+  (setq eaalm-env '((EDITOR . "emacsclient")
                  (VISUAL . "$EDITOR")
                  (PAGER  . "cat"))
-        my/path-insert '("~/bin" "~/.local/bin" "~/.cargo/bin" "~/go/bin")
-        my/path-append '())
+        eaalm-path-insert '("~/bin" "~/.local/bin" "~/.cargo/bin" "~/go/bin")
+        eaalm-path-append '())
 #+END_SRC
 
-| Variable          | What it does                                                   |
-|-------------------+----------------------------------------------------------------|
-| =my/env=          | environment variables, as =(NAME . VALUE)=; =$VAR= is expanded |
-| =my/path-insert=  | directories put at the front of PATH and =exec-path=           |
-| =my/path-append=  | directories put at the end                                     |
+| Variable            | What it does                                                   |
+|---------------------+----------------------------------------------------------------|
+| =eaalm-env=         | environment variables, as =(NAME . VALUE)=; =$VAR= is expanded |
+| =eaalm-path-insert= | directories put at the front of PATH and =exec-path=           |
+| =eaalm-path-append= | directories put at the end                                     |
 
 =EDITOR= is =emacsclient=, so programs started from Emacs (=git commit= in a shell)
 open their file in this Emacs; =PAGER= is =cat=, since a shell buffer is its
 own pager.
 
 To change it: edit =modules/init-env.el=, then =M-x boot-reload= =init-env= and
-evaluate =(my/apply-env-and-path)= (~M-:~): env-manager applies the variables
+evaluate =(eaalm-apply-env-and-path)= (~M-:~): env-manager applies the variables
 only when it loads, so the reload alone sets them without applying them.
 
 ** Binding keys
@@ -1439,7 +1439,7 @@ one mode's map:
     :ensure nil
     :defer t
     :bind (:map yaml-ts-mode-map
-           ("DEL" . my/yaml-dedent-backspace)))
+           ("DEL" . eaalm-yaml-dedent-backspace)))
 #+END_SRC
 
 Outside a =use-package= form, =keymap-global-set= and =keymap-set= take the same
@@ -1456,7 +1456,7 @@ Where to put a key:
   ~C-c p~; the rest are free for you.
 - ~C-c~ and a control character, a digit, or one of ~{ } < > : ;~ belong to
   major modes; ~C-c~ and other punctuation to minor modes.
-- A key for code goes in =my/code-keys= (=init-lsp=), with both its paths:
+- A key for code goes in =eaalm-code-keys= (=init-lsp=), with both its paths:
   what it does with a language server and without one.
 - Document every new key in this manual.
 
@@ -1497,7 +1497,7 @@ loads, so nothing of it mixes with the new one.
 | =M-x ef-themes-select=  | try another Ef theme                              |
 | =M-x load-theme=        | any theme (=M-x disable-theme= the old one first) |
 
-=my/theme-dark= and =my/theme-light= name the pair ~F8~ switches between; set them
+=eaalm-theme-dark= and =eaalm-theme-light= name the pair ~F8~ switches between; set them
 in =~/.personal.el=. All of tree-sitter's highlighting is on (level 4): function
 calls, properties, operators and brackets have their own colors.
 
@@ -1556,7 +1556,7 @@ control branch and the major mode stay visible.
 *** Header line
 A file's header line shows breadcrumbs, as IDEs do: project › dir › file ›
 function. The function is which-func's, updated when Emacs is idle, never
-on each key. =my/breadcrumbs-depth= sets how many directories show.
+on each key. =eaalm-breadcrumbs-depth= sets how many directories show.
 
 *** Gutter
 diff-hl draws thin bars in the left fringe where lines were added, changed
@@ -1804,20 +1804,20 @@ After ~C-x o~ and other repeatable commands, the last key alone repeats
 (=repeat-mode=: ~C-x o o o~, ~C-x u u~).
 
 **** Buffers and files
-| Key                | What it does                                                                     |
-|--------------------+----------------------------------------------------------------------------------|
-| ~C-x C-f~          | open a file                                                                      |
-| ~C-c p f~          | a file in the project (project.el, git's file list)                              |
-| ~C-c f f~          | a file in the project, or this directory outside one (ripgrep's list, dotfiles too, not .gitignore's) |
-| ~C-x b~            | switch buffer                                                                    |
-| ~C-x C-b~          | list buffers (ibuffer)                                                           |
-| ~C-x k~            | kill a buffer                                                                    |
-| ~C-x C-s~          | save; ~C-x s~ saves them all                                                     |
-| ~C-x C-w~          | save as                                                                          |
-| ~C-x d~            | dired, the directory editor                                                      |
-| ~C-x C-j~          | dired at this file                                                               |
-| =M-x my/recentf-vertico= | a recently opened file                                                     |
-| ~C-c i~            | EaaLM's =init.el=                                                                |
+| Key                         | What it does                                                                                          |
+|-----------------------------+-------------------------------------------------------------------------------------------------------|
+| ~C-x C-f~                   | open a file                                                                                           |
+| ~C-c p f~                   | a file in the project (project.el, git's file list)                                                   |
+| ~C-c f f~                   | a file in the project, or this directory outside one (ripgrep's list, dotfiles too, not .gitignore's) |
+| ~C-x b~                     | switch buffer                                                                                         |
+| ~C-x C-b~                   | list buffers (ibuffer)                                                                                |
+| ~C-x k~                     | kill a buffer                                                                                         |
+| ~C-x C-s~                   | save; ~C-x s~ saves them all                                                                          |
+| ~C-x C-w~                   | save as                                                                                               |
+| ~C-x d~                     | dired, the directory editor                                                                           |
+| ~C-x C-j~                   | dired at this file                                                                                    |
+| =M-x eaalm-recentf-vertico= | a recently opened file                                                                                |
+| ~C-c i~                     | EaaLM's =init.el=                                                                                     |
 
 Both file finders match fuzzily as you type: "ut py" or "utpy" finds
 =pkg/util.py=. Buffers with the same file name are told apart by their
@@ -1912,7 +1912,7 @@ version to the other, ~?~ the keys, ~q~ quit.
 *** Managing projects
 project.el finds a project from its version control root. Its keys are on
 ~C-x p~, and also on ~C-c p~ with one more: ~C-c p s g~, the live project
-search. Every repository in =my/projects= (=~/repos=) is known from the start.
+search. Every repository in =eaalm-projects= (=~/repos=) is known from the start.
 
 | Key                 | What it does                                  |
 |---------------------+-----------------------------------------------|
@@ -2139,7 +2139,7 @@ debuggers' LSP), with breakpoints, stepping, locals, watches, the stack and a
 REPL in side windows, each variable's value inline as you step.
 
 When the adapter is missing, the first ~F7~ offers to fetch it, into =~/.emacs.d/debug-adapters= (away from the system and the project;
-=M-x my/dape-fetch= fetches one any time). Say no, or with nothing to fetch,
+=M-x eaalm-dape-fetch= fetches one any time). Say no, or with nothing to fetch,
 ~F7~ is the language's plain debugger; ~C-u F7~ is the plain one always. Nobody
 has to learn a new tool.
 
@@ -2199,12 +2199,12 @@ rust-gdb, pdb and jdb run in GUD, Emacs's own debugger front end, with the
 same keys for all; =node inspect=, =bash -x=, the rdbg console and =iex -S mix=
 run in a buffer of their own.
 
-| Language   | Plain debugger                                                                                                                               |
-|------------+----------------------------------------------------------------------------------------------------------------------------------------------|
+| Language   | Plain debugger                                                                                                                                    |
+|------------+---------------------------------------------------------------------------------------------------------------------------------------------------|
 | C, C++, Go | build with debug info first (~F5~), then ~gdb -i=mi ./prog~ opens source, locals, stack, breakpoints and the program's I/O in one layout, at main |
-| Rust       | =cargo build=, then rust-gdb (=M-x my/rust-gdb=), the Cargo binary filled in                                                                |
-| Python     | =python -m pdb script.py=                                                                                                                    |
-| Java       | jdb                                                                                                                                          |
+| Rust       | =cargo build=, then rust-gdb (=M-x eaalm-rust-gdb=), the Cargo binary filled in                                                                   |
+| Python     | =python -m pdb script.py=                                                                                                                         |
+| Java       | jdb                                                                                                                                               |
 
 In the source, while GUD runs:
 
@@ -2656,7 +2656,7 @@ Reviewing and moving around: Magit for version control and review,
 project.el for the repositories, a shell where you are.
 
 Features:
-- [[https://magit.vc][Magit]], knowing every repository in =my/projects=.
+- [[https://magit.vc][Magit]], knowing every repository in =eaalm-projects=.
 - project.el, on ~C-x p~ and ~C-c p~, plus ~C-c p s g~ for live project search.
 - ediff side by side.
 - ~C-<return>~: a terminal in this directory (eat); ~C-u C-<return>~: a
@@ -2715,7 +2715,7 @@ Language servers and linters when installed, the same keys without.
 Features:
 - Eglot, started when a server is on PATH and the file is in
   =trusted-content= (=lib/eglot-autostart.el=).
-- The code keys (=my/code-keys=): each one asks the server and falls back to
+- The code keys (=eaalm-code-keys=): each one asks the server and falls back to
   tags, ripgrep, the manual, query-replace or indentation.
 - Flymake with the server's diagnostics or a linter's, [[https://github.com/emacs-sideline/sideline][sideline]] to show
   them on their line, [[https://github.com/mak-kirkland/flymake-clippy][flymake-clippy]] for Rust.
@@ -2728,10 +2728,10 @@ Features:
 debuggers without.
 
 Features:
-- [[https://github.com/svaante/dape][dape]], with an adapter per language (=my/dape-adapters=), fetched on
-  demand (=my/dape-fetchers=) into =~/.emacs.d/debug-adapters=.
+- [[https://github.com/svaante/dape][dape]], with an adapter per language (=eaalm-dape-adapters=), fetched on
+  demand (=eaalm-dape-fetchers=) into =~/.emacs.d/debug-adapters=.
 - The plain debuggers for ~C-u F7~ and without an adapter
-  (=my/debug-plain-debuggers=): gdb, rust-gdb, pdb, jdb, =node inspect=,
+  (=eaalm-debug-plain-debuggers=): gdb, rust-gdb, pdb, jdb, =node inspect=,
   =bash -x=, rdbg, =iex -S mix=.
 - ~F9~ for whichever debugger is in play; =repeat-mode= for stepping.
 
@@ -2815,18 +2815,18 @@ Features:
 Small local libraries in =lib/=, code rather than configuration, loaded with
 =:load-path "lib"=. Each keeps its own prefix.
 
-| Library                | What it does                                                         |
-|------------------------+----------------------------------------------------------------------|
-| =better-defaults.el=   | technomancy's better-defaults, vendored                              |
-| =themeit.el=           | font, theme, frame and UI settings from a few variables              |
-| =env-manager.el=       | environment variables and PATH (=my/env=, =my/path-insert=)          |
-| =better-shell-lite.el= | a shell in the current directory, reusing an idle one                |
-| =house-style.el=       | ~F6~: the house indentation style or Emacs's defaults                |
-| =eglot-autostart.el=   | starts Eglot when a language server is on PATH                       |
-| =leader-keys.el=       | the keys of the leader, ~SPC~ in Evil and ~M-m~ in Holy              |
-| =eaalm-setup.el=       | the setup questions, asked in a box after the first start            |
-| =eaalm-channel.el=     | the stable and rolling channels, =M-x eaalm-update=, the pins        |
-| =eaalm-connect.el=     | =M-x eaalm-connect=: joins Emacs to Workbench                        |
+| Library                | What it does                                                      |
+|------------------------+-------------------------------------------------------------------|
+| =better-defaults.el=   | technomancy's better-defaults, vendored                           |
+| =themeit.el=           | font, theme, frame and UI settings from a few variables           |
+| =env-manager.el=       | environment variables and PATH (=eaalm-env=, =eaalm-path-insert=) |
+| =better-shell-lite.el= | a shell in the current directory, reusing an idle one             |
+| =house-style.el=       | ~F6~: the house indentation style or Emacs's defaults             |
+| =eglot-autostart.el=   | starts Eglot when a language server is on PATH                    |
+| =leader-keys.el=       | the keys of the leader, ~SPC~ in Evil and ~M-m~ in Holy           |
+| =eaalm-setup.el=       | the setup questions, asked in a box after the first start         |
+| =eaalm-channel.el=     | the stable and rolling channels, =M-x eaalm-update=, the pins     |
+| =eaalm-connect.el=     | =M-x eaalm-connect=: joins Emacs to Workbench                     |
 
 =themeit=, =env-manager= and =better-defaults= are configuration libraries: they
 act when loaded. The others change nothing until called.
@@ -2991,7 +2991,7 @@ command, which also defers the package.
     :defer t
     :custom
     (lua-ts-indent-offset 2)
-    :hook (lua-ts-mode . my/lua-ts-style))
+    :hook (lua-ts-mode . eaalm-lua-ts-style))
 #+END_SRC
 
 =:custom= sets user options the way the Customize interface would, so their
@@ -3000,22 +3000,22 @@ until the mode starts.
 
 The keywords used here, and when:
 
-| Keyword       | What it does                                         | Use it for                                     |
-|---------------+------------------------------------------------------+------------------------------------------------|
-| =:ensure=     | install: =t= from its archive, a recipe, or =nil= built in | every form after =init-elpaca=              |
-| =:defer t=    | load nothing now                                     | almost every package                           |
-| =:demand t=   | load now                                             | only what must run at startup (the theme)      |
-| =:load-path=  | add a directory to the load path                     | the libraries: =:load-path "lib"=              |
-| =:preface=    | runs first, even before =:init=                      | defining your =my/= functions and variables    |
-| =:init=       | runs now                                             | entry points: variables read at load, modes turned on globally |
-| =:config=     | runs after the package loads                         | anything that needs the package loaded         |
-| =:custom=     | set user options                                     | =defcustom= variables                          |
-| =:bind=       | keys, autoloaded                                     | global keys, or =:map= a mode's map            |
-| =:hook=       | add to a mode's hook                                 | turning a minor mode on in some modes          |
-| =:mode=       | associate file names with a mode                     | a file type Emacs doesn't know                 |
-| =:commands=   | autoload commands the package forgot                 | rare                                           |
-| =:after=      | wait for another package                             | a package that extends another                 |
-| =:disabled=   | skip the whole form                                  | in a fork; else =boot-disabled-packages=        |
+| Keyword      | What it does                                               | Use it for                                                     |
+|--------------+------------------------------------------------------------+----------------------------------------------------------------|
+| =:ensure=    | install: =t= from its archive, a recipe, or =nil= built in | every form after =init-elpaca=                                 |
+| =:defer t=   | load nothing now                                           | almost every package                                           |
+| =:demand t=  | load now                                                   | only what must run at startup (the theme)                      |
+| =:load-path= | add a directory to the load path                           | the libraries: =:load-path "lib"=                              |
+| =:preface=   | runs first, even before =:init=                            | defining the form's functions and variables                    |
+| =:init=      | runs now                                                   | entry points: variables read at load, modes turned on globally |
+| =:config=    | runs after the package loads                               | anything that needs the package loaded                         |
+| =:custom=    | set user options                                           | =defcustom= variables                                          |
+| =:bind=      | keys, autoloaded                                           | global keys, or =:map= a mode's map                            |
+| =:hook=      | add to a mode's hook                                       | turning a minor mode on in some modes                          |
+| =:mode=      | associate file names with a mode                           | a file type Emacs doesn't know                                 |
+| =:commands=  | autoload commands the package forgot                       | rare                                                           |
+| =:after=     | wait for another package                                   | a package that extends another                                 |
+| =:disabled=  | skip the whole form                                        | in a fork; else =boot-disabled-packages=                       |
 
 The [[https://www.gnu.org/software/emacs/manual/html_mono/use-package.html][use-package manual]] (~C-h i~, /use-package/) has the rest.
 
@@ -3052,8 +3052,8 @@ A module is one file, =modules/init-NAME.el=:
 | =(provide 'init-NAME)= | the feature =boot= requires                                            |
 | last line            | =;;; init-NAME.el ends here=                                             |
 
-Your own functions and variables go in the =:preface= (or =:init=, =:config=) of
-the form they belong to, named =my/...=, each with a docstring. Even settings
+A module's functions and variables go in the =:preface= (or =:init=, =:config=) of
+the form they belong to, named =eaalm-...=, each with a docstring. Even settings
 of Emacs itself go in a form: =(use-package emacs :ensure nil ...)=, or the
 built-in package they belong to (=(use-package dired :ensure nil ...)=).
 
@@ -3102,7 +3102,7 @@ A library is code that grew too big, or too general, for a module's
   ;;; NAME.el ends here
 #+END_SRC
 
-- It has its own prefix (=house-style-=, =better-shell-=), not =my/=.
+- It has its own prefix (=house-style-=, =better-shell-=), not =eaalm-=.
 - Its user options are =defcustom= forms.
 - Loading it changes nothing (unless it is a configuration library by
   design, like =themeit=); a module turns it on.
@@ -3150,7 +3150,7 @@ concern.
 
 1. *Highlighting and indentation* (=init-code=): Emacs's =lua-ts-mode=, built in.
    Its grammar installs itself on the first file. The house style is a mode
-   hook function named =my/lua-ts-style= plus the indent option in =:custom=,
+   hook function named =eaalm-lua-ts-style= plus the indent option in =:custom=,
    so ~F6~ finds both:
 
    #+BEGIN_SRC emacs-lisp
@@ -3158,17 +3158,17 @@ concern.
        :ensure nil
        :defer t
        :preface
-       (defun my/lua-ts-style ()
+       (defun eaalm-lua-ts-style ()
          "Indent functions and tables passed as arguments from their line."
          ...)
        :custom
        (lua-ts-indent-offset 2)
-       :hook (lua-ts-mode . my/lua-ts-style)
+       :hook (lua-ts-mode . eaalm-lua-ts-style)
        :bind (:map lua-ts-mode-map
-              ("C-c C-d m" . my/lua-doc-at-point)))
+              ("C-c C-d m" . eaalm-lua-doc-at-point)))
    #+END_SRC
 
-2. *The manual* (=init-code=): =my/lua-doc-at-point= on ~C-c C-d m~ opens the
+2. *The manual* (=init-code=): =eaalm-lua-doc-at-point= on ~C-c C-d m~ opens the
    reference manual of the installed Lua at the function at point. ~C-c C-d d~
    then falls back to it without a server.
 
@@ -3185,8 +3185,8 @@ concern.
    it is on PATH, in =trusted-content=.
 
 5. *The debugger* (=init-dap=): a line in each of the three tables, the
-   adapter for the mode (=my/dape-adapters=), how to fetch it
-   (=my/dape-fetchers=), and the plain debugger (=my/debug-plain-debuggers=,
+   adapter for the mode (=eaalm-dape-adapters=), how to fetch it
+   (=eaalm-dape-fetchers=), and the plain debugger (=eaalm-debug-plain-debuggers=,
    none for Lua).
 
 6. *The proof*: a demo file in Lua's hard cases, typed key by key in Emacs
@@ -3228,7 +3228,7 @@ refuses to queue a package twice during init.
 *** Localize your configuration
 A form configures its package. A function another module needs belongs in a
 library, or in the module that loads first, documented as shared (like
-=my/indent-defuns-on-close= in =init-code=, used by the language modules).
+=eaalm-indent-defuns-on-close= in =init-code=, used by the language modules).
 
 *** Load ordering
 Modules load in manifest order, forms in file order. If your module relies
@@ -3249,7 +3249,7 @@ so say so in the commit message.
 *** Optional layers stay optional
 A language server, a linter, a debug adapter, a program on PATH: use it when
 it is there, fall back when it isn't, and never complain at startup. A new
-code key goes in =my/code-keys= with both paths. A linter that runs project
+code key goes in =eaalm-code-keys= with both paths. A linter that runs project
 code runs only in =trusted-content=.
 
 *** Reload-friendly
@@ -3270,19 +3270,20 @@ conventions, it says so below.
 
 ** Code guidelines
 *** Naming
-- Functions and variables of the modules are named =my/xxx=.
+- Functions and variables of the modules are named =eaalm-xxx=. =my/xxx= is yours:
+  EaaLM defines no such name, so yours in =~/.personal.el= and =lisp.d= never clash.
 - Each library keeps its own prefix: =themeit/=, =better-shell-=,
   =house-style-=, =eglot-autostart-=. A private one has a double hyphen:
   =house-style--hooks=.
 - Predicates: a one-word name ends in =p= (=framep=), a longer one in =-p=
-  (=my/treesit-own-grammar-p=).
+  (=eaalm-treesit-own-grammar-p=).
 - Boolean variables end in =-flag= or start with =is-=, never =-p=
   (=eglot-autostart-remote-flag=, =house-style-is-off=).
 - A variable holding a function ends in =-function=; hooks follow Emacs's hook
   naming (=-hook=, =-functions=).
 - File and directory variables say =file=, =file-name= or =directory=, never
-  =path=, which means a search path (=my/treesit-grammar-directory=).
-- A language's house style is =my/MODE-style=, and its indent options have
+  =path=, which means a search path (=eaalm-treesit-grammar-directory=).
+- A language's house style is =eaalm-MODE-style=, and its indent options have
   "indent" in their names, so ~F6~ finds them.
 - No =*earmuffs*=.
 
@@ -3366,7 +3367,7 @@ has a REPL keeps its own keys.
 as everywhere in Emacs.
 
 *** New code keys
-A key every language should have goes in =my/code-keys= (=init-lsp=), bound in
+A key every language should have goes in =eaalm-code-keys= (=init-lsp=), bound in
 =prog-mode-map= and in every buffer a server manages, with both paths: what
 it does with a server and what it falls back to without one. A major mode's
 own binding of the same key wins.
@@ -3591,8 +3592,8 @@ own =lisp.d/= or your fork.
 A language has everything the others have when it has the pieces of the
 [[#case-study-a-language][Case study: a language]]: its tree-sitter mode, its house style proven by
 typing, its manual on ~C-c C-d m~, its servers in =eglot-autostart-servers=, a
-line in each of =my/dape-adapters=, =my/dape-fetchers= and
-=my/debug-plain-debuggers=, and its rows in this manual's tables.
+line in each of =eaalm-dape-adapters=, =eaalm-dape-fetchers= and
+=eaalm-debug-plain-debuggers=, and its rows in this manual's tables.
 
 ** Contributing a key binding
 Your own keys go in your user file, =lisp.d/user.el= (with

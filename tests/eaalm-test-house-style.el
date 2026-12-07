@@ -22,18 +22,18 @@
 
 (define-derived-mode eaalm-t-mode prog-mode "T")
 
-(defun my/eaalm-t-style ()
+(defun eaalm-t-style ()
   "Set up the house style in this buffer."
   (setq-local eaalm-t-local 'house)
-  (add-hook 'post-self-insert-hook #'my/eaalm-t-electric nil t))
+  (add-hook 'post-self-insert-hook #'eaalm-t-electric nil t))
 
-(defun my/eaalm-t-electric ()
+(defun eaalm-t-electric ()
   "Do nothing, after each key.")
 
 (defmacro eaalm-test--in-house-style (&rest body)
   "Run BODY in a buffer of a mode with a house style."
   (declare (indent 0))
-  `(let ((eaalm-t-mode-hook '(my/eaalm-t-style eaalm-t-other))
+  `(let ((eaalm-t-mode-hook '(eaalm-t-style eaalm-t-other))
          (inhibit-message t))
      (cl-letf (((symbol-function 'eaalm-t-other) #'ignore))
        (eval '(use-package emacs :custom (eaalm-t-indent 2)) t)
@@ -51,12 +51,12 @@
     (should (equal '(eaalm-t-other) eaalm-t-mode-hook))
     (should (equal 4 eaalm-t-indent))
     (should (eq 'standard eaalm-t-local))
-    (should-not (memq #'my/eaalm-t-electric post-self-insert-hook))
+    (should-not (memq #'eaalm-t-electric post-self-insert-hook))
     (house-style-toggle)
-    (should (equal '(my/eaalm-t-style eaalm-t-other) eaalm-t-mode-hook))
+    (should (equal '(eaalm-t-style eaalm-t-other) eaalm-t-mode-hook))
     (should (equal 2 eaalm-t-indent))
     (should (eq 'house eaalm-t-local))
-    (should (memq #'my/eaalm-t-electric post-self-insert-hook))))
+    (should (memq #'eaalm-t-electric post-self-insert-hook))))
 
 (ert-deftest house-style-the-rest-of-a-buffer-stays ()
   "Its text, its minor modes and what the user set in it: running the
@@ -86,8 +86,8 @@ project's style, and neither ours nor Emacs's to change."
 F6; its module's style must not come on then."
   (eaalm-test--in-house-style
     (house-style-toggle)
-    (add-hook 'eaalm-t-mode-hook #'my/eaalm-t-style)
+    (add-hook 'eaalm-t-mode-hook #'eaalm-t-style)
     (run-hook-with-args 'after-load-functions "some-file.el")
-    (should-not (memq #'my/eaalm-t-style eaalm-t-mode-hook))))
+    (should-not (memq #'eaalm-t-style eaalm-t-mode-hook))))
 
 ;;; eaalm-test-house-style.el ends here

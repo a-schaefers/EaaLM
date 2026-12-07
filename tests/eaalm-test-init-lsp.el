@@ -15,7 +15,7 @@
 (require 'sh-script)
 (eaalm-test-define 'init-lsp 'eglot 'prog-mode 'flymake)
 
-(defvar my/code-keys)
+(defvar eaalm-code-keys)
 
 (defun eaalm-test--reach (command capabilities)
   "Return the function COMMAND ends in when the server has CAPABILITIES.
@@ -45,20 +45,20 @@ Only what nothing else can do is an error.  A server that runs but lacks
 the capability is no different from none."
   (pcase-dolist
       (`(,command ,capability ,with ,without)
-       '((my/rename-symbol :renameProvider eglot-rename prompt)
-         (my/format-dwim :documentFormattingProvider
-                         eglot-format-buffer indent-region)
-         (my/find-type-definition :typeDefinitionProvider
-                                  eglot-find-typeDefinition xref-find-definitions)
-         (my/find-implementations :implementationProvider
-                                  eglot-find-implementation xref-find-references)
-         (my/who-calls :callHierarchyProvider
-                       eglot-show-call-hierarchy xref-find-references)
-         (my/calls-who :callHierarchyProvider
-                       eglot-show-call-hierarchy user-error)
-         (my/code-actions :codeActionProvider eglot-code-actions user-error)))
+       '((eaalm-rename-symbol :renameProvider eglot-rename prompt)
+         (eaalm-format-dwim :documentFormattingProvider
+                            eglot-format-buffer indent-region)
+         (eaalm-find-type-definition :typeDefinitionProvider
+                                     eglot-find-typeDefinition xref-find-definitions)
+         (eaalm-find-implementations :implementationProvider
+                                     eglot-find-implementation xref-find-references)
+         (eaalm-who-calls :callHierarchyProvider
+                          eglot-show-call-hierarchy xref-find-references)
+         (eaalm-calls-who :callHierarchyProvider
+                          eglot-show-call-hierarchy user-error)
+         (eaalm-code-actions :codeActionProvider eglot-code-actions user-error)))
     (ert-info ((symbol-name command))
-      (should (rassq command my/code-keys))
+      (should (rassq command eaalm-code-keys))
       (with-temp-buffer
         (insert "name")
         (should (eq with (eaalm-test--reach command (list capability))))
@@ -97,7 +97,7 @@ Outside `trusted-content' none does, installed or not."
         (cl-letf (((symbol-function 'trusted-content-p) (lambda () trusted))
                   ((symbol-function 'flymake-mode) (lambda (_) (setq on t))))
           (eaalm-test-with-programs programs
-            (my/flymake-maybe)))
+            (eaalm-flymake-maybe)))
         (setq buffer-file-name nil)
         (ert-info ((format "%s, trusted: %s" programs trusted))
           (should (eq linter on)))))))
@@ -108,7 +108,7 @@ Outside `trusted-content' none does, installed or not."
   (with-temp-buffer
     (insert "#!/bin/sh\na=(1 2)\n")
     (setq-local sh-shell 'bash)
-    (my/linter-setup "shellcheck")
+    (eaalm-linter-setup "shellcheck")
     (should (eq 'sh sh-shell))))
 
 ;;; eaalm-test-init-lsp.el ends here

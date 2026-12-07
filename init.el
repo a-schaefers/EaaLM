@@ -279,6 +279,26 @@ running Emacs:
           (set-default (car cell) (cdr cell)))))
     (message "Reloaded module %s" module)))
 
+;;;; Old names
+
+(defconst boot-old-names
+  '((my/projects . eaalm-projects)
+    (my/theme-dark . eaalm-theme-dark)
+    (my/theme-light . eaalm-theme-light)
+    (my/breadcrumbs-depth . eaalm-breadcrumbs-depth)
+    (my/leader-map . eaalm-leader-map)
+    (my/env . eaalm-env)
+    (my/path-insert . eaalm-path-insert)
+    (my/path-append . eaalm-path-append))
+  "Variables a user may have set by a former name: (OLD . NEW).")
+
+;; Before the personal file, which may set them.
+(pcase-dolist (`(,old . ,new) boot-old-names)
+  (define-obsolete-variable-alias old new "1.0"))
+(define-obsolete-function-alias 'my/theme-load #'eaalm-theme-load "1.0")
+(define-obsolete-function-alias
+  'my/apply-env-and-path #'eaalm-apply-env-and-path "1.0")
+
 ;;;; Modules
 
 (boot-personal)

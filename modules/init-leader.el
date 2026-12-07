@@ -20,7 +20,7 @@
 ;;
 ;; Your own keys go in lisp.d/, for example:
 ;;
-;;   (keymap-set my/leader-map "o a" #'org-agenda)
+;;   (keymap-set eaalm-leader-map "o a" #'org-agenda)
 
 ;;; Code:
 
@@ -30,12 +30,12 @@
   :unless (boot-loaded-p 'init-evil)
   :demand t
   :preface
-  (defvar my/leader-map nil
+  (defvar eaalm-leader-map nil
     "Keymap of the menu on M-m.")
   :config
-  (setq my/leader-map (leader-keys-map))
-  (keymap-set my/leader-map "M-m" #'back-to-indentation)
-  (keymap-global-set "M-m" my/leader-map))
+  (setq eaalm-leader-map (leader-keys-map))
+  (keymap-set eaalm-leader-map "M-m" #'back-to-indentation)
+  (keymap-global-set "M-m" eaalm-leader-map))
 
 (use-package which-key
   :ensure nil

@@ -11,7 +11,7 @@
   :ensure t
   :defer t
   :preface
-  (defun my/recentf-vertico ()
+  (defun eaalm-recentf-vertico ()
     "Pick a file from `recentf-list' using `completing-read'."
     (interactive)
     (unless (bound-and-true-p recentf-mode)
@@ -59,17 +59,17 @@
   :ensure t
   :defer t
   :preface
-  (defun my/consult-line-next ()
+  (defun eaalm-consult-line-next ()
     "Go to the next match, or bring back the last search if none is typed."
     (interactive)
     (if (string-empty-p (minibuffer-contents))
         (previous-history-element 1)
       (vertico-next)))
-  (defvar-keymap my/consult-line-map
+  (defvar-keymap eaalm-consult-line-map
     :doc "Keys in `consult-line', for isearch habits."
-    "C-s" #'my/consult-line-next
+    "C-s" #'eaalm-consult-line-next
     "C-r" #'vertico-previous)
-  (defun my/find-file-rg ()
+  (defun eaalm-find-file-rg ()
     "Find a file in the current project, matching as you type.
 Ripgrep lists the files (rg --files: hidden ones too, not what .gitignore
 excludes), from the project root, or `default-directory' outside one."
@@ -86,18 +86,18 @@ excludes), from the project root, or `default-directory' outside one."
                          files nil t)))))
   :bind (("C-s"     . consult-line)
          ("C-r"     . consult-line)
-         ("C-c f f" . my/find-file-rg))
+         ("C-c f f" . eaalm-find-file-rg))
   :config
-  (consult-customize consult-line :keymap my/consult-line-map)
+  (consult-customize consult-line :keymap eaalm-consult-line-map)
   ;; Searching text is not fuzzy: words in any order, each literal or a
   ;; regexp, but no flex, which lets "intern" match "with ... the form,
   ;; `:init'".  Files and M-x keep flex.
   (require 'orderless)
-  (orderless-define-completion-style my/orderless-no-flex
+  (orderless-define-completion-style eaalm-orderless-no-flex
     "Orderless without flex matching, for searching text."
     (orderless-matching-styles '(orderless-literal orderless-regexp)))
   (add-to-list 'completion-category-overrides
-               '(consult-location (styles my/orderless-no-flex))))
+               '(consult-location (styles eaalm-orderless-no-flex))))
 
 (provide 'init-completion)
 ;;; init-completion.el ends here

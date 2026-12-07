@@ -5,7 +5,7 @@ repository is public.
 
 ## What this is
 
-A personal Emacs 31 configuration: Emacs as a Lisp machine. The AI writes the
+An Emacs 31 configuration: Emacs as a Lisp machine. The AI writes the
 code, the owner reviews it in Magit, and the AI drives the running Emacs over
 MCP (emacs-os-mcp). `README.org` states the philosophy; read it.
 
@@ -100,7 +100,7 @@ A choice every new user should make is a setup question: an
 and stable: try anything else in a throwaway Emacs.
 
 A language's house indentation style is a mode hook function named
-`my/MODE-style` plus indent options set in `:custom` (names containing
+`eaalm-MODE-style` plus indent options set in `:custom` (names containing
 "indent"). Keep to that: `house-style` finds them by those names, so F6
 can switch every language to Emacs's defaults and back.
 
@@ -170,14 +170,14 @@ tools, the habits, env-manager) is in the owner's global
   Every code key works with and without a server: it dispatches to Eglot
   when the server has the capability and falls back to tags, ripgrep, the
   language's manual, query-replace or indentation otherwise. A new key
-  goes in `my/code-keys` with both paths. Nothing in the echo area: the
+  goes in `eaalm-code-keys` with both paths. Nothing in the echo area: the
   server's docs go in eldoc-box, diagnostics on their line (sideline).
 - Debug adapters are the same kind of optional layer (`init-dap`): F7
   starts dape when an adapter for the language is installed
-  (`my/dape-adapters`), offers to fetch a missing one
-  (`my/dape-fetchers`, into `dape-adapter-dir`,
+  (`eaalm-dape-adapters`), offers to fetch a missing one
+  (`eaalm-dape-fetchers`, into `dape-adapter-dir`,
   `~/.emacs.d/debug-adapters`, untracked), and otherwise runs the
-  language's plain debugger (`my/debug-plain-debuggers`: GUD's gdb, pdb,
+  language's plain debugger (`eaalm-debug-plain-debuggers`: GUD's gdb, pdb,
   jdb, or node inspect, bash -x, ...); C-u F7 is the plain one always. A
   new language gets a line in each of the three.
 - No lsp-mode, no IDE packages (dap-mode, treemacs, projectile and the
@@ -247,9 +247,11 @@ Where this config differs from package conventions, it says so below.
 
 ### Naming
 
-- Own functions and variables in modules use the `my/` prefix (the existing
-  convention). Each `lib/` file keeps its own prefix (`themeit/`,
-  `better-shell-`, ...); follow the file you are in.
+- Functions and variables in modules use the `eaalm-` prefix. `my/` belongs
+  to the user, for what they write in `~/.personal.el` and `lisp.d/`: never
+  define a `my/` name in a module or a library. Each `lib/` file keeps its own prefix
+  (`themeit/`, `better-shell-`, ...); follow the file you are in. A name that a
+  user may have set gets an alias when it changes (`boot-old-names`).
 - Predicates: one-word names end in `p` (`framep`), multi-word in `-p`
   (`frame-live-p`).
 - Boolean variables: `-flag` suffix or `is-foo`, not `-p`.

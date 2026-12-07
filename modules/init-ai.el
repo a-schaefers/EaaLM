@@ -94,9 +94,9 @@
 ;; ~/.authinfo.  Ollama needs `ollama serve' with mimo-v2.6:9b-q8_0.
 (use-package minuet
   :ensure t
-  ;; :bind autoloads `my/minuet-complete' from minuet, so the first M-/
+  ;; :bind autoloads `eaalm-minuet-complete' from minuet, so the first M-/
   ;; loads minuet and the :config below defines it.
-  :bind (("M-/" . my/minuet-complete)
+  :bind (("M-/" . eaalm-minuet-complete)
          :map minuet-active-mode-map
          ("TAB" . minuet-accept-suggestion)
          ("M-a" . minuet-accept-suggestion-line)
@@ -109,32 +109,32 @@
         minuet-n-completions 1
         minuet-context-window 8192)
 
-  (defvar my/minuet-backends '(deepinfra ollama hippie)
-    "Completion backends, in the order `my/minuet-complete' cycles them.")
+  (defvar eaalm-minuet-backends '(deepinfra ollama hippie)
+    "Completion backends, in the order `eaalm-minuet-complete' cycles them.")
 
-  (defvar my/minuet-backend-file (locate-user-emacs-file "minuet-backend")
+  (defvar eaalm-minuet-backend-file (locate-user-emacs-file "minuet-backend")
     "File that remembers the completion backend between sessions.")
 
-  (defvar my/minuet-backend
+  (defvar eaalm-minuet-backend
     (let ((saved (ignore-errors
                    (with-temp-buffer
-                     (insert-file-contents my/minuet-backend-file)
+                     (insert-file-contents eaalm-minuet-backend-file)
                      (intern (string-trim (buffer-string)))))))
-      (if (memq saved my/minuet-backends) saved 'deepinfra))
-    "The completion backend in use, one of `my/minuet-backends'.")
+      (if (memq saved eaalm-minuet-backends) saved 'deepinfra))
+    "The completion backend in use, one of `eaalm-minuet-backends'.")
 
-  (defun my/minuet-backend-name (backend)
+  (defun eaalm-minuet-backend-name (backend)
     "Return a readable name for BACKEND."
     (pcase backend
       ('deepinfra "DeepSeek V4.1 Flash (remote)")
       ('ollama "MiMo V2.6 9B Q8 (local)")
       ('hippie "Hippie Expand (native)")))
 
-  (defun my/minuet-deepinfra-key ()
+  (defun eaalm-minuet-deepinfra-key ()
     "Return the DeepInfra API key from auth-source (~/.authinfo)."
     (auth-source-pick-first-password :host "api.deepinfra.com"))
 
-  (defun my/minuet-use (name end-point api-key model timeout optional)
+  (defun eaalm-minuet-use (name end-point api-key model timeout optional)
     "Point minuet's OpenAI-compatible provider at NAME.
 END-POINT is its chat completions URL, API-KEY a function returning the
 key, MODEL the model, TIMEOUT seconds per request and OPTIONAL the
@@ -146,50 +146,50 @@ extra request parameters."
           (plist-get minuet-openai-compatible-options :model) model
           (plist-get minuet-openai-compatible-options :optional) optional))
 
-  (defun my/minuet-configure-backend ()
-    "Point minuet at `my/minuet-backend'; hippie-expand needs nothing."
-    (pcase my/minuet-backend
+  (defun eaalm-minuet-configure-backend ()
+    "Point minuet at `eaalm-minuet-backend'; hippie-expand needs nothing."
+    (pcase eaalm-minuet-backend
       ;; Fast and cheap: no reasoning, short and nearly deterministic.
       ('deepinfra
-       (my/minuet-use "DeepInfra"
-                      "https://api.deepinfra.com/v1/openai/chat/completions"
-                      #'my/minuet-deepinfra-key
-                      "deepseek-ai/DeepSeek-V4.1-Flash-1017"
-                      15
-                      '(:reasoning_effort "none" :max_tokens 256
+       (eaalm-minuet-use "DeepInfra"
+                         "https://api.deepinfra.com/v1/openai/chat/completions"
+                         #'eaalm-minuet-deepinfra-key
+                         "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+                         15
+                         '(:reasoning_effort "none" :max_tokens 256
                         :temperature 0.1)))
       ;; Local, so slower to answer; Ollama ignores the key.
       ('ollama
-       (my/minuet-use "Ollama"
-                      "http://localhost:11434/v1/chat/completions"
-                      (lambda () "ollama")
-                      "mimo-v2.6:9b-q8_0"
-                      60
-                      '(:max_tokens 128 :temperature 0.1)))))
+       (eaalm-minuet-use "Ollama"
+                         "http://localhost:11434/v1/chat/completions"
+                         (lambda () "ollama")
+                         "mimo-v2.6:9b-q8_0"
+                         60
+                         '(:max_tokens 128 :temperature 0.1)))))
 
-  (defun my/minuet-next-backend ()
-    "Switch to the next backend in `my/minuet-backends' and remember it."
-    (setq my/minuet-backend
-          (or (cadr (memq my/minuet-backend my/minuet-backends))
-              (car my/minuet-backends)))
-    (my/minuet-configure-backend)
-    (with-temp-file my/minuet-backend-file
-      (insert (symbol-name my/minuet-backend)))
-    (message "Completion: %s" (my/minuet-backend-name my/minuet-backend)))
+  (defun eaalm-minuet-next-backend ()
+    "Switch to the next backend in `eaalm-minuet-backends' and remember it."
+    (setq eaalm-minuet-backend
+          (or (cadr (memq eaalm-minuet-backend eaalm-minuet-backends))
+              (car eaalm-minuet-backends)))
+    (eaalm-minuet-configure-backend)
+    (with-temp-file eaalm-minuet-backend-file
+      (insert (symbol-name eaalm-minuet-backend)))
+    (message "Completion: %s" (eaalm-minuet-backend-name eaalm-minuet-backend)))
 
-  (defun my/minuet-complete (arg)
+  (defun eaalm-minuet-complete (arg)
     "Complete at point with the current backend.
 With prefix argument ARG, switch to the next backend instead."
     (interactive "P")
-    (cond (arg (my/minuet-next-backend))
-          ((eq my/minuet-backend 'hippie)
+    (cond (arg (eaalm-minuet-next-backend))
+          ((eq eaalm-minuet-backend 'hippie)
            ;; Pose as `hippie-expand', so pressing M-/ again cycles its
            ;; expansions like a plain M-/ would.
            (setq this-command 'hippie-expand)
            (hippie-expand nil))
           (t (minuet-show-suggestion))))
 
-  (my/minuet-configure-backend))
+  (eaalm-minuet-configure-backend))
 
 (provide 'init-ai)
 ;;; init-ai.el ends here

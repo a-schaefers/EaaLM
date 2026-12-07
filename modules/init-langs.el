@@ -23,7 +23,7 @@
   :defer t
   :mode ("\\.gd\\'" . gdscript-ts-mode)
   :preface
-  (defun my/gdscript-block-after-bracket-column ()
+  (defun eaalm-gdscript-block-after-bracket-column ()
     "Return the column of a block opened by a line like \"]:\", or nil.
 That is, when the line above starts with a closing bracket and ends
 with a colon (for item in [ ... ]:), one level in from the line that
@@ -39,14 +39,14 @@ opened the bracket."
             (when open
               (goto-char open)
               (+ (current-indentation) gdscript-indent-offset)))))))
-  (defun my/gdscript-indent-line ()
+  (defun eaalm-gdscript-indent-line ()
     "Indent the line as gdscript-mode does, a closing bracket as opened.
 For `indent-line-function'."
     (let ((open (save-excursion
                   (back-to-indentation)
                   (and (looking-at-p "\\s)")
                        (nth 1 (syntax-ppss)))))
-          (block (my/gdscript-block-after-bracket-column)))
+          (block (eaalm-gdscript-block-after-bracket-column)))
       (cond
        (open
         (let ((column (save-excursion (goto-char open) (current-indentation))))
@@ -58,17 +58,17 @@ For `indent-line-function'."
             (indent-line-to block)
           (save-excursion (indent-line-to block))))
        (t (gdscript-indent-line-function)))))
-  (defun my/gdscript-indent-closing-bracket ()
+  (defun eaalm-gdscript-indent-closing-bracket ()
     "Indent the line a closing bracket starts, back to its opener's line.
 For `post-self-insert-hook'."
     (when (and (memq last-command-event '(?\) ?\] ?\}))
                (save-excursion (backward-char) (skip-chars-backward " \t") (bolp)))
-      (my/gdscript-indent-line)))
-  (defun my/gdscript-style ()
+      (eaalm-gdscript-indent-line)))
+  (defun eaalm-gdscript-style ()
     "Indent GDScript as the Godot editor writes it, in this buffer."
-    (setq-local indent-line-function #'my/gdscript-indent-line)
-    (add-hook 'post-self-insert-hook #'my/gdscript-indent-closing-bracket nil t))
-  :hook (gdscript-ts-mode . my/gdscript-style)
+    (setq-local indent-line-function #'eaalm-gdscript-indent-line)
+    (add-hook 'post-self-insert-hook #'eaalm-gdscript-indent-closing-bracket nil t))
+  :hook (gdscript-ts-mode . eaalm-gdscript-style)
   :init
   (add-to-list 'treesit-language-source-alist
                '(gdscript "https://github.com/PrestonKnopp/tree-sitter-gdscript"
@@ -87,21 +87,21 @@ For `post-self-insert-hook'."
   :ensure nil
   :defer t
   :preface
-  (defun my/previous-line-ends-p (bol regexp)
+  (defun eaalm-previous-line-ends-p (bol regexp)
     "Return t if the code before BOL, past blank lines, ends with REGEXP."
     (save-excursion
       (goto-char bol)
       (skip-chars-backward " \t\n")
       (looking-back regexp (line-beginning-position))))
-  (defun my/after-arrow-p (_node _parent bol)
+  (defun eaalm-after-arrow-p (_node _parent bol)
     "Return t if the line before BOL ends with =>, its body to come.
 A MATCHER for `treesit-simple-indent-rules'."
-    (my/previous-line-ends-p bol "=>"))
-  (defun my/ternary-then-p (_node _parent bol)
+    (eaalm-previous-line-ends-p bol "=>"))
+  (defun eaalm-ternary-then-p (_node _parent bol)
     "Return t if BOL starts the ? branch of a conditional.
 A MATCHER for `treesit-simple-indent-rules'."
     (save-excursion (goto-char bol) (looking-at-p "\\?[ \t]")))
-  (defun my/ternary-else-p (_node _parent bol)
+  (defun eaalm-ternary-else-p (_node _parent bol)
     "Return t if BOL starts the : branch after a ? line.
 A MATCHER for `treesit-simple-indent-rules'."
     (save-excursion
@@ -109,7 +109,7 @@ A MATCHER for `treesit-simple-indent-rules'."
       (and (looking-at-p ":[ \t]")
            (progn (forward-line -1) (back-to-indentation)
                   (looking-at-p "\\?[ \t]")))))
-  (defun my/linq-clause-p (_node _parent bol)
+  (defun eaalm-linq-clause-p (_node _parent bol)
     "Return t if BOL starts a query clause under another one.
 A MATCHER for `treesit-simple-indent-rules'."
     (let ((clause "\\(?:from\\|where\\|orderby\\|group\\|select\\|join\\|let\\)\\_>"))
@@ -118,17 +118,17 @@ A MATCHER for `treesit-simple-indent-rules'."
         (and (looking-at-p clause)
              (progn (forward-line -1) (back-to-indentation)
                     (looking-at-p clause))))))
-  (defun my/collection-argument-p (_node _parent bol)
+  (defun eaalm-collection-argument-p (_node _parent bol)
     "Return t if BOL starts a [ collection, the argument of the ( above.
 A MATCHER for `treesit-simple-indent-rules'."
     (and (eq (char-after bol) ?\[)
-         (my/previous-line-ends-p bol "(")))
-  (defun my/switch-brace-p (_node _parent bol)
+         (eaalm-previous-line-ends-p bol "(")))
+  (defun eaalm-switch-brace-p (_node _parent bol)
     "Return t if BOL starts the { of a switch expression's arms.
 A MATCHER for `treesit-simple-indent-rules'."
     (and (eq (char-after bol) ?{)
-         (my/previous-line-ends-p bol "\\_<switch")))
-  (defun my/previous-line-bol (_node _parent bol)
+         (eaalm-previous-line-ends-p bol "\\_<switch")))
+  (defun eaalm-previous-line-bol (_node _parent bol)
     "Return the indentation's start on the nonblank line before BOL.
 An ANCHOR for `treesit-simple-indent-rules'."
     (save-excursion
@@ -136,22 +136,22 @@ An ANCHOR for `treesit-simple-indent-rules'."
       (re-search-backward "[^ \t\n]" nil t)
       (back-to-indentation)
       (point)))
-  (defun my/csharp-ts-style ()
+  (defun eaalm-csharp-ts-style ()
     "Indent C# as dotnet format does, in this buffer."
-    (my/treesit-brace-level-fallback 'c-sharp 'csharp-ts-indent-offset)
-    (my/treesit-prepend-indent-rules
+    (eaalm-treesit-brace-level-fallback 'c-sharp 'csharp-ts-indent-offset)
+    (eaalm-treesit-prepend-indent-rules
      'c-sharp
-     '((my/after-arrow-p my/previous-line-bol csharp-ts-indent-offset)
-       (my/switch-brace-p my/previous-line-bol 0)
-       (my/ternary-then-p my/previous-line-bol csharp-ts-indent-offset)
-       (my/ternary-else-p my/previous-line-bol 0)
-       (my/linq-clause-p my/previous-line-bol 0)
-       (my/collection-argument-p my/previous-line-bol 0)
+     '((eaalm-after-arrow-p eaalm-previous-line-bol csharp-ts-indent-offset)
+       (eaalm-switch-brace-p eaalm-previous-line-bol 0)
+       (eaalm-ternary-then-p eaalm-previous-line-bol csharp-ts-indent-offset)
+       (eaalm-ternary-else-p eaalm-previous-line-bol 0)
+       (eaalm-linq-clause-p eaalm-previous-line-bol 0)
+       (eaalm-collection-argument-p eaalm-previous-line-bol 0)
        ((node-is "constructor_initializer") parent-bol
         csharp-ts-indent-offset)
        ((parent-is "arrow_expression_clause") parent-bol
         csharp-ts-indent-offset))))
-  :hook (csharp-ts-mode . my/csharp-ts-style))
+  :hook (csharp-ts-mode . eaalm-csharp-ts-style))
 
 ;; Java: 4 spaces, and arguments continued on new lines 8 in, as method
 ;; chains already are (IntelliJ's continuation indent).
@@ -159,19 +159,19 @@ An ANCHOR for `treesit-simple-indent-rules'."
   :ensure nil
   :defer t
   :preface
-  (defun my/java-continuation-offset (&rest _)
+  (defun eaalm-java-continuation-offset (&rest _)
     "Return the continuation indent: two levels.
 An OFFSET for `treesit-simple-indent-rules'."
     (* 2 java-ts-mode-indent-offset))
-  (defun my/after-thin-arrow-p (_node _parent bol)
+  (defun eaalm-after-thin-arrow-p (_node _parent bol)
     "Return t if the line before BOL ends with ->, its body to come.
 A MATCHER for `treesit-simple-indent-rules'."
-    (my/previous-line-ends-p bol "->"))
-  (defun my/chain-line-p (_node _parent bol)
+    (eaalm-previous-line-ends-p bol "->"))
+  (defun eaalm-chain-line-p (_node _parent bol)
     "Return t if BOL starts a method call continuing a chain (.map(...)).
 A MATCHER for `treesit-simple-indent-rules'."
     (save-excursion (goto-char bol) (looking-at-p "\\.[a-zA-Z_]")))
-  (defun my/java-chain-column (_node _parent bol)
+  (defun eaalm-java-chain-column (_node _parent bol)
     "Return the column of the chain line at BOL.
 Lines deeper in brackets (a lambda's body) are passed over: under a
 chain line at the same depth it lines up, under any other line it
@@ -190,31 +190,31 @@ continues it, two levels in.  An OFFSET for
                                   0
                                 (* 2 java-ts-mode-indent-offset)))))))
         (or column 0))))
-  (defun my/in-parens-p (_node _parent bol)
+  (defun eaalm-in-parens-p (_node _parent bol)
     "Return t if the innermost bracket open at BOL is a (.
 A MATCHER for `treesit-simple-indent-rules'."
     (save-excursion
       (let ((open (nth 1 (syntax-ppss bol))))
         (and open (eq (char-after open) ?\()))))
-  (defun my/java-parens-column (_node _parent bol)
+  (defun eaalm-java-parens-column (_node _parent bol)
     "Return the column of the line at BOL in parens: continuation indent.
 An OFFSET for `treesit-simple-indent-rules', from `column-0'."
     (save-excursion
       (goto-char (nth 1 (syntax-ppss bol)))
       (+ (current-indentation) (* 2 java-ts-mode-indent-offset))))
-  (defun my/java-ts-style ()
+  (defun eaalm-java-ts-style ()
     "Indent Java as IntelliJ does, in this buffer."
-    (my/treesit-brace-level-fallback 'java 'java-ts-mode-indent-offset)
-    (my/treesit-prepend-indent-rules
+    (eaalm-treesit-brace-level-fallback 'java 'java-ts-mode-indent-offset)
+    (eaalm-treesit-prepend-indent-rules
      'java
-     '((my/after-thin-arrow-p my/previous-line-bol my/java-continuation-offset)
-       (my/chain-line-p column-0 my/java-chain-column)
-       (my/in-parens-p column-0 my/java-parens-column)
-       ((parent-is "argument_list") parent-bol my/java-continuation-offset)
+     '((eaalm-after-thin-arrow-p eaalm-previous-line-bol eaalm-java-continuation-offset)
+       (eaalm-chain-line-p column-0 eaalm-java-chain-column)
+       (eaalm-in-parens-p column-0 eaalm-java-parens-column)
+       ((parent-is "argument_list") parent-bol eaalm-java-continuation-offset)
        ;; A row of a 2-D array, not a brace on its own line.
        ((and (node-is "array_initializer") (parent-is "array_initializer"))
         parent-bol java-ts-mode-indent-offset))))
-  :hook (java-ts-mode . my/java-ts-style))
+  :hook (java-ts-mode . eaalm-java-ts-style))
 
 ;; Clojure: cljfmt's style, which clojure-ts-mode follows already.
 ;; Its own file types are registered only once it loads, so the common
@@ -233,7 +233,7 @@ An OFFSET for `treesit-simple-indent-rules', from `column-0'."
   :ensure nil
   :defer t
   :preface
-  (defun my/sh-indent-after-case-pattern ()
+  (defun eaalm-sh-indent-after-case-pattern ()
     "Return the column under a case pattern alone on its line, or nil.
 For `smie-indent-functions'."
     (save-excursion
@@ -241,7 +241,7 @@ For `smie-indent-functions'."
       (when (and (re-search-backward "^[ \t]*[^ \t\n]" nil t)
                  (looking-at "[ \t]*[^ \t\n()#;]+)[ \t]*$"))
         (+ (current-indentation) sh-basic-offset))))
-  (defun my/sh-previous-statement ()
+  (defun eaalm-sh-previous-statement ()
     "Move to the start of the statement on the nonblank line above.
 Back past lines continued with a backslash.  Return nil at the top."
     (beginning-of-line)
@@ -252,7 +252,7 @@ Back past lines continued with a backslash.  Return nil at the top."
         (forward-line -1))
       (back-to-indentation)
       t))
-  (defun my/sh-previous-line-opens-p ()
+  (defun eaalm-sh-previous-line-opens-p ()
     "Return t if the nonblank line above opens a body: do, then, {, ..."
     (save-excursion
       (beginning-of-line)
@@ -260,7 +260,7 @@ Back past lines continued with a backslash.  Return nil at the top."
            (progn (forward-char)
                   (looking-back "\\(?:{\\|\\_<\\(?:do\\|then\\|else\\|in\\)\\)"
                                 (line-beginning-position))))))
-  (defun my/sh-previous-line-continues-p ()
+  (defun eaalm-sh-previous-line-continues-p ()
     "Return t if the nonblank line above goes on: \\, |, && or (."
     (save-excursion
       (beginning-of-line)
@@ -270,7 +270,7 @@ Back past lines continued with a backslash.  Return nil at the top."
   ;; a body after a pipe went a level out, the second line of a group
   ;; back to the group's column, its } a level too deep.  Each of these
   ;; follows from the lines above alone.
-  (defun my/sh-indent-by-lines-above ()
+  (defun eaalm-sh-indent-by-lines-above ()
     "Return the column the lines above give this line, or nil.
 A } goes to its { line's column; a line after a body's opener (do,
 then, else, in, {) a level past that statement; a line in a { } group
@@ -284,22 +284,22 @@ under a finished statement lines up with it.  For
           (goto-char open)
           (current-indentation))
          ((looking-at-p "\\(?:fi\\|done\\|esac\\|else\\|elif\\|;;\\)\\_>") nil)
-         ((my/sh-previous-line-opens-p)
-          (and (my/sh-previous-statement)
+         ((eaalm-sh-previous-line-opens-p)
+          (and (eaalm-sh-previous-statement)
                (+ (current-indentation) sh-basic-offset)))
          ((and open (eq (char-after open) ?{)
                (save-excursion (goto-char open)
                                (skip-chars-backward " \t")
                                (bolp))
-               (not (my/sh-previous-line-continues-p)))
-          (and (my/sh-previous-statement)
+               (not (eaalm-sh-previous-line-continues-p)))
+          (and (eaalm-sh-previous-statement)
                (> (point) open)
                (current-indentation)))))))
-  (defun my/sh-style ()
+  (defun eaalm-sh-style ()
     "Indent shell as it is written by hand, in this buffer."
-    (add-hook 'smie-indent-functions #'my/sh-indent-by-lines-above nil t)
-    (add-hook 'smie-indent-functions #'my/sh-indent-after-case-pattern nil t))
-  :hook ((sh-base-mode . my/sh-style)))
+    (add-hook 'smie-indent-functions #'eaalm-sh-indent-by-lines-above nil t)
+    (add-hook 'smie-indent-functions #'eaalm-sh-indent-after-case-pattern nil t))
+  :hook ((sh-base-mode . eaalm-sh-style)))
 
 ;; Dockerfile: instructions at column 0, lines continued with \ one level
 ;; in, the arguments of a continued && command (a package list) two.  It
@@ -309,36 +309,36 @@ under a finished statement lines up with it.  For
   :ensure nil
   :defer t
   :preface
-  (defvar my/dockerfile-indent-offset 4
+  (defvar eaalm-dockerfile-indent-offset 4
     "Columns a continued Dockerfile line is indented.")
-  (defun my/dockerfile-continued-line-p ()
+  (defun eaalm-dockerfile-continued-line-p ()
     "Return t if the line before this one ends with a backslash."
     (save-excursion
       (and (= 0 (forward-line -1))
            (progn (end-of-line) (eq (char-before) ?\\)))))
-  (defun my/dockerfile-column (_node _parent bol)
+  (defun eaalm-dockerfile-column (_node _parent bol)
     "Return the column of the Dockerfile line at BOL.
 An OFFSET for `treesit-simple-indent-rules', from `column-0'."
     (save-excursion
       (goto-char bol)
-      (if (not (my/dockerfile-continued-line-p))
+      (if (not (eaalm-dockerfile-continued-line-p))
           0
         (let ((operator (looking-at-p "\\(?:&&\\|||\\||\\)")))
           (forward-line -1)
           (back-to-indentation)
           (let ((previous (current-indentation))
-                (first (not (my/dockerfile-continued-line-p)))
+                (first (not (eaalm-dockerfile-continued-line-p)))
                 (previous-operator (looking-at-p "\\(?:&&\\|||\\)")))
-            (while (my/dockerfile-continued-line-p) (forward-line -1))
+            (while (eaalm-dockerfile-continued-line-p) (forward-line -1))
             (let ((base (current-indentation)))
-              (cond ((or operator first) (+ base my/dockerfile-indent-offset))
-                    (previous-operator (+ previous my/dockerfile-indent-offset))
+              (cond ((or operator first) (+ base eaalm-dockerfile-indent-offset))
+                    (previous-operator (+ previous eaalm-dockerfile-indent-offset))
                     (t previous))))))))
-  (defun my/dockerfile-ts-style ()
+  (defun eaalm-dockerfile-ts-style ()
     "Indent a Dockerfile as it is written by hand, in this buffer."
-    (my/treesit-prepend-indent-rules
-     'dockerfile '((catch-all column-0 my/dockerfile-column))))
-  :hook (dockerfile-ts-mode . my/dockerfile-ts-style))
+    (eaalm-treesit-prepend-indent-rules
+     'dockerfile '((catch-all column-0 eaalm-dockerfile-column))))
+  :hook (dockerfile-ts-mode . eaalm-dockerfile-ts-style))
 
 ;; Ruby: 2 spaces, as RuboCop: the elements of an array passed as an
 ;; argument one level in from the call's line, not lined up past its (.
@@ -346,16 +346,16 @@ An OFFSET for `treesit-simple-indent-rules', from `column-0'."
   :ensure nil
   :defer t
   :preface
-  (defun my/ruby-brace-level-offset (_node _parent bol)
+  (defun eaalm-ruby-brace-level-offset (_node _parent bol)
     "Return the column for the line at BOL: its bracket depth.
 An OFFSET for `treesit-simple-indent-rules', from `column-0'."
-    (my/brace-level-column bol ruby-indent-level))
+    (eaalm-brace-level-column bol ruby-indent-level))
   ;; While a body's end is not typed yet the parse is an error, and
   ;; ruby-ts-mode's rules put its lines anywhere; these follow the lines.
-  (defvar my/ruby-closer-regexp
+  (defvar eaalm-ruby-closer-regexp
     "\\(?:end\\|else\\|elsif\\|when\\|in\\|rescue\\|ensure\\)\\_>"
     "Keywords that close a body or start the next branch of one.")
-  (defun my/ruby-opener-line-p ()
+  (defun eaalm-ruby-opener-line-p ()
     "Return t if the line at point opens a body, as do, def or when do.
 Not a one-liner (class E < StandardError; end) or an endless def."
     (save-excursion
@@ -368,20 +368,20 @@ Not a one-liner (class E < StandardError; end) or an endless def."
           (progn (end-of-line)
                  (looking-back "\\_<do\\(?: |[^|\n]*|\\)?"
                                (line-beginning-position))))))
-  (defun my/ruby-after-opener-p (node parent bol)
+  (defun eaalm-ruby-after-opener-p (node parent bol)
     "Return t if BOL, in a parse error, follows a line opening a body.
 A MATCHER for `treesit-simple-indent-rules'."
-    (and (my/treesit-in-error-p node parent bol)
+    (and (eaalm-treesit-in-error-p node parent bol)
          (save-excursion
            (goto-char bol)
            (and (re-search-backward "^[ \t]*[^ \t\n#]" nil t)
-                (my/ruby-opener-line-p)))))
-  (defun my/ruby-closer-p (node parent bol)
+                (eaalm-ruby-opener-line-p)))))
+  (defun eaalm-ruby-closer-p (node parent bol)
     "Return t if BOL, in a parse error, starts with end, else, when, ...
 A MATCHER for `treesit-simple-indent-rules'."
-    (and (my/treesit-in-error-p node parent bol)
-         (save-excursion (goto-char bol) (looking-at-p my/ruby-closer-regexp))))
-  (defun my/ruby-closer-column (_node _parent bol)
+    (and (eaalm-treesit-in-error-p node parent bol)
+         (save-excursion (goto-char bol) (looking-at-p eaalm-ruby-closer-regexp))))
+  (defun eaalm-ruby-closer-column (_node _parent bol)
     "Return the column of the opener the closing keyword at BOL belongs to.
 Right after an opener (case, then when) its column; else the nearest
 opener above, less indented than the line above.  An OFFSET for
@@ -392,19 +392,19 @@ opener above, less indented than the line above.  An OFFSET for
           0
         (let ((limit (current-indentation))
               column)
-          (if (my/ruby-opener-line-p)
+          (if (eaalm-ruby-opener-line-p)
               limit
             (while (and (not column) (= 0 (forward-line -1)))
               (when (and (not (looking-at-p "[ \t]*\\(?:#\\|$\\)"))
                          (< (current-indentation) limit)
-                         (my/ruby-opener-line-p))
+                         (eaalm-ruby-opener-line-p))
                 (setq column (current-indentation))))
             (or column 0))))))
-  (defun my/ruby-after-statement-p (node parent bol)
+  (defun eaalm-ruby-after-statement-p (node parent bol)
     "Return t if BOL, in a parse error, follows a finished statement.
 Not a closing keyword (end, else, when, ...), nor a line continuing
 the one above.  A MATCHER for `treesit-simple-indent-rules'."
-    (and (my/treesit-in-error-p node parent bol)
+    (and (eaalm-treesit-in-error-p node parent bol)
          (save-excursion
            (goto-char bol)
            (and (not (looking-at-p
@@ -418,13 +418,13 @@ the one above.  A MATCHER for `treesit-simple-indent-rules'."
   ;; Only <<~, where Ruby takes the indentation off again: in a plain
   ;; << or a <<- heredoc every column is the string's own, and a plain
   ;; one's terminator must stay in column 0, so those are left as typed.
-  (defun my/ruby-heredoc-body (bol)
+  (defun eaalm-ruby-heredoc-body (bol)
     "Return the heredoc body node the line at BOL is in, or nil."
     (let ((node (treesit-node-at bol)))
       (and node
            (treesit-parent-until
             node (lambda (n) (equal (treesit-node-type n) "heredoc_body")) t))))
-  (defun my/ruby-heredoc-opener (body)
+  (defun eaalm-ruby-heredoc-opener (body)
     "Return the text that opens the heredoc BODY, like <<~SQL, or nil.
 It is the nearest opener before BODY with the name BODY's terminator
 has, or just the nearest when BODY has no terminator yet."
@@ -445,22 +445,22 @@ has, or just the nearest when BODY has no terminator yet."
                                   (treesit-node-text node t)))
           (setq opener (treesit-node-text node t))))
       opener))
-  (defun my/ruby-in-heredoc-p (_node _parent bol)
+  (defun eaalm-ruby-in-heredoc-p (_node _parent bol)
     "Return t if the line at BOL is in a <<~ heredoc, the indented kind.
 A MATCHER for `treesit-simple-indent-rules'."
-    (when-let* ((body (my/ruby-heredoc-body bol))
-                (opener (my/ruby-heredoc-opener body)))
+    (when-let* ((body (eaalm-ruby-heredoc-body bol))
+                (opener (eaalm-ruby-heredoc-opener body)))
       (string-prefix-p "<<~" opener)))
-  (defun my/ruby-heredoc-opener-column (bol)
+  (defun eaalm-ruby-heredoc-opener-column (bol)
     "Return the indentation of the line opening the heredoc at BOL."
     (save-excursion
-      (goto-char (treesit-node-start (my/ruby-heredoc-body bol)))
+      (goto-char (treesit-node-start (eaalm-ruby-heredoc-body bol)))
       (when (bolp) (forward-line -1))
       (current-indentation)))
-  (defun my/ruby-heredoc-column (_node _parent bol)
+  (defun eaalm-ruby-heredoc-column (_node _parent bol)
     "Return the column of the heredoc line at BOL.
 An OFFSET for `treesit-simple-indent-rules', from `column-0'."
-    (let ((base (my/ruby-heredoc-opener-column bol)))
+    (let ((base (eaalm-ruby-heredoc-opener-column bol)))
       (save-excursion
         (goto-char bol)
         ;; The terminator by its node, not its looks: a body line that
@@ -469,18 +469,18 @@ An OFFSET for `treesit-simple-indent-rules', from `column-0'."
                base)
               ((looking-at-p "[ \t]*$") (+ base ruby-indent-level))
               (t (max (current-indentation) (+ base ruby-indent-level)))))))
-  (defun my/ruby-ts-style ()
+  (defun eaalm-ruby-ts-style ()
     "Indent Ruby as RuboCop does, in this buffer."
-    (my/treesit-prepend-indent-rules
+    (eaalm-treesit-prepend-indent-rules
      'ruby
-     '((my/ruby-in-heredoc-p column-0 my/ruby-heredoc-column)
-       (my/open-bracket-ends-line-p column-0 my/ruby-brace-level-offset)
-       (my/ruby-closer-p column-0 my/ruby-closer-column)
-       (my/ruby-after-opener-p my/previous-line-bol ruby-indent-level)
-       (my/ruby-after-statement-p my/previous-line-bol 0))))
+     '((eaalm-ruby-in-heredoc-p column-0 eaalm-ruby-heredoc-column)
+       (eaalm-open-bracket-ends-line-p column-0 eaalm-ruby-brace-level-offset)
+       (eaalm-ruby-closer-p column-0 eaalm-ruby-closer-column)
+       (eaalm-ruby-after-opener-p eaalm-previous-line-bol ruby-indent-level)
+       (eaalm-ruby-after-statement-p eaalm-previous-line-bol 0))))
   :custom
   (ruby-bracketed-args-indent nil)
-  :hook (ruby-ts-mode . my/ruby-ts-style))
+  :hook (ruby-ts-mode . eaalm-ruby-ts-style))
 
 ;; Elixir: 2 spaces, as mix format: a map's entries one level in from
 ;; the line the map opens on, its } back at that line's column; the
@@ -490,11 +490,11 @@ An OFFSET for `treesit-simple-indent-rules', from `column-0'."
   :ensure nil
   :defer t
   :preface
-  (defun my/elixir-map-entry-p (_node parent _bol)
+  (defun eaalm-elixir-map-entry-p (_node parent _bol)
     "Return t if PARENT holds a map's entries.
 A MATCHER for `treesit-simple-indent-rules'."
     (member (treesit-node-type parent) '("keywords" "map_content")))
-  (defun my/elixir-map-bol (_node parent _bol)
+  (defun eaalm-elixir-map-bol (_node parent _bol)
     "Return the start of the line the map around PARENT opens on.
 An ANCHOR for `treesit-simple-indent-rules'."
     (save-excursion
@@ -505,75 +505,75 @@ An ANCHOR for `treesit-simple-indent-rules'."
       (point)))
   ;; While a do's end is not typed yet the parse is an error and
   ;; elixir-ts-mode's rules go astray; these follow the lines instead.
-  (defun my/elixir-line-ends-p (regexp)
+  (defun eaalm-elixir-line-ends-p (regexp)
     "Return t if the code on the line at point ends with REGEXP."
     (save-excursion
       (end-of-line)
       (skip-chars-backward " \t")
       (looking-back regexp (line-beginning-position))))
-  (defun my/elixir-opener-line-p ()
+  (defun eaalm-elixir-opener-line-p ()
     "Return t if the line at point opens a body: do, ->, else, rescue..."
-    (or (my/elixir-line-ends-p "\\(?:\\_<do\\|->\\)")
+    (or (eaalm-elixir-line-ends-p "\\(?:\\_<do\\|->\\)")
         (save-excursion
           (back-to-indentation)
           (looking-at-p "\\(?:else\\|rescue\\|after\\|catch\\)[ \t]*$"))))
-  (defun my/elixir-previous-line ()
+  (defun eaalm-elixir-previous-line ()
     "Move to the indentation of the nonblank line above; nil at the top."
     (when (re-search-backward "^[ \t]*[^ \t\n#]" nil t)
       (back-to-indentation)
       t))
-  (defun my/elixir-in-error-p (node parent bol)
+  (defun eaalm-elixir-in-error-p (node parent bol)
     "Return t if BOL is in a parse error, not in a string."
-    (and (my/treesit-in-error-p node parent bol)
+    (and (eaalm-treesit-in-error-p node parent bol)
          (not (nth 3 (save-excursion (syntax-ppss bol))))))
-  (defun my/elixir-closer-p (node parent bol)
+  (defun eaalm-elixir-closer-p (node parent bol)
     "Return t if BOL, in a parse error, starts with end, else, rescue...
 A MATCHER for `treesit-simple-indent-rules'."
-    (and (my/elixir-in-error-p node parent bol)
+    (and (eaalm-elixir-in-error-p node parent bol)
          (save-excursion
            (goto-char bol)
            (looking-at-p "\\(?:end\\|else\\|rescue\\|after\\|catch\\)\\_>"))))
-  (defun my/elixir-closer-column (_node _parent bol)
+  (defun eaalm-elixir-closer-column (_node _parent bol)
     "Return the column of the do the closing keyword at BOL belongs to.
 The nearest line above less indented than the one before BOL, passing
 over clause heads (pattern ->).  An OFFSET for
 `treesit-simple-indent-rules', from `column-0'."
     (save-excursion
       (goto-char bol)
-      (if (not (my/elixir-previous-line))
+      (if (not (eaalm-elixir-previous-line))
           0
-        (let ((limit (if (my/elixir-opener-line-p)
+        (let ((limit (if (eaalm-elixir-opener-line-p)
                          (1+ (current-indentation))
                        (current-indentation)))
               column)
-          (while (and (not column) (my/elixir-previous-line))
+          (while (and (not column) (eaalm-elixir-previous-line))
             (when (and (< (current-indentation) limit)
-                       (not (my/elixir-line-ends-p "->")))
+                       (not (eaalm-elixir-line-ends-p "->")))
               (setq column (current-indentation))))
           (or column 0)))))
-  (defun my/elixir-clause-head-p (node parent bol)
+  (defun eaalm-elixir-clause-head-p (node parent bol)
     "Return t if BOL, in a parse error, starts a clause: pattern ->.
 After the first clause of a body.  A MATCHER for
 `treesit-simple-indent-rules'."
-    (and (my/elixir-in-error-p node parent bol)
+    (and (eaalm-elixir-in-error-p node parent bol)
          (save-excursion
            (goto-char bol)
-           (and (my/elixir-line-ends-p "->")
-                (my/elixir-previous-line)
-                (not (my/elixir-opener-line-p))))))
-  (defun my/elixir-clause-column (_node _parent bol)
+           (and (eaalm-elixir-line-ends-p "->")
+                (eaalm-elixir-previous-line)
+                (not (eaalm-elixir-opener-line-p))))))
+  (defun eaalm-elixir-clause-column (_node _parent bol)
     "Return the column of the clause head before the one at BOL.
 An OFFSET for `treesit-simple-indent-rules', from `column-0'."
     (save-excursion
       (goto-char bol)
-      (let ((limit (progn (my/elixir-previous-line) (current-indentation)))
+      (let ((limit (progn (eaalm-elixir-previous-line) (current-indentation)))
             column)
-        (while (and (not column) (my/elixir-previous-line))
+        (while (and (not column) (eaalm-elixir-previous-line))
           (when (and (< (current-indentation) limit)
-                     (my/elixir-line-ends-p "->"))
+                     (eaalm-elixir-line-ends-p "->"))
             (setq column (current-indentation))))
         (or column 0))))
-  (defun my/elixir-statement-start (&optional clauses-only)
+  (defun eaalm-elixir-statement-start (&optional clauses-only)
     "Move to where the statement on the line at point starts.
 Back from an end to its do's line, over |> pipes, over a right-hand
 side after =, and over clauses continued with a comma, as a with's.
@@ -585,74 +585,74 @@ With CLAUSES-ONLY, only over the clauses."
               (cond
                ((and (not clauses-only) (looking-at-p "end\\_>"))
                 (let ((column (current-indentation)) found)
-                  (while (and (not found) (my/elixir-previous-line))
+                  (while (and (not found) (eaalm-elixir-previous-line))
                     (when (and (= (current-indentation) column)
                                (not (looking-at-p
                                      "\\(?:end\\|else\\|rescue\\|after\\|catch\\)\\_>")))
                       (setq found t)))
                   found))
                ((and (not clauses-only) (looking-at-p "|>"))
-                (my/elixir-previous-line))
+                (eaalm-elixir-previous-line))
                ((save-excursion
-                  (and (my/elixir-previous-line)
-                       (my/elixir-line-ends-p (if clauses-only "," "[=,]"))))
-                (my/elixir-previous-line)))))
+                  (and (eaalm-elixir-previous-line)
+                       (eaalm-elixir-line-ends-p (if clauses-only "," "[=,]"))))
+                (eaalm-elixir-previous-line)))))
       (point)))
-  (defun my/elixir-statement-bol (_node _parent bol)
+  (defun eaalm-elixir-statement-bol (_node _parent bol)
     "Return where the statement on the line above BOL starts.
 An ANCHOR for `treesit-simple-indent-rules'."
     (save-excursion
       (goto-char bol)
-      (my/elixir-previous-line)
-      (my/elixir-statement-start)))
-  (defun my/elixir-clauses-bol (_node _parent bol)
+      (eaalm-elixir-previous-line)
+      (eaalm-elixir-statement-start)))
+  (defun eaalm-elixir-clauses-bol (_node _parent bol)
     "Return where the clauses ending on the line above BOL start.
 An ANCHOR for `treesit-simple-indent-rules'."
     (save-excursion
       (goto-char bol)
-      (my/elixir-previous-line)
-      (my/elixir-statement-start t)))
-  (defun my/elixir-after-opener-p (node parent bol)
+      (eaalm-elixir-previous-line)
+      (eaalm-elixir-statement-start t)))
+  (defun eaalm-elixir-after-opener-p (node parent bol)
     "Return t if BOL, in a parse error, follows a line opening a body.
 A MATCHER for `treesit-simple-indent-rules'."
-    (and (my/elixir-in-error-p node parent bol)
+    (and (eaalm-elixir-in-error-p node parent bol)
          (save-excursion
            (goto-char bol)
-           (and (my/elixir-previous-line) (my/elixir-opener-line-p)))))
-  (defun my/elixir-after-statement-p (node parent bol)
+           (and (eaalm-elixir-previous-line) (eaalm-elixir-opener-line-p)))))
+  (defun eaalm-elixir-after-statement-p (node parent bol)
     "Return t if BOL, in a parse error, follows a finished statement.
 A MATCHER for `treesit-simple-indent-rules'."
-    (and (my/elixir-in-error-p node parent bol)
+    (and (eaalm-elixir-in-error-p node parent bol)
          (save-excursion
            (goto-char bol)
-           (and (my/elixir-previous-line)
-                (not (my/elixir-line-ends-p "[,=(\\[{|>+*/-]\\|\\_<\\(?:when\\|and\\|or\\|in\\)"))))))
+           (and (eaalm-elixir-previous-line)
+                (not (eaalm-elixir-line-ends-p "[,=(\\[{|>+*/-]\\|\\_<\\(?:when\\|and\\|or\\|in\\)"))))))
   ;; mix format lines up the clauses of with and for after the keyword.
-  (defun my/elixir-clause-continuation-p (_node _parent bol)
+  (defun eaalm-elixir-clause-continuation-p (_node _parent bol)
     "Return t if BOL continues the clauses of a with or for line.
 A MATCHER for `treesit-simple-indent-rules'."
     (save-excursion
       (goto-char bol)
-      (and (my/elixir-previous-line)
-           (my/elixir-line-ends-p ",")
+      (and (eaalm-elixir-previous-line)
+           (eaalm-elixir-line-ends-p ",")
            (progn
              (while (and (not (looking-at-p "\\(?:with\\|for\\) "))
                          (save-excursion
-                           (and (my/elixir-previous-line)
-                                (my/elixir-line-ends-p ","))))
-               (my/elixir-previous-line))
+                           (and (eaalm-elixir-previous-line)
+                                (eaalm-elixir-line-ends-p ","))))
+               (eaalm-elixir-previous-line))
              (looking-at-p "\\(?:with\\|for\\) ")))))
-  (defun my/elixir-clause-continuation-column (_node _parent bol)
+  (defun eaalm-elixir-clause-continuation-column (_node _parent bol)
     "Return the column after the with or for that BOL continues.
 An OFFSET for `treesit-simple-indent-rules', from `column-0'."
     (save-excursion
       (goto-char bol)
-      (my/elixir-previous-line)
+      (eaalm-elixir-previous-line)
       (while (not (looking-at-p "\\(?:with\\|for\\) "))
-        (my/elixir-previous-line))
+        (eaalm-elixir-previous-line))
       (+ (current-column) (if (looking-at-p "with") 5 4))))
   ;; mix format nests a @type's struct fields under the type's name.
-  (defun my/elixir-in-type-p (_node _parent bol)
+  (defun eaalm-elixir-in-type-p (_node _parent bol)
     "Return t if BOL is in brackets opened on a @type line.
 A MATCHER for `treesit-simple-indent-rules'."
     (save-excursion
@@ -661,7 +661,7 @@ A MATCHER for `treesit-simple-indent-rules'."
              (progn (goto-char open)
                     (back-to-indentation)
                     (looking-at-p "@\\(?:type\\|typep\\|opaque\\) "))))))
-  (defun my/elixir-type-column (_node _parent bol)
+  (defun eaalm-elixir-type-column (_node _parent bol)
     "Return the column of the @type line at BOL: 8 in, the closer 6.
 An OFFSET for `treesit-simple-indent-rules', from `column-0'."
     (save-excursion
@@ -669,30 +669,30 @@ An OFFSET for `treesit-simple-indent-rules', from `column-0'."
         (goto-char (nth 1 (syntax-ppss bol)))
         (+ (current-indentation) (if closes 6 8)))))
   ;; A pipeline's |> lines line up, also where the parse has none.
-  (defun my/elixir-pipe-line-p (_node _parent bol)
+  (defun eaalm-elixir-pipe-line-p (_node _parent bol)
     "Return t if BOL starts with |>.
 A MATCHER for `treesit-simple-indent-rules'."
     (save-excursion (goto-char bol) (looking-at-p "|>")))
-  (defun my/elixir-brace-level-offset (_node _parent bol)
+  (defun eaalm-elixir-brace-level-offset (_node _parent bol)
     "Return the column for the line at BOL: its bracket depth.
 An OFFSET for `treesit-simple-indent-rules', from `column-0'."
-    (my/brace-level-column bol elixir-ts-indent-offset))
-  (defun my/elixir-ts-style ()
+    (eaalm-brace-level-column bol elixir-ts-indent-offset))
+  (defun eaalm-elixir-ts-style ()
     "Indent Elixir as mix format does, in this buffer."
-    (my/treesit-prepend-indent-rules
+    (eaalm-treesit-prepend-indent-rules
      'elixir
-     '((my/elixir-in-type-p column-0 my/elixir-type-column)
+     '((eaalm-elixir-in-type-p column-0 eaalm-elixir-type-column)
        ((and (parent-is "map") (node-is "}")) parent-bol 0)
-       (my/elixir-map-entry-p my/elixir-map-bol elixir-ts-indent-offset)
-       (my/elixir-clause-continuation-p column-0
-                                        my/elixir-clause-continuation-column)
-       (my/elixir-pipe-line-p my/previous-line-bol 0)
-       (my/open-bracket-ends-line-p column-0 my/elixir-brace-level-offset)
-       (my/elixir-closer-p column-0 my/elixir-closer-column)
-       (my/elixir-clause-head-p column-0 my/elixir-clause-column)
-       (my/elixir-after-opener-p my/elixir-clauses-bol elixir-ts-indent-offset)
-       (my/elixir-after-statement-p my/elixir-statement-bol 0))))
-  :hook (elixir-ts-mode . my/elixir-ts-style))
+       (eaalm-elixir-map-entry-p eaalm-elixir-map-bol elixir-ts-indent-offset)
+       (eaalm-elixir-clause-continuation-p column-0
+                                           eaalm-elixir-clause-continuation-column)
+       (eaalm-elixir-pipe-line-p eaalm-previous-line-bol 0)
+       (eaalm-open-bracket-ends-line-p column-0 eaalm-elixir-brace-level-offset)
+       (eaalm-elixir-closer-p column-0 eaalm-elixir-closer-column)
+       (eaalm-elixir-clause-head-p column-0 eaalm-elixir-clause-column)
+       (eaalm-elixir-after-opener-p eaalm-elixir-clauses-bol elixir-ts-indent-offset)
+       (eaalm-elixir-after-statement-p eaalm-elixir-statement-bol 0))))
+  :hook (elixir-ts-mode . eaalm-elixir-ts-style))
 
 ;; Terraform: 2 spaces, as terraform fmt; bracket depth for a line in a
 ;; block still being typed.  The package starts eglot in every buffer,
@@ -704,12 +704,12 @@ An OFFSET for `treesit-simple-indent-rules', from `column-0'."
   :defer t
   :mode "\\.tf\\(vars\\)?\\'"
   :preface
-  (defun my/terraform-ts-style ()
+  (defun eaalm-terraform-ts-style ()
     "Indent Terraform as terraform fmt does, in this buffer."
-    (my/treesit-brace-level-fallback 'terraform 'terraform-ts-indent-level))
+    (eaalm-treesit-brace-level-fallback 'terraform 'terraform-ts-indent-level))
   :custom
   (terraform-ts-format-on-save nil)
-  :hook (terraform-ts-mode . my/terraform-ts-style)
+  :hook (terraform-ts-mode . eaalm-terraform-ts-style)
   :config
   (remove-hook 'terraform-ts-mode-hook #'eglot-ensure))
 

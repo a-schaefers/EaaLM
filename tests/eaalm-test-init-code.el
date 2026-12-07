@@ -30,14 +30,14 @@ own rules put its lines anywhere."
 where anyone may have made one of that name first."
   (eaalm-test-with-directory directory
     (let* ((temporary-file-directory directory)
-           (tags (directory-file-name (my/tags-directory))))
+           (tags (directory-file-name (eaalm-tags-directory))))
       (should (equal #o700 (file-modes tags)))
       (set-file-modes tags #o755)
-      (my/tags-directory)
+      (eaalm-tags-directory)
       (should (equal #o700 (file-modes tags)))
       (delete-directory tags)
       (make-symbolic-link directory tags)
-      (should-error (my/tags-directory)))))
+      (should-error (eaalm-tags-directory)))))
 
 (defvar semantic-symref-filepattern-alist)
 
@@ -49,7 +49,7 @@ python-ts-mode, and M-? was an error in every mode it did not know."
          (copy-sequence semantic-symref-filepattern-alist)))
     (with-temp-buffer
       (python-ts-mode)
-      (my/symref-learn-mode)
-      (should (member "*.py" (my/symref-patterns 'python-ts-mode))))))
+      (eaalm-symref-learn-mode)
+      (should (member "*.py" (eaalm-symref-patterns 'python-ts-mode))))))
 
 ;;; eaalm-test-init-code.el ends here
