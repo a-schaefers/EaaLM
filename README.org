@@ -3933,7 +3933,8 @@ Features of the review:
   character that leaves no trace on the screen is shown by its code, and
   blanks at the end of a line by their number.
 - A draft is treated as hostile: the agent that wrote it may have been turned
-  by a mail it read. It is moved out of the outbox before it is looked at, only
+  by a mail it read. It is moved out of the outbox before it is looked at (into
+  a holding directory marked so that no sandbox is ever given it), only
   a plain file is opened, and it is read as bytes and never visited. A file
   whose name starts with a dot is a draft still being written, and stays in
   the outbox until it is whole.
