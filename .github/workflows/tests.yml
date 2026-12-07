@@ -92,3 +92,25 @@ jobs:
           path: elpaca
           key: elpaca-lean-${{ inputs.image }}-${{ hashFiles('pins.eld') }}
       - run: tests/first-start
+
+  # Every contrib module at once, each of its packages loaded.
+  contrib:
+    name: contrib
+    runs-on: ubuntu-latest
+    container: ${{ inputs.image }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: ${{ !inputs.fresh }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            elpaca
+            tree-sitter
+          key: elpaca-contrib-${{ inputs.image }}-${{ hashFiles('pins.eld', 'contrib/*.el') }}
+          restore-keys: elpaca-contrib-${{ inputs.image }}-
+      # For the tree-sitter grammars and the packages with a module in C.
+      - run: apt-get -qq update && apt-get -qq install -y gcc g++ make libc6-dev >/dev/null
+      - run: tests/first-start contrib

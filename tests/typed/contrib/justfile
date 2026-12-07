@@ -1,0 +1,28 @@
+set shell := ["bash", "-uc"]
+set dotenv-load
+
+version := `git describe --tags --always`
+image := "registry.example.org/report:" + version
+
+alias b := build
+
+# List the recipes
+default:
+    @just --list
+
+# Build the image, after the tests
+[group('release')]
+build target="release": test
+    docker build --target {{ target }} --tag {{ image }} .
+    docker image ls {{ image }}
+
+test *args:
+    cargo test {{ args }}
+    @echo "tests passed: {{ version }}"
+
+[private]
+report:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    grep -l ERROR target/*.log > errors.txt || true
+    wc -l errors.txt

@@ -21,6 +21,10 @@ Layout:
   `init-comms.el`, `init-media.el`, `init-ai.el`, and the optional ones, off
   unless enabled: `init-evil.el` and `init-leader.el`, the menu on M-m);
   `use-package` forms only.
+- `contrib/` -- optional modules (`init-org.el`, `init-mail-notmuch.el`,
+  `init-functional.el`, ...), loaded only when the user names them in
+  `boot-enabled-modules`, after the manifest and in that order
+  (`boot-contrib`). Same rules as `modules/`; see "Contrib modules" below.
 - `personal-example.el` -- template for `~/.personal.el` (below).
 - `user-defaults.el` -- template for the user's `lisp.d/user.el` (below).
 - `pins.eld` -- the stable channel: a commit for every package (below).
@@ -117,6 +121,32 @@ and a line in the manifest. Order matters: `defaults` loads before `elpaca`
 (so later modules can override better-defaults), and only modules after
 `elpaca` may use `:ensure`. An optional module goes at the end of the
 manifest and in `boot-optional-modules`.
+
+## Contrib modules
+
+What only some users want goes in `contrib/init-NAME.el`, not in the
+manifest: Org, mail, LaTeX, containers, more languages. No layer system and
+no wrapper around `use-package`: a contrib module is a plain module that
+loads when it is named in `boot-enabled-modules`.
+
+- It extends the core instead of repeating it: `(use-package CORE :ensure nil
+  :defer t :config (add-to-list ...))` for `eaalm-dape-adapters`,
+  `eaalm-debug-plain-debuggers`, `eglot-autostart-servers`, `eaalm-linters`
+  and the like. Its packages are `:ensure t` with their pins in `pins.eld`.
+- Two modules may want the same package; `eaalm-elpaca-enqueue-once`
+  (`init-elpaca`) makes that work in either order.
+- A language prefers a tree-sitter mode when it is maintained and indents
+  right; otherwise the classic mode. The house style and typing tests apply
+  (`tests/typed/contrib/`; a mode where the typist picks the column goes in
+  `eaalm-test-dedent-modes`).
+- Its personal settings are documented in `personal-example.el` (Contrib
+  modules), never set by the module; its section is in README.org's
+  "Contrib modules" chapter, with a row in its table and the table of
+  contents.
+- CI turns every contrib module on at once (`tests/first-start contrib`),
+  in alphabetical order, and checks that each loads with its packages and
+  types its samples. Its test file is `tests/eaalm-test-init-NAME.el` as
+  for any module.
 
 ## Working here (MANDATORY)
 

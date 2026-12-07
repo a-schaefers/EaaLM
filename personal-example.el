@@ -43,9 +43,10 @@
 ;; installs one that a form `:ensure's).  The name is the form's:
 ;; (setq boot-disabled-packages '(minuet spacious-padding))
 
-;; Optional modules to load: init-leader, a menu of keys on M-m.  (The other
-;; one, init-evil, is turned on by the keys below.)
-;; (setq boot-enabled-modules '(init-leader))
+;; Optional modules to load: init-leader, a menu of keys on M-m, and any of
+;; contrib/ (Org, mail, LaTeX, more languages: README.org, Contrib modules),
+;; in the order they should load.  (init-evil is turned on by the keys below.)
+;; (setq boot-enabled-modules '(init-leader init-org init-format))
 
 ;; The keys: `holy' (Emacs's, with crux's additions) or `evil' (Vim's with a
 ;; SPC leader, without crux; see modules/init-evil.el).  Without this line
@@ -96,6 +97,79 @@
 ;;          :model "fast-coder" :options (:max_tokens 256 :temperature 0.1))
 ;;         ("Local" :url "http://localhost:11434/v1/chat/completions" ; Ollama
 ;;          :model "your-model" :timeout 60 :options (:max_tokens 128))))
+
+;;;; Contrib modules
+
+;; Only for those named in `boot-enabled-modules'.  Each one's section of
+;; README.org says what it needs.
+
+;; Org (init-org): where your Org files live, the inbox and every file the
+;; agenda reads; other agenda files; ask before a code block runs, in
+;; `trusted-content' too.
+;; (setq org-directory "~/org"
+;;       org-agenda-files '("~/org" "~/work/tasks.org")
+;;       org-confirm-babel-evaluate t)
+
+;; Notes (init-notes): where the notes are, and what they are written in:
+;; `org', `markdown-yaml', `markdown-toml' or `text'.
+;; (setq denote-directory "~/Documents/notes/"
+;;       denote-file-type 'org)
+
+;; Focus (init-focus): the width of the column C-c z makes.
+;; (setq olivetti-body-width 90)
+
+;; Spelling (init-spelling): the languages, when they are not your locale's.
+;; (setq jinx-languages "en_US de_DE")
+
+;; LaTeX (init-latex): your own .bib files, for documents that name none.
+;; (setq reftex-default-bibliography '("~/papers/all.bib"))
+
+;; Forge (init-forge): your name there is git's (git config --global
+;; github.user NAME), and the token is in ~/.authinfo, ^forge after the name:
+;;   machine api.github.com login NAME^forge password TOKEN
+
+;; Containers (init-containers): Podman, if you have Docker as well.
+;; (setq docker-command "podman")
+
+;; Databases (init-database): M-x sql-connect.  The passwords are in
+;; ~/.authinfo, the machine written SERVER/DATABASE:
+;;   machine db.example.com/shop port 5432 login you password ...
+;; (setq sql-connection-alist
+;;       '(("notes" (sql-product 'sqlite) (sql-database "~/notes.db"))
+;;         ("shop" (sql-product 'postgres) (sql-server "db.example.com")
+;;          (sql-port 5432) (sql-user "you") (sql-database "shop"))))
+
+;; Feeds (init-feeds): what you follow, each with tags if you like.
+;; (setq elfeed-feeds
+;;       '(("https://planet.emacslife.com/atom.xml" emacs)
+;;         "https://example.org/feed.xml"))
+
+;; Mail with notmuch (init-mail-notmuch): the account is in ~/.mbsyncrc and
+;; ~/.notmuch-config.  Here: where sent mail and drafts go, and how to send;
+;; the SMTP password is in ~/.authinfo.  With msmtp, whose account is in
+;; ~/.msmtprc, send with: send-mail-function 'sendmail-send-it
+;; sendmail-program "msmtp".
+;; (setq notmuch-fcc-dirs "home/Sent +sent -inbox -unread"
+;;       notmuch-draft-folder "home/Drafts"
+;;       send-mail-function 'smtpmail-send-it
+;;       smtpmail-smtp-server "smtp.example.org"
+;;       smtpmail-smtp-service 587
+;;       smtpmail-stream-type 'starttls)
+
+;; Mail and news with Gnus (init-mail-gnus): the accounts, here or in
+;; ~/.gnus.el; the passwords are in ~/.authinfo.
+;; (setq gnus-select-method '(nnimap "home" (nnimap-address "imap.example.org"))
+;;       gnus-secondary-select-methods '((nntp "news.example.org"))
+;;       gnus-message-archive-group "nnimap+home:Sent"
+;;       send-mail-function 'smtpmail-send-it
+;;       smtpmail-smtp-server "smtp.example.org"
+;;       smtpmail-smtp-service 587
+;;       smtpmail-stream-type 'starttls)
+
+;; Passwords (init-passwords): only when your store is not ~/.password-store.
+;; Add the variable to your `eaalm-env' rather than a second setq of it.
+;; (setq auth-source-pass-filename "~/secrets"
+;;       eaalm-env '((PASSWORD_STORE_DIR . "$HOME/secrets")))
 
 ;;;; Repositories
 

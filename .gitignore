@@ -5,6 +5,7 @@
 !LICENSE
 !README*
 !images/
+!contrib/
 !early-init.el
 !init.el
 !lib

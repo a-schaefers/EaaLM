@@ -3,6 +3,8 @@
 # its pin.  First with nothing answered, which is holy, then with evil.
 # Each time tests/first-start.el looks at the Emacs that came up.
 #
+#   tests/first-start contrib   instead, once, with every contrib module on
+#
 # For CI: it installs into this checkout and starts the MCP server on its
 # usual port, so it must not run where an Emacs is in use.
 
@@ -48,7 +50,13 @@ start() {
 }
 
 failed=0
-start holy
-echo "(setq eaalm-keys 'evil)" > "$HOME/.personal.el"
-start evil
+if [ "$1" = contrib ]; then
+    modules=$(cd contrib && printf '%s ' *.el | sed 's/\.el / /g')
+    echo "(setq boot-enabled-modules '($modules))" > "$HOME/.personal.el"
+    start contrib
+else
+    start holy
+    echo "(setq eaalm-keys 'evil)" > "$HOME/.personal.el"
+    start evil
+fi
 exit $failed

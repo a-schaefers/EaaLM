@@ -12,6 +12,10 @@
         ('nil)
         ((and (pred symbolp) package (guard (not (eq package t))))
          (push package found))          ; (use-package wl :ensure wanderlust)
+        (`(,(and (pred symbolp) package
+                 (guard (not (or (keywordp package) (memq package '(\` quote))))))
+           . ,_)
+         (push package found))          ; (use-package tex :ensure (auctex ...))
         (_ (push (cadr form) found))))
     (while (consp form)
       (setq found (append (eaalm-test--installed-packages (car form)) found)
@@ -24,6 +28,8 @@ and nobody would notice until it broke.  After adding a package to a
 module: \\[eaalm-pins-installed]."
   (let ((pins (mapcar #'car (car (eaalm-test-read "pins.eld"))))
         (files (append (directory-files (expand-file-name "modules" eaalm-test-root)
+                                        t "\\.el\\'")
+                       (directory-files (expand-file-name "contrib" eaalm-test-root)
                                         t "\\.el\\'")
                        (list "user-defaults.el")))
         (packages nil))

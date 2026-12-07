@@ -16,6 +16,7 @@
 (defvar boot-user-file)
 (defvar boot-user-template)
 (defvar boot-modules-directory)
+(defvar boot-contrib-directory)
 (defvar boot-disabled-modules)
 (defvar boot-enabled-modules)
 (defvar boot-disabled-packages)
@@ -34,6 +35,7 @@ It is in a temporary directory, with modules/ and lisp.d/ in it."
   (declare (indent 1))
   `(let* ((root (file-name-as-directory (make-temp-file "eaalm" t)))
           (boot-modules-directory (expand-file-name "modules/" root))
+          (boot-contrib-directory (expand-file-name "contrib/" root))
           (boot-lisp-directory (expand-file-name "lisp.d/" root))
           (boot-user-file (expand-file-name "user.el" boot-lisp-directory))
           (boot-user-template (expand-file-name "user-defaults.el" root))
@@ -78,6 +80,25 @@ It is in a temporary directory, with modules/ and lisp.d/ in it."
           (boot-enabled-modules enabled))
       (ert-info ((format "%s, off: %s, on: %s" module disabled enabled))
         (should (eq wanted (boot-wanted-p module)))))))
+
+(ert-deftest eaalm-init-contrib-loads-when-asked-for-by-name ()
+  "Nothing in contrib/ loads by being there, and the order is the user's.
+A name that is no module is worth a warning: silence would look like a
+module that does not work."
+  (eaalm-test--with-config
+      '(("modules/eaalm-t-core.el" . "(push 'core eaalm-test-trace)")
+        ("contrib/eaalm-t-c1.el" . "(push 'c1 eaalm-test-trace) (provide 'eaalm-t-c1)")
+        ("contrib/eaalm-t-c2.el" . "(push 'c2 eaalm-test-trace) (provide 'eaalm-t-c2)")
+        ("contrib/eaalm-t-c3.el" . "(push 'c3 eaalm-test-trace) (provide 'eaalm-t-c3)"))
+    (let* ((boot-enabled-modules '(eaalm-t-c3 eaalm-t-core eaalm-t-typo eaalm-t-c1))
+           (warned nil))
+      (cl-letf (((symbol-function 'display-warning)
+                 (lambda (type text &rest _)
+                   (when (eq type 'boot) (push text warned)))))
+        (boot-contrib))
+      (should (equal '(c3 c1) (reverse eaalm-test-trace)))
+      (should (length= warned 1))
+      (should (string-search "eaalm-t-typo" (car warned))))))
 
 (ert-deftest eaalm-init-a-disabled-package-does-nothing ()
   "Not even its `:init', which runs whether or not the package loads.

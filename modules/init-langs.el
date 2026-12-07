@@ -1,12 +1,12 @@
-;;; init-langs.el --- GDScript, C#, Java, Clojure, shell, Docker, Terraform, Ruby, Elixir -*- lexical-binding: t; no-byte-compile: t; -*-
+;;; init-langs.el --- GDScript, C#, Java, Clojure, shell, Docker, Ruby, Elixir -*- lexical-binding: t; no-byte-compile: t; -*-
 
 ;;; Commentary:
 ;;
 ;; More languages, each indented as its community writes it, as Claude
 ;; writes it by default.  Proven like the others: a demo file typed key
 ;; by key in Emacs, block by block, until identical to the original.
-;; Tree-sitter and grammar installation come from init-code; three modes
-;; are packages (GDScript, Clojure, Terraform), the rest are built in.
+;; Tree-sitter and grammar installation come from init-code; two modes are
+;; packages (GDScript, Clojure), the rest are built in.
 
 ;;; Code:
 
@@ -693,25 +693,6 @@ An OFFSET for `treesit-simple-indent-rules', from `column-0'."
        (eaalm-elixir-after-opener-p eaalm-elixir-clauses-bol elixir-ts-indent-offset)
        (eaalm-elixir-after-statement-p eaalm-elixir-statement-bol 0))))
   :hook (elixir-ts-mode . eaalm-elixir-ts-style))
-
-;; Terraform: 2 spaces, as terraform fmt; bracket depth for a line in a
-;; block still being typed.  The package starts eglot in every buffer,
-;; terraform-ls installed or not, and formats through it on save: both
-;; off; eglot-autostart (init-lsp) starts it when terraform-ls is there,
-;; and C-c l f formats on demand.
-(use-package terraform-ts-mode
-  :ensure (:host codeberg :repo "ccbash-oss/terraform-ts-mode")
-  :defer t
-  :mode "\\.tf\\(vars\\)?\\'"
-  :preface
-  (defun eaalm-terraform-ts-style ()
-    "Indent Terraform as terraform fmt does, in this buffer."
-    (eaalm-treesit-brace-level-fallback 'terraform 'terraform-ts-indent-level))
-  :custom
-  (terraform-ts-format-on-save nil)
-  :hook (terraform-ts-mode . eaalm-terraform-ts-style)
-  :config
-  (remove-hook 'terraform-ts-mode-hook #'eglot-ensure))
 
 (provide 'init-langs)
 ;;; init-langs.el ends here
