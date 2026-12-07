@@ -33,7 +33,8 @@ Layout:
   each missing step done after asking), `eaalm-setup.el` (the questions of
   the first start, in the completion box), `eaalm-channel.el` (the stable
   and rolling channels, `M-x eaalm-update`, the pins).
-- `test/` -- ERT tests for `lib/`.
+- `test/` -- ERT tests for `lib/`; `test/finish` and `test/finish.d/`, what
+  an agent must pass to finish a job; `test/hooks/`, the pre-commit hook.
 
 The startup buffer, the emacs-os commander (a comint REPL to the Workbench
 orchestrator), is its own package in `~/repos/emacs-os-commander`, loaded
@@ -111,6 +112,13 @@ manifest and in `boot-optional-modules`.
   or behavior the manual describes. Check the table of contents and the
   links too (see "README.org" below). A commit that leaves the manual
   wrong is not finished.
+- Finish every job with `test/finish`, committing or not, and report a job
+  as done only when it passes. It asks whether you checked `README.org`
+  against your changes. Do the check it describes first, then answer with
+  what you checked: `README_CHECKED="..." test/finish`, and the same in
+  front of `git commit`, whose pre-commit hook runs it again. Never answer
+  from memory, and never commit with `--no-verify`. If
+  `git config core.hooksPath` does not say `test/hooks`, set it.
 - The repository is public. No secrets in tracked files: passwords and tokens
   live in `~/.authinfo` (read through auth-source), never in the config.
 - Test in a throwaway `emacs -Q --batch`, never by evaluating in the live

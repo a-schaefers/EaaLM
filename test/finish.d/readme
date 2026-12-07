@@ -1,0 +1,29 @@
+#!/bin/sh
+# Ask the agent whether README.org is up to date with what it changed.
+# The answer, in README_CHECKED, says what was checked: a bare yes fails.
+
+files=$(cat)
+
+case $(printf '%s' "$README_CHECKED" | tr 'A-Z' 'a-z' | tr -d ' .!') in
+    ''|y|yes|ok|done|true|1|checked|uptodate) ;;
+    *) echo "README.org: $README_CHECKED"; exit 0 ;;
+esac
+
+cat <<END
+
+Did you check that README.org is up to date with the latest changes
+you are committing?
+
+$(printf '%s\n' "$files" | sed 's/^/  /')
+
+Search README.org for every command, key, variable, file and behavior these
+change, and read what it says: the how-tos, the tables (files, libraries,
+variables, modules), the table of contents and the links, not only the main
+section.  Fix what is missing or wrong.  Then answer with what you checked,
+or why nothing in the manual is affected:
+
+  README_CHECKED="what you checked" test/finish
+  README_CHECKED="what you checked" git commit ...
+
+END
+exit 1

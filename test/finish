@@ -1,0 +1,27 @@
+#!/bin/sh
+# The tests an agent must pass to finish a job: every file in finish.d/.
+# The pre-commit hook runs this, so a commit needs it too.
+#
+# A test is an executable.  It gets the changed files on stdin, one a line,
+# and passes by exiting 0; otherwise it says what to do.  --staged, which
+# the hook passes, means the files being committed rather than every change.
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if [ "$1" = --staged ]; then
+    files=$(git diff --cached --name-only)
+else
+    files=$(git diff --name-only HEAD; git ls-files --others --exclude-standard)
+fi
+[ -n "$files" ] || { echo "finish: nothing changed"; exit 0; }
+
+failed=0
+for test in test/finish.d/*; do
+    if printf '%s\n' "$files" | "$test"; then
+        echo "finish: pass $(basename "$test")"
+    else
+        echo "finish: FAIL $(basename "$test")"
+        failed=1
+    fi
+done
+exit $failed

@@ -101,6 +101,7 @@ The chapters, in the order to read them:
   - [[#workbench-first][Workbench first]]
   - [[#install][Install]]
   - [[#connect-emacs-to-workbench][Connect Emacs to Workbench]]
+  - [[#keep-it-up-to-date][Keep it up to date]]
   - [[#modules-at-a-glance][Modules at a glance]]
   - [[#the-personal-file][The personal file]]
   - [[#your-own-lisp-lispd][Your own Lisp: lisp.d]]
@@ -422,6 +423,17 @@ you from any buffer, and they are the ones to remember:
 The agent keeps working while the commander is hidden. To do the setup steps
 yourself, see [[#commander-setup][Commander setup]].
 
+** Keep it up to date
+Run =M-x eaalm-update=, or ask the agent to. It gets the newest EaaLM, and
+offers to restart Emacs when the update needs it.
+
+- On *Stable*, that is everything: your packages update with EaaLM.
+- On *Rolling*, it updates EaaLM only. Update your packages with
+  =M-x elpaca-update-all=, then restart.
+
+=M-x eaalm-setup= switches between the two. Updating from a terminal, and
+going back when an update breaks something, are in [[#update-and-rollback][Update and rollback]].
+
 ** Modules at a glance
 EaaLM is divided into self-contained units called /modules/,
 one file per concern: =modules/init-look.el= for how Emacs looks,
@@ -601,7 +613,8 @@ Quick answers, each a link into the [[#documentation][Documentation]]:
 - Ask the agent for anything: ~C-`~ drops the commander down, ~F12~ opens it
   in a window ([[#talk-to-the-agent][Talk to the agent]]).
 - Connect Emacs to Workbench: =M-x eaalm-connect= ([[#connect-emacs-to-workbench][Connect Emacs to Workbench]]).
-- Update everything: =M-x eaalm-update= ([[#update-and-rollback][Update and rollback]]).
+- Update EaaLM: =M-x eaalm-update= ([[#update-and-rollback][Update and rollback]]).
+- Change your setup answers: =M-x eaalm-setup= ([[#stable-or-rolling][Stable or rolling]]).
 - Open a file of this project: ~C-c p f~ ([[#buffers-and-files][Buffers and files]]).
 - Search the whole project: ~C-c p s g~ ([[#searching][Searching]]).
 - Jump to a definition: ~M-.~, and back with ~M-,~ ([[#definitions][Definitions]]).
@@ -959,8 +972,15 @@ On stable, everyone who has the same EaaLM has the same packages, and they
 change only when you update EaaLM. On rolling they are yours to manage, and
 =pins.eld= is ignored.
 
-=M-x eaalm-setup= asks again, whenever you change your mind. The packages
-move when Emacs restarts, which it offers to do. You can also decide it in
+=M-x eaalm-setup= asks again, whenever you change your mind. The box always
+starts on Stable, whatever you have now. The packages move when Emacs
+restarts, which it offers to do. From Lisp, which is also how the agent can
+do it, it is =(eaalm-setup-answer 'eaalm-channel 'rolling)=.
+
+Stable takes more disk than rolling, about 325 MB of package sources on a
+new install, because Elpaca clones a pinned package with its whole history.
+
+You can also decide it in
 =~/.personal.el=, and then you are never asked:
 
 #+BEGIN_SRC emacs-lisp
@@ -1054,7 +1074,7 @@ package is configured is knowing its concern.
     |     |-- better-defaults.el
     |     |-- ...            small local libraries: code, not configuration
     |     `-- eglot-autostart.el
-    |-- test/                tests for the libraries
+    |-- test/                tests for the libraries, and for finishing a job
     `-- lisp.d/              yours, untracked: loaded last
           `-- user.el        your user file, copied from user-defaults.el
 #+END_EXAMPLE
@@ -1068,7 +1088,7 @@ package is configured is knowing its concern.
 | =personal-example.el= | the template for =~/.personal.el=, every personal setting documented  |
 | =user-defaults.el=    | the template for =lisp.d/user.el=: crux and commented examples        |
 | =pins.eld=            | a commit for every package: the stable channel, an Elpaca lock file   |
-| =test/=               | ERT tests for the libraries                                           |
+| =test/=               | ERT tests for the libraries, and what an agent must pass to finish    |
 | =lisp.d/=             | yours, untracked: every =.el= in it loads after the modules           |
 
 *** The boot sequence
@@ -1173,6 +1193,7 @@ Every one is optional; =personal-example.el= has them all, commented.
 | =my/projects=                                    | where your repositories live (=~/repos=), for Magit and project.el |
 | =trusted-content=                                | directories whose code may run to be checked or served       |
 | =my/local-clones=, =my/local-clones-directory=   | packages to build from your own checkouts                    |
+| =eaalm-channel=                                  | package versions, =stable= or =rolling=; set, it is not asked |
 | =my/theme-dark=, =my/theme-light=                | the two themes ~F8~ switches between                         |
 
 *** Passwords in authinfo
@@ -2711,6 +2732,9 @@ Small local libraries in =lib/=, code rather than configuration, loaded with
 | =better-shell-lite.el= | a shell in the current directory, reusing an idle one                |
 | =house-style.el=       | ~F6~: the house indentation style or Emacs's defaults                |
 | =eglot-autostart.el=   | starts Eglot when a language server is on PATH                       |
+| =eaalm-setup.el=       | the setup questions, asked in a box after the first start            |
+| =eaalm-channel.el=     | the stable and rolling channels, =M-x eaalm-update=, the pins        |
+| =eaalm-connect.el=     | =M-x eaalm-connect=: joins Emacs to Workbench                        |
 
 =themeit=, =env-manager= and =better-defaults= are configuration libraries: they
 act when loaded. The others change nothing until called.
@@ -3350,23 +3374,49 @@ keys, docstrings and documentation all have rules, and a change that follows
 them is merged faster.
 
 *** The checks
-Before sending a change, every file must parse, and a library must
-byte-compile cleanly:
+Run these from the root of your clone before you send a change. They need
+Emacs and git, not an installed EaaLM, and touch nothing of yours.
+
+1. Every file parses. No output means they do:
+
+   #+BEGIN_SRC sh
+     for f in init.el modules/init-*.el personal-example.el user-defaults.el; do
+       emacs -Q --batch --eval \
+         "(with-temp-buffer (insert-file-contents \"$f\") (emacs-lisp-mode) (check-parens))"
+     done
+   #+END_SRC
+
+2. A library you changed byte-compiles without warnings:
+
+   #+BEGIN_SRC sh
+     emacs -Q --batch -L lib -f batch-byte-compile lib/FILE.el; rm -f lib/FILE.elc
+   #+END_SRC
+
+3. The tests pass. The last lines say how many ran, and name any that failed:
+
+   #+BEGIN_SRC sh
+     emacs -Q --batch -L lib -l ert -l test/eaalm-channel-tests.el \
+       -f ert-run-tests-batch-and-exit
+   #+END_SRC
+
+4. This manual is up to date with your change (see [[#document-every-change][Document every change]]).
+
+If an agent writes the change, turn this on once in your clone, before it
+starts:
 
 #+BEGIN_SRC sh
-  # init.el, every module (init-evil.el too), and the templates parse
-  for f in init.el modules/init-*.el personal-example.el user-defaults.el; do
-    emacs -Q --batch --eval \
-      "(with-temp-buffer (insert-file-contents \"$f\") (emacs-lisp-mode) (check-parens))"
-  done
-
-  # a library byte-compiles without warnings
-  emacs -Q --batch -L lib -f batch-byte-compile lib/FILE.el
-
-  # the tests pass
-  emacs -Q --batch -L lib -l ert -l test/eaalm-channel-tests.el \
-    -f ert-run-tests-batch-and-exit
+  git config core.hooksPath test/hooks
 #+END_SRC
+
+Git then refuses the agent's commits until it passes =test/finish=, which asks
+it about step 4. It answers with what it checked:
+
+#+BEGIN_SRC sh
+  README_CHECKED="the how-tos and the Libraries table" git commit
+#+END_SRC
+
+That is for agents only. The hook acts in the shells of Claude Code and
+OpenCode, and never stops a commit you make yourself.
 
 (=lib/better-defaults.el= has three known warnings from upstream; leave them.)
 Test a change in a throwaway =emacs -Q --batch=, or with =M-x boot-reload= in an
@@ -3401,7 +3451,7 @@ Magit's commit buffer (~c c~) helps you keep to it.
 - One topic per pull request; several small commits are fine when each one
   stands on its own.
 - Rebase on =master= before you send it.
-- Say what you tested, and how.
+- Run [[#the-checks][The checks]], and say what else you tested, and how.
 
 ** The pins
 =pins.eld= is what stable users get, so a change to it is a release. Two
@@ -3432,6 +3482,10 @@ An optional module goes at the end of the manifest and in
 concern's module; a choice of taste goes in =user-defaults.el=. A new package
 also needs its pin, in the same commit: see [[#the-pins][The pins]].
 
+A choice every new user should make can be a setup question: an
+=eaalm-setup-define= in the module it is about. =modules/init-elpaca.el= has
+one to copy, and the function's docstring lists the parts. Keep them few.
+
 A module must earn its place: built-ins first, and a third-party package
 only when no built-in does the job, or does it much worse. A module that
 only installs a package with no configuration is better as a form in your
@@ -3454,7 +3508,8 @@ it here, in the same commit.
 ** Working with the agent
 Most changes here are written by the agent, and the
 rules for it are in =CLAUDE.md=: propose before editing, test in a
-throwaway Emacs, never commit secrets, document every change. If you work
+throwaway Emacs, never commit secrets, document every change. Before it calls
+a job done it has to pass =test/finish= (see [[#the-checks][The checks]]). If you work
 the same way, give your agent that file; if you work by hand, it is a good
 checklist too. When the agent needs to see more of Emacs, the answer is a tool
 in emacs-os-mcp, not a package here.
@@ -3477,15 +3532,19 @@ Back to =master= with ~b b~, and ~b k~ deletes the branch when you're done.
 ** Testing
 Tests are written only when a library in =lib/= grows real logic, with ERT.
 A test explains a contract, a decision or a "why"; skip getter and setter
-round trips, default values and "the feature is provided". Run them in
-batch:
+round trips, default values and "the feature is provided". They are in
+=test/LIBRARY-tests.el=, and [[#the-checks][The checks]] says how to run them.
 
-#+BEGIN_SRC sh
-  emacs -Q --batch -L lib -l ert -l test/FILE-tests.el -f ert-run-tests-batch-and-exit
-#+END_SRC
+=test/eaalm-channel-tests.el= is the one to imitate: it tries the channels on
+small git repositories in a temporary directory, without the network.
 
-Indentation is tested the way it was proven: a demo file in the language's
-hard cases, typed key by key in Emacs, until the copy matches the original.
+=test/finish= is what an agent must pass at the end of every job; [[#the-checks][The checks]]
+says how to turn it on. It runs each test in =test/finish.d/=, so far one. A
+new one is an executable file there: it gets the changed files on standard
+input, one a line, and passes by exiting 0.
+
+Indentation is checked by hand: retype a demo file of the language's hard
+cases in Emacs and compare the copy with the original.
 
 * Vim users
 #+ATTR_HTML: :align right :width 320
