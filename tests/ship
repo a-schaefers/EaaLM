@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+# The one road to master, in one command (after Workbench's scripts/ship.sh).
+# master takes no direct push: every change is a pull request whose `ci`
+# check passed.  This pushes the branch's commits, opens its pull request (or
+# finds the open one), turns auto-merge on, and waits: for the merge, or for
+# the check that failed.  Run it in the background and go on with the next
+# job; it ends when there is something to do.
+#
+#   tests/ship                    the current branch
+#   tests/ship --title "..."      default: the newest commit's subject
+#   tests/ship --body-file FILE   default: every commit message on the branch
+#   tests/ship --no-wait          turn auto-merge on and return
+#   tests/ship --draft            open it as a draft: nothing merges it
+#
+# It ends with 0 when the pull request merged, 1 when a check failed, it was
+# closed or it can never merge as it is, and 2 when an hour passed or GitHub
+# stopped answering.  A red check leaves auto-merge on: fix, commit, run this
+# again (the same branch, the same pull request).  It deletes nothing: the
+# branch and the worktree are removed by hand, once it said "merged".
+#
+# IT TURNS AUTO-MERGE ON ONLY FOR ITS OWN PULL REQUEST, AT ITS OWN COMMIT.  A
+# fork can open a pull request from a branch of any name, and this runs with
+# the owner's write access: found by branch name alone, a stranger's pull
+# request could be made to merge itself.  So the pull request must come from
+# this repository, and the merge it asks for names the exact commit it pushed.
+set -euo pipefail
+
+title='' bodyfile='' wait=1 draft=''
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --title) title=${2:?--title needs text}; shift 2 ;;
+        --body-file) bodyfile=${2:?--body-file needs a file}; shift 2 ;;
+        --no-wait) wait=0; shift ;;
+        --draft) draft=--draft; shift ;;
+        -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+        *) echo "ship: unknown argument $1" >&2; exit 64 ;;
+    esac
+done
+
+git fetch -q origin master
+ahead=$(git rev-list --count origin/master..HEAD)
+[ "$ahead" -gt 0 ] || { echo "nothing to ship: HEAD is already in origin/master"; exit 1; }
+if ! git diff --quiet || ! git diff --cached --quiet; then
+    echo "note: uncommitted changes stay here; only commits ship"
+fi
+
+branch=$(git symbolic-ref -q --short HEAD || true)
+if [ "$branch" = master ]; then
+    echo "ship: refusing to ship from master, which takes no direct push." >&2
+    echo "  Work in a worktree: git worktree add -b NAME DIRECTORY origin/master" >&2
+    exit 1
+fi
+if [ -z "$branch" ]; then
+    # A detached HEAD: named after its worktree, so that a fix pushed from the
+    # same worktree lands on the same pull request.
+    branch="agent/$(basename "$(git rev-parse --show-toplevel)")"
+fi
+
+head=$(git rev-parse HEAD)
+echo "shipping $ahead commit(s) as $branch"
+git push -q --force-with-lease origin "HEAD:refs/heads/$branch"
+
+# This repository's own pull request for the branch, never a fork's of the
+# same name.
+n=$(gh pr list --head "$branch" --state open --json number,isCrossRepository \
+       --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')
+if [ -z "$n" ]; then
+    [ -n "$title" ] || title=$(git log -1 --format=%s)
+    if [ -z "$bodyfile" ]; then
+        bodyfile=$(mktemp)
+        trap 'rm -f "$bodyfile"' EXIT
+        git log --reverse --format='### %s%n%n%b' origin/master..HEAD > "$bodyfile"
+    fi
+    # shellcheck disable=SC2086  # $draft is one word or none
+    url=$(gh pr create --base master --head "$branch" --title "$title" \
+             --body-file "$bodyfile" $draft)
+    n=${url##*/}
+    echo "opened $url"
+else
+    echo "updated the open pull request #$n"
+fi
+if [ -n "$draft" ] || [ "$(gh pr view "$n" --json isDraft --jq .isDraft)" = true ]; then
+    echo "#$n is a draft: nothing merges it until it is marked ready (gh pr ready $n)"
+    exit 0
+fi
+
+# GitHub moves an open pull request's head a few seconds after the push: read
+# it again for up to a minute before refusing.
+mine=''
+for _ in $(seq 12); do
+    mine=$(gh pr view "$n" --json isCrossRepository,headRefOid \
+              --jq '"\(.isCrossRepository) \(.headRefOid)"')
+    [ "$mine" = "false $head" ] && break
+    sleep 5
+done
+if [ "$mine" != "false $head" ]; then
+    echo "ship: #$n is not this repository's pull request at $head ($mine); refusing to merge it" >&2
+    exit 1
+fi
+merge_state() { gh pr view "$n" --json mergeStateStatus --jq .mergeStateStatus; }
+armed() { [ -n "$(gh pr view "$n" --json autoMergeRequest --jq '.autoMergeRequest // empty')" ]; }
+# Rebase is the only way to merge here.  A pull request that can merge at once
+# cannot take auto-merge: merge it outright.
+case "$(merge_state)" in
+    CLEAN|HAS_HOOKS) gh pr merge "$n" --rebase --match-head-commit "$head" ;;
+    *) if ! gh pr merge "$n" --auto --rebase --match-head-commit "$head"; then
+           if [ "$(merge_state)" = CLEAN ]; then
+               gh pr merge "$n" --rebase --match-head-commit "$head"
+           elif armed; then
+               echo "auto-merge was already on for #$n"
+           else
+               echo "ship: #$n: auto-merge could not be turned on (above)" >&2
+               exit 1
+           fi
+       fi ;;
+esac
+[ "$wait" = 1 ] || { echo "auto-merge is on for #$n; not waiting"; exit 0; }
+
+echo "waiting for #$n: the check, then the merge"
+# A gh call that fails (the API's hiccup, a dropped connection) is tried
+# again; ten in a row end the wait, with auto-merge still on.
+misses=0
+stuck=0
+verdict='pending'
+for _ in $(seq 1 240); do
+    if ! view=$(gh pr view "$n" --json state,mergeCommit,statusCheckRollup,mergeable,autoMergeRequest 2>/dev/null) \
+            || [ -z "$view" ]; then
+        misses=$((misses + 1))
+        if [ "$misses" -ge 10 ]; then
+            echo "ship: gh pr view $n failed 10 times in a row; auto-merge stays on (gh pr checks $n)" >&2
+            exit 2
+        fi
+        sleep 20
+        continue
+    fi
+    misses=0
+    verdict=$(printf '%s' "$view" | python3 -c '
+import json, sys
+try:
+    p = json.load(sys.stdin)
+except ValueError:
+    print("pending"); sys.exit()
+if p["state"] == "MERGED":
+    print("merged " + ((p.get("mergeCommit") or {}).get("oid") or "")); sys.exit()
+if p["state"] == "CLOSED":
+    print("closed"); sys.exit()
+bad = [c for c in p.get("statusCheckRollup") or []
+       if (c.get("conclusion") or c.get("state") or "").upper() in
+          ("FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "STARTUP_FAILURE", "ACTION_REQUIRED")]
+if bad:
+    print("failed " + ", ".join(c.get("name") or c.get("context") or "?" for c in bad))
+elif p.get("mergeable") == "CONFLICTING":
+    print("stuck it conflicts with master: git rebase origin/master, then tests/ship again")
+elif not p.get("autoMergeRequest"):
+    print("stuck auto-merge is off: run tests/ship again")
+else:
+    print("pending")
+')
+    case "$verdict" in
+        merged*) sha=${verdict#merged }
+                 echo "merged #$n as ${sha:0:7}"
+                 echo "next: remove the worktree and the branch, and git pull --ff-only in the Emacs directory"
+                 exit 0 ;;
+        closed) echo "#$n was closed without merging" >&2; exit 1 ;;
+        failed*) echo "#$n: failed: ${verdict#failed }" >&2
+                 echo "  gh run view --log-failed says why.  Auto-merge stays on: fix, commit, tests/ship again." >&2
+                 exit 1 ;;
+        stuck*) stuck=$((stuck + 1))
+                # Three polls in a row: GitHub reads a pull request as unknown,
+                # and auto-merge as off, for a moment after a push.
+                if [ "$stuck" -ge 3 ]; then
+                    echo "#$n will never merge as it is: ${verdict#stuck }" >&2
+                    exit 1
+                fi ;;
+        *) stuck=0 ;;
+    esac
+    sleep 15
+done
+echo "#$n has not merged in an hour; auto-merge stays on (gh pr checks $n)" >&2
+exit 2

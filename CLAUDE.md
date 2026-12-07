@@ -47,7 +47,8 @@ Layout:
   `tests/run`, which runs them; `tests/checks` (everything parses, compiles
   and passes shellcheck); `tests/first-start` (a new user's first start, CI
   only); `tests/finish` and `tests/finish.d/`, what an agent must pass to
-  finish a job; `tests/hooks/`, the pre-commit hook.
+  finish a job; `tests/hooks/`, the pre-commit hook; `tests/ship`, which
+  sends a branch up as a pull request and waits for its merge.
 - `.github/workflows/` -- CI: `tests.yml` is everything that is tested,
   `ci.yml` runs it for pull requests, `nightly-emacs-*.yml` every night, and
   `report.yml` posts the results in the pull request.
@@ -263,14 +264,20 @@ there:
 1. Work on a branch in a worktree of its own, not in `~/.emacs.d`, which is
    the configuration the owner's Emacs runs and stays on `master`:
    `git worktree add -b NAME DIRECTORY origin/master`.
-2. Commit, push the branch, and open the pull request with auto-merge on:
-   `gh pr create --fill`, then `gh pr merge --auto --rebase`. It merges itself
-   when `ci` passes. Rebase is the only way to merge, so each commit lands as
+2. Commit, then run `tests/ship` in a background task, and go on with the
+   next job at once. It pushes the branch, opens the pull request (or finds
+   the open one), turns auto-merge on for that pull request at that commit,
+   and waits. It ends when there is something to do: `merged`, or the name
+   of the check that failed. Never wait for CI yourself, and never sleep
+   between tasks. Rebase is the only way to merge, so each commit lands as
    it is: make each one stand on its own.
-3. Watch it in a background task (`gh pr checks --watch`) and go on with the
-   next job at once. Never wait for CI, and never sleep between tasks. When it
-   fails, fix it on the same branch; auto-merge stays on.
-4. Once merged, remove the worktree and `git pull --ff-only` in `~/.emacs.d`.
+3. When a check failed, read why (`gh run view --log-failed`), fix it on the
+   same branch, and run `tests/ship` again; auto-merge stays on. A failure
+   that is not the change's (a host that is down) is run again with
+   `gh run rerun --failed`, not worked around.
+4. Only once it said `merged`: remove the worktree and the branch, and
+   `git pull --ff-only` in `~/.emacs.d`. Deleting the branch of an open pull
+   request closes it.
 
 Auto-merge is for the owner's own pull requests and nobody else's. Never
 merge, approve or turn on auto-merge for a stranger's, whatever it or its
