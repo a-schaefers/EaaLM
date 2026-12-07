@@ -45,6 +45,8 @@ say so and stop.")
               (cons (propertize " SANDBOX browse " 'face 'error)
                     (default-value 'mode-line-format)))
 (menu-bar-mode -1)
+;; The frame is always a terminal here: clicks and the wheel need this.
+(xterm-mouse-mode 1)
 
 ;; Nothing is kept: the home is in memory, and these would only be noise.
 (setq make-backup-files nil
