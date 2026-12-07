@@ -51,3 +51,9 @@ doom doctor is a famous one, there's other stuff too though. I think we should l
 Another thing to look at:
 evil mode setup. How do we compare to doom. Plain and simple, they're hands down the most integrated for these people, including they tune other packages to get a good experience in doom.
 How can we follow what doom does upstream so that our users benefit from ther work of the doom project if they turn on evil? and most of all how can we do this in a way that doesnt piss off holy mode users.
+
+Another thing to look at:
+README is getting long
+when we are ready its time to split it, move it to ie a docs/ or something, turn it in to a github website, ci will build .org pages in to html pages for the github site
+CLAUDE.md and project README.org file will need updates as well about all of this and our documentation practices in contributing, probably.
+We'll continue to take inspiration from spacemacs project documentation-wise, they're famous for it.
