@@ -2,8 +2,9 @@
 
 ;;; Commentary:
 ;;
-;; Gnus, which comes with Emacs: mail over IMAP and newsgroups, read in the
-;; same way and left on the server.
+;; Gnus, which comes with Emacs: mail and newsgroups, read in the same
+;; way.  With your mail on disk (`eaalm-mail-store', init-comms), Gnus
+;; reads it there; otherwise over IMAP, left on the server.
 ;;
 ;;   C-c g  Gnus; there, RET opens a group, g looks for new mail, L lists
 ;;          the groups with nothing new as well, q quits
@@ -29,6 +30,16 @@
                                 (locate-user-emacs-file "gnus/"))))
   (unless (boundp 'gnus-init-file)
     (setq gnus-init-file "~/.gnus"))
+  ;; With your mail on disk (init-comms), the store is where Gnus reads
+  ;; it, a group for each folder, and what you send goes to Sent.
+  (when-let* ((store (bound-and-true-p eaalm-mail-store)))
+    (let ((method `(nnmaildir "" (directory ,store))))
+      (unless (boundp 'gnus-select-method)
+        (setq gnus-select-method method))
+      (unless (boundp 'gnus-message-archive-method)
+        (setq gnus-message-archive-method method))
+      (unless (boundp 'gnus-message-archive-group)
+        (setq gnus-message-archive-group "Sent"))))
   ;; Without an account, no server: Gnus would look for one called "news".
   (unless (boundp 'gnus-select-method)
     (setq gnus-select-method '(nnnil "")))

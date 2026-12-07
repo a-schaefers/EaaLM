@@ -12,7 +12,7 @@
 
 (defvar emacs-os-mcp-profiles)
 
-(defvar eaalm-sandbox-mail-store)
+(defvar eaalm-mail-store)
 (defvar outbox-review-directory)
 
 (ert-deftest init-sandbox-your-profiles-win ()
@@ -21,14 +21,14 @@ browse needs nothing.  mail needs two directories, and is there once the
 personal file names both.  A profile of the personal file stays as it
 is, also one called browse."
   (let ((emacs-os-mcp-profiles '(("work" :network none)))
-        (eaalm-sandbox-mail-store nil)
+        (eaalm-mail-store nil)
         (outbox-review-directory nil))
     (eaalm-test-configure 'init-sandbox 'emacs-os-mcp-profile)
     (should (equal '("work" "browse") (mapcar #'car emacs-os-mcp-profiles)))
     (should (eq 'open (plist-get (cdr (assoc "browse" emacs-os-mcp-profiles))
                                  :network))))
   (let ((emacs-os-mcp-profiles '(("browse" :init-directory "~/mine/")))
-        (eaalm-sandbox-mail-store "~/Mail-sandbox/")
+        (eaalm-mail-store "~/Mail-sandbox/")
         (outbox-review-directory "~/Mail-outbox/"))
     (eaalm-test-configure 'init-sandbox 'emacs-os-mcp-profile)
     (should (equal '("browse" :init-directory "~/mine/")

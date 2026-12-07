@@ -235,6 +235,7 @@ The chapters, in the order to read them:
     - [[#paredit][Paredit]]
     - [[#paredit-keys-in-other-languages][Paredit keys in other languages]]
   - [[#mail-and-chat][Mail and chat]]
+    - [[#your-mail-on-disk][Your mail on disk]]
     - [[#mail-with-wanderlust][Mail with Wanderlust]]
     - [[#irc-with-rcirc][IRC with rcirc]]
   - [[#media-and-the-web][Media and the web]]
@@ -1339,8 +1340,8 @@ commander's token to =~/.authinfo= (=eaalm-connect-authinfo-file=): move that
 line into the encrypted file yourself.
 
 *** Mail account
-Wanderlust loads =~/.wl= at =M-x wl=. A =~/.wl= for an IMAP account is in the
-commentary of =personal-example.el=: servers, ports, user, From and folders.
+Wanderlust loads =~/.wl= at =M-x wl=. The =~/.wl= for [[#your-mail-on-disk][your mail on disk]] and one for
+an IMAP account are in the commentary of =personal-example.el=.
 
 *** Trusted content
 =trusted-content= lists the directories whose code you trust:
@@ -2566,10 +2567,62 @@ meaning (~C-<right>~ moves by words). ~M-s~ splices here as in Lisp buffers, so
 its search prefix (~M-s o~ occur, ...) gives way there too.
 
 ** Mail and chat
+*** Your mail on disk
+Your mail is kept on your own disk, in one place, the mail store: a folder for
+each mailbox (=INBOX=, =Drafts=, =Sent=, =Trash=), as Maildir. A program
+fetches it and keeps it in step with your server, [[https://notmuchmail.org][notmuch]] indexes it, and
+every mail program here reads it: Wanderlust, [[#mail-with-notmuch-contrib][notmuch]] and [[#mail-with-gnus-contrib][Gnus]]. A
+[[#sandbox-contrib][sandboxed agent]] reads it as well, and cannot change it.
+
+=M-x mail-fetch= fetches now, without making you wait: mbsync, then
+=notmuch new=. The first program that fails stops the rest, and the buffer
+=*mail-fetch*= says why. =M-x mail-fetch-mode= fetches every five minutes, and
+says something only when a fetch fails.
+
+1. Put the account in =~/.mbsyncrc= (IMAP), in two channels and a =Group= with
+   both, so that =mbsync -a= runs them:
+   - Every folder but Drafts and Sent: =Patterns * !Drafts !Sent=, =Sync All=,
+     =Expunge None=, =Remove None=. What you read, flag, file or delete here
+     happens on the server too; what you delete is only marked deleted there,
+     and never removed for good.
+   - Drafts and Sent: =Patterns Drafts Sent=, =Sync All=, =Expunge Far=. A
+     draft you sent or deleted leaves the server's Drafts.
+   The password comes from [[#passwords-in-authinfo][authinfo]] with
+   =PassCmd "emacs -Q --batch --eval '(progn (require (quote auth-source)) (princ (auth-source-pick-first-password :host \"mail.example.org\" :user \"me\")))'"=.
+2. In =~/.notmuch-config=, the store's place, your name and your address; then
+   =notmuch new=. A sandboxed agent has no config file of its own: it reads
+   these from the index, so copy them there once with
+   =notmuch config set --database user.primary_email "$(notmuch config get user.primary_email)"=,
+   and the same for =user.name= and =user.other_email=.
+3. =M-x mail-fetch=, and once it works, the lines below.
+
+For POP, mpop takes mbsync's place: the account in =~/.mpoprc=, with =keep on=
+for the mail to stay on the server, and =delivery maildir= to the store's
+inbox. POP fetches the inbox only, and many servers then mark what it fetched
+as read there. Drafts and Sent stay on your disk.
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-mail-store "~/Mail"             ; the store
+        eaalm-mail-fetch-flag t                ; fetch from the start
+        mail-fetch-interval 300                ; every five minutes
+        mail-fetch-commands '(("mbsync" "-a")  ; ("mpop" "-q" "-a") for POP
+                              ("notmuch" "new")))
+#+END_SRC
+
+Each mail program then takes its folders from the store: Wanderlust's inbox,
+drafts, sent mail and trash, notmuch's drafts and sent mail, and a Gnus group
+for each folder. A folder you name yourself, in the personal file or =~/.wl=,
+wins. Each sends with its own settings: Wanderlust's in =~/.wl=, the others'
+in =send-mail-function=, or =message-server-alist= for one server per address.
+
+Needs: =mbsync= (the isync package) or =mpop=, and =notmuch=. Without a store,
+Wanderlust and Gnus read your mail on the server.
+
 *** Mail with Wanderlust
 =M-x wl= opens Wanderlust, with your account from =~/.wl= and its passwords from
-=~/.authinfo=. Messages show their plain-text part first, are fetched whole
-without asking, and sent mail is saved as read.
+=~/.authinfo=. With [[#your-mail-on-disk][your mail on disk]], its folders are the store's, and =~/.wl=
+says only who you are and how you send. Messages show their plain-text part
+first, are fetched whole without asking, and sent mail is saved as read.
 
 | Key (summary)  | What it does                          |
 |----------------+---------------------------------------|
@@ -2990,6 +3043,7 @@ your PATH. A contrib module's programs matter only when you turn it on.
 | debug adapters, or gdb, pdb and the like   | ~F7~                                                        | [[#core][Core]]                      |
 | =sbcl=                                     | Common Lisp through SLIME                                    | [[#core][Core]]                      |
 | =mpv=                                      | music and video                                             | [[#media][Media]]                     |
+| =mbsync= (isync) or =mpop=, =notmuch=     | your mail on disk, by IMAP or by POP                        | [[#your-mail-on-disk][Your mail on disk]]         |
 | embr's browser (its own setup)             | =M-x embr-browse=                                           | [[#media][Media]]                     |
 | a language's own program                   | running Org's code blocks                                   | [[#org-contrib][Org]]                       |
 | Enchant, a dictionary, =pkg-config=        | spelling                                                    | [[#spelling-contrib][Spelling]]                  |
@@ -3008,11 +3062,9 @@ your PATH. A contrib module's programs matter only when you turn it on.
 | =flutter=, =dart=, =swift=                 | mobile languages                                            | [[#mobile-contrib][Mobile]]                    |
 | =mutool= or =gs=, =pdftotext=, =unzip=     | PDF and EPUB                                                | [[#reading-contrib][Reading]]                   |
 | =curl=                                     | feeds                                                       | [[#feeds-contrib][Feeds]]                     |
-| =notmuch=, =mbsync= (isync)                | mail on your disk                                           | [[#mail-with-notmuch-contrib][Mail with notmuch]]         |
 | =gpg=, =pass=                              | passwords                                                   | [[#passwords-contrib][Passwords]]                 |
 | =bwrap= (bubblewrap), =tmux=, Linux        | sandboxed Emacsen                                           | [[#sandbox-contrib][Sandbox]]                   |
 | =pasta= (passt)                            | the web in the browse sandbox                               | [[#sandbox-contrib][Sandbox]]                   |
-| =notmuch=, =mbsync= (isync) or =mpop=      | the mail sandbox's mail, by IMAP or by POP                  | [[#sandbox-contrib][Sandbox]]                   |
 
 * Contrib modules
 Optional modules for what not everyone does: Org and notes, mail, LaTeX,
@@ -3866,7 +3918,7 @@ Features:
 | Key       | What it does                                                               |
 |-----------+----------------------------------------------------------------------------|
 | ~C-c m~   | The start page; there, ~j~ and a letter opens a saved search, ~s~ searches |
-| ~G~       | Fetch new mail; Emacs waits until it is done                               |
+| ~G~       | Index new mail in the store; Emacs waits until it is done                  |
 | ~a~       | Archive: take the tag =inbox= off; ~+~ and ~-~ add and remove any tag      |
 | ~r~ / ~R~ | Reply to the sender / to everyone                                          |
 | ~C-x m~   | Write a mail; ~C-c C-c~ sends it, ~C-x C-s~ keeps it as a draft            |
@@ -3874,19 +3926,17 @@ Features:
 ~C-x m~ is notmuch's once =notmuch= is installed (and Emacs restarted), unless you
 chose another mail program.
 
-Needs: =notmuch=, and [[https://isync.sourceforge.io][mbsync]] to fetch (its package is often called isync).
-1. Put your account in =~/.mbsyncrc=. The line
-   =PassCmd "pass show mail/imap.example.org | head -n 1"= reads the password from
-   [[#passwords-contrib][pass]]. Make the mail directory, and fetch with =mbsync -a=.
-2. =notmuch setup= asks who you are and where the mail is, and =notmuch new= indexes it.
-3. For ~G~ to fetch as well, write a script with =mbsync -a= in it to
-   =.notmuch/hooks/pre-new= in the mail directory, and make it executable.
+Needs: =notmuch=, and [[#your-mail-on-disk][your mail on disk]]: notmuch reads the store, and keeps
+drafts and sent mail in its Drafts and Sent folders. ~G~ indexes what is there;
+=M-x mail-fetch= fetches first. In the store's place,
+=PassCmd "pass show mail/imap.example.org | head -n 1"= reads the password from
+[[#passwords-contrib][pass]].
 
-Personal: where sent mail and drafts go, and how to send. The password for sending
+Personal: how to send, and other folders if you like. The password for sending
 goes in [[#passwords-in-authinfo][authinfo]].
 #+BEGIN_SRC emacs-lisp
-  (setq notmuch-fcc-dirs "home/Sent +sent -inbox -unread"
-        notmuch-draft-folder "home/Drafts"
+  (setq notmuch-fcc-dirs "Sent +sent -inbox -unread"
+        notmuch-draft-folder "Drafts"
         send-mail-function 'smtpmail-send-it ; or 'sendmail-send-it, and
         ;; sendmail-program "msmtp"          ; with the account in ~/.msmtprc
         smtpmail-smtp-server "smtp.example.org"
@@ -3897,8 +3947,10 @@ goes in [[#passwords-in-authinfo][authinfo]].
 ** Mail with Gnus (contrib)
 [[file:contrib/init-mail-gnus.el][contrib/init-mail-gnus.el]]
 
-Read mail and newsgroups with Gnus, which is part of Emacs. Your mail stays on
-the server, and there is nothing to install.
+Read mail and newsgroups with Gnus, which is part of Emacs. With [[#your-mail-on-disk][your mail on
+disk]], Gnus reads the store, a group for each folder, and files what you send
+in Sent. Without it, your mail stays on the server, and there is nothing to
+install.
 
 Features:
 - A list of your mailboxes and groups. The inbox is always in it, the others when
@@ -3921,7 +3973,8 @@ both mail modules on, that key belongs to the first one in =boot-enabled-modules
 
 Needs: nothing but Emacs.
 
-Personal: your accounts, here or in =~/.gnus.el=. The passwords go in [[#passwords-in-authinfo][authinfo]].
+Personal: how to send; and without a store, your accounts, here or in =~/.gnus.el=.
+The passwords go in [[#passwords-in-authinfo][authinfo]].
 #+BEGIN_SRC emacs-lisp
   (setq gnus-select-method '(nnimap "home" (nnimap-address "imap.example.org"))
         gnus-message-archive-group "nnimap+home:Sent"
@@ -4059,44 +4112,13 @@ home, where other programs read and write; the screen refuses those.
 
 Personal:
 #+BEGIN_SRC emacs-lisp
-  (setq eaalm-sandbox-mail-store "~/Mail-sandbox" ; the mail profile reads it
+  (setq eaalm-mail-store "~/Mail"               ; the mail profile reads it
         outbox-review-directory "~/Mail-outbox"   ; and writes drafts here
         outbox-review-lookup-function #'outbox-review-notmuch-lookup)
 #+END_SRC
 
-*Fetching the mail.* The copy the mail profile reads is fetched in your own
-Emacs, outside the sandbox, where the network is. =M-x mail-fetch= runs mbsync,
-then =notmuch new=, without making you wait; the first program that fails stops
-the rest, and the buffer =*mail-fetch*= says why. =M-x mail-fetch-mode= fetches
-every five minutes, and says something only when a fetch fails.
-
-1. Put the account in =~/.mbsyncrc= (IMAP), in two channels. One for every
-   folder but Drafts and Sent, one way, so that nothing on the server changes:
-   =Patterns * !Drafts !Sent=, =Sync Pull=, =Expunge None=, =Remove None=. One
-   for Drafts and Sent, both ways, so that the review's drafts and sent mail
-   reach the server (below): =Patterns Drafts Sent=, =Sync Full=,
-   =Expunge Far=. A =Group= with both makes =mbsync -a= run them. The password
-   comes from [[#passwords-in-authinfo][authinfo]] with
-   =PassCmd "emacs -Q --batch --eval '(progn (require (quote auth-source)) (princ (auth-source-pick-first-password :host \"mail.example.org\" :user \"me\")))'"=.
-2. In =~/.notmuch-config=, the store's place, your name and your address; then
-   =notmuch new=. The sandbox has no config file of its own: it reads these
-   from the index, so copy them there once with
-   =notmuch config set --database user.primary_email "$(notmuch config get user.primary_email)"=,
-   and the same for =user.name= and =user.other_email=.
-3. =M-x mail-fetch=, and once it works, the lines below.
-
-For POP, mpop takes mbsync's place: the account in =~/.mpoprc=, with =keep on=
-for the mail to stay on the server, and =delivery maildir= to the store's inbox.
-POP fetches the inbox only, and many servers then mark what it fetched as read
-there. There are no Drafts or Sent folders on the server: the review keeps
-them on your disk.
-
-#+BEGIN_SRC emacs-lisp
-  (setq eaalm-sandbox-fetch-flag t            ; fetch from the start
-        mail-fetch-interval 300                ; every five minutes
-        mail-fetch-commands '(("mbsync" "-a")  ; ("mpop" "-q" "-a") for POP
-                              ("notmuch" "new")))
-#+END_SRC
+*Fetching the mail.* The mail profile reads [[#your-mail-on-disk][your mail store]], fetched in your own
+Emacs, outside the sandbox, where the network is.
 
 *Sending from another account.* The review sends with your config, as
 =C-x m= does. For the sandbox's mail to go out from its own account, give the
@@ -4112,13 +4134,13 @@ The password is the account's line in [[#passwords-in-authinfo][authinfo]]. A dr
 of these: its own From and Reply-To are dropped.
 
 *Drafts and Sent.* As in any mail program, a draft waiting for your yes is in
-the Drafts folder, and what you sent is in Sent. A draft goes into Drafts as
-the message the review would send, when the review first sees it, and leaves
-when you send or delete it. With the two channels above, mbsync puts both
-folders on the server at its next fetch.
+the store's Drafts folder, and what you sent is in Sent. A draft goes into
+Drafts as the message the review would send, when the review first sees it, and
+leaves when you send or delete it. mbsync puts both folders on the server at
+its next fetch. To keep them elsewhere (=nil= for nowhere):
 #+BEGIN_SRC emacs-lisp
-  (setq outbox-review-drafts-directory "~/Mail-sandbox/Drafts"
-        outbox-review-sent-directory "~/Mail-sandbox/Sent")
+  (setq outbox-review-drafts-directory "~/Mail/Drafts"
+        outbox-review-sent-directory "~/Mail/Sent")
 #+END_SRC
 
 * Modules tutorial

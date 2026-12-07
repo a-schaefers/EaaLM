@@ -23,4 +23,20 @@ password \"nil\", sent to the server in the user's name."
       (eaalm-test-configure 'init-comms 'rcirc)
       (should (equal '(("libera\\.chat" nickserv "me" "p")) rcirc-authinfo)))))
 
+(defvar eaalm-mail-store)
+(defvar wl-draft-folder)
+
+(ert-deftest init-comms-the-mail-program-finds-your-store ()
+  "With your mail on disk, Wanderlust takes its folders from the store.
+A folder that the personal file names stays as it is."
+  (let ((eaalm-mail-store "~/Mail/")
+        (wl-draft-folder "%Drafts"))
+    (unwind-protect
+        (progn
+          (eaalm-test-configure 'init-comms 'wl)
+          (should (equal ".~/Mail/INBOX" (symbol-value 'wl-default-folder)))
+          (should (equal ".~/Mail/Sent" (symbol-value 'wl-fcc)))
+          (should (equal "%Drafts" wl-draft-folder)))
+      (mapc #'makunbound '(wl-default-folder wl-fcc wl-trash-folder)))))
+
 ;;; eaalm-test-init-comms.el ends here

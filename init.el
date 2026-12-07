@@ -316,7 +316,9 @@ running Emacs:
     (my/leader-map . eaalm-leader-map)
     (my/env . eaalm-env)
     (my/path-insert . eaalm-path-insert)
-    (my/path-append . eaalm-path-append))
+    (my/path-append . eaalm-path-append)
+    (eaalm-sandbox-mail-store . eaalm-mail-store)
+    (eaalm-sandbox-fetch-flag . eaalm-mail-fetch-flag))
   "Variables a user may have set by a former name: (OLD . NEW).")
 
 ;; Before the personal file, which may set them.

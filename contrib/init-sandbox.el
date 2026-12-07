@@ -10,7 +10,7 @@
 ;;            nothing personal.
 ;;   mail     your mail, read-only, and no network; it writes drafts to
 ;;            the outbox.  Set up below once ~/.personal.el says where
-;;            the mail is (`eaalm-sandbox-mail-store') and where the
+;;            the mail is (`eaalm-mail-store', init-comms) and where the
 ;;            outbox is (`outbox-review-directory').
 ;;
 ;; A profile's init starts no server, loads nothing personal and works in
@@ -34,13 +34,8 @@
 ;; `outbox-review-lookup-function' finds the mail it answers in your own
 ;; store; `outbox-review-notmuch-lookup' asks notmuch.
 ;;
-;; The sandbox's mail is fetched here, outside it, where the network is:
-;;
-;;   M-x mail-fetch        fetch now (mbsync, then notmuch new)
-;;   M-x mail-fetch-mode   fetch every five minutes; on at start when
-;;                         ~/.personal.el sets `eaalm-sandbox-fetch-flag'
-;;
-;; `mail-fetch-commands' names other programs (mpop, for POP).  Your
+;; The sandbox's mail is your store, fetched outside it, where the
+;; network is (M-x mail-fetch, in init-comms).  Your
 ;; own From and Reply-To for what the review sends: `outbox-review-headers',
 ;; and `message-server-alist' sends it through that account's server.
 ;; The drafts waiting for you and what was sent go to your mail's folders
@@ -58,10 +53,7 @@
   :ensure nil
   :defer t
   :preface
-  (defvar eaalm-sandbox-mail-store nil
-    "Directory of the mail that the mail profile reads, or nil for none.
-A Maildir with notmuch's index, filled by a fetcher outside the sandbox;
-the sandbox sees it read-only.  Set it in ~/.personal.el.")
+  (defvar eaalm-mail-store)
   (defvar outbox-review-directory)
   (defun eaalm-sandbox-profiles ()
     "Return the profiles EaaLM sets up, as `emacs-os-mcp-profiles' wants them."
@@ -69,12 +61,12 @@ the sandbox sees it read-only.  Set it in ~/.personal.el.")
      `(("browse"
         :init-directory ,(locate-user-emacs-file "profiles/browse/")
         :network open))
-     (when (and eaalm-sandbox-mail-store
+     (when (and (bound-and-true-p eaalm-mail-store)
                 (bound-and-true-p outbox-review-directory))
        `(("mail"
           :init-directory ,(locate-user-emacs-file "profiles/mail/")
           :network none
-          :read-only ((,eaalm-sandbox-mail-store . "~/Mail/"))
+          :read-only ((,eaalm-mail-store . "~/Mail/"))
           :writable ((,outbox-review-directory . "~/outbox/")))))))
   :init
   (defvar emacs-os-mcp-profiles)
@@ -88,19 +80,15 @@ the sandbox sees it read-only.  Set it in ~/.personal.el.")
 (use-package outbox-review
   :load-path "lib"
   :ensure nil
-  :commands (outbox-review outbox-review-notmuch-lookup))
-
-(use-package mail-fetch
-  :load-path "lib"
-  :ensure nil
-  :commands (mail-fetch mail-fetch-mode)
-  :preface
-  (defvar eaalm-sandbox-fetch-flag nil
-    "Non-nil means fetch mail from the start, with `mail-fetch-mode'.
-Set it in ~/.personal.el, once the fetch works by hand (\\[mail-fetch]).")
+  :commands (outbox-review outbox-review-notmuch-lookup)
   :init
-  (when eaalm-sandbox-fetch-flag
-    (mail-fetch-mode 1)))
+  ;; Drafts waiting for you, and what was sent, in your store's folders,
+  ;; unless ~/.personal.el names others.
+  (when-let* ((store (bound-and-true-p eaalm-mail-store)))
+    (unless (boundp 'outbox-review-drafts-directory)
+      (setq outbox-review-drafts-directory (expand-file-name "Drafts" store)))
+    (unless (boundp 'outbox-review-sent-directory)
+      (setq outbox-review-sent-directory (expand-file-name "Sent" store)))))
 
 (provide 'init-sandbox)
 ;;; init-sandbox.el ends here
