@@ -20,7 +20,7 @@
 ;;
 ;; What loads at all is decided earlier, in ~/.personal.el, before the
 ;; modules: `boot-disabled-modules', `boot-disabled-packages' and
-;; `boot-enabled-modules' (for the Evil module).  See personal-example.el.
+;; `boot-enabled-modules' (the optional modules).  See personal-example.el.
 
 ;;; Code:
 
@@ -52,22 +52,40 @@
 
 ;;;; Look
 
-;; The modules have set the look by now; change it here.  Uncomment what
-;; you want.
+;; The knobs, each with the value EaaLM gives it.  Uncomment a line and
+;; change it, then restart, or M-x boot-reload lisp.d/user to see it at once.
 
-;; Another pair of themes for startup and F8 (any of M-x ef-themes-select):
-;; (setq my/theme-dark 'ef-night
-;;       my/theme-light 'ef-day)
+;; (setq themeit/font "Aporetic Sans Mono")  ; code, and everything else
+;; (setq themeit/font-size 120)              ; in 1/10 pt: 120 is 12 pt
+;; (setq themeit/prose-font "Aporetic Sans") ; Org, Markdown, mail, text
+;; (setq themeit/line-numbers nil)           ; in code: t, 'relative or 'visual
+;; (setq themeit/hl-line t)                  ; highlight the current line
+;; (setq themeit/blink-cursor t)
+;; (setq themeit/alpha-background nil)       ; see-through: 0 to 100 (opaque)
+;; (setq themeit/minimal-ui t)               ; no menu, tool or scroll bar
+;; (setq themeit/context-menu nil)           ; a menu on the right mouse button
+;; (setq themeit/frame-size t)               ; start at the size below
+;; (setq themeit/frame-width 150)            ; columns
+;; (setq themeit/frame-height 40)            ; lines
+;; (setq themeit/silent-bell t)
+;; (setq themeit/scroll-step 1)              ; lines to scroll at the edge
+;; (setq themeit/kill-scratch t)             ; no *scratch* after startup
+;; (setq themeit/scratch-mode 'fundamental-mode)
+
+;; Puts the knobs you changed in place; keep it below them.
+(when (fboundp 'themeit/apply)
+  (themeit/apply))
+
+;; The themes, dark and light, that F8 switches between.  Any theme will
+;; do: an Ef theme (M-x ef-themes-select tries them), one that comes with
+;; Emacs, or one from a package you add below.
+;; (setq my/theme-dark 'modus-vivendi
+;;       my/theme-light 'modus-operandi)
 ;; (my/theme-load my/theme-dark)
 
-;; Another font and size (the height is in 1/10 pt):
-;; (setq themeit/font "JetBrains Mono"
-;;       themeit/font-size 130)
-;; (my/look-fonts)
-
-;; A translucent frame, 0 to 100 (100 is opaque):
-;; (set-frame-parameter nil 'alpha-background 95)
-;; (add-to-list 'default-frame-alist '(alpha-background . 95))
+;; The cursor (box, bar, hbar) and the space between lines:
+;; (setq-default cursor-type 'box
+;;               line-spacing nil)
 
 ;;;; Keys
 

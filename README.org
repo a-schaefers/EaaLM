@@ -179,6 +179,7 @@ The chapters, in the order to read them:
   - [[#environment-variables-and-path][Environment variables and PATH]]
   - [[#binding-keys][Binding keys]]
   - [[#gui-elements][GUI elements]]
+    - [[#the-knobs][The knobs]]
     - [[#color-themes][Color themes]]
     - [[#font][Font]]
     - [[#frame][Frame]]
@@ -537,7 +538,7 @@ applies it again.
 On the first start Emacs copies =user-defaults.el= to =lisp.d/user.el=, your
 user file. It holds EaaLM's choices of taste that you may not
 share, crux's smarter ~C-g~, ~C-a~, ~C-o~ and friends (see [[#the-user-file][The user file]]), and
-commented examples for a theme, a font, opacity, keys and packages. Keep,
+the [[#the-knobs][knobs of the look]], and commented examples for keys and packages. Keep,
 change or delete anything in it; delete the file for a fresh copy at the
 next start.
 
@@ -647,6 +648,8 @@ Quick answers, each a link into the [[#documentation][Documentation]]:
 - Debug: ~F9~ on a line, then ~F7~ ([[#debug][Debug]]).
 - Review and commit: ~C-x g~ ([[#review-with-magit][Review with Magit]]).
 - Change the theme: ~F8~ ([[#color-themes][Color themes]]).
+- Change the font, its size, line numbers and the rest of the look:
+  [[#the-knobs][The knobs]].
 - Set your name, mail and IRC: [[#the-personal-file-in-depth][The personal file in depth]].
 - Put a program on Emacs's PATH: [[#environment-variables-and-path][Environment variables and PATH]].
 - Something did not load: [[#troubleshoot][Troubleshoot]].
@@ -1463,7 +1466,25 @@ See [[#key-bindings-conventions][Key bindings conventions]].
 The layout borrows from NANO Emacs (room to breathe, no chrome, quiet
 lines), the colors are Protesilaos
 Stavrou's Ef themes and the type his Aporetic fonts. All of it lives in
-=modules/init-look.el=, with frame defaults in =lib/themeit.el=.
+=modules/init-look.el=, with the knobs of =lib/themeit.el= to turn it your way.
+
+*** The knobs
+The font and its size, line numbers, the highlighted line, a see-through
+frame, the bars, the size Emacs starts at: each is a variable, and your user
+file lists them with the values in use. =M-x boot-user-file-edit= opens it.
+Uncomment a line and change it:
+
+#+BEGIN_SRC emacs-lisp
+  (setq themeit/font-size 140)            ; in 1/10 pt: 140 is 14 pt
+  (setq themeit/line-numbers 'relative)
+#+END_SRC
+
+=M-x boot-reload= =lisp.d/user= shows it at once. To go back, set the old
+value, or comment the line out again and restart.
+
+A user file from before this has no such list: =M-x boot-user-file-diff= brings
+it over. What matters in it is =(themeit/apply)= after the lines you change,
+which puts them in place.
 
 *** Color themes
 =ef-dream= (dark) loads at startup; ~F8~ switches to =ef-reverie=, its light
@@ -1484,7 +1505,7 @@ calls, properties, operators and brackets have their own colors.
 | Text                         | Font                                            |
 |------------------------------+-------------------------------------------------|
 | code, and the default        | Aporetic Sans Mono, 12 pt (=themeit/font=, =themeit/font-size=) |
-| Org, Markdown, mail, text    | Aporetic Sans, proportional                     |
+| Org, Markdown, mail, text    | Aporetic Sans, proportional (=themeit/prose-font=) |
 | tables and code blocks       | Aporetic Sans Mono, even in prose               |
 | emoji                        | Noto Color Emoji                                |
 | icons                        | the Nerd Font, fetched on first use             |
@@ -2785,9 +2806,10 @@ Features:
   ~C-x C-o~ (~C-c C-o~) for the other window or the last buffer, ~C-c d~ and
   ~C-c D~ to duplicate, ~C-c k~ (~C-c C-k~) to kill the whole line. It is not
   loaded when the Evil module is.
-- Commented examples: another pair of themes, a font and size, a
-  translucent frame, your own keys, a package of your own, a module's
-  package changed after the fact.
+- The look: every knob with the value in use, commented, and the pair of
+  themes on ~F8~. See [[#the-knobs][The knobs]].
+- Commented examples: your own keys, a package of your own, a module's package
+  changed after the fact.
 
 ** Libraries
 Small local libraries in =lib/=, code rather than configuration, loaded with

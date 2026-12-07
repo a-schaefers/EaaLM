@@ -10,6 +10,9 @@
 ;;               disabled completely before the new one loads
 ;;   M-x ef-themes-select   try another Ef theme
 ;;
+;; The knobs (font, size, opacity, line numbers, ...) are themeit's, set
+;; below.  Change them in your user file, which lists them all.
+;;
 ;; Icons need their font once; it is fetched on first use when missing
 ;; (M-x nerd-icons-install-fonts does it by hand).
 
@@ -24,6 +27,7 @@
   :init
   (setq themeit/font "Aporetic Sans Mono"  ; falls back to Monospace
         themeit/font-size 120
+        themeit/prose-font "Aporetic Sans"
         themeit/theme-builtin nil          ; the Ef themes below instead
         themeit/alpha-background nil      ; opaque: video and recordings
         themeit/startup-screen nil      ; the emacs-os commander (init-ai) instead
@@ -47,14 +51,8 @@
   :ensure nil
   :demand t
   :preface
-  (defun my/look-fonts (&rest _)
-    "Set the code, prose and fixed-pitch font families.
-Run again after each theme loads, since a theme recomputes faces."
-    (when (find-font (font-spec :name themeit/font))
-      (set-face-attribute 'default nil
-                          :family themeit/font :height themeit/font-size))
-    (set-face-attribute 'variable-pitch nil :family "Aporetic Sans")
-    (set-face-attribute 'fixed-pitch nil :family "Aporetic Sans Mono"))
+  ;; User files from before `themeit/apply' call it by this name.
+  (defalias 'my/look-fonts #'themeit/set-fonts)
   (defun my/prose-pitch ()
     "Use the proportional font in prose buffers, never in YAML and kin."
     (when (derived-mode-p '(org-mode markdown-mode markdown-ts-mode
@@ -67,12 +65,11 @@ Run again after each theme loads, since a theme recomputes faces."
   :init
   (setq-default cursor-type '(bar . 2)
                 line-spacing 0.12)
-  (my/look-fonts)
   ;; An Emacs built for the terminal only has no fonts to set.
   (when (fboundp 'set-fontset-font)
     (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") nil
                       'prepend))
-  (add-hook 'enable-theme-functions #'my/look-fonts)
+  (add-hook 'enable-theme-functions #'themeit/set-fonts) ; a theme resets them
   :hook (((org-mode markdown-mode markdown-ts-mode message-mode
            wl-draft-mode mime-view-mode) . my/prose-pitch)
          (text-mode . my/prose-pitch-in-text-mode)))
