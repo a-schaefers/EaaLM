@@ -125,7 +125,11 @@ all: under another name first, then renamed."
                  (buffer-substring-no-properties (point) (point-max))))
          (name (format "%s-%04x.draft" (format-time-string "%Y%m%dT%H%M%S")
                        (random #x10000)))
-         (partial (expand-file-name (concat "." name) temporary-file-directory))
+         ;; Beside the draft, so the rename is one step: /tmp here is
+         ;; another filesystem, where Emacs would copy it instead, and
+         ;; the review could take half a draft.  A name starting with a
+         ;; dot is one the review leaves alone.
+         (partial (expand-file-name (concat "." name) eaalm-profile-mail-outbox))
          (coding-system-for-write 'utf-8-unix))
     (write-region (concat headers "\n" body) nil partial nil 'silent)
     (rename-file partial (expand-file-name name eaalm-profile-mail-outbox))

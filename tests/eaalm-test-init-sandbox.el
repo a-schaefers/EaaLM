@@ -98,13 +98,17 @@ it writes nowhere in its own directory, which is bound in read-only."
   "The mail profile's send key writes a draft, and the review reads it.
 The two are written apart and meet at a file: recipients as plain
 addresses, whatever names the mail program put before them, the subject,
-the one mail it answers, an empty line and the text."
+the one mail it answers, an empty line and the text.  It is written
+whole beside the outbox's drafts and renamed there: in the sandbox, /tmp
+is another filesystem, and a rename from there is a copy that the review
+could take half done."
   (require 'outbox-review)
   (eaalm-test-with-directory home
     (make-directory (expand-file-name "outbox" home))
     (eaalm-test--profile-after-init
      "mail" home
      '(with-temp-buffer
+        (setq temporary-file-directory "/nonexistent-tmp/")
         (message-mode)
         (insert "To: Ann Example <ann@example.org>, \"Doe, John\" <john@example.org>\n"
                 "Subject: Re: Lunch\n"

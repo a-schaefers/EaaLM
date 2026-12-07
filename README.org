@@ -3933,7 +3933,9 @@ Features of the review:
   blanks at the end of a line by their number.
 - A draft is treated as hostile: the agent that wrote it may have been turned
   by a mail it read. It is moved out of the outbox before it is looked at, only
-  a plain file is opened, and it is read as bytes and never visited.
+  a plain file is opened, and it is read as bytes and never visited. A file
+  whose name starts with a dot is a draft still being written, and stays in
+  the outbox until it is whole.
 - What is sent is a new message, made from the draft's recipients, subject and
   text. Every other header is dropped and listed: =Fcc= would write a file on
   your machine, =Reply-To= would turn the answer to someone else. An address is
