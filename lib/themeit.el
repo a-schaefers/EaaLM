@@ -121,11 +121,11 @@
 (blink-cursor-mode (if themeit/blink-cursor 1 -1))
 
 (when themeit/minimal-ui
-  (scroll-bar-mode -1)
-  (fringe-mode -1)
-  (menu-bar-mode -1)
-  (tool-bar-mode -1)
-  (tooltip-mode -1))
+  ;; An Emacs built for the terminal only lacks some of these.
+  (dolist (mode '(scroll-bar-mode fringe-mode menu-bar-mode tool-bar-mode
+                                  tooltip-mode))
+    (when (fboundp mode)
+      (funcall mode -1))))
 
 (when themeit/frame-size
   (set-frame-size nil themeit/frame-width themeit/frame-height))

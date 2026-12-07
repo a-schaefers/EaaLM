@@ -68,8 +68,10 @@ Run again after each theme loads, since a theme recomputes faces."
   (setq-default cursor-type '(bar . 2)
                 line-spacing 0.12)
   (my/look-fonts)
-  (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") nil
-                    'prepend)
+  ;; An Emacs built for the terminal only has no fonts to set.
+  (when (fboundp 'set-fontset-font)
+    (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") nil
+                      'prepend))
   (add-hook 'enable-theme-functions #'my/look-fonts)
   :hook (((org-mode markdown-mode markdown-ts-mode message-mode
            wl-draft-mode mime-view-mode) . my/prose-pitch)

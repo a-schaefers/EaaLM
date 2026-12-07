@@ -30,16 +30,20 @@ start() {
         sleep 1
     done
     echo "::endgroup::"
-    result=$(emacsclient -s "$1" -e "(progn (load \"$PWD/tests/first-start.el\" nil t)
-                                            (eaalm-first-start-check '$1))")
+    problems=$HOME/problems
+    rm -f "$problems"
+    emacsclient -s "$1" -e "(progn (load \"$PWD/tests/first-start.el\" nil t)
+                                   (eaalm-first-start-check '$1 \"$problems\"))"
     emacsclient -s "$1" -e '(let (kill-emacs-hook) (kill-emacs))' >/dev/null 2>&1
     wait $pid
-    if [ "$result" = nil ]; then
-        echo "$1: started, nothing wrong"
-    else
-        echo "$1: $result"
-        echo "::error file=tests/first-start,title=First start, $1::$result"
+    if [ ! -f "$problems" ]; then
+        echo "The check itself failed" > "$problems"
+    fi
+    if [ -s "$problems" ]; then
+        sed "s|^|::error file=tests/first-start,title=First start, $1::|" "$problems"
         failed=1
+    else
+        echo "$1: started, nothing wrong"
     fi
 }
 
