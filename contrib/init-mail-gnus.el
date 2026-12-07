@@ -73,6 +73,11 @@
 (use-package gnus-sum
   :ensure nil
   :defer t
+  ;; The keys every mail program here shares: r and R answer the sender
+  ;; and everyone, quoting the message.
+  :bind (:map gnus-summary-mode-map
+              ("r" . gnus-summary-reply-with-original)
+              ("R" . gnus-summary-wide-reply-with-original))
   :custom
   (gnus-summary-line-format "%U%R %-10,10&user-date;  %(%-22,22f%)  %B%s\n")
   (gnus-user-date-format-alist '(((gnus-seconds-today) . "%H:%M")

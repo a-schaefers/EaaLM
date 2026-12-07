@@ -93,10 +93,32 @@ value set in ~/.personal.el is never asked about.")
   (setq elmo-passwd-storage-type 'auth-source
         wl-fcc-force-as-read t
         wl-stay-folder-window nil
-        wl-auto-select-first t
-        ;; prefer the plain-text part of a message
-        mime-view-type-subtype-score-alist '(((text . plain) . 4)
-                                             ((text . html) . 0))
+        ;; A folder opens on its list; a message is read when you open it.
+        wl-auto-select-first nil
+        wl-folder-desktop-name "Mail"
+        ;; The list: newest on top, the whole width, a date you can read.
+        wl-summary-order 'descending
+        wl-summary-width nil
+        wl-summary-line-format "%T%P %E %t%22(%c %f%)  %s"
+        ;; The message under it, with the list a third of the frame.
+        wl-message-window-size '(1 . 2)
+        ;; The headers people read, and none of the rest.
+        wl-message-ignored-field-list '(".")
+        wl-message-visible-field-list '("^From:" "^To:" "^Cc:" "^Date:"
+                                        "^Subject:")
+        wl-message-sort-field-list wl-message-visible-field-list
+        mime-view-buttons-visible nil
+        ;; HTML mail as the sender laid it out, in your theme's colors and
+        ;; without remote images; the plain part when there is no HTML.
+        mime-view-type-subtype-score-alist '(((text . html) . 4)
+                                             ((text . plain) . 3))
+        mime-view-text/html-previewer 'shr
+        mime-view-text/html-previewer-alist
+        '((shr eaalm-wl-preview-html mime-shr))
+        ;; What you send says nothing of the programs that sent it, and
+        ;; an answer never goes to yourself.
+        wl-generate-mailer-string-function #'ignore
+        wl-draft-always-delete-myself t
         ;; fetch and prefetch whole messages without asking
         elmo-message-fetch-confirm nil
         elmo-message-fetch-threshold nil
@@ -111,12 +133,139 @@ value set in ~/.personal.el is never asked about.")
                                             (wl-trash-folder . "Trash")))
       (unless (boundp variable)
         (set variable (eaalm-wl-store-folder store folder)))))
+  ;; The keys every mail program here shares: r and R answer the sender
+  ;; and everyone, quoting the message; d moves it to the trash now.
+  :bind (:map wl-summary-mode-map
+              ("r" . eaalm-wl-reply)
+              ("R" . eaalm-wl-reply-all)
+              ("d" . eaalm-wl-delete))
+  :hook (wl-mail-setup . eaalm-wl-sent-read-setup)
+  :config
+  (add-to-list 'wl-summary-line-format-spec-alist
+               '(?E (eaalm-wl-summary-date)))
+  :custom-face
+  ;; Wanderlust's own colors ignore the theme: these follow it.
+  (wl-highlight-folder-unread-face ((t (:inherit bold))))
+  (wl-highlight-folder-many-face ((t (:inherit bold))))
+  (wl-highlight-folder-few-face ((t (:inherit bold))))
+  (wl-highlight-folder-zero-face ((t (:inherit default))))
+  (wl-highlight-folder-opened-face ((t (:inherit font-lock-function-name-face))))
+  (wl-highlight-folder-closed-face ((t (:inherit font-lock-function-name-face))))
+  (wl-highlight-folder-killed-face ((t (:inherit shadow))))
+  (wl-highlight-folder-unknown-face ((t (:inherit shadow))))
+  ;; Unread is bold, read is plain, flagged stands out, what a mark will
+  ;; move or delete is dimmed until x carries it out.
+  (wl-highlight-summary-new-face ((t (:inherit bold))))
+  (wl-highlight-summary-unread-face ((t (:inherit bold))))
+  (wl-highlight-summary-high-unread-face ((t (:inherit bold))))
+  (wl-highlight-summary-low-unread-face ((t (:inherit bold))))
+  (wl-highlight-summary-normal-face ((t (:inherit default))))
+  (wl-highlight-summary-thread-top-face ((t (:inherit default))))
+  (wl-highlight-summary-high-read-face ((t (:inherit default))))
+  (wl-highlight-summary-low-read-face ((t (:inherit default))))
+  (wl-highlight-summary-answered-face ((t (:inherit default))))
+  (wl-highlight-summary-forwarded-face ((t (:inherit default))))
+  (wl-highlight-summary-resend-face ((t (:inherit default))))
+  (wl-highlight-summary-important-flag-face ((t (:inherit warning))))
+  (wl-highlight-summary-flagged-face ((t (:inherit warning))))
+  (wl-highlight-summary-target-face ((t (:inherit font-lock-keyword-face))))
+  (wl-highlight-summary-temp-face ((t (:inherit font-lock-keyword-face))))
+  (wl-highlight-summary-copied-face ((t (:inherit font-lock-keyword-face))))
+  (wl-highlight-summary-refiled-face ((t (:inherit shadow))))
+  (wl-highlight-summary-prefetch-face ((t (:inherit shadow))))
+  (wl-highlight-summary-deleted-face ((t (:inherit shadow :strike-through t))))
+  (wl-highlight-summary-disposed-face ((t (:inherit shadow :strike-through t))))
+  (wl-highlight-summary-killed-face ((t (:inherit shadow))))
+  ;; A message's headers and quotes as in Emacs's other mail buffers.
+  (wl-highlight-message-headers ((t (:inherit message-header-name))))
+  (wl-highlight-message-header-contents ((t (:inherit message-header-other))))
+  (wl-highlight-message-important-header-contents
+   ((t (:inherit message-header-subject))))
+  (wl-highlight-message-important-header-contents2
+   ((t (:inherit message-header-to))))
+  (wl-highlight-message-unimportant-header-contents
+   ((t (:inherit message-header-other))))
+  (wl-highlight-message-citation-header ((t (:inherit message-header-other))))
+  (wl-highlight-message-signature ((t (:inherit shadow))))
+  (wl-highlight-message-cited-text-1 ((t (:inherit message-cited-text-1))))
+  (wl-highlight-message-cited-text-2 ((t (:inherit message-cited-text-2))))
+  (wl-highlight-message-cited-text-3 ((t (:inherit message-cited-text-3))))
+  (wl-highlight-message-cited-text-4 ((t (:inherit message-cited-text-4))))
   :preface
   (defun eaalm-wl-store-folder (store folder)
     "Return Wanderlust's name for FOLDER, a Maildir folder in STORE."
     (concat "." (file-name-as-directory (abbreviate-file-name
                                          (expand-file-name store)))
-            folder)))
+            folder))
+  (defvar wl-datevec)
+  (defun eaalm-wl-summary-date ()
+    "Return the date of the summary line, eight columns wide.
+The time for today's mail, the day for this year's, else month and year."
+    (let ((date wl-datevec)
+          (now (decode-time)))
+      (string-pad
+       (condition-case nil
+           (let ((month (aref ["Jan" "Feb" "Mar" "Apr" "May" "Jun" "Jul"
+                               "Aug" "Sep" "Oct" "Nov" "Dec"]
+                              (1- (aref date 1)))))
+             (cond ((not (= (aref date 0) (decoded-time-year now)))
+                    (format "%s %d" month (aref date 0)))
+                   ((and (= (aref date 1) (decoded-time-month now))
+                         (= (aref date 2) (decoded-time-day now)))
+                    (format "%02d:%02d" (aref date 3) (aref date 4)))
+                   (t (format "%2d %s" (aref date 2) month))))
+         (error ""))
+       8)))
+  (declare-function wl-summary-reply-with-citation "wl-summary" (&optional arg))
+  (declare-function wl-summary-dispose "wl-action" (&optional number data))
+  (declare-function wl-summary-exec "wl-action" (&optional numbers))
+  (defvar wl-draft-reply-without-argument-list)
+  (defconst eaalm-wl-reply-sender-rules
+    '(("Mail-Reply-To" . (("Mail-Reply-To") nil nil))
+      ("Reply-To" . (("Reply-To") nil nil))
+      (wl-draft-self-reply-p . (("To") nil nil))
+      ("From" . (("From") nil nil)))
+    "Who an answer to the sender goes to, in `wl-draft-reply-*' form.
+Wanderlust's own lists copy everyone into Cc.")
+  (defun eaalm-wl-reply ()
+    "Answer the sender of the message at point, quoting it."
+    (interactive)
+    (let ((wl-draft-reply-without-argument-list eaalm-wl-reply-sender-rules))
+      (wl-summary-reply-with-citation nil)))
+  (defun eaalm-wl-reply-all ()
+    "Answer everyone the message at point went to, quoting it."
+    (interactive)
+    (wl-summary-reply-with-citation t))
+  (defun eaalm-wl-delete ()
+    "Move the message at point to the trash now.
+Marks left on other messages are carried out with it."
+    (interactive)
+    (wl-summary-dispose)
+    (wl-summary-exec))
+  (defvar wl-fcc)
+  (defun eaalm-wl-sent-read ()
+    "Mark the mail in the sent folder as read on disk as well.
+Wanderlust files a sent copy under new/ with no flags, so notmuch, the
+server and other mail programs would show your own mail as unread."
+    (when (and (stringp wl-fcc) (string-prefix-p "." wl-fcc))
+      (let* ((folder (expand-file-name (substring wl-fcc 1)))
+             (new (expand-file-name "new" folder))
+             (cur (expand-file-name "cur" folder)))
+        (when (file-directory-p new)
+          (dolist (file (directory-files new t "\\`[^.]"))
+            (rename-file file (expand-file-name
+                               (concat (file-name-nondirectory file) ":2,S")
+                               cur)))))))
+  (defun eaalm-wl-sent-read-setup ()
+    "Have this draft mark its sent copy read once it is sent."
+    (add-to-list (make-local-variable 'mail-send-actions)
+                 (list #'eaalm-wl-sent-read)))
+  (declare-function mime-shr-preview-text/html "mime-shr" (entity situation))
+  (defun eaalm-wl-preview-html (entity situation)
+    "Show ENTITY, an HTML part, in the theme's colors, not the sender's.
+SITUATION is SEMI's, passed on to its own previewer."
+    (let ((shr-use-colors nil))
+      (mime-shr-preview-text/html entity situation))))
 
 ;; rcirc.  The servers, nick and names go in ~/.personal.el (rcirc has no
 ;; init file of its own); without them it joins Libera's #emacs and #rcirc

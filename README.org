@@ -2618,7 +2618,8 @@ Which mail program you use is a setup question: =M-x eaalm-setup=, then /Mail/.
 program takes its folders from the store: Wanderlust's inbox,
 drafts, sent mail and trash, notmuch's drafts and sent mail, and a Gnus group
 for each folder. A folder you name yourself, in the personal file or =~/.wl=,
-wins. Each sends with its own settings: Wanderlust's in =~/.wl=, the others'
+wins. In each, ~r~ answers the sender and ~R~ everyone, quoting the message.
+Each sends with its own settings: Wanderlust's in =~/.wl=, the others'
 in =send-mail-function=, or =message-server-alist= for one server per address.
 
 Needs: =mbsync= (the isync package) or =mpop=, and =notmuch=. Without a store,
@@ -2627,19 +2628,25 @@ Wanderlust and Gnus read your mail on the server.
 *** Mail with Wanderlust
 =M-x wl= opens Wanderlust, with your account from =~/.wl= and its passwords from
 =~/.authinfo=. With [[#your-mail-on-disk][your mail on disk]], its folders are the store's, and =~/.wl=
-says only who you are and how you send. Messages show their plain-text part
-first, are fetched whole without asking, and sent mail is saved as read.
+says only who you are and how you send.
 
-| Key (summary)  | What it does                          |
-|----------------+---------------------------------------|
-| ~SPC~          | read the next page, then next message |
-| ~n~ / ~p~      | next / previous message               |
-| ~w~            | write a new message                   |
-| ~a~ / ~A~      | reply / reply with the message quoted |
-| ~f~            | forward                               |
-| ~d~            | mark for deletion; ~x~ executes marks |
-| ~s~            | sync the folder                       |
-| ~q~            | leave the folder                      |
+A folder opens on its list of messages, the newest on top: unread ones in
+bold, the time for today's mail, the day for this year's. A message shows
+who sent it, to whom, when and its subject, then the text. HTML mail is shown
+as it was laid out, in your theme's colors, and never fetches an image from
+the sender, which would tell them you read it. What you send carries no
+=User-Agent= line, and its copy in Sent counts as read everywhere.
+
+| Key (summary)  | What it does                                       |
+|----------------+----------------------------------------------------|
+| ~RET~ / ~SPC~  | open the message; ~SPC~ pages, then the next one   |
+| ~n~ / ~p~      | next / previous message                            |
+| ~w~            | write a new message                                |
+| ~r~ / ~R~      | answer the sender / everyone, quoting the message  |
+| ~f~            | forward                                            |
+| ~d~            | move to Trash                                      |
+| ~s~            | look for changes in the folder                     |
+| ~q~            | leave the folder                                   |
 
 In a draft, ~C-c C-c~ sends and ~C-c C-k~ throws it away. ~C-h m~ in any
 Wanderlust buffer lists its keys.
@@ -3971,7 +3978,7 @@ Features:
 |-----------+---------------------------------------------------------------------|
 | ~C-c g~   | Gnus; there, ~RET~ opens a group, ~g~ looks for new mail, ~q~ quits |
 | ~L~       | In the list of groups: those with nothing new as well               |
-| ~r~ / ~R~ | In a group: reply / reply with the message quoted                   |
+| ~r~ / ~R~ | In a group: answer the sender / everyone, quoting the message       |
 | ~C-x m~   | Write a mail; ~C-c C-c~ sends it                                    |
 
 ~C-x m~ starts Gnus when it is not running, because Gnus files what you send. With
