@@ -77,6 +77,18 @@
 (setq jellyfin-server-url "https://jellyfin.example.com"
       embr-passwd-encrypt-to "YOUR-GPG-KEY-ID")
 
+;;;; AI completion (M-/)
+
+;; The models M-/ completes code with, the first one by default; C-u M-/ goes
+;; to the next.  Any OpenAI-compatible service or local server.  A service's
+;; key goes in ~/.authinfo: machine HOST login apikey password KEY.  The code
+;; around the cursor is sent to it.
+;; (setq eaalm-completion-models
+;;       '(("My service" :url "https://api.example.com/v1/chat/completions"
+;;          :model "fast-coder" :options (:max_tokens 256 :temperature 0.1))
+;;         ("Local" :url "http://localhost:11434/v1/chat/completions" ; Ollama
+;;          :model "your-model" :timeout 60 :options (:max_tokens 128))))
+
 ;;;; Repositories
 
 ;; Where your repositories live, for Magit and project.el.

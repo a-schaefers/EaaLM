@@ -602,7 +602,7 @@ New to Emacs? Press ~C-h t~ for Emacs's own tutorial (see
 *** Universal argument
 ~C-u~ before a command changes what it does, as everywhere in Emacs: ~C-u F5~
 compiles interactively, ~C-u F7~ runs the plain debugger, ~C-u M-/~ switches
-the AI completion's backend, ~C-u C-c !~ lists the whole project's
+to the next completion model, ~C-u C-c !~ lists the whole project's
 diagnostics.
 
 *** Module and package discovery
@@ -937,7 +937,7 @@ Beyond the pillars:
   over an API. See [[#models-and-media][Models and media]].
 - Every model in its place: a strong model runs the agent, which plans and reviews, while
   cheaper or local subagents do the bulk, and minuet completes code at
-  point on ~M-/~ through DeepSeek, or MiMo running locally when offline.
+  point on ~M-/~ with the model you choose, a service's or one on your own GPU.
 - Each language indents as its formatter or community writes it (kernel C,
   rustfmt, gofmt, black, Prettier, dotnet format, RuboCop, mix format,
   terraform fmt), and ~F6~ switches to Emacs's defaults and back. See [[#indentation][Indentation]].
@@ -1226,6 +1226,7 @@ Every one is optional; =personal-example.el= has them all, commented.
 | =eaalm-keys=                                    | the keys, =holy= or =evil=; set, it is not asked                   |
 | =eaalm-channel=                                 | package versions, =stable= or =rolling=; set, it is not asked      |
 | =eaalm-theme-dark=, =eaalm-theme-light=         | the two themes ~F8~ switches between                               |
+| =eaalm-completion-models=                       | the models ~M-/~ completes code with                               |
 
 *** Passwords in authinfo
 One line per account, in =~/.authinfo= (or =~/.authinfo.gpg=, encrypted, which
@@ -1236,7 +1237,7 @@ auth-source reads the same way):
   machine SMTP-HOST login USERNAME port 587 password PASSWORD
   machine irc.libera.chat login NICK port 6697 password PASSWORD
   machine JELLYFIN-HOST login USERNAME password PASSWORD
-  machine api.deepinfra.com login apikey password KEY
+  machine api.example.com login apikey password KEY
   machine localhost port 8090 login emacs-os-commander password wba-...
 #+END_EXAMPLE
 
@@ -2246,15 +2247,29 @@ Where a language server runs, its completion pops up as you type (corfu).
 Everywhere, minuet gives an AI completion on demand, and loads only when
 pressed:
 
-| Key                     | What it does                                                            |
-|-------------------------+-------------------------------------------------------------------------|
-| ~M-/~                   | complete at point                                                       |
-| ~C-u M-/~               | next backend: DeepSeek on DeepInfra -> MiMo on Ollama (local) -> hippie-expand; remembered |
-| ~TAB~ / ~M-a~ / ~M-w~   | accept it / a line / a word                                             |
-| ~M-n~ / ~M-p~           | next / previous suggestion                                              |
-| ~M-e~                   | dismiss                                                                 |
+| Key                   | What it does                                                 |
+|-----------------------+--------------------------------------------------------------|
+| ~M-/~                 | complete at point                                            |
+| ~C-u M-/~             | the next model, and after the last hippie-expand; remembered |
+| ~TAB~ / ~M-a~ / ~M-w~ | accept it / a line / a word                                  |
+| ~M-n~ / ~M-p~         | next / previous suggestion                                   |
+| ~M-e~                 | dismiss                                                      |
 
-The DeepInfra key goes in =~/.authinfo= (=machine api.deepinfra.com login apikey password KEY=); Ollama needs =ollama serve= with =mimo-v2.6:9b-q8_0=.
+The models are yours to name, in [[#the-personal-file][the personal file]]. Any service or local
+server with an OpenAI-compatible API works:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-completion-models
+        '(("My service" :url "https://api.example.com/v1/chat/completions"
+           :model "fast-coder" :options (:max_tokens 256 :temperature 0.1))
+          ("Local" :url "http://localhost:11434/v1/chat/completions" ; Ollama
+           :model "your-model" :timeout 60 :options (:max_tokens 128))))
+#+END_SRC
+
+The first one is the default. A service's key goes in =~/.authinfo= (=machine
+api.example.com login apikey password KEY=), and the code around the cursor is
+sent to it. Without a model, ~M-/~ is Emacs's own hippie-expand, and nothing
+leaves your machine.
 
 ** Lisp
 *** SLIME
