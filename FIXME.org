@@ -3,7 +3,8 @@
 It's time to figure out what makes this "one guy's personal configuration"
 vs
 an AI-native computing environment for everybody
-and move to the latter, we have to find everything that is a "me thing"
+and move to the latter, we have to find everything that is a "me thing" ie C-TAB or C-RET ... C-1 C-2 C-3 C-0 etc.
+the example, is not holy mode, it's a me thing. Holy mode is default. C-x o C-x b C-x [1,2,3,0] etc.
 abstract it to where it belongs, as a customization that is not in the project repo
 vs
 finding everything that is a good for everybody default of the project
