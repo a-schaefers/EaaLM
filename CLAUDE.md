@@ -21,6 +21,12 @@ Layout:
   `init-comms.el`, `init-media.el`, `init-ai.el`, and the optional ones, off
   unless enabled: `init-evil.el` and `init-leader.el`, the menu on M-m);
   `use-package` forms only.
+- `profiles/NAME/` -- the init (`early-init.el`, `init.el`) of a sandboxed
+  Emacs that emacs-os-mcp's launcher starts for an agent (`browse`). Public
+  and bound into the sandbox read-only: nothing personal, no server (the
+  launcher starts it), built-ins or packages named in the profile only, and
+  it must work in a terminal frame. `contrib/init-sandbox.el` names them in
+  `emacs-os-mcp-profiles`.
 - `contrib/` -- optional modules (`init-org.el`, `init-mail-notmuch.el`,
   `init-functional.el`, ...), loaded only when the user names them in
   `boot-enabled-modules`, after the manifest and in that order
