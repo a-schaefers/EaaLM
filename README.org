@@ -2928,6 +2928,7 @@ Small local libraries in =lib/=, code rather than configuration, loaded with
 | =eaalm-channel.el=     | the stable and rolling channels, =M-x eaalm-update=, the pins     |
 | =eaalm-connect.el=     | =M-x eaalm-connect=: joins Emacs to Workbench                     |
 | =outbox-review.el=     | =M-x outbox-review=: read an agent's mail drafts, send on your yes |
+| =mail-fetch.el=        | =M-x mail-fetch=: fetch mail with mbsync or mpop, now or on a timer |
 
 =themeit=, =env-manager= and =better-defaults= are configuration libraries: they
 act when loaded. The others change nothing until called.
@@ -3967,7 +3968,7 @@ When the mailer refuses a draft, what it said is on the screen, and the draft
 stays.
 
 Needs: for a profile, =bwrap= (bubblewrap) and =tmux=; =pasta= (the passt
-package) for browse; =notmuch= and =mbsync= (the isync package) for mail; Linux
+package) for browse; =notmuch= and =mbsync= (the isync package; or =mpop=, for POP) for mail; Linux
 only. Nothing to review. To send, Emacs
 must know how: =send-mail-function=, as
 for [[#mail-with-notmuch-contrib][notmuch]] and [[#mail-with-gnus-contrib][Gnus]]. For replies to keep their thread, =notmuch= and
@@ -3980,6 +3981,46 @@ Personal:
         outbox-review-directory "~/Mail-outbox"   ; and writes drafts here
         outbox-review-lookup-function #'outbox-review-notmuch-lookup)
 #+END_SRC
+
+*Fetching the mail.* The copy the mail profile reads is fetched in your own
+Emacs, outside the sandbox, where the network is. =M-x mail-fetch= runs mbsync,
+then =notmuch new=, without making you wait; the first program that fails stops
+the rest, and the buffer =*mail-fetch*= says why. =M-x mail-fetch-mode= fetches
+every five minutes, and says something only when a fetch fails.
+
+1. Put the account in =~/.mbsyncrc= (IMAP). Fetch one way, so that nothing on
+   the server changes: =Sync Pull=, =Expunge None=, =Remove None=. The password
+   comes from [[#passwords-in-authinfo][authinfo]] with
+   =PassCmd "emacs -Q --batch --eval '(progn (require (quote auth-source)) (princ (auth-source-pick-first-password :host \"mail.example.org\" :user \"me\")))'"=.
+2. In =~/.notmuch-config=, the store's place, your name and your address; then
+   =notmuch new=. The sandbox has no config file of its own: it reads these
+   from the index, so copy them there once with
+   =notmuch config set --database user.primary_email "$(notmuch config get user.primary_email)"=,
+   and the same for =user.name= and =user.other_email=.
+3. =M-x mail-fetch=, and once it works, the lines below.
+
+For POP, mpop takes mbsync's place: the account in =~/.mpoprc=, with =keep on=
+for the mail to stay on the server, and =delivery maildir= to the store's inbox.
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-sandbox-fetch-flag t            ; fetch from the start
+        mail-fetch-interval 300                ; every five minutes
+        mail-fetch-commands '(("mbsync" "-a")  ; ("mpop" "-a") for POP
+                              ("notmuch" "new")))
+#+END_SRC
+
+*Sending from another account.* The review sends with your config, as
+=C-x m= does. For the sandbox's mail to go out from its own account, give the
+review your From (and a Reply-To, if answers go elsewhere), and Emacs a server
+for that address:
+#+BEGIN_SRC emacs-lisp
+  (setq outbox-review-headers '(("From" . "Me <me@mail.example.org>")
+                                ("Reply-To" . "me@example.net"))
+        message-server-alist
+        '(("me@mail.example.org" . "smtp mail.example.org 465 me")))
+#+END_SRC
+The password is the account's line in [[#passwords-in-authinfo][authinfo]]. A draft cannot pick any
+of these: its own From and Reply-To are dropped.
 
 * Modules tutorial
 ** Introduction

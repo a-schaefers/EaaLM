@@ -162,6 +162,35 @@ a file-local eval would run in your Emacs."
         (should-error (outbox-review--deliver draft)))
       (should-not outbox-test-sent))))
 
+(ert-deftest outbox-review-sends-from-the-account-you-chose ()
+  "Your From and Reply-To go out, and through that account's server.
+The sandbox's account may not be your usual one, and Emacs needs no
+other way to send.  The draft picks neither: its own are dropped."
+  (outbox-test-with-outbox root
+    (outbox-test-put "draft" (concat "From: boss@corp.example\n"
+                                     "Reply-To: evil@x.example\n"
+                                     "To: ok@example.org\nSubject: hi\n\nHello.\n"))
+    (let ((draft (car (outbox-test-drafts)))
+          (outbox-review-headers '(("From" . "Me <me@mail.example>")
+                                   ("Reply-To" . "me@else.example")))
+          (message-server-alist
+           '(("me@mail.example" . "smtp smtp.mail.example 465 me")))
+          (send-mail-function 'sendmail-query-once)
+          (message-send-mail-function 'sendmail-query-once)
+          (via nil))
+      (cl-letf (((symbol-function 'message-smtpmail-send-it)
+                 (lambda ()
+                   (setq via (list smtpmail-smtp-server smtpmail-smtp-service
+                                   smtpmail-smtp-user smtpmail-stream-type))
+                   (push (buffer-string) outbox-test-sent))))
+        (should (outbox-review--deliver draft)))
+      (should (equal via '("smtp.mail.example" 465 "me" tls)))
+      (let ((sent (car outbox-test-sent)))
+        (should (string-match-p "^From: Me <me@mail.example>$" sent))
+        (should (string-match-p "^Reply-To: me@else.example$" sent))
+        (should-not (string-search "boss@" sent))
+        (should-not (string-search "evil@" sent))))))
+
 (ert-deftest outbox-review-sends-to-plain-addresses-only ()
   "A name before an address can show one address and carry another."
   (outbox-test-with-outbox root

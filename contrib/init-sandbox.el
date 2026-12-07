@@ -34,6 +34,16 @@
 ;; `outbox-review-lookup-function' finds the mail it answers in your own
 ;; store; `outbox-review-notmuch-lookup' asks notmuch.
 ;;
+;; The sandbox's mail is fetched here, outside it, where the network is:
+;;
+;;   M-x mail-fetch        fetch now (mbsync, then notmuch new)
+;;   M-x mail-fetch-mode   fetch every five minutes; on at start when
+;;                         ~/.personal.el sets `eaalm-sandbox-fetch-flag'
+;;
+;; `mail-fetch-commands' names other programs (mpop, for POP).  Your
+;; own From and Reply-To for what the review sends: `outbox-review-headers',
+;; and `message-server-alist' sends it through that account's server.
+;;
 ;; On the system, for a profile: bubblewrap (bwrap) and tmux, and passt
 ;; for one with a network.  The review needs nothing.
 
@@ -77,6 +87,18 @@ the sandbox sees it read-only.  Set it in ~/.personal.el.")
   :load-path "lib"
   :ensure nil
   :commands (outbox-review outbox-review-notmuch-lookup))
+
+(use-package mail-fetch
+  :load-path "lib"
+  :ensure nil
+  :commands (mail-fetch mail-fetch-mode)
+  :preface
+  (defvar eaalm-sandbox-fetch-flag nil
+    "Non-nil means fetch mail from the start, with `mail-fetch-mode'.
+Set it in ~/.personal.el, once the fetch works by hand (\\[mail-fetch]).")
+  :init
+  (when eaalm-sandbox-fetch-flag
+    (mail-fetch-mode 1)))
 
 (provide 'init-sandbox)
 ;;; init-sandbox.el ends here

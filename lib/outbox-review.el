@@ -115,6 +115,16 @@ is then sent as a new thread, and the screen says so."
 An address that is not in it is marked NEW."
   :type 'file)
 
+(defcustom outbox-review-headers nil
+  "Headers of yours that every message sent from the review carries.
+An alist of (NAME . VALUE), such as ((\"From\" . \"Me <me@example.org>\")
+(\"Reply-To\" . \"me@example.net\")).  A From here is sent instead of the
+one your config makes, for an account that is not your usual one; with
+`message-server-alist' it is also sent through that account's server.
+These are your own words, never the draft's: a draft's headers are
+dropped, whatever this says."
+  :type '(alist :key-type string :value-type string))
+
 (defcustom outbox-review-max-size (* 256 1024)
   "Size in bytes above which a draft is refused."
   :type 'natnum)
@@ -720,7 +730,12 @@ text, and the thread headers of the mail it answers, from your store."
     (message-mode))
   (setq-local emacs-os-mcp-private t)
   ;; Yours, never the draft's: `message-send' wants it there already.
-  (outbox-review--insert-header "From" (message-make-from))
+  (outbox-review--insert-header
+   "From" (or (cdr (assoc-string "From" outbox-review-headers t))
+              (message-make-from)))
+  (pcase-dolist (`(,name . ,value) outbox-review-headers)
+    (unless (string-equal-ignore-case name "From")
+      (outbox-review--insert-header name value)))
   (outbox-review--insert-header
    "To" (string-join (outbox-review-draft-to draft) ", "))
   (outbox-review--insert-header
@@ -753,11 +768,15 @@ text, and the thread headers of the mail it answers, from your store."
 It goes through `message-send', so with your `send-mail-function'."
   (when (outbox-review-draft-problems draft)
     (user-error "This draft cannot be sent as it is"))
-  (when (and (eq send-mail-function 'sendmail-query-once)
-             (memq message-send-mail-function '(nil sendmail-query-once)))
-    (user-error "Set `send-mail-function' first"))
   (with-temp-buffer
     (outbox-review--compose draft)
+    ;; A server for this From in `message-server-alist' is a way to send
+    ;; too.  Without one, Emacs would ask how in the middle of sending.
+    (message-update-smtp-method-header)
+    (when (and (eq send-mail-function 'sendmail-query-once)
+               (memq message-send-mail-function '(nil sendmail-query-once))
+               (not (message-fetch-field "X-Message-SMTP-Method")))
+      (user-error "Set `send-mail-function' first"))
     ;; `message-send' would ask about an odd address, and an error of the
     ;; mailer's quotes one: both show the draft's words outside this
     ;; screen.  The screen has shown the addresses, textsec's verdict too.

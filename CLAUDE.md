@@ -44,6 +44,8 @@ Layout:
   new leader key goes there),
   `outbox-review.el` (`M-x outbox-review`: the drafts a sandboxed mail agent
   left in a directory, each one hostile data, sent on the owner's yes),
+  `mail-fetch.el` (`M-x mail-fetch` and `mail-fetch-mode`: mbsync or mpop,
+  then notmuch new, outside every sandbox),
   `eaalm-connect.el` (`M-x eaalm-connect`: joins this Emacs to Workbench,
   each missing step done after asking), `eaalm-setup.el` (the questions of
   the first start, in the completion box), `eaalm-channel.el` (the stable
