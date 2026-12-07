@@ -156,9 +156,37 @@ tools, the habits, env-manager) is in the owner's global
   `modules/init-ai.el`.
 - Config changes go into the module on disk (after approval). Evaluating a
   changed form in the live session, or reloading a module, only when the
-  owner asks. The environment (env-manager, `modules/init-env.el`) is the
-  exception: change it and apply it live without asking, as the global file
-  says.
+  owner asks. The environment is the exception: see the next section.
+
+## Environment variables and PATH
+
+You keep the running Emacs's environment right for its user, on Linux, macOS
+and WSL2 alike. When a program is installed but Emacs cannot find it, or a task
+needs a variable, fix it without asking and say what you changed. EaaLM has no
+exec-path-from-shell: env-manager (`lib/env-manager.el`) is the one place, and
+do not propose another.
+
+1. Look. `(executable-find "node")` in Emacs, against `command -v node` in the
+   user's login shell (`$SHELL -lic 'command -v node'`). Found in the shell
+   only: its directory is what is missing. Found in neither: it is not
+   installed, and PATH is not the problem.
+2. Write it in `~/.personal.el`, which is the user's and outside the
+   repository: `eaalm-path-insert` (front of PATH, the last entry comes first),
+   `eaalm-path-append` (the end), `eaalm-env` (an alist, `$VAR` expanded). Add to the
+   `setq` that is there, never a second one. Use the stable directory, not one
+   with a version in it: `~/.local/share/mise/shims`, `/opt/homebrew/bin`,
+   `/opt/homebrew/opt/llvm/bin`. `modules/init-env.el` adds its own entries to
+   these, and holds only what every user wants: changing it is a pull request.
+3. Apply it in the running Emacs: evaluate the same `setq`, then
+   `(eaalm-apply-env-and-path)`, which is not a command. It sets `exec-path` and
+   PATH together; never set one of them by hand. An entry taken out stays until
+   Emacs restarts.
+4. Check with `executable-find` again. A process that already runs keeps its
+   old environment: restart the language server (`C-c l s`) or the shell.
+
+Secrets are not environment variables here: they go in `~/.authinfo`. A variable
+of one project belongs to that project (contrib's `init-direnv`), not to
+`eaalm-env`.
 
 ## Direction
 

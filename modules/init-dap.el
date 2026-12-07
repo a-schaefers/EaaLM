@@ -136,9 +136,12 @@ $tag/js-debug-dap-$tag.tar.gz | tar -xz -C %1$s --strip-components=1")
             :installed eaalm-dape-rdbg-installed-p)
       (netcoredbg :configs (netcoredbg) :needs ("dotnet" "curl" "tar")
                   :prompt "Fetch netcoredbg for dape (its GitHub release)"
-                  :script "rm -rf %1$s && mkdir -p %1$s && curl -fsSL \
-https://github.com/Samsung/netcoredbg/releases/latest/download/\
-netcoredbg-linux-%2$s.tar.gz | tar -xz -C %1$s --strip-components=1")
+                  :script "rm -rf %1$s && mkdir -p %1$s && \
+url=https://github.com/Samsung/netcoredbg/releases/latest/download && \
+if [ \"$(uname)\" = Darwin ]; then curl -fsSL -o %1$s.zip \
+$url/netcoredbg-osx-arm64.zip && tar -xf %1$s.zip -C %1$s \
+--strip-components=1 netcoredbg && rm %1$s.zip; else curl -fsSL \
+$url/netcoredbg-linux-%2$s.tar.gz | tar -xz -C %1$s --strip-components=1; fi")
       (java-debug :configs (jdtls) :needs ("jdtls" "curl")
                   :prompt "Fetch java-debug for dape and jdtls (Maven Central)"
                   :script "mkdir -p %1$s && v=$(curl -fsSL \

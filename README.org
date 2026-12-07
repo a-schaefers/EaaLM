@@ -10,6 +10,7 @@ environment for humans and artificial intelligence to inhabit together.
 
 [[https://github.com/a-schaefers/EaaLM][https://img.shields.io/badge/Made%20with-Emacs%20as%20a%20Lisp%20machine-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
 [[https://www.gnu.org/software/emacs/][https://img.shields.io/badge/Supports-Emacs%2031-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
+[[#what-you-need][https://img.shields.io/badge/Runs%20on-Linux%20%7C%20macOS%20%7C%20Windows%20%28WSL2%29-7f5ab6.svg?style=flat-square]]
 [[https://github.com/a-schaefers/EaaLM/releases][https://img.shields.io/github/v/release/a-schaefers/EaaLM.svg?style=flat-square&label=release]]
 [[https://github.com/a-schaefers/EaaLM/commits/master][https://img.shields.io/github/last-commit/a-schaefers/EaaLM/master.svg?style=flat-square&label=latest%20commit]]
 [[https://github.com/a-schaefers/EaaLM/actions/workflows/ci.yml][https://img.shields.io/github/actions/workflow/status/a-schaefers/EaaLM/ci.yml.svg?branch=master&style=flat-square&label=CI]]
@@ -350,6 +351,9 @@ The chapters, in the order to read them:
 | [[https://github.com/a-schaefers/workbench][Workbench]] and what its README lists   | the agent's plugin, and its subagents                 |
 | =tmux=                                | keeps the agent running in the background             |
 | Emacs 31 or newer, git, a C compiler  | EaaLM itself                                          |
+
+It runs on Linux, macOS and Windows. On Windows, install everything inside
+WSL2, Emacs too: EaaLM is a Linux program there.
 
 The names you will meet:
 
@@ -1398,31 +1402,38 @@ language at once, back to Emacs's own defaults, and on again (=lib/house-style.e
 finds the functions and options by those names). See [[#indentation][Indentation]].
 
 ** Environment variables and PATH
-Emacs started from a desktop launcher does not see your shell's environment.
-EaaLM sets the environment itself, in =modules/init-env.el=,
-through =lib/env-manager.el=:
+A program that works in your terminal but not in Emacs is usually a PATH
+matter: an Emacs started from the desktop or the Dock does not read your
+shell's files. EaaLM sets the environment itself, the same way on Linux, macOS
+and WSL2. Ask the agent ("Emacs can't find node") and it does what follows for
+you.
+
+Yours go in [[#the-personal-file][the personal file]], =~/.personal.el=:
 
 #+BEGIN_SRC emacs-lisp
-  (setq eaalm-env '((EDITOR . "emacsclient")
-                 (VISUAL . "$EDITOR")
-                 (PAGER  . "cat"))
-        eaalm-path-insert '("~/bin" "~/.local/bin" "~/.cargo/bin" "~/go/bin")
-        eaalm-path-append '())
+  (setq eaalm-path-insert '("~/.local/share/mise/shims") ; before the rest
+        eaalm-path-append '("/opt/tool/bin")             ; after the rest
+        eaalm-env '((GOPATH . "$HOME/go")))
 #+END_SRC
 
 | Variable            | What it does                                                   |
 |---------------------+----------------------------------------------------------------|
 | =eaalm-env=         | environment variables, as =(NAME . VALUE)=; =$VAR= is expanded |
-| =eaalm-path-insert= | directories put at the front of PATH and =exec-path=           |
+| =eaalm-path-insert= | directories put at the front of PATH; the last one comes first |
 | =eaalm-path-append= | directories put at the end                                     |
 
-=EDITOR= is =emacsclient=, so programs started from Emacs (=git commit= in a shell)
-open their file in this Emacs; =PAGER= is =cat=, since a shell buffer is its
-own pager.
+They are added to what =modules/init-env.el= sets: =~/bin=, =~/.local/bin=,
+=~/.cargo/bin= and =~/go/bin= on PATH, and on macOS Homebrew's
+=/opt/homebrew/bin= and =/usr/local/bin=. =EDITOR= is =emacsclient=, so programs
+started from Emacs (=git commit= in a shell) open their file in this Emacs;
+=PAGER= is =cat=, since a shell buffer is its own pager. Yours win.
 
-To change it: edit =modules/init-env.el=, then =M-x boot-reload= =init-env= and
-evaluate =(eaalm-apply-env-and-path)= (~M-:~): env-manager applies the variables
-only when it loads, so the reload alone sets them without applying them.
+They apply when Emacs starts. To apply them in the running Emacs, evaluate the
+same =setq= and then =(eaalm-apply-env-and-path)= (~M-:~). What you take out of a list
+stays on PATH until Emacs restarts.
+
+To see what Emacs finds: =M-: (executable-find "node")=. In your terminal,
+=command -v node= says which directory is missing here.
 
 ** Binding keys
 Keys are bound in the modules, in =use-package='s =:bind=:
@@ -2629,7 +2640,8 @@ Environment variables and PATH, through =lib/env-manager.el=.
 Features:
 - =EDITOR= and =VISUAL= are =emacsclient=, =PAGER= is =cat=.
 - =~/bin=, =~/.local/bin=, =~/.cargo/bin= and =~/go/bin= on PATH, for Emacs and
-  for the programs it starts.
+  for the programs it starts; Homebrew's directories too on macOS.
+- Yours are added from the personal file. See [[#environment-variables-and-path][Environment variables and PATH]].
 
 ** Look
 [[file:modules/init-look.el][modules/init-look.el]]

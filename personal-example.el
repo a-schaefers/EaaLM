@@ -77,6 +77,14 @@
 (setq jellyfin-server-url "https://jellyfin.example.com"
       embr-passwd-encrypt-to "YOUR-GPG-KEY-ID")
 
+;;;; Environment variables and PATH
+
+;; For Emacs and what it starts, added to modules/init-env.el's: directories
+;; before the rest of PATH, directories after it, and variables.
+;; (setq eaalm-path-insert '("~/.local/share/mise/shims")
+;;       eaalm-path-append '("/opt/tool/bin")
+;;       eaalm-env '((GOPATH . "$HOME/go")))
+
 ;;;; AI completion (M-/)
 
 ;; The models M-/ completes code with, the first one by default; C-u M-/ goes

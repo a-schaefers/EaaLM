@@ -106,7 +106,8 @@ was called from."
         ;; sudo and TRAMP passwords are remembered for the session
         password-cache-expiry nil
         ;; ! in Dired opens the file in its desktop application
-        dired-guess-shell-alist-user '(("" "xdg-open &")))
+        dired-guess-shell-alist-user
+        `(("" ,(if (eq system-type 'darwin) "open" "xdg-open &"))))
   (add-hook 'minibuffer-setup-hook #'cursor-intangible-mode)
   (global-auto-revert-mode 1)              ; show files the AI edits on disk
   (recentf-mode 1)                         ; for eaalm-recentf-vertico (init-completion)
@@ -135,8 +136,8 @@ was called from."
          ;; resize with Shift + arrows
          ("S-<right>" . enlarge-window-horizontally)
          ("S-<left>"  . shrink-window-horizontally)
-         ("S-<down>"  . shrink-window-vertically)
-         ("S-<up>"    . enlarge-window-vertically)))
+         ("S-<down>"  . shrink-window)
+         ("S-<up>"    . enlarge-window)))
 
 (provide 'init-defaults)
 ;;; init-defaults.el ends here
