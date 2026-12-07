@@ -125,6 +125,19 @@ These are your own words, never the draft's: a draft's headers are
 dropped, whatever this says."
   :type '(alist :key-type string :value-type string))
 
+(defcustom outbox-review-sent-directory nil
+  "Maildir folder that keeps a copy of every message sent, or nil for none.
+Such as your Sent folder, which a program like mbsync can put on the
+server.  The copy is the message as sent, marked as seen."
+  :type '(choice (const :tag "None" nil) directory))
+
+(defcustom outbox-review-drafts-directory nil
+  "Maildir folder that shows the drafts waiting for you, or nil for none.
+Such as your Drafts folder, which a program like mbsync can put on the
+server.  A draft's copy there is the message the review would send, and
+it goes away when the draft is sent or deleted."
+  :type '(choice (const :tag "None" nil) directory))
+
 (defcustom outbox-review-max-size (* 256 1024)
   "Size in bytes above which a draft is refused."
   :type 'natnum)
@@ -521,8 +534,10 @@ what was seen stays seen."
                  ;; Ours are plain files: a link here is someone else's.
                  (when-let* (((eq 'regular (outbox-review--kind file)))
                              (bytes (outbox-review--read file)))
-                   (outbox-review--look-up
-                    (outbox-review--parse bytes file)))))
+                   (let ((draft (outbox-review--look-up
+                                 (outbox-review--parse bytes file))))
+                     (outbox-review--shelve draft)
+                     draft))))
            (directory-files holding t "\\.draft\\'")))))
 
 ;;;; The addresses you approved
@@ -781,6 +796,10 @@ It goes through `message-send', so with your `send-mail-function'."
     ;; A server for this From in `message-server-alist' is a way to send
     ;; too.  Without one, Emacs would ask how in the middle of sending.
     (message-update-smtp-method-header)
+    (when outbox-review-sent-directory
+      (save-excursion
+        (goto-char (point-min))
+        (insert "Fcc: " (expand-file-name outbox-review-sent-directory) "\n")))
     (when (and (eq send-mail-function 'sendmail-query-once)
                (memq message-send-mail-function '(nil sendmail-query-once))
                (not (message-fetch-field "X-Message-SMTP-Method")))
@@ -793,6 +812,7 @@ It goes through `message-send', so with your `send-mail-function'."
                (cons '(bogus-recipient . disabled) message-syntax-checks)
              message-syntax-checks))
           (textsec-check nil)
+          (message-fcc-handler-function #'outbox-review--fcc)
           (failure nil))
       (prog1 (condition-case err
                  (and (message-send) t)
@@ -825,9 +845,90 @@ draft while the keys act on another."
   (outbox-review--drop draft))
 
 (defun outbox-review--drop (draft)
-  "Delete DRAFT's file and take it off the list."
+  "Delete DRAFT's file and its copy in Drafts, and take it off the list."
+  (outbox-review--unshelve draft)
   (delete-file (outbox-review-draft-file draft))
   (setq outbox-review--drafts (delq draft outbox-review--drafts)))
+
+;;;; Drafts and Sent folders
+
+(defun outbox-review--maildir-put (directory name flags)
+  "Put the current buffer's bytes in the Maildir folder DIRECTORY.
+NAME is the file's unique name and FLAGS its Maildir flags, such as
+\"S\" for seen.  It is written whole, in tmp, then moved to cur."
+  (let* ((directory (file-name-as-directory (expand-file-name directory)))
+         (temporary (expand-file-name (concat "tmp/" name) directory))
+         (coding-system-for-write 'binary)
+         (file-name-handler-alist nil))
+    (dolist (sub '("tmp" "new" "cur"))
+      (with-file-modes #o700
+        (make-directory (expand-file-name sub directory) t)))
+    (with-file-modes #o600
+      (write-region nil nil temporary nil 'silent nil 'excl))
+    (rename-file temporary
+                 (expand-file-name (format "cur/%s:2,%s" name flags)
+                                   directory))))
+
+(defun outbox-review--unique-name ()
+  "Return a name for a new file in a Maildir folder."
+  (format "%s.M%dP%d.%s"
+          (format-time-string "%s") (random 1000000) (emacs-pid)
+          (replace-regexp-in-string "[/:]" "_" (system-name))))
+
+(defun outbox-review--fcc (directory)
+  "Keep the message being sent in the Maildir folder DIRECTORY, as seen.
+For `message-fcc-handler-function', while the review sends."
+  (outbox-review--maildir-put directory (outbox-review--unique-name) "S"))
+
+(defun outbox-review--shelf-name (draft)
+  "Return the name that DRAFT's copy in Drafts starts with."
+  (concat "outbox-review-"
+          (file-name-base (outbox-review-draft-file draft)) "."))
+
+(defun outbox-review--shelved (draft)
+  "Return the files of DRAFT's copy in Drafts; a sync may rename them."
+  (when outbox-review-drafts-directory
+    (let ((file-name-handler-alist nil)
+          (prefix (regexp-quote (outbox-review--shelf-name draft))))
+      (mapcan (lambda (sub)
+                (let ((directory (expand-file-name
+                                  sub outbox-review-drafts-directory)))
+                  (and (file-directory-p directory)
+                       (directory-files directory t (concat "\\`" prefix)))))
+              '("cur" "new")))))
+
+(defun outbox-review--shelve (draft)
+  "Put a copy of DRAFT in Drafts, unless it is there or cannot be sent.
+The copy is the message the review would send, as text."
+  (when (and outbox-review-drafts-directory
+             (not (outbox-review-draft-problems draft))
+             (not (outbox-review--shelved draft)))
+    (with-temp-buffer
+      (outbox-review--compose draft)
+      (goto-char (point-min))
+      (insert "Date: " (message-make-date) "\n")
+      (re-search-forward (concat "^" (regexp-quote mail-header-separator) "\n"))
+      (replace-match (concat "MIME-Version: 1.0\n"
+                             "Content-Type: text/plain; charset=utf-8\n"
+                             "Content-Transfer-Encoding: 8bit\n\n")
+                     t t)
+      (save-restriction
+        (narrow-to-region (point-min) (match-beginning 0))
+        (mail-encode-encoded-word-buffer))
+      (let ((text (encode-coding-string (buffer-string) 'utf-8-unix)))
+        (erase-buffer)
+        (set-buffer-multibyte nil)
+        (insert text))
+      (outbox-review--maildir-put
+       outbox-review-drafts-directory
+       (concat (outbox-review--shelf-name draft)
+               (replace-regexp-in-string "[/:]" "_" (system-name)))
+       "D"))))
+
+(defun outbox-review--unshelve (draft)
+  "Take DRAFT's copy out of Drafts."
+  (let ((file-name-handler-alist nil))
+    (mapc #'delete-file (outbox-review--shelved draft))))
 
 ;;;; Commands
 
