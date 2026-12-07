@@ -3895,7 +3895,7 @@ of its own, in a sandbox, and what it wants to send waits for your yes.
 =browse=, starts an Emacs that has the web and nothing of yours: an empty home
 kept in memory, none of your files, no way to this machine's own ports or your
 network at home. It opens in a terminal window of its own, marked =SANDBOX
-browse=, and a sandboxed agent drives it (=/sandbox browse= in the [[#commander-keys][commander]],
+browse=, where the mouse works as in a window, and a sandboxed agent drives it (=/sandbox browse= in the [[#commander-keys][commander]],
 with a Workbench that offers sandbox profiles). It leaks only what you tell
 it. [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]'s README says what the sandbox holds, under Sandboxed Emacsen.
 
