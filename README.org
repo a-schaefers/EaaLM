@@ -1005,8 +1005,10 @@ change only when you update EaaLM. On rolling they are yours to manage, and
 The packages move when Emacs restarts, which it offers to do. From Lisp, which is also how the agent can
 do it, it is =(eaalm-setup-answer 'eaalm-channel 'rolling)=.
 
-Stable takes more disk than rolling, about 325 MB of package sources on a
-new install, because Elpaca clones a pinned package with its whole history.
+A new install has about 100 MB of package sources: git fetches each package's
+files for the commit in use, not for its whole history. An install from before
+EaaLM did that has about 300 MB. To shrink it, delete =~/.emacs.d/elpaca= and
+restart, which installs everything again.
 
 You can also decide it in =~/.personal.el=, and then you are never asked:
 

@@ -8,12 +8,16 @@
 
 ;;; Code:
 
+(require 'cl-lib)
+
 (defvar boot-log)
 (defvar boot-skipped)
 (defvar eaalm-code-keys)
 ;; Holy has no leader until init-leader is enabled; its keys are checked anyway.
 (require 'leader-keys (locate-user-emacs-file "lib/leader-keys"))
 (declare-function boot-loaded-p "init" (module))
+(declare-function eaalm-channel--git "eaalm-channel" (directory &rest args))
+(declare-function eaalm-channel--source "eaalm-channel" (pin))
 (declare-function eaalm-channel--pending "eaalm-channel" (pins))
 (declare-function eaalm-channel--pins "eaalm-channel" ())
 
@@ -47,6 +51,18 @@ One thing a line; an empty file means that nothing is."
     (dolist (problem (eaalm-first-start--problems keys))
       (insert (string-replace "\n" " " problem) "\n"))))
 
+(defun eaalm-first-start--fat-clones ()
+  "Return a line for each package cloned with the files of all its commits.
+`eaalm-channel--lean-clone' prevents it, by the name of a function that is
+private to Elpaca.  The installer clones Elpaca itself."
+  (cl-loop for pin in (eaalm-channel--pins)
+           for source = (eaalm-channel--source pin)
+           when (and (file-directory-p source)
+                     (not (equal "elpaca" (plist-get (cdr pin) :directory)))
+                     (not (eaalm-channel--git source "config"
+                                              "remote.origin.partialclonefilter")))
+           collect (format "cloned with its whole history: %s" (car pin))))
+
 (defun eaalm-first-start--problems (keys)
   "Return what is wrong in this Emacs, started with KEYS, as strings.
 KEYS is `holy' or `evil'."
@@ -55,6 +71,7 @@ KEYS is `holy' or `evil'."
    (eaalm-first-start--errors)
    (mapcar (lambda (pin) (format "not at its pin: %s" (car pin)))
            (eaalm-channel--pending (eaalm-channel--pins)))
+   (eaalm-first-start--fat-clones)
    (unless (eq (eq keys 'evil) (boot-loaded-p 'init-evil))
      (list (format "asked for %s, but skipped %S" keys boot-skipped)))
    (eaalm-first-start--not-commands (mapcar #'cdr eaalm-code-keys))
