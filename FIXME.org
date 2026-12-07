@@ -1,21 +1,16 @@
 #+TITLE: FIXME
 
-* Remaining weaknesses
+more optional contrib modules are needed wanted
+some modules dont jive well with our theme system yet like:
+wanderlust colors are horrendous and opening an email i am greeted with a ton of headers right away not sure why
+emms is putting the music stuff in the topbar tab bar and not in the modeline, unknown why, is this desirable?
 
-| Issue                                                                       | Severity   |
-|-----------------------------------------------------------------------------+------------|
+This we are just waiting on me to introduce a mechanism in workbench for Emacs to just ship certain things straight to sandboxed subagents
+bypassing unsandboxed developer orchestrator
+
+* Remaining weaknesses
+| Security          |           6.5 |
 | Unrestricted MCP access to the user account                                 | High       |
 | Reliance on instructions rather than enforced isolation for certain secrets | High       |
-| Limited automated regression testing                                        | Medium     |
-| Emacs 31+ requirement restricts adoption                                    | Medium     |
-| Package versions not locked by default                                      | Medium     |
-| Custom indentation maintenance                                              | Low-medium |
-| Increasing number of dependencies                                           | Low-medium |
 
-* Scores
 
-| Area              | Score (of 10) |
-|-------------------+---------------|
-| Reproducibility   |           7.0 |
-| Security          |           6.5 |
-| Automated testing |           6.0 |
