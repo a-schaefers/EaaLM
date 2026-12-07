@@ -1,0 +1,10 @@
+services:
+  web:
+    image: nginx
+    ports:
+      - "80:80"
+    command: |
+      one
+      two
+  db:
+    image: postgres

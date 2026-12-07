@@ -1927,9 +1927,8 @@ Emacs Lisp and Common Lisp use their classic modes, with paredit.
 *** Indentation
 Each language indents as its formatter or community writes it. The rules
 were checked by retyping demo files in that style in Emacs and comparing the
-copy with the original. The demo files are not in the repository; to check a
-language yourself, retype a formatted file and compare the two with
-=M-x ediff-buffers=.
+copy with the original. A short sample of most languages is in =tests/typed/=,
+and a test types each one again for every change to EaaLM (see [[#testing][Testing]]).
 
 | Language                | Style                                                                                                                                      |
 |-------------------------+--------------------------------------------------------------------------------------------------------------------------------------------|
@@ -3132,7 +3131,8 @@ concern.
    none for Lua).
 
 6. *The proof*: a demo file in Lua's hard cases, typed key by key in Emacs
-   until the copy comes out identical to the original.
+   until the copy comes out identical to the original. A sample of it goes
+   in =tests/typed/=, for the module's test to type again.
 
 7. *This manual*: a row in the tables of [[#indentation][Indentation]], [[#documentation-at-point][Documentation at point]],
    [[#language-servers-and-linters][Language servers and linters]] and [[#debug][Debug]].
@@ -3591,10 +3591,17 @@ a decision or a "why", and its name says which:
   =(eaalm-test-configure 'init-web 'css-mode)=. For a package that is not built
   in, =eaalm-test-define= takes only the form's functions.
 - Nothing of yours is touched: temporary directories, no network, no server.
+  The one exception to "no network" is a tree-sitter grammar, fetched once.
+- Indentation is tested by typing. =tests/typed/= has a short file for each
+  language, in its formatter's style. The module's test types it key by key,
+  leaving the indentation to the mode, and the result has to be the same file.
+  Put a language's hard cases there.
 - See it fail without the code it is about before you trust it.
 
 =tests/eaalm-test-eaalm-channel.el= is one to imitate: it tries the channels on
-small git repositories in a temporary directory.
+small git repositories in a temporary directory. =tests/eaalm-test-README.el=
+is about this manual: every link leads to a heading, the table of contents has
+them all, and every module and library is described.
 
 *** Where they run
 | When                | On                      | What                                                   |

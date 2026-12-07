@@ -1,0 +1,12 @@
+{
+  "name": "shop",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "files": [
+    "a.js",
+    {
+      "b": null
+    }
+  ]
+}

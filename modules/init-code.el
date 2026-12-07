@@ -272,9 +272,10 @@ and not used."
                                        temporary-file-directory)))
       (with-file-modes #o700
         (make-directory directory t))
-      (let ((attributes (file-attributes directory 'integer)))
-        ;; `file-attributes' does not follow a link: its type is t only
-        ;; for a real directory.
+      ;; Without its slash, which would follow a link: the type is t then
+      ;; only for a real directory.
+      (let ((attributes (file-attributes (directory-file-name directory)
+                                         'integer)))
         (unless (and (eq (file-attribute-type attributes) t)
                      (eql (file-attribute-user-id attributes) (user-uid)))
           (error "Tags directory %s is not yours" directory)))
