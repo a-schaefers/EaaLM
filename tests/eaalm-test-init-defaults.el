@@ -35,4 +35,18 @@ module itself, has answered it."
           (should (eq evil (and (memq 'init-evil boot-enabled-modules) t)))
           (should (eq asked (and (eaalm-setup--unanswered) t))))))))
 
+(ert-deftest init-defaults-a-secret-in-memory-is-not-backed-up ()
+  "\"pass edit\" is safe because the decrypted file is only in memory.
+Backups go to one directory on the disk, and the first save of the entry
+would put the old password there."
+  (eaalm-test-with-directory backups
+    (let ((backup-directory-alist nil)
+          (user-emacs-directory (file-name-as-directory backups)))
+      (eaalm-test-configure 'init-defaults 'better-defaults)
+      (should (string-prefix-p
+               "/dev/shm/pass.x/"
+               (make-backup-file-name "/dev/shm/pass.x/y-mail.txt")))
+      (should (string-prefix-p backups
+                               (make-backup-file-name "/home/me/notes.txt"))))))
+
 ;;; eaalm-test-init-defaults.el ends here

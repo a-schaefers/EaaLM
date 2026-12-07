@@ -71,6 +71,18 @@
 (add-hook 'after-init-hook #'elpaca-process-queues)
 (elpaca `(,@elpaca-order))
 
+;; A package that is already queued, as another's dependency or by an
+;; earlier module, is that package: Elpaca warns and returns the warning
+;; instead, and the `use-package' form that asked for it fails.  So two
+;; optional modules may want the same package, in either order.
+(defun eaalm-elpaca-enqueue-once (enqueue order &optional queue)
+  "Call ENQUEUE with ORDER and QUEUE, unless ORDER's package is queued.
+Return the queued package, as `elpaca--enqueue' says it does."
+  (or (and (not after-init-time)
+           (elpaca-get (elpaca--first order)))
+      (funcall enqueue order queue)))
+(advice-add 'elpaca--enqueue :around #'eaalm-elpaca-enqueue-once)
+
 ;; Let use-package's :ensure go through Elpaca.
 (elpaca elpaca-use-package
   (elpaca-use-package-mode))

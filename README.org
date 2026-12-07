@@ -1827,7 +1827,7 @@ Both file finders match fuzzily as you type: "ut py" or "utpy" finds
 directory (=foo/init.el=, =bar/init.el=). Each file reopens where you left it
 (=save-place-mode=), files changed on disk reload by themselves (=auto-revert=,
 so you see the agent's edits), and backups go to =~/.emacs.d/backups=, not next to
-your files. A file that starts with =#!= is made executable when saved.
+your files; a file in =/dev/shm= (=pass edit= puts a password there) gets none. A file that starts with =#!= is made executable when saved.
 
 In dired: ~RET~ opens, ~^~ goes up, ~m~ marks, ~C~ copies, ~R~ renames or moves, ~D~
 deletes, ~+~ makes a directory, ~g~ refreshes, ~!~ opens the file in its desktop

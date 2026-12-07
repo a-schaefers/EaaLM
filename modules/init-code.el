@@ -209,7 +209,8 @@ holding the columns of a level.  Rules prepended after this come first."
   :ensure nil
   :defer t
   :custom
-  (xref-search-program 'ripgrep))
+  ;; Evaluated when xref loads, after init-env has set PATH.
+  (xref-search-program (if (executable-find "rg") 'ripgrep 'grep)))
 
 ;; Without a language server, M-? searches the project's files of this
 ;; buffer's language, which `semantic-symref' looks up by major mode: it
