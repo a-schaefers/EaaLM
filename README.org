@@ -3765,6 +3765,9 @@ person's Emacs configuration, and it has changed names and homes since:
 | 2025 to 2026 | [[https://github.com/a-schaefers/grokEmacs][grokEmacs]], a rewrite: Elpaca, tree-sitter, Eglot, and a choice of holy or evil |
 | since 2026   | EaaLM, begun again with the agent as its first user                              |
 
+The idea of Emacs as the whole machine is old here too: in 2020 the author wrote
+[[https://github.com/emacs-os/systemE][systemE]], which boots a Linux machine from Emacs Lisp.
+
 For part of that time it lived on Codeberg, and for part of it the author took a
 break. What carried over is the taste: plain =use-package=, few abstractions, and
 an Emacs you can read.
