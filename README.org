@@ -97,7 +97,6 @@ The chapters, in the order to read them:
 - [[#conventions][Conventions]] -- naming, key bindings, docstrings, writing this document.
 - [[#contributing][Contributing]] -- asking, reporting, sending code.
 - [[#vim-users][Vim users]] -- Vim keys with a ~SPC~ leader, in an optional module.
-- [[#history][History]]
 - [[#thank-you][Thank you]]
 
 * Table of Contents                                       :TOC_4_gh:noexport:
@@ -338,7 +337,6 @@ The chapters, in the order to read them:
   - [[#what-it-brings][What it brings]]
   - [[#the-leader-key][The leader key]]
   - [[#spacemacs-and-doom][Spacemacs and Doom]]
-- [[#history][History]]
 - [[#thank-you][Thank you]]
 
 * Quick start
@@ -3440,7 +3438,6 @@ Look first where the answer may be:
 - The package's own manual (~C-h i~) or README.
 
 Still stuck? Open an issue on [[https://github.com/a-schaefers/EaaLM/issues][GitHub]] with your question.
-For anything that is not about using EaaLM, [[https://adamschaefers.com/inquiries/][write to the author]].
 
 ** Reporting issues
 Issues go on the [[https://github.com/a-schaefers/EaaLM/issues][issue tracker]]. Please:
@@ -3753,28 +3750,6 @@ on them, use one of them: Spacemacs (Vim, Emacs or hybrid style, with a
 manual this one owes its shape to) or Doom (fast, Vim first, beautifully
 engineered). Both are excellent, and every module here is plain
 =use-package=, easy to borrow from either side.
-
-* History
-EaaLM is older than its repository. It began almost ten years ago as one
-person's Emacs configuration, and it has changed names and homes since:
-
-| When         | What                                                                             |
-|--------------+----------------------------------------------------------------------------------|
-| 2018 to 2019 | part of [[https://github.com/a-schaefers/nix-config.old][the author's NixOS configuration]], which people copied from, in the days   |
-|              | of [[https://github.com/a-schaefers/themelios][Themelios]], the author's one-command NixOS installer                           |
-| 2021 to 2025 | [[https://github.com/a-schaefers/grokEmacs/tree/spartan-emacs-archive][Spartan Emacs]], a small base configuration for other people to build on          |
-| 2025 to 2026 | [[https://github.com/a-schaefers/grokEmacs][grokEmacs]], a rewrite: Elpaca, tree-sitter, Eglot, and a choice of holy or evil |
-| since 2026   | EaaLM, begun again with the agent as its first user                              |
-
-The idea of Emacs as the whole machine is old here too: in 2020 the author wrote
-[[https://github.com/emacs-os/systemE][systemE]], which boots a Linux machine from Emacs Lisp.
-
-For part of that time it lived on Codeberg, and for part of it the author took a
-break. What carried over is the taste: plain =use-package=, few abstractions, and
-an Emacs you can read.
-
-The author's [[https://www.youtube.com/playlist?list=PLFf4Ibrb-mjTcoaVv6orVtH93K47GPrwl][Emacs Course]], seven free videos that start from vanilla Emacs, comes
-from the Spartan years.
 
 * Thank you
 #+ATTR_HTML: :align left :width 320
