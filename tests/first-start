@@ -1,0 +1,50 @@
+#!/bin/sh
+# Start EaaLM as a new user does: an empty home, every package installed at
+# its pin.  First with nothing answered, which is holy, then with evil.
+# Each time tests/first-start.el looks at the Emacs that came up.
+#
+# For CI: it installs into this checkout and starts the MCP server on its
+# usual port, so it must not run where an Emacs is in use.
+
+cd "$(dirname "$0")/.." || exit 1
+[ -n "$CI" ] || { echo "tests/first-start runs in CI only" >&2; exit 2; }
+
+HOME=$(mktemp -d)
+XDG_RUNTIME_DIR=$HOME
+export HOME XDG_RUNTIME_DIR
+git config --global --add safe.directory '*'
+
+start() {
+    echo "::group::$1: starting Emacs"
+    emacs --init-directory="$PWD" --fg-daemon="$1" &
+    pid=$!
+    # An installation from nothing takes a few minutes.
+    n=0
+    until [ "$(emacsclient -s "$1" -e '(and (bound-and-true-p elpaca-after-init-time) t)' 2>/dev/null)" = t ]; do
+        n=$((n + 1))
+        if [ $n -gt 900 ] || ! kill -0 $pid 2>/dev/null; then
+            echo "::endgroup::"
+            echo "::error file=tests/first-start,title=$1::Emacs did not start"
+            exit 1
+        fi
+        sleep 1
+    done
+    echo "::endgroup::"
+    result=$(emacsclient -s "$1" -e "(progn (load \"$PWD/tests/first-start.el\" nil t)
+                                            (eaalm-first-start-check '$1))")
+    emacsclient -s "$1" -e '(let (kill-emacs-hook) (kill-emacs))' >/dev/null 2>&1
+    wait $pid
+    if [ "$result" = nil ]; then
+        echo "$1: started, nothing wrong"
+    else
+        echo "$1: $result"
+        echo "::error file=tests/first-start,title=First start, $1::$result"
+        failed=1
+    fi
+}
+
+failed=0
+start holy
+echo "(setq eaalm-keys 'evil)" > "$HOME/.personal.el"
+start evil
+exit $failed

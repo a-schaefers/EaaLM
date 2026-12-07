@@ -1,0 +1,19 @@
+# Every night on the newest Emacs 31, with everything installed anew as a
+# new user's would be.  It finds what broke outside this repository.
+name: Emacs 31
+
+on:
+  schedule:
+    - cron: '17 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nightly:
+    name: nightly
+    uses: ./.github/workflows/tests.yml
+    with:
+      image: silex/emacs:31-ci
+      fresh: true

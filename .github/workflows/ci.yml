@@ -1,0 +1,34 @@
+# The tests every pull request has to pass.  The job `ci' is the check that
+# master requires; the rest may change names freely.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  emacs-31:
+    name: Emacs 31
+    uses: ./.github/workflows/tests.yml
+    with:
+      # silex/emacs:31.1-ci, by digest: only a commit changes what is run.
+      image: silex/emacs@sha256:aa6fb95ad5ae4ea5fb99ae6e45ade25674d6857df2e5d43e78b39a5a014ae8ae
+
+  ci:
+    name: ci
+    needs: emacs-31
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULT: ${{ needs.emacs-31.result }}
+        run: test "$RESULT" = success

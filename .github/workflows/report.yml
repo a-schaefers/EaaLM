@@ -1,0 +1,85 @@
+# Post the results of CI in the pull request's thread.
+#
+# This runs apart from CI because it may write comments, and a pull request
+# may come from a stranger.  So it never checks out or runs anything of the
+# pull request, and what it prints from its tests is escaped text.
+name: Report
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  report:
+    name: report
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      checks: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+      CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      HEAD: ${{ github.event.workflow_run.head_repository.owner.login }}:${{ github.event.workflow_run.head_branch }}
+    steps:
+      - name: Comment on the pull request
+        shell: bash
+        run: |
+          set -euo pipefail
+          marker='<!-- eaalm-ci -->'
+
+          # A run that a newer push cancelled has nothing to say.
+          [ "$CONCLUSION" != cancelled ] || exit 0
+
+          # The pull request whose head is the commit that was tested.
+          number=$(gh api --method GET "repos/$REPO/pulls" -f state=all -f head="$HEAD" |
+                     jq --arg sha "$SHA" '[.[] | select(.head.sha == $sha)][0].number // empty')
+          [ -n "$number" ] || { echo "No pull request has $SHA as its head"; exit 0; }
+
+          gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[]' |
+            jq -s '[.[] | select(.name != "ci" and (.name | endswith("plan") | not))]' > jobs.json
+
+          # What failed, from the annotations the tests leave on their jobs.
+          : > failures.jsonl
+          for id in $(jq -r '.[] | select(.conclusion == "failure") | .id' jobs.json); do
+            gh api "repos/$REPO/check-runs/$id/annotations" |
+              jq -c '.[] | select(.annotation_level == "failure" and .path != ".github")' >> failures.jsonl
+          done
+
+          jq -r --arg url "$RUN_URL" --arg sha "$SHA" --arg marker "$marker" \
+             --arg conclusion "$CONCLUSION" --slurpfile failures failures.jsonl '
+            def text: tostring | @html | gsub("@"; "&#64;") | gsub("(?<c>[|`\\[\\]])"; "\\\(.c)") ;
+            def literal: tostring | @html | gsub("@"; "&#64;") ;
+            def seconds: ((.completed_at // .started_at) | fromdate) - (.started_at | fromdate) ;
+            $marker,
+            "**CI \(if $conclusion == "success" then "passed" else "failed" end)** on \($sha[0:7]) ([the run](\($url)))",
+            "",
+            "| Job | Result | Seconds |",
+            "|---|---|---|",
+            (.[] | "| [\(.name | text)](\(.html_url)) | \(.conclusion) | \(seconds) |"),
+            (if ($failures | length) > 0 then
+               "", "What failed:", "",
+               ($failures[0:20][] |
+                  "<details><summary>\(.title // "" | literal) (\(.path | literal):\(.start_line))</summary>\n\n<pre>\(.message | .[0:1500] | literal)</pre>\n</details>\n"),
+               (if ($failures | length) > 20 then "And \(($failures | length) - 20) more, in the run." else empty end)
+             else empty end)' jobs.json > comment.md
+          cat comment.md
+
+          # One comment, kept up to date.
+          comment=$(gh api --paginate "repos/$REPO/issues/$number/comments" --jq '.[]' |
+                      jq -s --arg marker "$marker" \
+                        '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith($marker)))][0].id // empty')
+          if [ -n "$comment" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$comment" -F body=@comment.md >/dev/null
+          else
+            gh api --method POST "repos/$REPO/issues/$number/comments" -F body=@comment.md >/dev/null
+          fi

@@ -1,0 +1,46 @@
+#!/bin/sh
+# What has to hold for every file, without running any of it:
+# the Lisp parses, the libraries byte-compile without a warning, and the
+# shell scripts pass shellcheck.  CI runs this; tests/run runs the tests.
+
+cd "$(dirname "$0")/.." || exit 1
+failed=0
+
+complain() {
+    echo "$2"
+    [ -z "$GITHUB_ACTIONS" ] || echo "::error file=$1,title=${0##*/}::$2"
+    failed=1
+}
+
+for file in early-init.el init.el personal-example.el user-defaults.el \
+            modules/*.el lib/*.el tests/*.el; do
+    emacs -Q --batch --eval "(with-temp-buffer
+        (insert-file-contents \"$file\") (emacs-lisp-mode) (check-parens))" ||
+        complain "$file" "$file does not parse"
+done
+
+# Not better-defaults, which is upstream's and has warnings of its own, nor
+# a file that says it is not to be compiled.
+out=$(mktemp -d)
+for file in lib/*.el; do
+    [ "$file" = lib/better-defaults.el ] && continue
+    head -n 1 "$file" | grep -q 'no-byte-compile: t' && continue
+    emacs -Q --batch -L lib --eval "(setq byte-compile-error-on-warn t
+        byte-compile-dest-file-function
+        (lambda (file) (expand-file-name
+                        (concat (file-name-nondirectory file) \"c\") \"$out\")))" \
+        -f batch-byte-compile "$file" ||
+        complain "$file" "$file does not byte-compile cleanly"
+done
+rm -rf "$out"
+
+if command -v shellcheck >/dev/null; then
+    for file in tests/run tests/checks tests/first-start tests/finish \
+                tests/finish.d/* tests/hooks/*; do
+        shellcheck -S warning "$file" || complain "$file" "$file fails shellcheck"
+    done
+elif [ -n "$CI" ]; then
+    complain tests/checks "shellcheck is missing"
+fi
+
+exit $failed
