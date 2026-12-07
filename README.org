@@ -4650,7 +4650,8 @@ passed CI. The results come as a comment in the thread, with a link to each
 job and the message of each test that failed, and the comment is updated when
 you push again. If it is your first pull request here, GitHub waits for the
 owner's approval before it runs anything. The owner merges yours by hand after
-reading it; only the owner's own pull requests merge themselves.
+reading it; only the owner's own pull requests merge themselves (=tests/ship=
+sends the owner's branch up, turns that on and waits for the merge).
 
 ** The pins
 =pins.eld= is what stable users get, so a change to it is a release. Two
