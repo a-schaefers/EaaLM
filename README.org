@@ -1666,6 +1666,8 @@ down over the frame and ~F12~ shows it in a window.
 | =/model=, =/effort=, =/mode= | what it runs with (alone: pick with completion)             |
 | =/usage=, =/compact=   | context and rate limits; compact the conversation                 |
 | =/new=, =/resume=      | another conversation here; switch between them                    |
+| =/sandbox [PROFILE]=   | talk to a sandboxed agent (=mail=, =browse=), in a buffer of its own |
+| =/who=                 | which door this buffer is, and which sandboxes are open           |
 | =/away=, =/back=       | its questions go to your phone, or come back                      |
 | =/save [FILE]=       | the conversation as text or Org                                     |
 | =M-x emacs-os-commander-send-region= | send the region from any buffer (also =-send-buffer=, =-send-file=) |
@@ -1673,6 +1675,15 @@ down over the frame and ~F12~ shows it in a window.
 Hidden, it keeps working: the mode line counts unseen replies. The header
 line ends with =tmux attach -t emacs-os-commander=, to watch the agent
 or answer its prompts in a terminal.
+
+The commander has two doors, and the buffer always says which. Its own buffer
+is the agent, with your unlocked Emacs: for local work. =/sandbox mail= or
+=/sandbox browse= opens the other kind, for risky work such as your mail or
+the web: an agent of limited reach, in a sandboxed Emacs apart from yours. It
+gets a buffer of its own, whose header says =sandbox: mail=, and what it
+answers is untrusted text. =/who= says which door a buffer is. A sandbox needs
+a Workbench that offers sandbox profiles; the commander says so when yours
+does not. [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]'s README has the rest, under Sandboxed conversations.
 
 *** Commander setup
 =M-x eaalm-connect= does all of this. By hand:
@@ -1697,7 +1708,7 @@ it:
     && echo saved
 #+END_SRC
 
-=/answer=, =/new=, =/resume=, =/away=, =/back= and bypass mode also need a
+=/answer=, =/new=, =/resume=, =/sandbox=, =/away=, =/back= and bypass mode also need a
 delegate token, which only you can make:
 =wb server token add emacs-os-commander-as-user --as-user=, saved as login
 =emacs-os-commander-as-user=.
