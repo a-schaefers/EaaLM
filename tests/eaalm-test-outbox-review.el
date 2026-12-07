@@ -314,6 +314,20 @@ network."
                      (outbox-review--exposed
                       (expand-file-name "safe/outbox/" home)))))))
 
+(ert-deftest outbox-review-leaves-a-draft-still-being-written ()
+  "A name with a leading dot is a draft its writer has not finished.
+The mail Emacs writes one under such a name and renames it when it is
+whole, so the review never takes half a draft.  It stays in the outbox,
+unread, and the screen says it is there."
+  (outbox-test-with-outbox root
+    (outbox-test-put ".1.draft" "To: ann@example.org\n")
+    (outbox-test-put "2.draft" "To: ann@example.org\n\nWhole.\n")
+    (let ((notes (outbox-review--take)))
+      (should (length= (outbox-review--load nil) 1))
+      (should (file-exists-p (expand-file-name ".1.draft"
+                                               outbox-review-directory)))
+      (should (member "1 still being written, left in the outbox" notes)))))
+
 (ert-deftest outbox-review-moves-drafts-only-by-a-true-rename ()
   "Taking a draft is safe because a rename moves a link as a link.
 Across filesystems Emacs copies instead, and a copy follows the link.

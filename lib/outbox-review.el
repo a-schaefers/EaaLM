@@ -33,6 +33,8 @@
 ;; Emacs to read a file, write a file, sign with your key or mail a
 ;; stranger, and can put any bytes in the outbox.  So:
 ;;
+;;   - A name that starts with a dot is a draft still being written,
+;;     and is left in the outbox until it has its own name.
 ;;   - A draft is first moved out of the outbox, by a rename, into a
 ;;     directory its writer cannot reach, and only then looked at.  Only
 ;;     a regular file with one name and of a modest size is opened.  It
@@ -281,8 +283,13 @@ notes for the screen, a list of strings."
                (file-name-handler-alist nil)
                ;; In the order of their names, so the screen's order is
                ;; the same every time.
-               (names (directory-files outbox nil
-                                       directory-files-no-dot-files-regexp))
+               (all (directory-files outbox nil
+                                     directory-files-no-dot-files-regexp))
+               ;; A dot name is a draft still being written: its writer
+               ;; renames it once it is whole.
+               (names (seq-remove (lambda (name) (string-prefix-p "." name))
+                                  all))
+               (unfinished (- (length all) (length names)))
                (notes nil)
                (count 0))
     (dolist (name (seq-take names outbox-review-max-drafts))
@@ -307,6 +314,9 @@ notes for the screen, a list of strings."
             (if (eq kind 'directory)
                 (delete-directory moved t)
               (delete-file moved))))))
+    (when (> unfinished 0)
+      (push (format "%d still being written, left in the outbox" unfinished)
+            notes))
     (when (> (length names) outbox-review-max-drafts)
       (push (format "%d more wait in the outbox"
                     (- (length names) outbox-review-max-drafts))
