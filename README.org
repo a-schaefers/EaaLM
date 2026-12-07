@@ -4159,12 +4159,13 @@ Nothing to review.
 =notmuch= and =mbsync= come from Homebrew. A Mac cannot show a folder under
 another name, so the mail profile's home holds links to your store and your
 outbox, and the sandbox's rules are on the real folders: the store read-only,
-the outbox writable. A profile opens in Terminal.app
-(=emacs-os-mcp-profile-terminal= names another terminal). What is not yet
-proven on a Mac refuses to start and says why, rather than run with a weaker
-sandbox: the mail profile runs once emacs-os-mcp's tests on a Mac pass, and
-browse is refused there for now, because Seatbelt alone cannot keep it off
-your home network. To send, Emacs
+the outbox writable. The home is a real directory on disk, emptied at each
+start and removed at stop. A profile opens in Terminal.app
+(=emacs-os-mcp-profile-terminal= names another terminal). The mail profile is
+tested on a Mac with Homebrew's =emacs=. What is not yet proven on a Mac
+refuses to start and says why, rather than run with a weaker sandbox: browse
+is refused there for now, because Seatbelt alone cannot keep it off your home
+network. To send, Emacs
 must know how: =send-mail-function=, as
 for [[#mail-with-notmuch-contrib][notmuch]] and [[#mail-with-gnus-contrib][Gnus]]. For replies to keep their thread, =notmuch= and
 the lookup below. The outbox must not be under =/tmp= or a dot directory of your
