@@ -71,10 +71,16 @@ keeps what was read in the files' names."
                 (append global-mode-string '(eaalm-mail-unread-string))))
         (force-mode-line-update t)
         (when (and eaalm-mail-notify-flag (> count (or before 0)))
-          (ignore-errors
-            (require 'notifications)
-            (notifications-notify :title "Mail"
-                                  :body (format "%d unread" count)))))))
+          (eaalm-mail-notify (format "%d unread" count))))))
+  (defun eaalm-mail-notify (text)
+    "Show TEXT in a desktop notice titled Mail: D-Bus, or macOS's own."
+    (ignore-errors
+      (if (eq system-type 'darwin)
+          (call-process "osascript" nil 0 nil "-e"
+                        (format "display notification \"%s\" with title \"Mail\""
+                                text))
+        (require 'notifications)
+        (notifications-notify :title "Mail" :body text))))
   (defun eaalm-mail-download-directory ()
     "Return the directory attachments are saved in: Downloads, or nil."
     (let ((directory (or (and (require 'xdg nil t) (xdg-user-dir "DOWNLOAD"))

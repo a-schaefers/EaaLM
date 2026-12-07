@@ -42,7 +42,10 @@
 ;; with `outbox-review-drafts-directory' and `outbox-review-sent-directory'.
 ;;
 ;; On the system, for a profile: bubblewrap (bwrap) and tmux, and passt
-;; for one with a network.  The review needs nothing.
+;; for one with a network.  On a Mac, Seatbelt (sandbox-exec, part of
+;; macOS) and tmux: the mail profile's home holds links to the store and
+;; the outbox, and browse is refused until it can be kept off your home
+;; network.  The review needs nothing.
 
 ;;; Code:
 

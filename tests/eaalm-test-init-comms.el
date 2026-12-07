@@ -186,4 +186,20 @@ puts it; not in a mail with parts, where the end is inside the last one."
         (eaalm-wl-insert-signature)
         (should-not (string-search "Ada" (buffer-string)))))))
 
+(ert-deftest init-comms-a-mac-gets-its-own-mail-notice ()
+  "A Mac has no D-Bus: the notice goes through osascript there, and
+through D-Bus elsewhere, never silently nowhere."
+  (eaalm-test-define 'init-comms 'mail-fetch)
+  (pcase-dolist (`(,system ,via) '((darwin osascript) (gnu/linux dbus)))
+    (let ((system-type system) used)
+      (cl-letf (((symbol-function 'call-process)
+                 (lambda (program &rest args)
+                   (push (list program (car (last args))) used) 0))
+                ((symbol-function 'require) (lambda (&rest _) t))
+                ((symbol-function 'notifications-notify)
+                 (lambda (&rest args) (push (list 'dbus (plist-get args :body)) used))))
+        (eaalm-mail-notify "3 unread"))
+      (should (equal (car (car used)) (if (eq via 'osascript) "osascript" 'dbus)))
+      (should (string-search "3 unread" (format "%s" (cadr (car used))))))))
+
 ;;; eaalm-test-init-comms.el ends here
