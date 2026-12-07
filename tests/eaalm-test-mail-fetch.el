@@ -43,4 +43,19 @@ A second fetch does not start while the first runs."
         (should (with-current-buffer mail-fetch--buffer-name
                   (string-search "eaalm-no-such-program" (buffer-string))))))))
 
+(ert-deftest mail-fetch-is-done-only-when-every-program-succeeded ()
+  "What runs after a fetch (the unread count, a refresh) would show stale
+mail as new if it ran after a failed one."
+  (let ((done 0)
+        (inhibit-message t))
+    (let ((mail-fetch-done-hook (list (lambda () (setq done (1+ done))))))
+      (let ((mail-fetch-commands '(("true") ("false"))))
+        (mail-fetch)
+        (eaalm-test-mail-fetch-wait))
+      (should (= done 0))
+      (let ((mail-fetch-commands '(("true") ("true"))))
+        (mail-fetch)
+        (eaalm-test-mail-fetch-wait))
+      (should (= done 1)))))
+
 ;;; eaalm-test-mail-fetch.el ends here

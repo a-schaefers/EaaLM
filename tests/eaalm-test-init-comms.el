@@ -138,4 +138,52 @@ the saved lists go, once, and never while it stays the same."
       (eaalm-wl-forget-stale-lists)
       (should-not (file-exists-p cache)))))
 
+(defvar mail-header-separator)
+
+(ert-deftest init-comms-what-is-asked-before-a-mail-goes-out ()
+  "A mail with no subject, or that says it has an attachment and has
+none, is asked about; a quote or a signature that says \"attached\" is
+not, and neither is a mail whose attachment is there, in either way
+of writing one (MML, which notmuch and Gnus write, or SEMI's)."
+  (eaalm-test-define 'init-comms 'message)
+  (let ((mail-header-separator "--text follows this line--"))
+    (pcase-dolist (`(,subject ,body ,asked)
+                   '(("Hi" "See you." nil)
+                     ("" "See you." t)
+                     (nil "See you." t)
+                     ("Hi" "The report is attached." t)
+                     ("Hi" "Attachments: two." t)
+                     ("Hi" "> I attached it.\nThanks." nil)
+                     ("Hi" "See you.\n-- \nAttach nothing." nil)
+                     ("Hi" "Attached.\n<#part type=\"application/pdf\" \
+filename=\"r.pdf\" disposition=attachment>\n<#/part>" nil)
+                     ("Hi" "Attached.\n--[[application/pdf\nContent-Disposition: \
+attachment; filename=\"r.pdf\"][base64]]" nil)
+                     ("Hi" "--[[text/plain; charset=UTF-8][7bit]]\nAttached." t)))
+      (with-temp-buffer
+        (insert "To: a@example.org\n"
+                (if subject (format "Subject: %s\n" subject) "")
+                mail-header-separator "\n" body "\n")
+        (let (questions)
+          (cl-letf (((symbol-function 'y-or-n-p)
+                     (lambda (prompt) (push prompt questions) t)))
+            (eaalm-mail-check-before-send))
+          (should (eq asked (and questions t))))))))
+
+(ert-deftest init-comms-wanderlust-signs-like-message-mode ()
+  "~/.signature goes at the end, after its \"-- \" line, as message-mode
+puts it; not in a mail with parts, where the end is inside the last one."
+  (eaalm-test-define 'init-comms 'wl)
+  (eaalm-test-with-directory directory
+    (let ((mail-signature-file (expand-file-name "signature" directory)))
+      (write-region "Ada" nil mail-signature-file)
+      (with-temp-buffer
+        (insert "To: a@example.org\n--text follows this line--\nHello.")
+        (eaalm-wl-insert-signature)
+        (should (string-suffix-p "Hello.\n\n-- \nAda" (buffer-string))))
+      (with-temp-buffer
+        (insert "--text follows this line--\n--[[message/rfc822]]\nX")
+        (eaalm-wl-insert-signature)
+        (should-not (string-search "Ada" (buffer-string)))))))
+
 ;;; eaalm-test-init-comms.el ends here
