@@ -43,6 +43,8 @@ did, in order, and the report as text."
                 ((symbol-function 'eaalm-connect--claude-entry)
                  (lambda () (and (not (memq 'mcp missing)) 'reads)))
                 ((symbol-function 'eaalm-connect--ask-emacs-os-mcp) #'ignore)
+                ((symbol-function 'eaalm-connect--ask-commander) #'ignore)
+                ((symbol-function 'eaalm-connect--ask-workbench) #'ignore)
                 ((symbol-function 'eaalm-connect--add-mcp-to-claude) (do-it 'mcp))
                 ((symbol-function 'eaalm-connect--token-saved-p) (done-p 'token))
                 ((symbol-function 'eaalm-connect--make-token) (do-it 'token))
@@ -137,5 +139,20 @@ is a secret and shows up nowhere."
           (should (eq set-again did))
           (should (string-search says report))
           (should-not (string-search "s3cret" report)))))))
+
+(ert-deftest eaalm-connect-says-which-sandboxed-agents-can-run ()
+  "A profile that cannot run is a step to do, not a broken Workbench.
+`wb profiles' exits 1 then, with its verdicts all the same; only a
+Workbench that prints none is too old for sandbox profiles."
+  (should (equal (eaalm-connect--profiles-lines
+                  1 (concat "[{\"profile\":\"mail\",\"ok\":false,"
+                            "\"why\":\"no network namespace (update)\"},"
+                            "{\"profile\":\"browse\",\"ok\":true}]"))
+                 '((todo "Workbench, mail: cannot run: no network namespace (update)")
+                   (ok "Workbench, browse: ok"))))
+  (should (eq 'note (caar (eaalm-connect--profiles-lines 0 "[]"))))
+  (should (string-match-p "too old"
+                          (cadar (eaalm-connect--profiles-lines
+                                  2 "wb: error: invalid choice\n")))))
 
 ;;; eaalm-test-eaalm-connect.el ends here
