@@ -8,6 +8,10 @@
 ;;
 ;;   browse   the web, and nothing of yours.  Set up below: it needs
 ;;            nothing personal.
+;;   mail     your mail, read-only, and no network; it writes drafts to
+;;            the outbox.  Set up below once ~/.personal.el says where
+;;            the mail is (`eaalm-sandbox-mail-store') and where the
+;;            outbox is (`outbox-review-directory').
 ;;
 ;; A profile's init starts no server, loads nothing personal and works in
 ;; a terminal frame.  Yours go in `emacs-os-mcp-profiles', in
@@ -36,18 +40,38 @@
 ;;; Code:
 
 ;; Part of emacs-os-mcp (init-ai).  The profiles of the personal file come
-;; first and win; browse is added when it is not among them.
+;; first and win; browse and mail are added when they are not among them,
+;; mail only when the personal file says where its two directories are.
 (use-package emacs-os-mcp-profile
   :ensure nil
   :defer t
+  :preface
+  (defvar eaalm-sandbox-mail-store nil
+    "Directory of the mail that the mail profile reads, or nil for none.
+A Maildir with notmuch's index, filled by a fetcher outside the sandbox;
+the sandbox sees it read-only.  Set it in ~/.personal.el.")
+  (defvar outbox-review-directory)
+  (defun eaalm-sandbox-profiles ()
+    "Return the profiles EaaLM sets up, as `emacs-os-mcp-profiles' wants them."
+    (append
+     `(("browse"
+        :init-directory ,(locate-user-emacs-file "profiles/browse/")
+        :network open))
+     (when (and eaalm-sandbox-mail-store
+                (bound-and-true-p outbox-review-directory))
+       `(("mail"
+          :init-directory ,(locate-user-emacs-file "profiles/mail/")
+          :network none
+          :read-only ((,eaalm-sandbox-mail-store . "~/Mail/"))
+          :writable ((,outbox-review-directory . "~/outbox/")))))))
   :init
   (defvar emacs-os-mcp-profiles)
   (setq emacs-os-mcp-profiles
         (append (bound-and-true-p emacs-os-mcp-profiles)
-                (unless (assoc "browse" (bound-and-true-p emacs-os-mcp-profiles))
-                  `(("browse"
-                     :init-directory ,(locate-user-emacs-file "profiles/browse/")
-                     :network open))))))
+                (seq-remove (lambda (profile)
+                              (assoc (car profile)
+                                     (bound-and-true-p emacs-os-mcp-profiles)))
+                            (eaalm-sandbox-profiles)))))
 
 (use-package outbox-review
   :load-path "lib"

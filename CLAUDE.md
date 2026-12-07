@@ -22,7 +22,7 @@ Layout:
   unless enabled: `init-evil.el` and `init-leader.el`, the menu on M-m);
   `use-package` forms only.
 - `profiles/NAME/` -- the init (`early-init.el`, `init.el`) of a sandboxed
-  Emacs that emacs-os-mcp's launcher starts for an agent (`browse`). Public
+  Emacs that emacs-os-mcp's launcher starts for an agent (`browse`, `mail`). Public
   and bound into the sandbox read-only: nothing personal, no server (the
   launcher starts it), built-ins or packages named in the profile only, and
   it must work in a terminal frame. `contrib/init-sandbox.el` names them in

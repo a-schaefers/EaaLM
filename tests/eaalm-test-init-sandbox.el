@@ -12,23 +12,38 @@
 
 (defvar emacs-os-mcp-profiles)
 
+(defvar eaalm-sandbox-mail-store)
+(defvar outbox-review-directory)
+
 (ert-deftest init-sandbox-your-profiles-win ()
-  "The module sets browse up, which needs nothing personal, and no more.
-A profile of the personal file stays as it is, also one called browse."
-  (let ((emacs-os-mcp-profiles '(("mail" :network none))))
+  "The module sets up what needs nothing personal, and no more.
+browse needs nothing.  mail needs two directories, and is there once the
+personal file names both.  A profile of the personal file stays as it
+is, also one called browse."
+  (let ((emacs-os-mcp-profiles '(("work" :network none)))
+        (eaalm-sandbox-mail-store nil)
+        (outbox-review-directory nil))
     (eaalm-test-configure 'init-sandbox 'emacs-os-mcp-profile)
-    (should (equal '("mail" "browse") (mapcar #'car emacs-os-mcp-profiles)))
+    (should (equal '("work" "browse") (mapcar #'car emacs-os-mcp-profiles)))
     (should (eq 'open (plist-get (cdr (assoc "browse" emacs-os-mcp-profiles))
                                  :network))))
-  (let ((emacs-os-mcp-profiles '(("browse" :init-directory "~/mine/"))))
+  (let ((emacs-os-mcp-profiles '(("browse" :init-directory "~/mine/")))
+        (eaalm-sandbox-mail-store "~/Mail-sandbox/")
+        (outbox-review-directory "~/Mail-outbox/"))
     (eaalm-test-configure 'init-sandbox 'emacs-os-mcp-profile)
-    (should (equal '(("browse" :init-directory "~/mine/"))
-                   emacs-os-mcp-profiles))))
+    (should (equal '("browse" :init-directory "~/mine/")
+                   (assoc "browse" emacs-os-mcp-profiles)))
+    (let ((mail (cdr (assoc "mail" emacs-os-mcp-profiles))))
+      ;; What holds your mail has no network, and may write the outbox only.
+      (should (eq 'none (plist-get mail :network)))
+      (should (equal '(("~/Mail-sandbox/" . "~/Mail/")) (plist-get mail :read-only)))
+      (should (equal '(("~/Mail-outbox/" . "~/outbox/")) (plist-get mail :writable))))))
 
-(defun eaalm-test--profile-after-init (profile home)
+(defun eaalm-test--profile-after-init (profile home &optional form)
   "Load PROFILE's init in an Emacs whose home is HOME; return what it left.
 The value is a plist: `:instructions', `:server', `:directory' (its
-`user-emacs-directory') and `:loaded', the files it loaded."
+`user-emacs-directory') and `:loaded', the files it loaded.  FORM, if
+given, is evaluated in that Emacs after the init."
   (let ((directory (expand-file-name (concat "profiles/" profile "/")
                                      eaalm-test-root))
         (process-environment (cons (concat "HOME=" home) process-environment)))
@@ -40,12 +55,14 @@ The value is a plist: `:instructions', `:server', `:directory' (its
        "-l" (expand-file-name "init.el" directory)
        "--eval"
        (prin1-to-string
-        '(prin1 (list :instructions (bound-and-true-p
-                                     emacs-os-mcp-profile-instructions)
-                      :server (or (featurep 'server)
-                                  (bound-and-true-p server-process))
-                      :directory user-emacs-directory
-                      :loaded (delq nil (mapcar #'car load-history))))))
+        `(progn
+           ,form
+           (prin1 (list :instructions (bound-and-true-p
+                                       emacs-os-mcp-profile-instructions)
+                        :server (or (featurep 'server)
+                                    (bound-and-true-p server-process))
+                        :directory user-emacs-directory
+                        :loaded (delq nil (mapcar #'car load-history)))))))
       (goto-char (point-min))
       (read (current-buffer)))))
 
@@ -69,9 +86,47 @@ it writes nowhere in its own directory, which is bound in read-only."
           (should-not (plist-get left :server))
           (should-not (file-in-directory-p (plist-get left :directory)
                                            directory))
+          ;; Its own files, and Emacs's and the system's: none from the
+          ;; home, and none of EaaLM's own.
           (dolist (file (plist-get left :loaded))
             (ert-info (file)
+              (should-not (file-in-directory-p file home))
               (should (or (file-in-directory-p file directory)
-                          (file-in-directory-p file lisp-directory))))))))))
+                          (not (file-in-directory-p file eaalm-test-root)))))))))))
+
+(ert-deftest init-sandbox-a-draft-is-what-the-review-takes ()
+  "The mail profile's send key writes a draft, and the review reads it.
+The two are written apart and meet at a file: recipients as plain
+addresses, whatever names the mail program put before them, the subject,
+the one mail it answers, an empty line and the text."
+  (require 'outbox-review)
+  (eaalm-test-with-directory home
+    (make-directory (expand-file-name "outbox" home))
+    (eaalm-test--profile-after-init
+     "mail" home
+     '(with-temp-buffer
+        (message-mode)
+        (insert "To: Ann Example <ann@example.org>, \"Doe, John\" <john@example.org>\n"
+                "Subject: Re: Lunch\n"
+                "In-Reply-To: <m1@example.org>\n"
+                "Fcc: ~/sent\n"
+                mail-header-separator "\n"
+                "Yes, Thursday.\n")
+        (eaalm-profile-mail-draft)))
+    (let* ((files (directory-files (expand-file-name "outbox" home) t "\\.draft\\'"))
+           (draft (outbox-review--parse
+                   (with-temp-buffer
+                     (set-buffer-multibyte nil)
+                     (insert-file-contents-literally (car files))
+                     (buffer-string))
+                   (car files))))
+      (should (length= files 1))
+      (should (equal '("ann@example.org" "john@example.org")
+                     (outbox-review-draft-to draft)))
+      (should (equal "Re: Lunch" (outbox-review-draft-subject draft)))
+      (should (equal "m1@example.org" (outbox-review-draft-answers draft)))
+      (should (equal "Yes, Thursday.\n" (outbox-review-draft-body draft)))
+      (should-not (outbox-review-draft-dropped draft))
+      (should-not (outbox-review-draft-problems draft)))))
 
 ;;; eaalm-test-init-sandbox.el ends here

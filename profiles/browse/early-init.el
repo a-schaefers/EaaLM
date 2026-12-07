@@ -11,6 +11,10 @@
 
 (setq package-enable-at-startup nil)    ; no package is installed in here
 
+;; What compiling a library in the background has to say is nobody's
+;; business in here, and would pop up in front of the agent.
+(setq native-comp-async-report-warnings-errors 'silent)
+
 (setq user-emacs-directory (expand-file-name "~/emacs/"))
 (make-directory user-emacs-directory t)
 

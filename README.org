@@ -3907,9 +3907,18 @@ it. [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]'s README says wha
 | =M-x emacs-os-mcp-profile-restart= | a clean one, after anything that looked wrong |
 | =M-x emacs-os-mcp-profile-status=  | which profiles are up                        |
 
+*A sandboxed Emacs for mail.* The =mail= profile is the other way round: it
+holds your mail and has no network at all. It reads, with notmuch, a copy of
+your mail that a fetcher outside the sandbox keeps (mbsync and =notmuch new=;
+[[#mail-with-notmuch-contrib][Mail with notmuch]] has the setup), and it cannot tag, move or delete in it. Its
+"send" key, ~C-c C-c~, sends nothing: it writes a draft to the outbox, which is
+the one directory it may write. The profile is there once the personal file
+says where the mail and the outbox are (below).
+
 A profile's init is in =profiles/NAME/=: it starts no server, loads nothing
-personal and uses built-ins only, here eww. Your own profiles go in
-=emacs-os-mcp-profiles=, in the personal file, and win over these.
+personal and uses built-ins, or what the system installs (notmuch's own
+Lisp). Your own profiles go in =emacs-os-mcp-profiles=, in the personal
+file, and win over these.
 
 *The mail you did not write.* An agent that has read your mail leaves what it
 wants sent as drafts in a directory, the outbox. =M-x outbox-review= shows them
@@ -3955,8 +3964,9 @@ with the one message id it answers), an empty line, and the text in UTF-8.
 When the mailer refuses a draft, what it said is on the screen, and the draft
 stays.
 
-Needs: for a profile, =bwrap= (bubblewrap) and =tmux=, and =pasta= (the passt
-package) for one with a network; Linux only. Nothing to review. To send, Emacs
+Needs: for a profile, =bwrap= (bubblewrap) and =tmux=; =pasta= (the passt
+package) for browse; =notmuch= and =mbsync= (the isync package) for mail; Linux
+only. Nothing to review. To send, Emacs
 must know how: =send-mail-function=, as
 for [[#mail-with-notmuch-contrib][notmuch]] and [[#mail-with-gnus-contrib][Gnus]]. For replies to keep their thread, =notmuch= and
 the lookup below. The outbox must not be under =/tmp= or a dot directory of your
@@ -3964,7 +3974,8 @@ home, where other programs read and write; the screen refuses those.
 
 Personal:
 #+BEGIN_SRC emacs-lisp
-  (setq outbox-review-directory "~/Mail-outbox"
+  (setq eaalm-sandbox-mail-store "~/Mail-sandbox" ; the mail profile reads it
+        outbox-review-directory "~/Mail-outbox"   ; and writes drafts here
         outbox-review-lookup-function #'outbox-review-notmuch-lookup)
 #+END_SRC
 
