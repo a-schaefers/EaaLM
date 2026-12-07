@@ -54,6 +54,12 @@ the mail is to stay on the server: (\"mpop\" \"-a\")."
   "Seconds between two fetches, while `mail-fetch-mode' is on."
   :type 'natnum)
 
+(defcustom mail-fetch-done-hook nil
+  "Hook run after a fetch in which every program succeeded.
+It runs after timed fetches as well: count the new mail, refresh a
+list of messages."
+  :type 'hook)
+
 (defconst mail-fetch--buffer-name "*mail-fetch*"
   "Name of the buffer with what the programs said.")
 
@@ -72,7 +78,8 @@ the mail is to stay on the server: (\"mpop\" \"-a\")."
 QUIET non-nil means say nothing unless one fails."
   (if (null commands)
       (progn (setq mail-fetch--process nil)
-             (unless quiet (message "Fetching mail...done")))
+             (unless quiet (message "Fetching mail...done"))
+             (run-hooks 'mail-fetch-done-hook))
     (let ((buffer (get-buffer-create mail-fetch--buffer-name)))
       (with-current-buffer buffer
         (goto-char (point-max))

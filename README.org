@@ -2580,7 +2580,10 @@ every mail program here reads it: Wanderlust, [[#mail-with-notmuch-contrib][notm
 =M-x mail-fetch= fetches now, without making you wait: mbsync, then
 =notmuch new=. The first program that fails stops the rest, and the buffer
 =*mail-fetch*= says why. =M-x mail-fetch-mode= fetches every five minutes, and
-says something only when a fetch fails.
+says something only when a fetch fails. After each fetch the tab bar shows how
+many messages in your inbox are unread (=Mail 12=, which opens your mail when you
+click it), whichever program read the others; =eaalm-mail-notify-flag= in the
+personal file adds a desktop notice when there are more.
 
 1. Put the account in =~/.mbsyncrc= (IMAP), in two channels and a =Group= with
    both, so that =mbsync -a= runs them:
@@ -2618,7 +2621,19 @@ Which mail program you use is a setup question: =M-x eaalm-setup=, then /Mail/.
 program takes its folders from the store: Wanderlust's inbox,
 drafts, sent mail and trash, notmuch's drafts and sent mail, and a Gnus group
 for each folder. A folder you name yourself, in the personal file or =~/.wl=,
-wins. In each, ~r~ answers the sender and ~R~ everyone, quoting the message.
+wins.
+
+The mail programs work alike:
+- ~C-c m~ opens the one you chose.
+- In a list or a message, ~r~ answers the sender and ~R~ everyone, quoting the
+  message. In Wanderlust and notmuch, ~d~ moves it to Trash, which every program
+  and your server then see.
+- Lines you write wrap at 72, and =~/.signature= goes at the end when you have one.
+- ~TAB~ in To or Cc completes an address from all the mail you sent.
+- You are asked before a mail goes out with no subject, or saying something is
+  attached when nothing is.
+- Attachments you save go to your Downloads folder.
+
 Each sends with its own settings: Wanderlust's in =~/.wl=, the others'
 in =send-mail-function=, or =message-server-alist= for one server per address.
 
@@ -2630,9 +2645,9 @@ Wanderlust and Gnus read your mail on the server.
 =~/.authinfo=. With [[#your-mail-on-disk][your mail on disk]], its folders are the store's, and =~/.wl=
 says only who you are and how you send.
 
-A folder opens on its list of messages, the newest on top: unread ones in
-bold, flagged ones marked =F=, the time for today's mail, the day for this
-year's. A message shows
+~C-c m~ or =M-x wl= opens it. A folder opens on its list of messages, the newest
+on top: unread ones in bold, flagged ones marked =F=, the time for today's mail,
+the day for this year's. A message shows
 who sent it, to whom, when and its subject, then the text. HTML mail is shown
 as it was laid out, in your theme's colors, and never fetches an image from
 the sender, which would tell them you read it. What you send carries no
@@ -2649,8 +2664,10 @@ the sender, which would tell them you read it. What you send carries no
 | ~s~            | look for changes in the folder                     |
 | ~q~            | leave the folder                                   |
 
-In a draft, ~C-c C-c~ sends and ~C-c C-k~ throws it away. ~C-h m~ in any
-Wanderlust buffer lists its keys.
+In a draft, ~C-c C-c~ sends and ~C-c C-k~ throws it away, and ~TAB~ in To or Cc
+completes an address. ~C-x m~ and =mailto:= links write a mail in Wanderlust
+too, unless you chose another mail program. ~C-h m~ in any Wanderlust buffer
+lists its keys.
 
 *** IRC with rcirc
 =M-x irc= connects to the servers in =rcirc-server-alist= (from =~/.personal.el=);
@@ -3925,20 +3942,26 @@ Have all your mail on your own disk, and find any of it by searching.
 
 Features:
 - Saved searches for the inbox, unread mail and the rest, the newest on top.
-- Remote images are never fetched, so the sender does not learn that you read it.
+- A thread opens on its unread messages, when it has read ones too.
+- Remote images are never fetched, so the sender does not learn that you read it,
+  and HTML mail is shown in your theme's colors.
+- The start page and the lists show new mail as soon as =M-x mail-fetch= brings it.
+- In Dired, ~C-c RET C-a~ attaches the marked files to a mail.
 - notmuch's Lisp has to fit the program. EaaLM takes the one your system installed
   when Emacs finds it, and otherwise that of the last release.
 
-| Key       | What it does                                                               |
-|-----------+----------------------------------------------------------------------------|
-| ~C-c m~   | The start page; there, ~j~ and a letter opens a saved search, ~s~ searches |
-| ~G~       | Index new mail in the store; Emacs waits until it is done                  |
-| ~a~       | Archive: take the tag =inbox= off; ~+~ and ~-~ add and remove any tag      |
-| ~r~ / ~R~ | Reply to the sender / to everyone                                          |
-| ~C-x m~   | Write a mail; ~C-c C-c~ sends it, ~C-x C-s~ keeps it as a draft            |
+| Key       | What it does                                                                |
+|-----------+-----------------------------------------------------------------------------|
+| ~C-c m~   | The start page; there, ~j~ and a letter opens a saved search, ~s~ searches  |
+| ~G~       | Index new mail in the store; Emacs waits until it is done                   |
+| ~a~       | Archive: take the tags =inbox= and =unread= off; ~+~ and ~-~ change any tag |
+| ~d~       | Move to the store's Trash folder; it gets the tag =deleted=                 |
+| ~r~ / ~R~ | Reply to the sender / to everyone                                           |
+| ~C-x m~   | Write a mail; ~C-c C-c~ sends it, ~C-x C-s~ keeps it as a draft             |
 
-~C-x m~ is notmuch's once =notmuch= is installed (and Emacs restarted), unless you
-chose another mail program.
+~C-c m~ and ~C-x m~ are notmuch's once =notmuch= is installed (and Emacs
+restarted), unless you chose another mail program. ~d~ moves the files, so
+Wanderlust, Gnus and your server see it too; without a store it only tags.
 
 Needs: =notmuch=, and [[#your-mail-on-disk][your mail on disk]]: notmuch reads the store, and keeps
 drafts and sent mail in its Drafts and Sent folders. ~G~ indexes what is there;
@@ -3969,18 +3992,23 @@ install.
 Features:
 - A list of your mailboxes and groups. The inbox is always in it, the others when
   they have something new.
-- Messages with their date, sender and subject, replies under what they answer, and
-  the newest thread on top. The plain-text part is shown when there is one.
+- A group opens on its list of messages: their date, sender and subject, replies
+  under what they answer, drawn with lines, and the newest thread on top.
+- A message shows who sent it, to whom, when and its subject, then the text: the
+  plain-text part when there is one, HTML in your theme's colors otherwise.
 - Remote images are never fetched, so the sender does not learn that you read it.
+- With [[#your-mail-on-disk][your mail on disk]] and =notmuch= installed, ~TAB~ in To or Cc completes an
+  address.
+- In Dired, ~C-c RET C-a~ attaches the marked files to a mail.
 - What Gnus remembers is in =~/.emacs.d/gnus/=. If you have a =~/.newsrc.eld= from
   before, it goes on with that one.
 
-| Key       | What it does                                                        |
-|-----------+---------------------------------------------------------------------|
-| ~C-c g~   | Gnus; there, ~RET~ opens a group, ~g~ looks for new mail, ~q~ quits |
-| ~L~       | In the list of groups: those with nothing new as well               |
-| ~r~ / ~R~ | In a group: answer the sender / everyone, quoting the message       |
-| ~C-x m~   | Write a mail; ~C-c C-c~ sends it                                    |
+| Key       | What it does                                                           |
+|-----------+------------------------------------------------------------------------|
+| ~C-c m~   | Gnus (~C-c g~ too); ~RET~ opens a group, ~g~ looks for mail, ~q~ quits |
+| ~L~       | In the list of groups: those with nothing new as well                  |
+| ~r~ / ~R~ | In a group: answer the sender / everyone, quoting the message          |
+| ~C-x m~   | Write a mail; ~C-c C-c~ sends it                                       |
 
 ~C-x m~ starts Gnus when it is not running, because Gnus files what you send. With
 both mail modules on, that key belongs to the first one in =boot-enabled-modules=.

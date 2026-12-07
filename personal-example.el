@@ -85,6 +85,9 @@
 ;;       eaalm-mail-fetch-flag t
 ;;       mail-fetch-interval 300
 ;;       mail-fetch-commands '(("mbsync" "-a") ("notmuch" "new"))) ; or ("mpop" "-q" "-a")
+;; A desktop notice when a fetch brings unread mail (the tab bar counts
+;; it either way):
+;; (setq eaalm-mail-notify-flag t)
 
 ;;;; IRC (rcirc)
 

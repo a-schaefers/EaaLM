@@ -10,10 +10,15 @@
 ;; program here reads it, Wanderlust, notmuch or Gnus.  A sandboxed agent
 ;; reads it too, but cannot change it (contrib init-sandbox).
 ;;
+;;   C-c m                 your mail, in the mail program you chose
 ;;   M-x mail-fetch        fetch now
 ;;   M-x mail-fetch-mode   fetch every five minutes, quietly
 ;;
-;; Which mail program is a setup question (M-x eaalm-setup, Mail).
+;; After each fetch the tab bar shows how many messages in your inbox are
+;; unread.  Which mail program is a setup question (M-x eaalm-setup, Mail).
+;; Whichever it is, mail is written the same way: lines wrap at 72,
+;; ~/.signature goes at the end, and you are asked before a mail goes out
+;; with no subject, or saying it has an attachment that it does not have.
 
 ;;; Code:
 
@@ -33,9 +38,148 @@ mbsync or mpop fill it, with notmuch's index inside.  Set it in
   (defvar eaalm-mail-fetch-flag nil
     "Non-nil means fetch mail from the start, with `mail-fetch-mode'.
 Set it in ~/.personal.el, once the fetch works by hand (\\[mail-fetch]).")
+  (defvar eaalm-mail-notify-flag nil
+    "Non-nil means a desktop notice when a fetch brings unread mail.
+Set it in ~/.personal.el.")
+  (defvar eaalm-mail-unread-string ""
+    "What the tab bar says of your unread mail, or the empty string.")
+  (put 'eaalm-mail-unread-string 'risky-local-variable t)
+  (defun eaalm-mail-unread-count ()
+    "Return how many messages in the inbox are unread, or nil.
+notmuch counts them, whichever program read the others: the store
+keeps what was read in the files' names."
+    (when (executable-find "notmuch")
+      (with-temp-buffer
+        (when (zerop (call-process "notmuch" nil t nil "count"
+                                   "folder:INBOX and tag:unread"))
+          (string-to-number (buffer-string))))))
+  (defun eaalm-mail-unread-update ()
+    "Show the unread mail in the tab bar, and say so if more came in."
+    (when-let* ((count (eaalm-mail-unread-count)))
+      (let ((before (get 'eaalm-mail-unread-string 'count)))
+        (put 'eaalm-mail-unread-string 'count count)
+        (setq eaalm-mail-unread-string
+              (if (zerop count)
+                  ""
+                (propertize (format " Mail %d " count)
+                            'help-echo "Unread mail: mouse-1 opens it"
+                            'mouse-face 'mode-line-highlight
+                            'local-map (make-mode-line-mouse-map
+                                        'mouse-1 #'menu-bar-read-mail))))
+        (unless (memq 'eaalm-mail-unread-string global-mode-string)
+          (setq global-mode-string
+                (append global-mode-string '(eaalm-mail-unread-string))))
+        (force-mode-line-update t)
+        (when (and eaalm-mail-notify-flag (> count (or before 0)))
+          (ignore-errors
+            (require 'notifications)
+            (notifications-notify :title "Mail"
+                                  :body (format "%d unread" count)))))))
+  (defun eaalm-mail-download-directory ()
+    "Return the directory attachments are saved in: Downloads, or nil."
+    (let ((directory (or (and (require 'xdg nil t) (xdg-user-dir "DOWNLOAD"))
+                         "~/Downloads")))
+      (and (file-directory-p directory)
+           (file-name-as-directory directory))))
   :init
+  (add-hook 'mail-fetch-done-hook #'eaalm-mail-unread-update)
   (when eaalm-mail-fetch-flag
     (mail-fetch-mode 1)))
+
+;; One key for your mail, whichever program reads it: each one sets
+;; `read-mail-command' to itself when it is the one you chose.
+(keymap-global-set "C-c m" #'menu-bar-read-mail)
+
+;; What every mail program here that writes with message-mode (notmuch,
+;; Gnus) does, and Wanderlust as well, below.
+(use-package message
+  :ensure nil
+  :defer t
+  :hook (message-send . eaalm-mail-check-before-send)
+  :preface
+  (defvar eaalm-mail-attachment-regexp
+    "\\<attach\\(?:ed\\|ing\\|ments?\\)?\\>"
+    "What, in your own lines of a mail, says that something is attached.")
+  (defun eaalm-mail-header-end ()
+    "Return where the headers of the mail being written end, or nil."
+    (save-excursion
+      (goto-char (point-min))
+      (and (re-search-forward
+            (concat "^" (regexp-quote mail-header-separator) "$") nil t)
+           (match-beginning 0))))
+  (defun eaalm-mail-has-attachment-p (start)
+    "Return t if the mail being written has a part after START.
+A part MML (<#part) or SEMI (--[[) names, other than plain text."
+    (save-excursion
+      (goto-char start)
+      (let (found)
+        (while (and (not found)
+                    (re-search-forward
+                     "^\\(?:<#\\(?:part\\|external\\)\\|--\\[\\[\\([^]]*\\)\\]\\)"
+                     nil t))
+          (unless (and (match-beginning 1)
+                       (string-prefix-p "text/plain" (match-string 1)))
+            (setq found t)))
+        found)))
+  (defun eaalm-mail-mentions-attachment-p (start)
+    "Return t if your own lines after START say something is attached.
+Quoted lines and the signature do not count."
+    (save-excursion
+      (goto-char start)
+      (let ((case-fold-search t)
+            (end (save-excursion
+                   (if (re-search-forward "^-- $" nil t)
+                       (match-beginning 0)
+                     (point-max))))
+            found)
+        (while (and (not found)
+                    (re-search-forward eaalm-mail-attachment-regexp end t))
+          (unless (save-excursion (forward-line 0) (looking-at-p "[ \t]*>"))
+            (setq found t)))
+        found)))
+  (defun eaalm-mail-theme-colors ()
+    "Show HTML mail in this buffer in the theme's colors, not the sender's."
+    (setq-local shr-use-colors nil))
+  (defun eaalm-mail-check-before-send ()
+    "Ask before sending a mail with no subject, or a forgotten attachment."
+    (when-let* ((header-end (eaalm-mail-header-end)))
+      (let ((subject (save-excursion
+                       (goto-char (point-min))
+                       (and (re-search-forward "^Subject:[ \t]*\\(.*\\)$"
+                                               header-end t)
+                            (string-trim (match-string 1))))))
+        (when (and (member subject '(nil ""))
+                   (not (y-or-n-p "Send it without a subject? ")))
+          (user-error "Not sent"))
+        (when (and (eaalm-mail-mentions-attachment-p header-end)
+                   (not (eaalm-mail-has-attachment-p header-end))
+                   (not (y-or-n-p "It says there is an attachment, \
+but there is none.  Send it anyway? ")))
+          (user-error "Not sent")))))
+  :custom
+  ;; "Fwd:", as most mail programs write it.
+  (message-make-forward-subject-function #'message-forward-subject-fwd)
+  :config
+  ;; What you send says nothing of the programs that sent it.
+  (setq message-required-mail-headers
+        (remove '(optional . User-Agent) message-required-mail-headers)))
+
+;; Attachments you save go to Downloads (notmuch, Gnus; Wanderlust below).
+(use-package mm-decode
+  :ensure nil
+  :defer t
+  :config
+  (unless mm-default-directory
+    (setq mm-default-directory (eaalm-mail-download-directory))))
+
+;; And in Wanderlust, whose messages SEMI shows.
+(use-package mime-play
+  :ensure nil
+  :defer t
+  :config
+  (when-let* ((directory (eaalm-mail-download-directory)))
+    (when (equal mime-save-directory "~/")
+      (setq mime-save-directory directory))))
 
 ;; The mail program, a setup question.  Wanderlust is here; notmuch and
 ;; Gnus are contrib modules, which the answer turns on, as the keys
@@ -124,6 +268,9 @@ value set in ~/.personal.el is never asked about.")
         ;; an answer never goes to yourself.
         wl-generate-mailer-string-function #'ignore
         wl-draft-always-delete-myself t
+        ;; No splash screen; "Fwd:" as most mail programs write it.
+        wl-demo nil
+        wl-forward-subject-prefix "Fwd: "
         ;; fetch and prefetch whole messages without asking
         elmo-message-fetch-confirm nil
         elmo-message-fetch-threshold nil
@@ -138,15 +285,29 @@ value set in ~/.personal.el is never asked about.")
                                             (wl-trash-folder . "Trash")))
       (unless (boundp variable)
         (set variable (eaalm-wl-store-folder store folder)))))
+  ;; Wanderlust is the mail program unless you chose another: C-c m and
+  ;; C-x m, mailto: links and friends open it.
+  (when (memq (bound-and-true-p eaalm-mail-program) '(nil wanderlust))
+    (when (eq read-mail-command 'rmail)
+      (setq read-mail-command 'wl))
+    (when (eq mail-user-agent 'message-user-agent)
+      (define-mail-user-agent 'wl-user-agent 'wl-user-agent-compose
+        'wl-draft-send 'wl-draft-kill 'mail-send-hook)
+      (setq mail-user-agent 'wl-user-agent)))
   ;; The keys every mail program here shares: r and R answer the sender
   ;; and everyone, quoting the message; d moves it to the trash now.
   :bind (:map wl-summary-mode-map
               ("r" . eaalm-wl-reply)
               ("R" . eaalm-wl-reply-all)
-              ("d" . eaalm-wl-delete))
-  :hook ((wl-mail-setup . eaalm-wl-sent-read-setup)
+              ("d" . eaalm-wl-delete)
+              :map wl-draft-mode-map
+              ("TAB" . eaalm-wl-complete-address))
+  :hook ((wl-mail-setup-hook . eaalm-wl-draft-setup)
+         (wl-draft-mode . eaalm-wl-sent-read-when-done)
          (wl-init-hook . eaalm-wl-forget-stale-lists))
   :config
+  ;; Its default holds Wanderlust's own, so it is added to once loaded.
+  (add-hook 'wl-draft-send-hook #'eaalm-mail-check-before-send)
   (add-to-list 'wl-summary-line-format-spec-alist
                '(?E (eaalm-wl-summary-date)))
   :custom-face
@@ -159,7 +320,7 @@ value set in ~/.personal.el is never asked about.")
   (wl-highlight-folder-closed-face ((t (:inherit font-lock-function-name-face))))
   (wl-highlight-folder-killed-face ((t (:inherit shadow))))
   (wl-highlight-folder-unknown-face ((t (:inherit shadow))))
-  ;; Unread is bold, read is plain, flagged stands out, what a mark will
+  ;; Unread is bold, read and flagged are plain, what a mark will
   ;; move or delete is dimmed until x carries it out.
   (wl-highlight-summary-new-face ((t (:inherit bold))))
   (wl-highlight-summary-unread-face ((t (:inherit bold))))
@@ -287,10 +448,52 @@ server and other mail programs would show your own mail as unread."
             (rename-file file (expand-file-name
                                (concat (file-name-nondirectory file) ":2,S")
                                cur)))))))
-  (defun eaalm-wl-sent-read-setup ()
-    "Have this draft mark its sent copy read once it is sent."
-    (add-to-list (make-local-variable 'mail-send-actions)
-                 (list #'eaalm-wl-sent-read)))
+  (defun eaalm-wl-sent-read-when-done ()
+    "Mark the sent copy read when this draft's buffer goes.
+That is after the copy is filed: Wanderlust sends from another buffer,
+which keeps none of the draft's actions, and may ask first."
+    (add-hook 'kill-buffer-hook #'eaalm-wl-sent-read nil t))
+  (defvar mail-signature-file)
+  (defun eaalm-wl-insert-signature ()
+    "Put ~/.signature at the end of the mail being written, if it exists.
+Not in a mail with parts (a forwarded one): its end is in the last part."
+    (when (and (stringp mail-signature-file)
+               (file-readable-p mail-signature-file))
+      (save-excursion
+        (goto-char (point-min))
+        (unless (re-search-forward "^--\\[\\[" nil t)
+          (goto-char (point-max))
+          (unless (bolp) (insert "\n"))
+          (insert "\n-- \n")
+          (insert-file-contents mail-signature-file)))))
+  (defun eaalm-wl-draft-setup ()
+    "Write this draft as mail is written in the other mail programs.
+Lines wrap at 72, and ~/.signature goes at the end."
+    (setq fill-column 72)
+    (auto-fill-mode 1)
+    (eaalm-wl-insert-signature))
+  (declare-function notmuch-address-expand-name "notmuch-address" ())
+  (declare-function wl-complete-field-body-or-tab "wl-address" ())
+  (defun eaalm-wl-address-field-p ()
+    "Return t if point is in an address header of the mail being written."
+    (let ((header-end (eaalm-mail-header-end)))
+      (and header-end (< (point) header-end)
+           (save-excursion
+             (forward-line 0)
+             (while (and (looking-at-p "[ \t]") (zerop (forward-line -1))))
+             (looking-at-p
+              "\\(?:To\\|Cc\\|Bcc\\|Reply-To\\|Mail-Followup-To\\):"))
+           t)))
+  (defun eaalm-wl-complete-address ()
+    "Complete the address before point from all your mail, with notmuch.
+Elsewhere, or without notmuch, what TAB does in Wanderlust."
+    (interactive)
+    (if (and (eaalm-wl-address-field-p)
+             (bound-and-true-p eaalm-mail-store)
+             (executable-find "notmuch")
+             (require 'notmuch-address nil t))
+        (notmuch-address-expand-name)
+      (wl-complete-field-body-or-tab)))
   (declare-function mime-shr-preview-text/html "mime-shr" (entity situation))
   (defun eaalm-wl-preview-html (entity situation)
     "Show ENTITY, an HTML part, in the theme's colors, not the sender's.
