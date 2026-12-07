@@ -621,10 +621,13 @@ session: the next \\[eaalm-debug] uses it."
     "Debug this buffer's program in its language's plain debugger."
     (if-let* ((entry (eaalm-dape-plain)))
         (call-interactively (nth 1 entry))
-      (user-error "No debugger for %s without an adapter%s" major-mode
-                  (if (eaalm-dape-language)
-                      " (M-x eaalm-dape-fetch fetches one)"
-                    ""))))
+      (let ((names (cdr (eaalm-dape-language))))
+        (user-error "No debugger for %s without an adapter%s" major-mode
+                    (cond ((seq-some #'eaalm-dape-fetcher-for names)
+                           " (M-x eaalm-dape-fetch fetches one)")
+                          (names (format " (install one for %s)"
+                                         (mapconcat #'symbol-name names " or ")))
+                          (t ""))))))
   (defun eaalm-debug (&optional plain)
     "Debug this buffer's program: in dape when an adapter is installed.
 Offer to fetch a missing adapter first.  Without one, or with PLAIN

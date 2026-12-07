@@ -11,11 +11,16 @@
 ;; technomancy's better-defaults first, so everything after can override it.
 ;; It turns on ido unless vertico is already active, and Elpaca only starts
 ;; vertico after init, so turn ido straight back off: vertico is the UI.
+;; Its backups all go to one directory on the disk, but not a file in
+;; /dev/shm, which is memory: "pass edit" hands a password over there
+;; (to EDITOR, emacsclient), and its backup would keep the old one.
 (use-package better-defaults
   :load-path "lib"
   :ensure nil
   :demand t
-  :config (ido-mode -1))
+  :config
+  (ido-mode -1)
+  (add-to-list 'backup-directory-alist '("\\`/dev/shm/" . nil)))
 
 ;; The setup questions, asked in the completion box once Emacs is up and
 ;; saved in eaalm-setup.eld.  M-x eaalm-setup changes an answer.  A new
