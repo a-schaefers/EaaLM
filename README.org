@@ -107,6 +107,7 @@ The chapters, in the order to read them:
   - [[#workbench-first][Workbench first]]
   - [[#install][Install]]
   - [[#connect-emacs-to-workbench][Connect Emacs to Workbench]]
+  - [[#sandboxed-agents][Sandboxed agents]]
   - [[#keep-it-up-to-date][Keep it up to date]]
   - [[#modules-at-a-glance][Modules at a glance]]
   - [[#the-personal-file][The personal file]]
@@ -463,7 +464,8 @@ In Emacs, run =M-x eaalm-connect=. It checks each step, does the missing
 ones after asking, starts the agent and opens the commander. It reports
 in =*eaalm-connect*=, and running it again is safe: it is also the first
 thing to run when the agent's tools stop answering. The report ends with what
-emacs-os-mcp's own check says of the token, the server and Claude Code's entry.
+each part says of itself: emacs-os-mcp of the token, the server and Claude
+Code's entry, the commander and Workbench of the sandboxed agents (below).
 
 Then type what you want at the =λ= prompt. Two keys bring the commander to
 you from any buffer, and they are the ones to remember:
@@ -474,6 +476,39 @@ you from any buffer, and they are the ones to remember:
 
 The agent keeps working while the commander is hidden. To do the setup steps
 yourself, see [[#commander-setup][Commander setup]].
+
+** Sandboxed agents
+For risky work, such as your mail or the web, the agent has a partner of
+limited reach: a sandboxed agent, which drives a sandboxed Emacs of its own
+and nothing else. For each job you choose one of four ways:
+
+1. The agent with your Emacs, for local work, as above.
+2. The agent, and beside it a sandboxed agent with its own Emacs (=mail= or
+   =browse=). This is the way for risky work.
+3. Sandboxed agents only.
+4. Workbench's subagents, which work in a sandbox of their own and use no
+   Emacs.
+
+A sandboxed agent never gets your own Emacs. The commander has a door for
+each kind, and the buffer says which: the agent in the commander's own
+buffer, a sandboxed agent in a buffer whose header says =sandbox: mail= (see
+[[#commander-keys][Commander keys]]).
+
+Sandboxes need Linux. Each part sets up its own piece; do them in this order,
+or ask the agent to:
+
+1. emacs-os-mcp starts the sandboxed Emacsen: [[https://github.com/emacs-os/emacs-os-mcp][its README]], under Sandboxed
+   Emacsen, says what to install (=bwrap=, =tmux=, and =pasta= for the web).
+2. EaaLM gives them their inits, and for mail the fetch and the review of
+   what is sent: turn on =init-sandbox=, as [[#sandbox-contrib][Sandbox]] says.
+3. Workbench runs the sandboxed agent: one profile file for each, written
+   with =wb profiles add browse --server emacs-browse --model any=, and for
+   mail =--model local=, a model on this machine. =wb profiles= says which can
+   run, and why not.
+4. The commander opens a conversation with one: =/sandbox browse=.
+
+Then run =M-x eaalm-connect= again: the end of its report says what each part
+still misses.
 
 ** Keep it up to date
 Run =M-x eaalm-update=, or ask the agent to. It gets the newest EaaLM, and

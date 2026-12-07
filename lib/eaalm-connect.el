@@ -43,8 +43,10 @@
 ;;   5. The orchestrator runs in tmux, and the commander opens.
 ;;
 ;; The report goes to the *eaalm-connect* buffer.  At its end comes
-;; what emacs-os-mcp's own check says, which also asks the server: that
-;; check runs as a program of its own, since the server is this Emacs.
+;; what each part says of itself: emacs-os-mcp's own check, which also
+;; asks the server (a program of its own, since the server is this
+;; Emacs), the commander's check of its sandboxed conversations, and
+;; Workbench's `wb profiles', which says which sandboxed agents can run.
 ;;
 ;; `eaalm-connect-hint' says in one message, at startup, when the
 ;; connection is not set up yet; it does nothing once it is.
@@ -322,6 +324,65 @@ It asks the server, which is this Emacs, so it must not be waited for."
                   :noquery t
                   :sentinel #'eaalm-connect--verified)))
 
+(defun eaalm-connect--ask-commander ()
+  "Add what the commander says of its sandboxed conversations to the report.
+An older commander has no such check, and is said to be one."
+  (if (fboundp 'emacs-os-commander-verify-lines)
+      (dolist (line (emacs-os-commander-verify-lines))
+        (eaalm-connect--report (if (string-prefix-p "ok:" line) 'ok 'todo)
+                               (concat "commander, " line)))
+    (eaalm-connect--report
+     'note "commander, too old for sandboxed conversations: M-x eaalm-update")))
+
+(defun eaalm-connect--profiles-lines (status output)
+  "Return the report's lines for `wb profiles --json': (STATUS TEXT)...
+STATUS is the program's exit status, 1 when a profile cannot run, and
+OUTPUT what it printed.  A Workbench without the command prints none."
+  (let ((rows (condition-case nil
+                  (list (json-parse-string output :object-type 'alist
+                                           :array-type 'list
+                                           :false-object nil))
+                (error nil))))
+    (cond
+     ((not rows)
+      (list (list 'note (format (concat "Workbench, too old for sandbox"
+                                        " profiles (wb profiles exited %d):"
+                                        " wb update")
+                                status))))
+     ((null (car rows))
+      (list (list 'note (concat "Workbench, no sandbox profile yet:"
+                                " wb profiles add browse --server emacs-browse"
+                                " --model any"))))
+     (t
+      (mapcar (lambda (row)
+                (let-alist row
+                  (list (if .ok 'ok 'todo)
+                        (format "Workbench, %s: %s" .profile
+                                (if .ok "ok" (concat "cannot run: " .why))))))
+              (car rows))))))
+
+(defun eaalm-connect--profiled (process _event)
+  "Add what PROCESS, Workbench's `wb profiles', said to the report."
+  (unless (process-live-p process)
+    (let ((output (with-current-buffer (process-buffer process)
+                    (buffer-string))))
+      (kill-buffer (process-buffer process))
+      (pcase-dolist (`(,status ,text)
+                     (eaalm-connect--profiles-lines
+                      (process-exit-status process) output))
+        (eaalm-connect--report status text)))))
+
+(defun eaalm-connect--ask-workbench ()
+  "Run `wb profiles --json'; its lines go to the report when it ends."
+  (when (executable-find "wb")
+    (make-process :name "eaalm-connect-profiles"
+                  :buffer (generate-new-buffer " *eaalm-connect-profiles*")
+                  :command '("wb" "profiles" "--json")
+                  :connection-type 'pipe
+                  :stderr (get-buffer-create " *eaalm-connect-profiles-err*")
+                  :noquery t
+                  :sentinel #'eaalm-connect--profiled)))
+
 ;;;; Commands
 
 ;;;###autoload
@@ -340,7 +401,9 @@ checks the steps already done."
            (eaalm-connect--orchestrator))
       (eaalm-connect--report 'ok "Connected: type what you want at the commander's prompt")
     (eaalm-connect--report 'todo "Stopped here; run M-x eaalm-connect again once it is done"))
-  (eaalm-connect--ask-emacs-os-mcp))
+  (eaalm-connect--ask-emacs-os-mcp)
+  (eaalm-connect--ask-commander)
+  (eaalm-connect--ask-workbench))
 
 ;;;###autoload
 (defun eaalm-connect-hint ()
