@@ -398,7 +398,7 @@ For `eaalm-setup-define'."
 
 (defun eaalm-update--module (file)
   "Return the loaded module that FILE, relative to the repository, is."
-  (when (string-match "\\`modules/\\(.+\\)\\.el\\'" file)
+  (when (string-match "\\`\\(?:modules\\|contrib\\)/\\(.+\\)\\.el\\'" file)
     (let ((module (intern (match-string 1 file))))
       (and (assq module boot-log) module))))
 

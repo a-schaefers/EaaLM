@@ -84,7 +84,6 @@
     ((elixir-ts-mode heex-ts-mode elixir-mode)
      ("expert" "--stdio") ("elixir-ls") ("language_server.sh") ("lexical"))
     ((clojure-ts-mode clojure-mode) ("clojure-lsp"))
-    ((terraform-ts-mode terraform-mode) "terraform-ls")
     ((dockerfile-ts-mode dockerfile-mode) ("docker-langserver" "--stdio")))
   "Language servers to start Eglot with, per major mode.
 Each entry is (MODES . SERVERS).  MODES is a major mode or a list of

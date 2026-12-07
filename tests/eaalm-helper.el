@@ -10,6 +10,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'elec-pair)
 (require 'ert)
 (require 'use-package)
 
@@ -38,12 +39,19 @@
           (while t (push (read (current-buffer)) forms))
         (end-of-file (nreverse forms))))))
 
+(defun eaalm-test-module-file (module)
+  "Return the file of MODULE, in modules/ or contrib/."
+  (let ((file (format "contrib/%s.el" module)))
+    (if (file-exists-p (expand-file-name file eaalm-test-root))
+        file
+      (format "modules/%s.el" module))))
+
 (defun eaalm-test-forms (module package)
   "Return MODULE's `use-package' forms for PACKAGE; fail if it has none."
   (or (seq-filter (lambda (form)
                     (and (eq (car-safe form) 'use-package)
                          (eq (cadr form) package)))
-                  (eaalm-test-read (format "modules/%s.el" module)))
+                  (eaalm-test-read (eaalm-test-module-file module)))
       (error "No form for %s in %s" package module)))
 
 (defun eaalm-test-configure (module &rest packages)
@@ -88,19 +96,31 @@ configured, so it does not have to be installed."
   (let ((last-command-event char))
     (call-interactively (if (eq char ?\n) #'newline #'self-insert-command))))
 
+(defvar eaalm-test-dedent-modes
+  '(python-ts-mode yaml-ts-mode haskell-mode elm-mode scala-ts-mode nim-mode)
+  "Major modes where the typist picks the column of a line.
+Indentation is syntax there, so the mode can only offer columns: DEL takes
+the line out a level, and TAB moves it to the next column the mode allows.
+In the others the mode has to find the column by itself.")
+
 (defun eaalm-test--type (text)
   "Type TEXT without the indentation of its lines, which the mode gives.
-Where a line starts further out than the mode has put it, press DEL
-first, as a person has to in Python and YAML."
+In `eaalm-test-dedent-modes', first press DEL while the line is further in
+than it goes, then TAB, at most a few times, while it is further out."
   (let ((lines (split-string text "\n")))
     (while lines
       (let* ((line (car lines))
              (column (progn (string-match "\\`[ \t]*" line) (match-end 0)))
              (last-command-event ?\d))
         (unless (string-empty-p line)
-          (when (memq major-mode '(python-ts-mode yaml-ts-mode))
+          (when (memq major-mode eaalm-test-dedent-modes)
             (while (> (current-column) column)
-              (call-interactively (key-binding (kbd "DEL"))))))
+              (call-interactively (key-binding (kbd "DEL"))))
+            (let ((last-command-event ?\t)
+                  (tries 4))
+              (while (and (< (current-column) column) (> tries 0))
+                (setq tries (1- tries))
+                (call-interactively (key-binding (kbd "TAB")))))))
         (mapc #'eaalm-test--press (substring line column)))
       (setq lines (cdr lines))
       (when lines
@@ -109,15 +129,20 @@ first, as a person has to in Python and YAML."
 (defun eaalm-test-typing-differs (sample)
   "Type the file SAMPLE, from tests/typed/, in its own major mode.
 Return nil if what comes out is SAMPLE, and otherwise the first line
-that is not, as (SAMPLE LINE WANTED GOT)."
-  (let* ((file (expand-file-name (concat "tests/typed/" sample)
+that is not, as (SAMPLE LINE WANTED GOT).  Every bracket is typed, so none
+closes itself."
+  (let* ((electric-pair-mode nil)
+         (electric-pair-open-newline-between-pairs nil)
+         (file (expand-file-name (concat "tests/typed/" sample)
                                  eaalm-test-root))
          (wanted (with-temp-buffer
                    (insert-file-contents file)
                    (buffer-string)))
          (got (eaalm-test-with-directory directory
                 (with-current-buffer
-                    (find-file-noselect (expand-file-name sample directory))
+                    (find-file-noselect
+                     (expand-file-name (file-name-nondirectory sample)
+                                       directory))
                   (unwind-protect
                       (save-window-excursion
                         (set-window-buffer nil (current-buffer))

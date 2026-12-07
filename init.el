@@ -24,6 +24,10 @@
 (defvar boot-modules-directory (locate-user-emacs-file "modules/")
   "Directory holding the modules, init-NAME.el each.")
 
+(defvar boot-contrib-directory (locate-user-emacs-file "contrib/")
+  "Directory holding the contrib modules, init-NAME.el each.
+None of them loads unless it is in `boot-enabled-modules'.")
+
 (defvar boot-personal-file "~/.personal.el"
   "File of personal settings, loaded before the modules when it exists.
 It holds what is yours rather than the config's: your name, accounts,
@@ -57,8 +61,10 @@ Elpaca still installs a package that the form `:ensure's.")
 `boot' skips them unless they are in `boot-enabled-modules'.")
 
 (defvar boot-enabled-modules nil
-  "Modules of `boot-optional-modules' to load, a list of symbols.
-Set it in `boot-personal-file', for example to (init-leader).")
+  "Optional and contrib modules to load, a list of symbols.
+They are those of `boot-optional-modules' and the files in
+`boot-contrib-directory'.  Set it in `boot-personal-file', for example
+to (init-leader init-org).")
 
 (defvar boot-skipped nil
   "Modules of the manifest that `boot' did not load, in order.")
@@ -74,14 +80,24 @@ Each element is (MODULE SECONDS ERROR); ERROR is nil when MODULE loaded.")
 (defun boot--file (module)
   "Return the file name, without extension, of MODULE.
 The module `personal' is `boot-personal-file'; a module named
-lisp.d/NAME is NAME.el in `boot-lisp-directory'."
+lisp.d/NAME is NAME.el in `boot-lisp-directory'; the others are in
+`boot-modules-directory' or `boot-contrib-directory'."
   (let ((name (symbol-name module)))
     (cond ((eq module 'personal)
            (file-name-sans-extension (expand-file-name boot-personal-file)))
           ((string-prefix-p "lisp.d/" name)
            (expand-file-name (substring name (length "lisp.d/"))
                              boot-lisp-directory))
+          ((boot--contrib-p module)
+           (expand-file-name name boot-contrib-directory))
           (t (expand-file-name name boot-modules-directory)))))
+
+(defun boot--contrib-p (module)
+  "Return t if MODULE is a contrib module.
+A module of the same name in `boot-modules-directory' comes first."
+  (let ((file (concat (symbol-name module) ".el")))
+    (and (not (file-exists-p (expand-file-name file boot-modules-directory)))
+         (file-exists-p (expand-file-name file boot-contrib-directory)))))
 
 (defun boot--after-load-functions ()
   "Return every function waiting in `after-load-alist'."
@@ -242,10 +258,21 @@ Do it after updating the configuration, to take what is new."
 Each module's queued Elpaca forms run before the next module loads."
   `(progn ,@(mapcar (lambda (m) `(boot--load ',m)) modules)))
 
+(defun boot-contrib ()
+  "Load the contrib modules in `boot-enabled-modules', in that order.
+Say so when a name there is no module at all: it may be misspelled."
+  (dolist (module boot-enabled-modules)
+    (cond ((boot--contrib-p module)
+           (boot--load module))
+          ((not (file-exists-p (concat (boot--file module) ".el")))
+           (display-warning
+            'boot (format "No module %s in contrib/ (`boot-enabled-modules')"
+                          module))))))
+
 (defun boot-reload (module)
   "Evaluate MODULE, a symbol naming modules/MODULE.el, again.
-MODULE `personal' is `boot-personal-file', and lisp.d/NAME is a file
-of `boot-lisp-directory'.  What happens, tested in the
+A contrib module is contrib/MODULE.el, MODULE `personal' is
+`boot-personal-file', and lisp.d/NAME is a file of `boot-lisp-directory'.  What happens, tested in the
 running Emacs:
 
 - The file is loaded, so its top-level forms run again, in order.
@@ -322,6 +349,8 @@ running Emacs:
       ;; optional: `boot-enabled-modules'
       init-evil
       init-leader)
+
+(boot-contrib)
 
 ;;;; Your Lisp, last
 
