@@ -361,9 +361,14 @@ unread, and the screen says it is there."
   "Taking a draft is safe because a rename moves a link as a link.
 Across filesystems Emacs copies instead, and a copy follows the link.
 And a holding directory the writer of the drafts can reach holds
-nothing: not one inside the outbox, not an outbox that is itself a link."
+nothing: not one inside the outbox, not an outbox that is itself a link.
+It carries the mark that keeps emacs-os-mcp's launcher from binding it
+into a sandbox, even by a mistaken setting."
   (outbox-test-with-outbox root
     (should (outbox-review--directories))
+    (should (file-exists-p (expand-file-name ".emacs-os-mcp-no-bind"
+                                             (concat outbox-review-directory
+                                                     ".review"))))
     (let ((outbox-review-holding-directory
            (expand-file-name "inside" outbox-review-directory)))
       (should-error (outbox-review--directories) :type 'user-error))

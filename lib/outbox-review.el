@@ -209,6 +209,9 @@ on the way there does not hide it."
                      names)
            "a directory for temporary files"))))
 
+(defconst outbox-review--no-bind-file ".emacs-os-mcp-no-bind"
+  "File that marks a directory as one never to bind into a sandbox.")
+
 (defun outbox-review--directories ()
   "Return (OUTBOX . HOLDING) as directory names, the second one made.
 Signal an error when a draft could not be moved between them safely."
@@ -231,6 +234,11 @@ Signal an error when a draft could not be moved between them safely."
                     (abbreviate-file-name directory) why)))
     (unless (file-directory-p holding)
       (with-file-modes #o700 (make-directory holding t)))
+    ;; emacs-os-mcp's launcher refuses to bind a directory so marked into
+    ;; a sandbox, whatever a setting says: a draft's writer never sees it.
+    (let ((mark (expand-file-name outbox-review--no-bind-file holding)))
+      (unless (file-exists-p mark)
+        (with-file-modes #o600 (write-region "" nil mark nil 'silent))))
     ;; A rename to another filesystem is a copy, which follows links.
     (unless (equal (file-attribute-device-number (file-attributes outbox))
                    (file-attribute-device-number (file-attributes holding)))
