@@ -32,9 +32,10 @@ that human and machine can inhabit, operate and extend together.
 
 EaaLM brings the Lisp machine into the age of AI.
 
+# Keep this an Org link: GitHub shows its video player only for one, not for HTML.
+[[https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec][https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif]]
 #+BEGIN_HTML
-<p><a href="https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec"><img src="https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif" alt="EaaLM tour"></a><br>
-<sub>This video demonstrates EaaLM as an autonomous, self-driving Emacs.</sub><br>
+<p><sub>This video demonstrates EaaLM as an autonomous, self-driving Emacs.</sub><br>
 <sub><sub>Style credits: Protesilaos Stavrou (Ef themes, Aporetic, spacious-padding, pulsar), Jonas Bernoulli (moody, minions), Nicolas Rougier (NANO Emacs), nerd-icons, org-modern.</sub></sub></p>
 #+END_HTML
 
