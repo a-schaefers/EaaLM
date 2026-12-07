@@ -76,4 +76,24 @@ Gnus itself blocks them in mail only."
     (should (string-match-p (or (gnus-blocked-images) "\\`\\'")
                             "https://example.org/pixel.png"))))
 
+(defvar eaalm-mail-store)
+(defvar gnus-summary-mode-map)
+
+(ert-deftest eaalm-test-gnus-d-is-trash-as-in-the-other-mail-programs ()
+  "With your mail on disk, d moves a message to Trash, as in Wanderlust
+and notmuch, where the other programs and the server see it; in Trash it
+deletes for good, as Wanderlust's does."
+  (let ((eaalm-mail-store "/nonexistent"))
+    (eaalm-test-configure 'init-mail-gnus 'gnus-sum)
+    (require 'gnus-sum)
+    (should (eq (keymap-lookup gnus-summary-mode-map "d") #'eaalm-gnus-delete))
+    (let (done)
+      (cl-letf (((symbol-function 'gnus-summary-move-article)
+                 (lambda (_n group) (push (list 'move group) done)))
+                ((symbol-function 'gnus-summary-delete-article)
+                 (lambda (_n) (push 'delete done))))
+        (let ((gnus-newsgroup-name "INBOX")) (eaalm-gnus-delete))
+        (let ((gnus-newsgroup-name "Trash")) (eaalm-gnus-delete)))
+      (should (equal (nreverse done) '((move "Trash") delete))))))
+
 ;;; eaalm-test-init-mail-gnus.el ends here

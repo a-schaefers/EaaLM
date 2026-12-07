@@ -16,7 +16,8 @@
   "notmuch's tags stay in its own database: only a file moved to Trash
 tells Wanderlust, Gnus and the server.  It keeps its flags and its
 subdirectory, and loses the number mbsync gave it in its old folder,
-which would clash with one in Trash."
+which would clash with one in Trash.  One in Trash already is deleted
+for good, as d does in the other mail programs."
   (eaalm-test-define 'init-mail-notmuch 'notmuch)
   (eaalm-test-with-directory store
     (dolist (folder '("INBOX/cur" "INBOX/new" "Trash/cur" "Trash/new"))
@@ -36,7 +37,7 @@ which would clash with one in Trash."
         (eaalm-notmuch-trash "id:x"))
       (should (equal (directory-files (expand-file-name "Trash/cur" store)
                                       nil "host")
-                     '("1.host:2,S" "3.host:2,ST")))
+                     '("1.host:2,S")))
       (should (equal (directory-files (expand-file-name "Trash/new" store)
                                       nil "host")
                      '("2.host")))

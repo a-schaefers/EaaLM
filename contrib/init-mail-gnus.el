@@ -9,6 +9,8 @@
 ;;   C-c m  Gnus (C-c g too); there, RET opens a group, g looks for new
 ;;          mail, L lists the groups with nothing new as well, q quits
 ;;   C-x m  write a mail (it starts Gnus, which files what you send)
+;;   d      with your mail on disk: move the message to Trash, as in the
+;;          other mail programs (in Trash: delete it for good)
 ;;
 ;; A group opens on its list of messages, a message shows who sent it, to
 ;; whom, when and its subject, and HTML mail is in your theme's colors.
@@ -96,6 +98,23 @@
   :bind (:map gnus-summary-mode-map
               ("r" . gnus-summary-reply-with-original)
               ("R" . gnus-summary-wide-reply-with-original))
+  :preface
+  (defvar gnus-newsgroup-name)
+  (declare-function gnus-summary-move-article "gnus-sum"
+                    (&optional n to-newsgroup select-method action))
+  (declare-function gnus-summary-delete-article "gnus-sum" (&optional n))
+  (defun eaalm-gnus-delete (&optional n)
+    "Move the message at point, or the N next, or the marked, to Trash.
+In Trash itself, delete them for good."
+    (interactive "P")
+    (if (equal gnus-newsgroup-name "Trash")
+        (gnus-summary-delete-article n)
+      (gnus-summary-move-article n "Trash")))
+  :config
+  ;; d is to Trash in every mail program here, where there is a Trash:
+  ;; your mail on disk.  Otherwise it is Gnus's own, marking read.
+  (when (bound-and-true-p eaalm-mail-store)
+    (keymap-set gnus-summary-mode-map "d" #'eaalm-gnus-delete))
   :custom
   ;; A group opens on its list; a message is read when you open it.
   (gnus-auto-select-first nil)
