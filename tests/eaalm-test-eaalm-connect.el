@@ -15,6 +15,8 @@
 (defvar emacs-os-commander-token-login)
 (defvar emacs-os-commander-directory)
 (defvar emacs-os-commander-orchestrator-command)
+(defvar emacs-os-mcp-server-name)
+(defvar emacs-os-mcp-token-file)
 (provide 'emacs-os-commander)
 (provide 'emacs-os-mcp)
 
@@ -38,7 +40,9 @@ did, in order, and the report as text."
                 ((symbol-function 'eaalm-connect--chat-listening-p) (done-p 'chat))
                 ((symbol-function 'call-process)
                  (lambda (&rest _) (funcall (do-it 'chat)) 0))
-                ((symbol-function 'eaalm-connect--claude-knows-mcp-p) (done-p 'mcp))
+                ((symbol-function 'eaalm-connect--claude-entry)
+                 (lambda () (and (not (memq 'mcp missing)) 'reads)))
+                ((symbol-function 'eaalm-connect--ask-emacs-os-mcp) #'ignore)
                 ((symbol-function 'eaalm-connect--add-mcp-to-claude) (do-it 'mcp))
                 ((symbol-function 'eaalm-connect--token-saved-p) (done-p 'token))
                 ((symbol-function 'eaalm-connect--make-token) (do-it 'token))
@@ -85,5 +89,53 @@ did, in order, and the report as text."
                        (buffer-string))))
       (should (equal #o600 (file-modes eaalm-connect-authinfo-file)))
       (should-not (string-search "wba-" (format "%S" messages))))))
+
+(defun eaalm-test--mcp-step (entry lasts answer)
+  "Run the Claude Code step where its entry for emacs-os-mcp is ENTRY.
+ENTRY is the JSON of the entry, or nil for none.  LASTS says whether the
+token outlives a login, and ANSWER is the user's to a question.  Return
+the step's value, whether the entry was set again, and the report."
+  (eaalm-test-with-directory directory
+    (let* ((eaalm-connect-claude-config-file (expand-file-name "claude.json" directory))
+           (emacs-os-mcp-server-name "emacs")
+           (emacs-os-mcp-token-file (expand-file-name "token" directory))
+           (process-environment
+            (cons (concat "XDG_RUNTIME_DIR=" (if lasts "/nowhere" directory))
+                  process-environment))
+           (set-again nil))
+      (write-region (format "{\"mcpServers\": {%s}}"
+                            (if entry (concat "\"emacs\": " entry) ""))
+                    nil eaalm-connect-claude-config-file nil 'silent)
+      (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) answer))
+                ((symbol-function 'display-buffer) #'ignore)
+                ((symbol-function 'eaalm-connect--add-mcp-to-claude)
+                 (lambda () (setq set-again t))))
+        (eaalm-connect--start-report)
+        (list (eaalm-connect--mcp)
+              set-again
+              (with-current-buffer eaalm-connect--buffer-name
+                (buffer-string)))))))
+
+(ert-deftest eaalm-connect-a-copied-token-works-until-the-next-login ()
+  "emacs-os-mcp makes a new token at each login, in the runtime directory.
+An entry that reads it when it connects is right.  One that holds a
+copy still works today, so it is a note and an offer, not a failure;
+with a token that is kept, a copy is as good as ever.  The copy itself
+is a secret and shows up nowhere."
+  (let ((reads "{\"type\": \"http\", \"headersHelper\": \"cat /run/x\"}")
+        (copy "{\"type\": \"http\", \"headers\": {\"Authorization\": \"Bearer s3cret\"}}"))
+    (pcase-dolist (`(,entry ,lasts ,answer ,ok ,set-again ,says)
+                   `((,reads nil nil t nil "  ok  ")
+                     (,copy  t   nil t nil "  ok  ")
+                     (,copy  nil t   t t   "  done  ")
+                     (,copy  nil nil t nil "  note  ")
+                     (nil    nil t   t t   "  done  ")
+                     (nil    nil nil nil nil "  todo  ")))
+      (ert-info ((format "entry: %s, lasts: %s, answer: %s" entry lasts answer))
+        (pcase-let ((`(,value ,did ,report) (eaalm-test--mcp-step entry lasts answer)))
+          (should (eq ok (and value t)))
+          (should (eq set-again did))
+          (should (string-search says report))
+          (should-not (string-search "s3cret" report)))))))
 
 ;;; eaalm-test-eaalm-connect.el ends here

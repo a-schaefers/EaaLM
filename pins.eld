@@ -98,7 +98,7 @@
  :recipe (:ref "7a0345ecff993cfbc889277377ed0c3578c6e7a9"
   :package "emacs-os-commander" :id emacs-os-commander :host github :repo "emacs-os/emacs-os-commander" :type git :protocol https :inherit t))
 (emacs-os-mcp :source "EaaLM pins" :directory "emacs-os-mcp"
- :recipe (:ref "4164eb318750cbc3ddc4f5222dc09f41c1397850"
+ :recipe (:ref "bcf8118c42a792a1c3833182d212340b0fb3fe9c"
   :package "emacs-os-mcp" :id emacs-os-mcp :host github :repo "emacs-os/emacs-os-mcp" :type git :protocol https :inherit t))
 (emacsql :source "EaaLM pins" :directory "emacsql"
  :recipe (:ref "7a4c607912c8fdd1fca4def4915d68f43b12d4da"

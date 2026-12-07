@@ -460,7 +460,9 @@ Recommended, for the best of it:
 ** Connect Emacs to Workbench
 In Emacs, run =M-x eaalm-connect=. It checks each step, does the missing
 ones after asking, starts the agent and opens the commander. It reports
-in =*eaalm-connect*=, and running it again is safe.
+in =*eaalm-connect*=, and running it again is safe: it is also the first
+thing to run when the agent's tools stop answering. The report ends with what
+emacs-os-mcp's own check says of the token, the server and Claude Code's entry.
 
 Then type what you want at the =λ= prompt. Two keys bring the commander to
 you from any buffer, and they are the ones to remember:
@@ -1675,8 +1677,8 @@ or answer its prompts in a terminal.
 =M-x eaalm-connect= does all of this. By hand:
 
 1. Start Workbench's chat: =wb server on=.
-2. Let the agent into Emacs: =M-x emacs-os-mcp-claude-code-setup= copies a
-   =claude mcp add= command; run it in a terminal.
+2. Let the agent into Emacs: =M-x emacs-os-mcp-claude-code-setup= copies the
+   command that sets Claude Code's entry; run it in a terminal.
 3. Make the commander's token, below.
 4. Type =/start= in the commander. The header line turns green when the lead
    agent listens.
@@ -1729,8 +1731,10 @@ user account; it has no allowlists by design. So who may connect, and what
 each connection may say, is decided before the agent gets in:
 
 - *Only local, only with the key.* emacs-os-mcp listens on =127.0.0.1= alone
-  and answers only a bearer token, kept in a mode 600 file
-  (=M-x emacs-os-mcp-rotate-token= replaces it). It checks Origin and Host so a
+  and answers only a bearer token. The token is made new at each login and
+  kept in a mode 600 file in your runtime directory (=/run/user/...=), which
+  is emptied when you log out; Claude Code reads it each time it connects and
+  holds no copy (=M-x emacs-os-mcp-rotate-token= replaces it). It checks Origin and Host so a
   web page can't reach it through DNS rebinding. Connect only agents you
   trust.
 - *The commander is a guest, not you.* The commander talks to the
@@ -2598,6 +2602,10 @@ a running server says.
 The MCP tools are missing or refuse to connect: Emacs must be running, and
 started before the client. In Claude Code, =/mcp= reconnects. A change to
 emacs-os-mcp's own code needs Emacs restarted and the client reconnected.
+
+=M-x eaalm-connect= says what is wrong. An entry of Claude Code's that holds a
+copy of the token, from a setup before the token was made new at each login,
+works only until the next login: it offers to replace it.
 
 *** Minimal bug reports
 To tell whether a bug is EaaLM's or a package's:

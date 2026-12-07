@@ -34,12 +34,17 @@
 ;;
 ;;   1. wb, tmux and the orchestrator's program (claude) are on PATH.
 ;;   2. Workbench's chat listens (`wb server on' otherwise).
-;;   3. Claude Code knows emacs-os-mcp (`claude mcp add' otherwise).
+;;   3. Claude Code knows emacs-os-mcp, and its entry reads the token
+;;      when it connects (`claude mcp add-json' otherwise).  An entry
+;;      that holds a copy of the token stops working at the next login,
+;;      where emacs-os-mcp makes a new token for each login.
 ;;   4. The commander's agent token is in ~/.authinfo (made with
 ;;      `wb server token add' otherwise; it is never shown).
 ;;   5. The orchestrator runs in tmux, and the commander opens.
 ;;
-;; The report goes to the *eaalm-connect* buffer.
+;; The report goes to the *eaalm-connect* buffer.  At its end comes
+;; what emacs-os-mcp's own check says, which also asks the server: that
+;; check runs as a program of its own, since the server is this Emacs.
 ;;
 ;; `eaalm-connect-hint' says in one message, at startup, when the
 ;; connection is not set up yet; it does nothing once it is.
@@ -54,6 +59,8 @@
 (defvar emacs-os-commander-directory)
 (defvar emacs-os-commander-orchestrator-command)
 (defvar emacs-os-mcp-server-name)
+(defvar emacs-os-mcp-token-file)
+(defvar emacs-os-mcp-port)
 (declare-function emacs-os-commander-start-orchestrator "emacs-os-commander" ())
 (declare-function emacs-os-commander "emacs-os-commander" ())
 (declare-function emacs-os-mcp-claude-code-setup "emacs-os-mcp" ())
@@ -77,13 +84,15 @@
 ;;;; The report
 
 (defun eaalm-connect--report (status text)
-  "Add a line for a step to the report: STATUS (ok, done, todo) and TEXT."
+  "Add a line for a step to the report: STATUS and TEXT.
+STATUS is ok, done, note (it works, but not for long) or todo."
   (with-current-buffer (get-buffer-create eaalm-connect--buffer-name)
     (let ((inhibit-read-only t))
       (goto-char (point-max))
       (insert (pcase status
                 ('ok   (propertize "  ok    " 'face 'success))
                 ('done (propertize "  done  " 'face 'success))
+                ('note (propertize "  note  " 'face 'warning))
                 (_     (propertize "  todo  " 'face 'warning)))
               text "\n"))))
 
@@ -113,19 +122,36 @@
                t)
       (error nil))))
 
-(defun eaalm-connect--claude-knows-mcp-p ()
-  "Return t if Claude Code has emacs-os-mcp among its user MCP servers.
+(defun eaalm-connect--claude-entry ()
+  "Return how Claude Code's entry for emacs-os-mcp gets the token.
+The value is nil when Claude Code has no such user MCP server, `reads'
+when the entry reads the token each time it connects, `copy' when it
+holds a copy of the token, and `none' when it sends no token.  Only the
+names of the entry's keys are looked at: a copy of the token is a
+secret.
+
 This reads Claude Code's config file rather than asking `claude mcp get',
 which checks the server's health: the server is this Emacs, busy waiting
 for the answer, so the check would hang until it times out."
   (let ((file (expand-file-name eaalm-connect-claude-config-file)))
-    (and (file-readable-p file)
-         (let ((config (with-temp-buffer
-                         (insert-file-contents file)
-                         (json-parse-buffer :object-type 'alist))))
-           (and (assq (intern emacs-os-mcp-server-name)
-                      (alist-get 'mcpServers config))
-                t)))))
+    (when-let* (((file-readable-p file))
+                (config (with-temp-buffer
+                          (insert-file-contents file)
+                          (json-parse-buffer :object-type 'alist)))
+                (entry (assq (intern emacs-os-mcp-server-name)
+                             (alist-get 'mcpServers config))))
+      (cond ((assq 'Authorization (alist-get 'headers (cdr entry))) 'copy)
+            ((assq 'headersHelper (cdr entry)) 'reads)
+            (t 'none)))))
+
+(defun eaalm-connect--token-lasts-p ()
+  "Return t if emacs-os-mcp's token is the same after the next login.
+It is not where the token file is in the runtime directory, which is
+emptied at each logout: a copy of that token is soon worth nothing."
+  (let ((runtime (getenv "XDG_RUNTIME_DIR")))
+    (not (and runtime
+              (file-in-directory-p (expand-file-name emacs-os-mcp-token-file)
+                                   runtime)))))
 
 (defun eaalm-connect--token-saved-p ()
   "Return t if auth-source has the commander's agent token."
@@ -169,7 +195,8 @@ A new file is made readable by you alone."
         t))))
 
 (defun eaalm-connect--add-mcp-to-claude ()
-  "Run emacs-os-mcp's `claude mcp add' command; return t if it worked."
+  "Run emacs-os-mcp's command that sets Claude Code's entry; return t if it worked.
+The command replaces an entry of the same name."
   (eql 0 (call-process-shell-command
           (let ((inhibit-message t))
             (emacs-os-mcp-claude-code-setup)))))
@@ -204,17 +231,30 @@ A new file is made readable by you alone."
       nil)))
 
 (defun eaalm-connect--mcp ()
-  "Check Claude Code's emacs-os-mcp entry, offering to add it; return t if set."
-  (cond
-   ((eaalm-connect--claude-knows-mcp-p)
-    (eaalm-connect--report 'ok "Claude Code knows emacs-os-mcp")
-    t)
-   ((and (y-or-n-p "Claude Code does not know emacs-os-mcp.  Add it (claude mcp add)? ")
-         (eaalm-connect--add-mcp-to-claude))
-    (eaalm-connect--report 'done "Added emacs-os-mcp to Claude Code (claude mcp add)")
-    t)
-   (t (eaalm-connect--report 'todo "Claude Code does not know emacs-os-mcp: M-x emacs-os-mcp-claude-code-setup copies the command")
-      nil)))
+  "Check Claude Code's emacs-os-mcp entry, offering to set it; return t if set.
+An entry that holds a copy of a token made new at each login still
+works today: that is worth a note and an offer, and it is no failure."
+  (let ((entry (eaalm-connect--claude-entry)))
+    (cond
+     ((or (eq entry 'reads)
+          (and (eq entry 'copy) (eaalm-connect--token-lasts-p)))
+      (eaalm-connect--report 'ok "Claude Code knows emacs-os-mcp")
+      t)
+     ((eq entry 'copy)
+      (if (and (y-or-n-p "Claude Code's entry holds a copy of the token, \
+which works until the next login.  Replace it? ")
+               (eaalm-connect--add-mcp-to-claude))
+          (eaalm-connect--report 'done "Claude Code now reads the token when it connects; in a running session, /mcp reconnects")
+        (eaalm-connect--report 'note "Claude Code's entry holds a copy of the token, which works until the next login: M-x emacs-os-mcp-claude-code-setup copies the command that replaces it"))
+      t)
+     ((and (y-or-n-p (if entry
+                         "Claude Code's entry for emacs-os-mcp sends no token.  Replace it? "
+                       "Claude Code does not know emacs-os-mcp.  Add it? "))
+           (eaalm-connect--add-mcp-to-claude))
+      (eaalm-connect--report 'done "Added emacs-os-mcp to Claude Code")
+      t)
+     (t (eaalm-connect--report 'todo "Claude Code does not know emacs-os-mcp: M-x emacs-os-mcp-claude-code-setup copies the command")
+        nil))))
 
 (defun eaalm-connect--token ()
   "Check the commander's agent token, offering to make it; return t if saved."
@@ -241,6 +281,47 @@ A new file is made readable by you alone."
       (eaalm-connect--report 'todo note)
       nil)))
 
+;;;; What each part says of itself
+
+(defun eaalm-connect--verify-program ()
+  "Return the program with which emacs-os-mcp checks its own setup, or nil.
+It is beside the package's source, and an older emacs-os-mcp has none."
+  ;; The .el, which in a package's build is a link into its source.
+  (when-let* ((library (locate-library "emacs-os-mcp.el"))
+              (program (expand-file-name
+                        "tools/emacs-os-mcp-verify"
+                        (file-name-directory (file-truename library))))
+              ((file-executable-p program)))
+    program))
+
+(defun eaalm-connect--verified (process _event)
+  "Add what PROCESS, emacs-os-mcp's own check, said to the report."
+  (unless (process-live-p process)
+    (let ((lines (with-current-buffer (process-buffer process)
+                   (split-string (buffer-string) "\n" t))))
+      (kill-buffer (process-buffer process))
+      (dolist (line lines)
+        (eaalm-connect--report (if (string-match-p ": ok\\(?::\\|\\'\\)" line)
+                                   'ok
+                                 'todo)
+                               (concat "emacs-os-mcp, " line))))))
+
+(defun eaalm-connect--ask-emacs-os-mcp ()
+  "Run emacs-os-mcp's own check; its lines go to the report when it ends.
+It asks the server, which is this Emacs, so it must not be waited for."
+  (when-let* ((program (eaalm-connect--verify-program)))
+    (make-process :name "eaalm-connect-verify"
+                  :buffer (generate-new-buffer " *eaalm-connect-verify*")
+                  :command (list program
+                                 "--port" (number-to-string emacs-os-mcp-port)
+                                 "--name" emacs-os-mcp-server-name
+                                 "--claude-config"
+                                 (expand-file-name
+                                  eaalm-connect-claude-config-file))
+                  :connection-type 'pipe
+                  :noquery t
+                  :sentinel #'eaalm-connect--verified)))
+
 ;;;; Commands
 
 ;;;###autoload
@@ -258,7 +339,8 @@ checks the steps already done."
            (eaalm-connect--token)
            (eaalm-connect--orchestrator))
       (eaalm-connect--report 'ok "Connected: type what you want at the commander's prompt")
-    (eaalm-connect--report 'todo "Stopped here; run M-x eaalm-connect again once it is done")))
+    (eaalm-connect--report 'todo "Stopped here; run M-x eaalm-connect again once it is done"))
+  (eaalm-connect--ask-emacs-os-mcp))
 
 ;;;###autoload
 (defun eaalm-connect-hint ()
