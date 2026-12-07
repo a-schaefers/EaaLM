@@ -1290,6 +1290,15 @@ auth-source reads the same way):
 
 Keep it readable by you alone: =chmod 600 ~/.authinfo=.
 
+=~/.authinfo.gpg= is the choice when other programs on your machine, an agent
+in a sandbox among them, should not be able to read your passwords: only
+GnuPG, with your passphrase, opens it. Emacs asks for the passphrase when it
+first needs a password, and opens and saves the file like any other. To move:
+=gpg -e -r YOUR-KEY-ID -o ~/.authinfo.gpg ~/.authinfo=, check that Emacs still
+finds your passwords, then delete =~/.authinfo=. =M-x eaalm-connect= writes the
+commander's token to =~/.authinfo= (=eaalm-connect-authinfo-file=): move that
+line into the encrypted file yourself.
+
 *** Mail account
 Wanderlust loads =~/.wl= at =M-x wl=. A =~/.wl= for an IMAP account is in the
 commentary of =personal-example.el=: servers, ports, user, From and folders.
@@ -1892,7 +1901,10 @@ Both file finders match fuzzily as you type: "ut py" or "utpy" finds
 directory (=foo/init.el=, =bar/init.el=). Each file reopens where you left it
 (=save-place-mode=), files changed on disk reload by themselves (=auto-revert=,
 so you see the agent's edits), and backups go to =~/.emacs.d/backups=, not next to
-your files; a file in =/dev/shm= (=pass edit= puts a password there) gets none. A file that starts with =#!= is made executable when saved.
+your files; a file in =/dev/shm= (=pass edit= puts a password there) gets none.
+A file of secrets (=~/.authinfo=, =~/.netrc=, what is in =~/.ssh= and =~/.gnupg=,
+the rest of =eaalm-secret-files=) gets no backup and no auto-save copy: either
+would be the secrets again, in plain text, in a place other programs read. A file that starts with =#!= is made executable when saved.
 
 In dired: ~RET~ opens, ~^~ goes up, ~m~ marks, ~C~ copies, ~R~ renames or moves, ~D~
 deletes, ~+~ makes a directory, ~g~ refreshes, ~!~ opens the file in its desktop
