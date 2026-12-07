@@ -64,6 +64,10 @@ set in ~/.personal.el is never asked about.")
     "Open init.el, the module manifest."
     (interactive)
     (find-file (expand-file-name "init.el" user-emacs-directory)))
+  (defun my/edit-personal-file ()
+    "Open `boot-personal-file'."
+    (interactive)
+    (find-file boot-personal-file))
   (defvar org-return-follows-link)
   (defun my/readme ()
     "Show README.org, the manual of this configuration, read-only.

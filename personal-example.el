@@ -43,9 +43,9 @@
 ;; installs one that a form `:ensure's).  The name is the form's:
 ;; (setq boot-disabled-packages '(minuet spacious-padding))
 
-;; Optional modules to load.  The only one so far, init-evil, is turned on
-;; by the keys below.
-;; (setq boot-enabled-modules '(init-evil))
+;; Optional modules to load: init-leader, a menu of keys on M-m.  (The other
+;; one, init-evil, is turned on by the keys below.)
+;; (setq boot-enabled-modules '(init-leader))
 
 ;; The keys: `holy' (Emacs's, with crux's additions) or `evil' (Vim's with a
 ;; SPC leader, without crux; see modules/init-evil.el).  Without this line

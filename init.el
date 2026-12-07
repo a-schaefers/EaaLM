@@ -52,13 +52,13 @@ Set it in `boot-personal-file'.  A form for a package in this list is
 skipped as if it had `:if' nil: nothing is configured, bound or loaded.
 Elpaca still installs a package that the form `:ensure's.")
 
-(defvar boot-optional-modules '(init-evil)
+(defvar boot-optional-modules '(init-evil init-leader)
   "Modules of the manifest that load only when asked for.
 `boot' skips them unless they are in `boot-enabled-modules'.")
 
 (defvar boot-enabled-modules nil
   "Modules of `boot-optional-modules' to load, a list of symbols.
-Set it in `boot-personal-file', for example to (init-evil).")
+Set it in `boot-personal-file', for example to (init-leader).")
 
 (defvar boot-skipped nil
   "Modules of the manifest that `boot' did not load, in order.")
@@ -299,7 +299,9 @@ running Emacs:
       init-comms
       init-media
       init-ai
-      init-evil)                        ; optional: `boot-enabled-modules'
+      ;; optional: `boot-enabled-modules'
+      init-evil
+      init-leader)
 
 ;;;; Your Lisp, last
 

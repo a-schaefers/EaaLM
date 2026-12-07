@@ -18,8 +18,9 @@ Layout:
   (`init-defaults.el`, `init-elpaca.el`, `init-look.el`, `init-env.el`,
   `init-completion.el`, `init-review.el`, `init-code.el`, `init-web.el`,
   `init-langs.el`, `init-lsp.el`, `init-dap.el`, `init-lisp.el`,
-  `init-comms.el`, `init-media.el`, `init-ai.el`, and `init-evil.el`, which
-  is optional and off unless enabled); `use-package` forms only.
+  `init-comms.el`, `init-media.el`, `init-ai.el`, and the optional ones, off
+  unless enabled: `init-evil.el` and `init-leader.el`, the menu on M-m);
+  `use-package` forms only.
 - `personal-example.el` -- template for `~/.personal.el` (below).
 - `user-defaults.el` -- template for the user's `lisp.d/user.el` (below).
 - `pins.eld` -- the stable channel: a commit for every package (below).
@@ -29,6 +30,8 @@ Layout:
   `env-manager.el`, `better-shell-lite.el`, `house-style.el` (F6: the
   house indentation style or Emacs's defaults), `eglot-autostart.el`
   (starts Eglot when a language server is on PATH, in trusted content),
+  `leader-keys.el` (the one table behind Evil's SPC and init-leader's M-m: a
+  new leader key goes there),
   `eaalm-connect.el` (`M-x eaalm-connect`: joins this Emacs to Workbench,
   each missing step done after asking), `eaalm-setup.el` (the questions of
   the first start, in the completion box), `eaalm-channel.el` (the stable
@@ -62,7 +65,7 @@ skips modules of the manifest, `boot-disabled-packages` turns `use-package`
 forms off by name (a default `:if` that `boot-disable-packages` adds to
 `use-package-defaults`; Elpaca still installs an `:ensure`d one), and
 `boot-enabled-modules` turns on the modules in `boot-optional-modules`
-(`init-evil`). `boot-skipped` lists what did not load; `boot-loaded-p`
+(`init-evil`, `init-leader`). `boot-skipped` lists what did not load; `boot-loaded-p`
 asks whether a module did.
 
 The user has the last word: every `.el` file in `lisp.d/`

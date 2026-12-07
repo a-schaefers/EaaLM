@@ -171,6 +171,7 @@ The chapters, in the order to read them:
     - [[#local-clones][Local clones]]
   - [[#concepts][Concepts]]
     - [[#holy-or-evil][Holy or evil]]
+    - [[#a-menu-of-keys-on-m-m][A menu of keys on M-m]]
     - [[#the-code-keys][The code keys]]
     - [[#optional-layers][Optional layers]]
     - [[#language-servers-used-and-never-needed][Language servers, used and never needed]]
@@ -264,6 +265,7 @@ The chapters, in the order to read them:
   - [[#media][Media]]
   - [[#ai][AI]]
   - [[#evil-optional][Evil (optional)]]
+  - [[#leader-optional][Leader (optional)]]
   - [[#the-user-file][The user file]]
   - [[#libraries][Libraries]]
 - [[#modules-tutorial][Modules tutorial]]
@@ -464,7 +466,9 @@ deferred, in a file. A module has nothing new to learn: if you know
         init-look
         ...
         init-ai
-        init-evil)                        ; optional: `boot-enabled-modules'
+        ;; optional: `boot-enabled-modules'
+        init-evil
+        init-leader)
 #+END_SRC
 
 What loads is yours to decide, in =~/.personal.el=, without editing the
@@ -473,11 +477,11 @@ repository:
 #+BEGIN_SRC emacs-lisp
   (setq boot-disabled-modules '(init-comms init-media)   ; skip whole concerns
         boot-disabled-packages '(minuet spacious-padding) ; skip single packages
-        boot-enabled-modules '(init-evil))                ; turn on optional modules
+        boot-enabled-modules '(init-leader))              ; turn on optional modules
 #+END_SRC
 
-(The one optional module so far, =init-evil=, is easier to turn on with
-=M-x eaalm-setup=.)
+The optional modules are =init-leader=, [[#a-menu-of-keys-on-m-m][a menu of keys on M-m]], and =init-evil=,
+which is easier to turn on with =M-x eaalm-setup=.
 
 A disabled package's =use-package= form does nothing: nothing is configured,
 bound or loaded (Elpaca still installs one the form =:ensure='s). In a fork,
@@ -616,8 +620,10 @@ it does and lists its keys. To find where a package is configured:
   language server keys, ~C-x t C-h~ the tab keys.
 - ~C-h b~ lists every binding active in this buffer, ~C-h m~ the current modes
   and their keys.
-- ~M-x which-key-mode~ (built into Emacs) pops up the keys under a prefix as
-  you type it, for those who like it.
+- ~M-m~ can open a menu of the everyday commands, each key named: see
+  [[#a-menu-of-keys-on-m-m][A menu of keys on M-m]].
+- ~M-x which-key-mode~ (built into Emacs) pops up the keys under every prefix
+  as you type it, for those who like it.
 
 *** Describe functions
 Emacs describes itself. Learn three keys first: ~C-h k~ describes a key,
@@ -1087,7 +1093,8 @@ package is configured is knowing its concern.
     |     |-- init-elpaca.el
     |     |-- ...            one file per concern, use-package forms only
     |     |-- init-ai.el
-    |     `-- init-evil.el   optional: Vim keys, off unless enabled
+    |     |-- init-evil.el   optional: Vim keys, off unless enabled
+    |     `-- init-leader.el optional: a menu of keys on M-m
     |-- lib/
     |     |-- better-defaults.el
     |     |-- ...            small local libraries: code, not configuration
@@ -1117,8 +1124,8 @@ package is configured is knowing its concern.
    (=boot-personal=), logged as =personal=. =boot-disable-packages= then makes
    =use-package= skip the forms of =boot-disabled-packages=.
 3. =boot= loads each module of the manifest, in order. A module in
-   =boot-disabled-modules=, or an optional one (=boot-optional-modules=, so far
-   =init-evil=) missing from =boot-enabled-modules=, is not loaded and goes to
+   =boot-disabled-modules=, or an optional one (=boot-optional-modules=:
+   =init-evil=, =init-leader=) missing from =boot-enabled-modules=, is not loaded and goes to
    =boot-skipped=. After each module it runs what that module queued in Elpaca
    (=boot--settle=), so a module's packages are configured before the next
    module loads.
@@ -1148,7 +1155,7 @@ happened.
   ;; => ((personal 0.001 nil) (init-defaults 0.02 nil) (init-elpaca 0.1 nil) ...
   ;;     (init-ai 0.05 nil) (lisp.d/user 0.01 nil))
   boot-skipped
-  ;; => (init-evil)
+  ;; => (init-evil init-leader)
 #+END_SRC
 
 The files of =lisp.d/= come last, as =lisp.d/NAME=. Modules not loaded on
@@ -1195,7 +1202,7 @@ Each takes effect at the next start.
 |--------------------------+------------------------------------------------------------------------------------|
 | =boot-disabled-modules=  | modules of the manifest to skip, e.g. =(init-comms init-media)=                    |
 | =boot-disabled-packages= | packages whose =use-package= forms do nothing: nothing configured, bound or loaded |
-| =boot-enabled-modules=   | optional modules to load (=boot-optional-modules=): =(init-evil)=                  |
+| =boot-enabled-modules=   | optional modules to load (=boot-optional-modules=): =(init-leader)=                |
 
 [[#modules-at-a-glance][Modules at a glance]] has an example. A disabled package is named as in its =use-package= form; Elpaca still
 installs one that the form =:ensure='s. A form that has its own =:if= is left
@@ -1265,7 +1272,8 @@ EaaLM asks once, after the first start, which keys you want:
 | Holy   | Emacs's own keys, with crux's smarter ~C-a~, ~C-g~, ~C-o~ and friends                    |
 | Evil   | Vim's keys almost everywhere, a ~SPC~ leader, and the rest of the Evil module      |
 
-On /Holy/ there is no leader key and no modal editing. The keys are Emacs's
+On /Holy/ there is no modal editing, and no leader key unless you turn on
+[[#a-menu-of-keys-on-m-m][the menu on M-m]]. The keys are Emacs's
 own, the keys of each package's manual, plus a few on the places Emacs
 reserves for the user (~C-c~ and a letter, ~F5~ to ~F9~). Learning EaaLM is
 learning Emacs, and everything you learn here works in any Emacs. crux's keys
@@ -1280,6 +1288,27 @@ You can also decide it in =~/.personal.el=, and then you are never asked:
 
 #+BEGIN_SRC emacs-lisp
   (setq eaalm-keys 'holy)   ; or 'evil
+#+END_SRC
+
+*** A menu of keys on M-m
+A leader key for /Holy/. Press ~M-m~ and a menu opens at the bottom of the
+frame: ~f~ for files, ~g~ for git, ~a~ for mail, IRC and the web. Press one and
+its own menu opens. Nothing to memorize, and once you know a key you can type
+it without looking. Turn it on in =~/.personal.el= and restart:
+
+#+BEGIN_SRC emacs-lisp
+  (setq boot-enabled-modules '(init-leader))
+#+END_SRC
+
+It is the same menu Evil has on ~SPC~: [[#the-leader-key][The leader key]] has the table, with ~M-m~
+in place of ~SPC~. Only ~M-m~ opens a menu. ~C-x~, ~C-c~ and the other prefixes
+stay quiet, however long you pause. ~M-m~ itself, to the first non-blank
+character of the line, moves to ~M-m M-m~ (and ~C-a~ goes there too).
+
+Your own keys go in [[#your-own-lisp-lispd][lisp.d]]:
+
+#+BEGIN_SRC emacs-lisp
+  (keymap-set my/leader-map "o a" #'org-agenda)
 #+END_SRC
 
 *** The code keys
@@ -2737,6 +2766,12 @@ Features:
 Vim keys, for those who come from Vim, Spacemacs or Doom. Optional: it loads
 when you answer Evil (see [[#holy-or-evil][Holy or evil]]). [[#vim-users][Vim users]] lists its packages and keys.
 
+** Leader (optional)
+[[file:modules/init-leader.el][modules/init-leader.el]]
+
+The menu on ~M-m~, drawn by the built-in which-key. Optional: see
+[[#a-menu-of-keys-on-m-m][A menu of keys on M-m]].
+
 ** The user file
 [[file:user-defaults.el][user-defaults.el]], copied to =lisp.d/user.el= on the first start
 
@@ -2766,6 +2801,7 @@ Small local libraries in =lib/=, code rather than configuration, loaded with
 | =better-shell-lite.el= | a shell in the current directory, reusing an idle one                |
 | =house-style.el=       | ~F6~: the house indentation style or Emacs's defaults                |
 | =eglot-autostart.el=   | starts Eglot when a language server is on PATH                       |
+| =leader-keys.el=       | the keys of the leader, ~SPC~ in Evil and ~M-m~ in Holy              |
 | =eaalm-setup.el=       | the setup questions, asked in a box after the first start            |
 | =eaalm-channel.el=     | the stable and rolling channels, =M-x eaalm-update=, the pins        |
 | =eaalm-connect.el=     | =M-x eaalm-connect=: joins Emacs to Workbench                        |
@@ -3666,7 +3702,7 @@ each prefix as you type. ~SPC SPC~ is ~M-x~.
 
 | Prefix    | For      | Keys                                                                       |
 |-----------+----------+----------------------------------------------------------------------------|
-| ~SPC f~   | files    | ~f~ find, ~r~ recent, ~s~ save, ~d~ Dired here                             |
+| ~SPC f~   | files    | ~f~ find, ~r~ recent, ~s~ save, ~d~ Dired here, ~e~ ediff two files        |
 | ~SPC b~   | buffers  | ~b~ switch, ~k~ kill, ~i~ ibuffer                                          |
 | ~SPC p~   | project  | ~p~ switch, ~f~ find file, ~s~ search, ~d~ Dired, ~c~ compile              |
 | ~SPC s~   | search   | ~s~ this buffer, ~p~ the project                                           |
@@ -3674,12 +3710,15 @@ each prefix as you type. ~SPC SPC~ is ~M-x~.
 | ~SPC g~   | git      | ~g~ Magit, ~b~ blame                                                       |
 | ~SPC t~   | terminal | ~t~ eat here, ~s~ a shell here                                             |
 | ~SPC c~   | code     | ~c~ compile (~F5~), ~d~ debug (~F7~), ~b~ breakpoint (~F9~)                |
+| ~SPC a~   | apps     | ~a~ the commander, ~m~ mail, ~i~ IRC, ~w~ eww, ~b~ the embr browser, ~s~ songs |
 | ~SPC h~   | help     | ~h~ this manual (~F1~), ~f~ function, ~v~ variable, ~k~ key                |
 | ~SPC e~   | Emacs    | ~u~ your user file, ~d~ diff it with the template, ~p~ your personal file, ~r~ reload a module |
 | ~SPC q~   | quit     | ~q~ quit Emacs                                                             |
 
-The table lives in =my/evil-leader-keys= in =modules/init-evil.el=; add your
-own leader keys from =lisp.d/= with =evil-define-key= on ~<leader>~.
+The table lives in =leader-keys= in =lib/leader-keys.el=, shared with
+[[#a-menu-of-keys-on-m-m][the menu on M-m]]. A command whose module or package you turned off is not in
+the menu. Add your own leader keys from =lisp.d/= with =evil-define-key= on
+~<leader>~.
 
 ** Spacemacs and Doom
 We love [[https://www.spacemacs.org][Spacemacs]] and [[https://github.com/doomemacs/doomemacs][Doom Emacs]]. They did the ~SPC~ leader first, and
