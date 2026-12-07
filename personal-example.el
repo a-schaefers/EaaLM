@@ -171,6 +171,13 @@
 ;; (setq auth-source-pass-filename "~/secrets"
 ;;       eaalm-env '((PASSWORD_STORE_DIR . "$HOME/secrets")))
 
+;; Sandbox (init-sandbox): where an agent leaves its mail drafts, for M-x
+;; outbox-review.  Not under /tmp or a dot directory.  With the second line
+;; a reply keeps its thread, from your notmuch store.  Sending is
+;; `send-mail-function', as under Mail with notmuch above.
+;; (setq outbox-review-directory "~/Mail-outbox"
+;;       outbox-review-lookup-function #'outbox-review-notmuch-lookup)
+
 ;;;; Repositories
 
 ;; Where your repositories live, for Magit and project.el.

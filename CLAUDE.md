@@ -36,6 +36,8 @@ Layout:
   (starts Eglot when a language server is on PATH, in trusted content),
   `leader-keys.el` (the one table behind Evil's SPC and init-leader's M-m: a
   new leader key goes there),
+  `outbox-review.el` (`M-x outbox-review`: the drafts a sandboxed mail agent
+  left in a directory, each one hostile data, sent on the owner's yes),
   `eaalm-connect.el` (`M-x eaalm-connect`: joins this Emacs to Workbench,
   each missing step done after asking), `eaalm-setup.el` (the questions of
   the first start, in the completion box), `eaalm-channel.el` (the stable
