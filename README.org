@@ -2623,16 +2623,24 @@ drafts, sent mail and trash, notmuch's drafts and sent mail, and a Gnus group
 for each folder. A folder you name yourself, in the personal file or =~/.wl=,
 wins.
 
-The mail programs work alike:
-- ~C-c m~ opens the one you chose.
-- In a list or a message, ~r~ answers the sender and ~R~ everyone, quoting the
-  message. In Wanderlust and notmuch, ~d~ moves it to Trash, which every program
-  and your server then see.
-- Lines you write wrap at 72, and =~/.signature= goes at the end when you have one.
-- ~TAB~ in To or Cc completes an address from all the mail you sent.
-- You are asked before a mail goes out with no subject, or saying something is
-  attached when nothing is.
-- Attachments you save go to your Downloads folder.
+The mail programs work alike, with the same keys:
+
+| Key                   | What it does, in every mail program                       |
+|-----------------------+-----------------------------------------------------------|
+| ~C-c m~               | Open your mail, in the program you chose                  |
+| ~C-x m~               | Write a mail                                              |
+| ~r~ / ~R~             | Answer the sender / everyone, quoting the message         |
+| ~d~                   | Move the message to Trash; in Trash, delete it for good   |
+| ~q~                   | Leave the list or the message                             |
+| ~TAB~                 | In To or Cc: complete an address from the mail you sent   |
+| ~C-c C-a~             | Attach a file to the mail you are writing                 |
+| ~C-c C-c~ / ~C-c C-k~ | Send the mail you are writing / throw it away             |
+
+~d~ moves the file, so every program and your server see it. Lines you write
+wrap at 72, and =~/.signature= goes at the end when you have one. You are asked
+before a mail goes out with no subject, or saying something is attached when
+nothing is. HTML mail is shown in your theme's colors, never with the sender's
+remote images, and attachments you save go to your Downloads folder.
 
 Each sends with its own settings: Wanderlust's in =~/.wl=, the others'
 in =send-mail-function=, or =message-server-alist= for one server per address.
@@ -2658,16 +2666,13 @@ the sender, which would tell them you read it. What you send carries no
 | ~RET~ / ~SPC~  | open the message; ~SPC~ pages, then the next one   |
 | ~n~ / ~p~      | next / previous message                            |
 | ~w~            | write a new message                                |
-| ~r~ / ~R~      | answer the sender / everyone, quoting the message  |
 | ~f~            | forward                                            |
-| ~d~            | move to Trash                                      |
 | ~s~            | look for changes in the folder                     |
-| ~q~            | leave the folder                                   |
 
-In a draft, ~C-c C-c~ sends and ~C-c C-k~ throws it away, and ~TAB~ in To or Cc
-completes an address. ~C-x m~ and =mailto:= links write a mail in Wanderlust
-too, unless you chose another mail program. ~C-h m~ in any Wanderlust buffer
-lists its keys.
+With [[#your-mail-on-disk][the keys every mail program shares]]. =mailto:= links write a mail in
+Wanderlust too, unless you chose another mail program; its address book, which
+~C-c C-a~ opens in Wanderlust elsewhere, is =M-x wl-addrmgr=. ~C-h m~ in any
+Wanderlust buffer lists its keys.
 
 *** IRC with rcirc
 =M-x irc= connects to the servers in =rcirc-server-alist= (from =~/.personal.el=);
@@ -3956,11 +3961,11 @@ Features:
 | ~G~       | Index new mail in the store; Emacs waits until it is done                   |
 | ~a~       | Archive: take the tags =inbox= and =unread= off; ~+~ and ~-~ change any tag |
 | ~d~       | Move to the store's Trash folder; it gets the tag =deleted=                 |
-| ~r~ / ~R~ | Reply to the sender / to everyone                                           |
-| ~C-x m~   | Write a mail; ~C-c C-c~ sends it, ~C-x C-s~ keeps it as a draft             |
+| ~C-x C-s~ | In the mail you are writing: keep it as a draft                             |
 
-~C-c m~ and ~C-x m~ are notmuch's once =notmuch= is installed (and Emacs
-restarted), unless you chose another mail program. ~d~ moves the files, so
+With [[#your-mail-on-disk][the keys every mail program shares]]. ~C-c m~ and ~C-x m~ are notmuch's
+once =notmuch= is installed (and Emacs restarted), unless you chose another mail
+program. ~d~ moves the files, so
 Wanderlust, Gnus and your server see it too; without a store it only tags.
 
 Needs: =notmuch=, and [[#your-mail-on-disk][your mail on disk]]: notmuch reads the store, and keeps
@@ -4007,10 +4012,9 @@ Features:
 |-----------+------------------------------------------------------------------------|
 | ~C-c m~   | Gnus (~C-c g~ too); ~RET~ opens a group, ~g~ looks for mail, ~q~ quits |
 | ~L~       | In the list of groups: those with nothing new as well                  |
-| ~r~ / ~R~ | In a group: answer the sender / everyone, quoting the message          |
-| ~C-x m~   | Write a mail; ~C-c C-c~ sends it                                       |
 
-~C-x m~ starts Gnus when it is not running, because Gnus files what you send. With
+With [[#your-mail-on-disk][the keys every mail program shares]]; without a store, ~d~ is Gnus's own and
+marks the message read. ~C-x m~ starts Gnus when it is not running, because Gnus files what you send. With
 both mail modules on, that key belongs to the first one in =boot-enabled-modules=.
 
 Needs: nothing but Emacs.

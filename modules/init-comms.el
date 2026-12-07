@@ -301,7 +301,10 @@ value set in ~/.personal.el is never asked about.")
               ("R" . eaalm-wl-reply-all)
               ("d" . eaalm-wl-delete)
               :map wl-draft-mode-map
-              ("TAB" . eaalm-wl-complete-address))
+              ("TAB" . eaalm-wl-complete-address)
+              ;; Attach a file, as in message-mode; the address book
+              ;; that had the key is M-x wl-addrmgr.
+              ("C-c C-a" . mime-edit-insert-file))
   :hook ((wl-mail-setup-hook . eaalm-wl-draft-setup)
          (wl-draft-mode . eaalm-wl-sent-read-when-done)
          (wl-init-hook . eaalm-wl-forget-stale-lists))

@@ -9,7 +9,8 @@
 ;;          search, s searches, G fetches mail, ? lists the keys
 ;;   C-x m  write a mail
 ;;   d      in a list or a message: to the Trash folder, as in the other
-;;          mail programs; a archives it, which marks it read as well
+;;          mail programs (in Trash: deleted for good); a archives it,
+;;          which marks it read as well
 ;;
 ;; A thread opens on its unread messages when it has read ones too, and
 ;; HTML mail is shown in your theme's colors.  In Dired, C-c RET C-a
@@ -83,13 +84,16 @@ mbsync gave it in its folder (,U=), which would clash with Trash's."
   (defvar notmuch-command)
   (defun eaalm-notmuch-trash (query)
     "Move the files of the messages of QUERY to the store's Trash folder.
-Tags alone would not reach the files: the other mail programs and the
-server would never know.  Without a store, the tags are all there is."
+Those in Trash already are deleted for good, as in the other mail
+programs.  Tags alone would not reach the files: the other mail
+programs and the server would never know.  Without a store, the tags
+are all there is."
     (when-let* ((store (bound-and-true-p eaalm-mail-store)))
       (let ((trash (expand-file-name "Trash" store)))
         (dolist (file (process-lines notmuch-command "search" "--output=files"
                                      "--exclude=false" query))
-          (unless (file-in-directory-p file trash)
+          (if (file-in-directory-p file trash)
+              (delete-file file)
             (rename-file file (eaalm-notmuch-trash-file-name file trash))))
         (call-process notmuch-command nil nil nil "new" "--quiet"))))
   (declare-function notmuch-interactive-region "notmuch-lib" ())
