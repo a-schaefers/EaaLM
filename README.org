@@ -166,7 +166,7 @@ The chapters, in the order to read them:
     - [[#trusted-content][Trusted content]]
     - [[#local-clones][Local clones]]
   - [[#concepts][Concepts]]
-    - [[#holy-mode][Holy mode]]
+    - [[#holy-or-evil][Holy or evil]]
     - [[#the-code-keys][The code keys]]
     - [[#optional-layers][Optional layers]]
     - [[#language-servers-used-and-never-needed][Language servers, used and never needed]]
@@ -323,7 +323,7 @@ The chapters, in the order to read them:
     - [[#testing-pull-requests-with-magit][Testing pull requests with Magit]]
   - [[#testing][Testing]]
 - [[#vim-users][Vim users]]
-  - [[#turn-on-the-evil-module][Turn on the Evil module]]
+  - [[#turn-on-evil][Turn on Evil]]
   - [[#what-it-brings][What it brings]]
   - [[#the-leader-key][The leader key]]
   - [[#spacemacs-and-doom][Spacemacs and Doom]]
@@ -393,9 +393,16 @@ builds every package (its log is in =*elpaca-log*=). Later starts take
 well under a second. The first file of each language fetches and compiles its
 tree-sitter grammar, once, in a few seconds.
 
-Then a box in the middle of the frame asks how your packages should be
-updated. Pick /Stable/ with ~RET~ unless you want to look after them
-yourself; see [[#stable-or-rolling][Stable or rolling]].
+Then a box in the middle of the frame asks two things; the arrows move and
+~RET~ picks:
+
+1. Your keys. /Holy/ is Emacs's keys, which this manual teaches. /Evil/ is
+   Vim's, if your fingers know them. See [[#holy-or-evil][Holy or evil]].
+2. Your packages. Pick /Stable/ unless you want to look after them yourself.
+   See [[#stable-or-rolling][Stable or rolling]].
+
+It offers a restart if your answers need one. =M-x eaalm-setup= changes an
+answer later.
 
 Recommended, for the best of it:
 
@@ -431,7 +438,7 @@ offers to restart Emacs when the update needs it.
 - On *Rolling*, it updates EaaLM only. Update your packages with
   =M-x elpaca-update-all=, then restart.
 
-=M-x eaalm-setup= switches between the two. Updating from a terminal, and
+=M-x eaalm-setup=, then /Packages/, switches between the two. Updating from a terminal, and
 going back when an update breaks something, are in [[#update-and-rollback][Update and rollback]].
 
 ** Modules at a glance
@@ -461,6 +468,9 @@ repository:
         boot-disabled-packages '(minuet spacious-padding) ; skip single packages
         boot-enabled-modules '(init-evil))                ; turn on optional modules
 #+END_SRC
+
+(The one optional module so far, =init-evil=, is easier to turn on with
+=M-x eaalm-setup=.)
 
 A disabled package's =use-package= form does nothing: nothing is configured,
 bound or loaded (Elpaca still installs one the form =:ensure='s). In a fork,
@@ -546,15 +556,15 @@ caches, history and packages never end up in a commit.
 
 ** Finding your way
 *** Editing style
-Emacs keys, plain: EaaLM is /holy mode/ by default, with no
-leader key and no modal editing. ~C-x C-f~ opens a file, ~C-x C-s~ saves
+This manual uses the Emacs keys, /Holy/ in the setup box: no leader key and
+no modal editing. ~C-x C-f~ opens a file, ~C-x C-s~ saves
 it, ~M-x~ runs any command, as in every Emacs manual and every Emacs tutorial
 on the web. What EaaLM adds sits on the keys Emacs reserves for
 the user (~C-c~ and a letter, ~F5~ to ~F9~) or on the keys each language
 already uses (SLIME's ~C-c C-d d~ for documentation, ~M-.~ for definitions).
 
-Coming from Vim? An optional module gives you Vim keys and a ~SPC~ leader:
-see [[#vim-users][Vim users]].
+Coming from Vim? /Evil/, the other answer, gives you Vim keys and a ~SPC~
+leader: see [[#vim-users][Vim users]].
 
 *** The function keys
 These are the shortcuts you will use every day, the same in every buffer.
@@ -614,7 +624,9 @@ Quick answers, each a link into the [[#documentation][Documentation]]:
   in a window ([[#talk-to-the-agent][Talk to the agent]]).
 - Connect Emacs to Workbench: =M-x eaalm-connect= ([[#connect-emacs-to-workbench][Connect Emacs to Workbench]]).
 - Update EaaLM: =M-x eaalm-update= ([[#update-and-rollback][Update and rollback]]).
-- Change your setup answers: =M-x eaalm-setup= ([[#stable-or-rolling][Stable or rolling]]).
+- Switch between Emacs and Vim keys: =M-x eaalm-setup=, /Keys/ ([[#holy-or-evil][Holy or evil]]).
+- Switch between stable and rolling packages: =M-x eaalm-setup=, /Packages/
+  ([[#stable-or-rolling][Stable or rolling]]).
 - Open a file of this project: ~C-c p f~ ([[#buffers-and-files][Buffers and files]]).
 - Search the whole project: ~C-c p s g~ ([[#searching][Searching]]).
 - Jump to a definition: ~M-.~, and back with ~M-,~ ([[#definitions][Definitions]]).
@@ -685,8 +697,9 @@ reads its config". ~C-c C-c~ in the commander interrupts the agent.
 Some editors (Vim, and Spacemacs or Doom by default) edit /modally/: one mode
 to move, another to type. Emacs, and EaaLM, do not: you always
 type text, and commands live on chords with ~Ctrl~ and ~Alt~. Nothing to switch,
-nothing to forget you are in. (If your fingers know Vim, the optional Evil
-module is there: see [[#vim-users][Vim users]]. This tutorial teaches the Emacs keys.)
+nothing to forget you are in. (If your fingers know Vim, answer Evil when
+EaaLM asks about your keys: see [[#vim-users][Vim users]]. This tutorial teaches the Emacs
+keys.)
 
 The keys you need on day one:
 
@@ -920,8 +933,8 @@ Beyond the pillars:
 - Built-ins first: project.el, tab-bar, tree-sitter, Eglot, Flymake, GUD,
   eww, rcirc. A package has to earn its place, be ten years of muscle memory
   (paredit, and crux in the user file), or make Emacs a pleasure to live in.
-- Emacs keys by default, Vim keys with a ~SPC~ leader in an optional Evil
-  module. See [[#vim-users][Vim users]].
+- Holy or evil: Emacs keys, or Vim keys with a ~SPC~ leader. EaaLM asks on the
+  first start. See [[#holy-or-evil][Holy or evil]].
 - What loads is yours to decide in =~/.personal.el=, and your own Lisp in
   =lisp.d/= loads last, so you always have the last word. See
   [[#your-own-lisp-lispd][Your own Lisp: lisp.d]].
@@ -952,7 +965,7 @@ Beyond the pillars:
   them.
 - Polyglots who want the same keys in a dozen languages, and a debugger in
   all of them.
-- Vim users: one line in =~/.personal.el= turns on the Evil module (see
+- Vim users, who answer Evil on the first start and keep their keys (see
   [[#vim-users][Vim users]]).
 
 It is not for those who want a curated distribution with hundreds of
@@ -961,7 +974,7 @@ driven.
 
 ** Update and rollback
 *** Stable or rolling
-EaaLM asks this once, after the first start:
+EaaLM asks once, after the first start, how your packages are updated:
 
 | Channel | Where package versions come from                                          |
 |---------+---------------------------------------------------------------------------|
@@ -972,16 +985,14 @@ On stable, everyone who has the same EaaLM has the same packages, and they
 change only when you update EaaLM. On rolling they are yours to manage, and
 =pins.eld= is ignored.
 
-=M-x eaalm-setup= asks again, whenever you change your mind. The box always
-starts on Stable, whatever you have now. The packages move when Emacs
-restarts, which it offers to do. From Lisp, which is also how the agent can
+=M-x eaalm-setup=, then /Packages/, asks again whenever you change your mind.
+The packages move when Emacs restarts, which it offers to do. From Lisp, which is also how the agent can
 do it, it is =(eaalm-setup-answer 'eaalm-channel 'rolling)=.
 
 Stable takes more disk than rolling, about 325 MB of package sources on a
 new install, because Elpaca clones a pinned package with its whole history.
 
-You can also decide it in
-=~/.personal.el=, and then you are never asked:
+You can also decide it in =~/.personal.el=, and then you are never asked:
 
 #+BEGIN_SRC emacs-lisp
   (setq eaalm-channel 'stable)   ; or 'rolling
@@ -1103,10 +1114,11 @@ package is configured is knowing its concern.
    =boot-skipped=. After each module it runs what that module queued in Elpaca
    (=boot--settle=), so a module's packages are configured before the next
    module loads.
-4. =init-elpaca= reads your setup answers. On stable, when the pins changed
-   since the last start, it moves those packages. Then it loads Elpaca,
-   installing it the first time. Modules after it may use
-   =:ensure t=; modules before it (=init-defaults=) use built-ins and =lib/= only.
+4. =init-defaults= reads your answer about the keys, and Evil adds =init-evil=
+   to =boot-enabled-modules=. =init-elpaca= reads the one about the packages:
+   on stable, when the pins changed since the last start, it moves those
+   packages. Then it loads Elpaca, installing it the first time. Modules after
+   it may use =:ensure t=; modules before it (=init-defaults=) use built-ins and =lib/= only.
 5. =boot-lisp= creates =lisp.d/user.el= from =user-defaults.el= if it is
    missing, then loads every =.el= file of =lisp.d/= in alphabetical order,
    each logged as =lisp.d/NAME=.
@@ -1193,6 +1205,7 @@ Every one is optional; =personal-example.el= has them all, commented.
 | =my/projects=                                    | where your repositories live (=~/repos=), for Magit and project.el |
 | =trusted-content=                                | directories whose code may run to be checked or served       |
 | =my/local-clones=, =my/local-clones-directory=   | packages to build from your own checkouts                    |
+| =eaalm-keys=                                     | the keys, =holy= or =evil=; set, it is not asked             |
 | =eaalm-channel=                                  | package versions, =stable= or =rolling=; set, it is not asked |
 | =my/theme-dark=, =my/theme-light=                | the two themes ~F8~ switches between                         |
 
@@ -1236,16 +1249,30 @@ instead of GitHub: list it in =my/local-clones=, and =personal-example.el='s
 Name each clone without =.el= (Elpaca strips that suffix from a local =:repo=).
 
 ** Concepts
-*** Holy mode
-Emacs keys ("holy mode") by default: no leader key, no modal editing. The
-keys are Emacs's own, the keys of each package's manual, plus a few on the
-places Emacs reserves for the user (~C-c~ and a letter, ~F5~ to ~F9~). Learning
-EaaLM is learning Emacs, and everything you learn here works in
-any Emacs.
+*** Holy or evil
+EaaLM asks once, after the first start, which keys you want:
 
-Vim keys are an optional module, =init-evil=, off unless you turn it on in
-=~/.personal.el=. It keeps the function keys, ~C-c l~, ~C-`~ and ~M-/~, and adds
-a ~SPC~ leader. See [[#vim-users][Vim users]].
+| Answer | What you get                                                                     |
+|--------+----------------------------------------------------------------------------------|
+| Holy   | Emacs's own keys, with crux's smarter ~C-a~, ~C-g~, ~C-o~ and friends                    |
+| Evil   | Vim's keys almost everywhere, a ~SPC~ leader, and the rest of the Evil module      |
+
+On /Holy/ there is no leader key and no modal editing. The keys are Emacs's
+own, the keys of each package's manual, plus a few on the places Emacs
+reserves for the user (~C-c~ and a letter, ~F5~ to ~F9~). Learning EaaLM is
+learning Emacs, and everything you learn here works in any Emacs. crux's keys
+are in your user file, to keep or delete: see [[#the-user-file][The user file]].
+
+/Evil/ turns on the optional module =init-evil= and leaves crux out. It keeps
+the function keys, ~C-c l~, ~C-`~ and ~M-/~. See [[#vim-users][Vim users]].
+
+=M-x eaalm-setup=, then /Keys/, switches, with a restart. From Lisp, which is
+also how the agent can do it, it is =(eaalm-setup-answer 'eaalm-keys 'evil)=.
+You can also decide it in =~/.personal.el=, and then you are never asked:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-keys 'holy)   ; or 'evil
+#+END_SRC
 
 *** The code keys
 Every programming buffer has the same keys, whatever the language and
@@ -1790,7 +1817,7 @@ by regexp. Across the project: ~C-x p r~ (=project-query-replace-regexp=), or
 
 The crux keys come from your user file, =lisp.d/user.el=: delete crux's form
 there for Emacs's own ~C-g~, ~C-a~, ~C-o~, and no ~C-c d~, ~C-c D~ or ~C-c k~. With
-the Evil module on, crux is not loaded. See [[#the-user-file][The user file]].
+Evil keys, crux is not loaded. See [[#the-user-file][The user file]].
 
 Typing replaces the selection (=delete-selection-mode=); brackets and quotes
 close themselves (=electric-pair-mode=, paredit's own in Lisp); URLs are
@@ -2499,6 +2526,9 @@ Features:
 - Strict TLS; passwords remembered for the session; symlinks into git
   followed without asking; files keep their final newline or its absence.
 - The Emacs server, on its own socket when another Emacs has the usual one.
+- The setup questions (=lib/eaalm-setup.el=), asked in the completion box
+  after the first start; =M-x eaalm-setup= changes an answer. The one here is
+  [[#holy-or-evil][Holy or evil]].
 - Keys: ~F1~ this manual, ~C-c i~ =init.el=, ~C-1~ ~C-2~ ~C-3~ ~C-0~ windows,
   ~S-<arrows>~ resize.
 
@@ -2509,9 +2539,7 @@ The package manager, [[https://github.com/progfolio/elpaca][Elpaca]], with its =
 after this one can use =:ensure=.
 
 Features:
-- The setup questions (=lib/eaalm-setup.el=), asked in the completion box
-  after the first start; =M-x eaalm-setup= asks them again.
-- The stable and rolling channels, and =M-x eaalm-update=
+- The stable and rolling channels, their setup question, and =M-x eaalm-update=
   (=lib/eaalm-channel.el=). See [[#stable-or-rolling][Stable or rolling]].
 - Elpaca's installer, verbatim from its README; replaced whole on upgrade.
 - =:ensure t= installs through Elpaca, =:ensure (:host github :repo ...)=
@@ -2700,8 +2728,7 @@ Features:
 [[file:modules/init-evil.el][modules/init-evil.el]]
 
 Vim keys, for those who come from Vim, Spacemacs or Doom. Optional: it loads
-only with =(setq boot-enabled-modules '(init-evil))= in =~/.personal.el= and a
-restart. [[#vim-users][Vim users]] lists its packages and keys.
+when you answer Evil (see [[#holy-or-evil][Holy or evil]]). [[#vim-users][Vim users]] lists its packages and keys.
 
 ** The user file
 [[file:user-defaults.el][user-defaults.el]], copied to =lisp.d/user.el= on the first start
@@ -3483,7 +3510,7 @@ concern's module; a choice of taste goes in =user-defaults.el=. A new package
 also needs its pin, in the same commit: see [[#the-pins][The pins]].
 
 A choice every new user should make can be a setup question: an
-=eaalm-setup-define= in the module it is about. =modules/init-elpaca.el= has
+=eaalm-setup-define= in the module it is about. =modules/init-defaults.el= has
 one to copy, and the function's docstring lists the parts. Keep them few.
 
 A module must earn its place: built-ins first, and a third-party package
@@ -3550,21 +3577,18 @@ cases in Emacs and compare the copy with the original.
 #+ATTR_HTML: :align right :width 320
 [[file:images/promo/eaalm-1.jpg]]
 
-EaaLM speaks Emacs keys by default, and Vim keys when you ask:
-=modules/init-evil.el= is an optional module, off unless you turn it on.
-The rest of this manual uses the Emacs keys; with Evil on, the function keys,
-~C-c l~ and most other chords still work as written.
+EaaLM speaks Emacs keys or Vim keys, and asks which on the first start:
+answer /Evil/. The rest of this manual uses the Emacs keys; with Evil on, the
+function keys, ~C-c l~ and most other chords still work as written.
 
-** Turn on the Evil module
-In =~/.personal.el= (start from =personal-example.el=, see [[#the-personal-file][The personal file]]):
+** Turn on Evil
+=M-x eaalm-setup=, /Keys/, /Evil/, and let it restart Emacs. Elpaca installs
+Evil and its friends on that start. The same way back, with /Holy/, returns
+the Emacs keys.
 
-#+BEGIN_SRC emacs-lisp
-  (setq boot-enabled-modules '(init-evil))
-#+END_SRC
-
-and restart Emacs. Elpaca installs Evil and its friends on that start.
-=boot-log= then has an =init-evil= entry; without the line it is in
-=boot-skipped=. Remove the line and restart to go back to Emacs keys.
+[[#holy-or-evil][Holy or evil]] has the line for =~/.personal.el=, if you would rather write it
+down. An older personal file that says
+=(setq boot-enabled-modules '(init-evil))= still works, and you are not asked.
 
 ** What it brings
 - [[https://github.com/emacs-evil/evil][Evil]], Vim's keys and states, with undo through Emacs's own =undo-redo=

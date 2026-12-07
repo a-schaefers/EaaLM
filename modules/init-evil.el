@@ -3,9 +3,10 @@
 ;;; Commentary:
 ;;
 ;; Modal editing for those who come from Vim, Spacemacs or Doom.  This
-;; module is optional: it loads only when ~/.personal.el says
+;; module is optional: it loads when the setup question about keys is
+;; answered Evil (M-x eaalm-setup), or when ~/.personal.el says
 ;;
-;;   (setq boot-enabled-modules '(init-evil))
+;;   (setq eaalm-keys 'evil)
 ;;
 ;; and then a restart.  What it brings:
 ;;

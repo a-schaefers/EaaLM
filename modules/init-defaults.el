@@ -1,10 +1,10 @@
-;;; init-defaults.el --- better-defaults, built-ins, global keys, server -*- lexical-binding: t; no-byte-compile: t; -*-
+;;; init-defaults.el --- better-defaults, setup, built-ins, keys, server -*- lexical-binding: t; no-byte-compile: t; -*-
 
 ;;; Commentary:
 ;;
-;; technomancy's better-defaults first, then the built-in settings it doesn't
-;; cover and my global keys.  Loads before Elpaca so everything after it can
-;; override it.
+;; technomancy's better-defaults first, then the setup questions, the
+;; built-in settings better-defaults doesn't cover and my global keys.
+;; Loads before Elpaca so everything after it can override it.
 
 ;;; Code:
 
@@ -16,6 +16,45 @@
   :ensure nil
   :demand t
   :config (ido-mode -1))
+
+;; The setup questions, asked in the completion box once Emacs is up and
+;; saved in eaalm-setup.eld.  M-x eaalm-setup changes an answer.  A new
+;; question is an `eaalm-setup-define' in the module it is about.
+;;
+;; The one here is the keys.  Evil turns on the optional module init-evil,
+;; which loads last, so the answer has to be known by now.  Holy is this
+;; configuration without it, with crux's keys from the user file.
+(use-package eaalm-setup
+  :ensure nil
+  :load-path "lib"
+  :demand t
+  :preface
+  (defvar eaalm-keys nil
+    "The keys: `holy' (Emacs's, with crux's additions) or `evil' (Vim's).
+nil means not chosen yet, which is holy; \\[eaalm-setup] asks.  A value
+set in ~/.personal.el is never asked about.")
+  (defun my/keys-restart ()
+    "Return what a restart will do for the keys just chosen, or nil."
+    (unless (eq (eq eaalm-keys 'evil) (boot-loaded-p 'init-evil))
+      (if (eq eaalm-keys 'evil)
+          "Vim's keys come on when Emacs starts."
+        "Emacs's own keys come back when Emacs starts.")))
+  :hook (emacs-startup . eaalm-setup-maybe)
+  :config
+  ;; A personal file that turns on the module has answered already.
+  (when (and (null eaalm-keys) (memq 'init-evil boot-enabled-modules))
+    (setq eaalm-keys 'evil))
+  (eaalm-setup-define
+   'eaalm-keys
+   :title "keys"
+   :question "Which keys do you want?"
+   :options '((holy "Holy"
+                    "Emacs keys, with smarter versions of the everyday ones.")
+              (evil "Evil"
+                    "Vim keys almost everywhere, with a SPC leader."))
+   :restart #'my/keys-restart)
+  (when (eq eaalm-keys 'evil)
+    (add-to-list 'boot-enabled-modules 'init-evil)))
 
 ;; Built-in settings better-defaults doesn't cover, and my global keys.
 (use-package emacs

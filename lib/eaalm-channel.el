@@ -56,6 +56,7 @@
 
 ;;; Code:
 
+(require 'eaalm-setup)
 (require 'seq)
 (require 'subr-x)
 
@@ -66,7 +67,6 @@
 (defvar boot-log)
 (defvar boot-modules-directory)
 (declare-function boot-reload "init" (module))
-(declare-function eaalm-setup-ask "eaalm-setup" (title question options))
 (declare-function elpaca--queued "elpaca" (&optional n))
 (declare-function elpaca-recipe "elpaca" (&optional order interactive))
 (declare-function elpaca<-declaration "elpaca" (e))
@@ -366,23 +366,12 @@ pins changed.  Later it is too late for that: they are loaded."
       (when (and eaalm-channel (not after-init-time))
         (eaalm-channel--apply pins)))))
 
-;;;; Restarting
-
-(defun eaalm-channel--offer-restart (why)
-  "Ask whether to restart Emacs now, saying WHY."
-  (when (eq 'now (eaalm-setup-ask
-                  "Restart Emacs?" why
-                  '((now "Restart now" "Emacs asks about unsaved files first.")
-                    (later "Later" "It happens the next time Emacs starts."))))
-    (restart-emacs)))
-
-(defun eaalm-channel-changed ()
-  "Say what the channel just chosen means, offering a restart if needed."
+(defun eaalm-channel-restart ()
+  "Return what a restart will do for the channel just chosen, or nil.
+For `eaalm-setup-define'."
   (let ((count (length (eaalm-channel--pending (eaalm-channel--pins)))))
-    (if (zerop count)
-        (message "Packages are on %s" eaalm-channel)
-      (eaalm-channel--offer-restart
-       (format "%d packages move to %s when Emacs starts." count eaalm-channel)))))
+    (unless (zerop count)
+      (format "%d packages move to %s when Emacs starts." count eaalm-channel))))
 
 ;;;; Updating EaaLM
 
@@ -407,7 +396,7 @@ pins changed.  Later it is too late for that: they are loaded."
     (cond
      ((seq-some #'eaalm-update--needs-restart-p files)
       (message "EaaLM: updated%s" note)
-      (eaalm-channel--offer-restart "EaaLM is updated. A restart puts it to use."))
+      (eaalm-setup-offer-restart "EaaLM is updated. A restart puts it to use."))
      (t (mapc #'boot-reload modules)
         (message "EaaLM: updated%s%s"
                  (if modules

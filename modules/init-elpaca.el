@@ -2,20 +2,10 @@
 
 ;;; Commentary:
 ;;
-;; The setup questions, the package channel (stable or rolling), then
-;; Elpaca's installer and its use-package support.  Every module after this
+;; The package channel (stable or rolling), then Elpaca's installer and its use-package support.  Every module after this
 ;; one can use :ensure.
 
 ;;; Code:
-
-;; The questions of the first start, asked in the completion box once
-;; Emacs is up and saved in eaalm-setup.eld.  M-x eaalm-setup asks again.
-;; A new question is an `eaalm-setup-define' in the module it is about.
-(use-package eaalm-setup
-  :ensure nil
-  :load-path "lib"
-  :demand t
-  :hook (emacs-startup . eaalm-setup-maybe))
 
 ;; Where package versions come from.  This has to run before Elpaca loads:
 ;; on stable it points Elpaca at pins.eld, and after an update of EaaLM it
@@ -37,7 +27,7 @@
                       "Recommended. Versions tested together; they update with EaaLM.")
               (rolling "Rolling"
                        "The newest of everything; you update them with Elpaca."))
-   :after #'eaalm-channel-changed)
+   :restart #'eaalm-channel-restart)
   (eaalm-channel-prepare))
 
 ;; Elpaca's installer, verbatim from its README (version 0.12).  Replace the

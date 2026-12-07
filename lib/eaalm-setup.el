@@ -35,12 +35,14 @@
 ;; value (from ~/.personal.el) is left alone and never asked about.
 ;;
 ;; `eaalm-setup-maybe', on `emacs-startup-hook', asks what has no answer
-;; yet; `M-x eaalm-setup' asks everything again.  Lisp, and the agent, can
-;; answer without the box: (eaalm-setup-answer 'VARIABLE VALUE).
+;; yet; `M-x eaalm-setup' changes an answer.  Both offer one restart at the
+;; end if the answers need it.  Lisp, and the agent, can answer without the
+;; box: (eaalm-setup-answer 'VARIABLE VALUE).
 
 ;;; Code:
 
 (require 'seq)
+(require 'subr-x)
 
 (defvar vertico-count-format)
 
@@ -100,7 +102,9 @@ PLIST has:
 `:question'  the question, one line.
 `:options'   a list of (VALUE LABEL DESCRIPTION); VALUE is a symbol other
              than nil, and the first option is the recommended one.
-`:after'     a function of no arguments called once the answer is saved."
+`:restart'   a function of no arguments, called once the answer is saved:
+             it returns a sentence saying what a restart will do, or nil
+             when none is needed."
   (if (assq variable eaalm-setup-questions)
       (setcdr (assq variable eaalm-setup-questions) plist)
     (setq eaalm-setup-questions
@@ -111,16 +115,17 @@ PLIST has:
       (set variable answer))))
 
 (defun eaalm-setup-answer (variable value)
-  "Answer VARIABLE's question with VALUE: set it, save it, act on it."
+  "Answer VARIABLE's question with VALUE: set it and save it.
+Return a sentence saying what a restart will do, or nil when the answer
+needs none.  This asks nothing, so any Lisp can call it."
   (unless (eaalm-setup--option variable value)
     (error "Not an answer for %s: %S" variable value))
   (let ((answers (eaalm-setup--read)))
     (setf (alist-get variable answers) value)
     (eaalm-setup--write answers))
   (set variable value)
-  (let ((after (plist-get (alist-get variable eaalm-setup-questions) :after)))
-    (when after
-      (funcall after))))
+  (let ((restart (plist-get (alist-get variable eaalm-setup-questions) :restart)))
+    (and restart (funcall restart))))
 
 ;;;; The box
 
@@ -151,6 +156,14 @@ OPTIONS is as in `eaalm-setup-define'."
                      (affixation-function . ,affixate))
         (complete-with-action action labels string predicate)))))
 
+(defun eaalm-setup--mark (options current)
+  "Return OPTIONS with the one whose value is CURRENT first, and marked."
+  (let ((option (and current (assq current options))))
+    (if option
+        (cons (list current (nth 1 option) (concat "Current. " (nth 2 option)))
+              (remq option options))
+      options)))
+
 (defun eaalm-setup-ask (title question options)
   "Ask QUESTION under TITLE and return the value of the option picked.
 OPTIONS is as in `eaalm-setup-define'; the first is the default.  The
@@ -168,34 +181,65 @@ the middle of the frame.  \\[keyboard-quit] quits."
 
 ;;;; Asking
 
+(defun eaalm-setup-offer-restart (why)
+  "Ask whether to restart Emacs now, saying WHY."
+  (when (eq 'now (eaalm-setup-ask
+                  "Restart Emacs?" why
+                  '((now "Restart now" "Emacs asks about unsaved files first.")
+                    (later "Later" "It happens the next time Emacs starts."))))
+    (restart-emacs)))
+
 (defun eaalm-setup--ask-all (variables)
-  "Ask the questions of VARIABLES, one box each.
+  "Ask the questions of VARIABLES, one box each, then offer a restart.
 Each answer is saved as it is given, so quitting keeps the earlier ones."
   (let ((total (length variables))
-        (n 0))
+        (n 0)
+        (why nil))
     (dolist (variable variables)
       (setq n (1+ n))
       (let ((question (alist-get variable eaalm-setup-questions)))
-        (eaalm-setup-answer
-         variable
-         (eaalm-setup-ask
-          (concat "EaaLM setup: " (plist-get question :title)
-                  (if (> total 1) (format " (%d of %d)" n total) ""))
-          (plist-get question :question)
-          (plist-get question :options)))))))
+        (push (eaalm-setup-answer
+               variable
+               (eaalm-setup-ask
+                (concat "EaaLM setup: " (plist-get question :title)
+                        (if (> total 1) (format " (%d of %d)" n total) ""))
+                (plist-get question :question)
+                (eaalm-setup--mark (plist-get question :options)
+                                   (symbol-value variable))))
+              why)))
+    (setq why (delq nil (nreverse why)))
+    (if why
+        (eaalm-setup-offer-restart (string-join why "\n"))
+      (message "Setup saved; M-x eaalm-setup changes it"))))
 
 (defun eaalm-setup--unanswered ()
   "Return the variables whose questions have no answer yet."
   (seq-remove #'symbol-value (mapcar #'car eaalm-setup-questions)))
 
+(defun eaalm-setup--pick (variables)
+  "Ask which of VARIABLES to change, and return it."
+  (if (cdr variables)
+      (eaalm-setup-ask
+       "EaaLM setup" "What do you want to change?"
+       (mapcar (lambda (variable)
+                 (let ((option (eaalm-setup--option variable (symbol-value variable))))
+                   (list variable
+                         (capitalize (plist-get (alist-get variable eaalm-setup-questions)
+                                                :title))
+                         (format "Now: %s" (if option (nth 1 option) "not chosen")))))
+               variables))
+    (car variables)))
+
 ;;;###autoload
 (defun eaalm-setup ()
-  "Ask every setup question again, and save the answers.
-A variable set in ~/.personal.el is skipped: that file has the say."
+  "Change an answer to a setup question.
+A variable set in ~/.personal.el is left out: that file has the say."
   (interactive)
   (let* ((variables (mapcar #'car eaalm-setup-questions))
-         (elsewhere (seq-filter #'eaalm-setup--elsewhere-p variables)))
-    (eaalm-setup--ask-all (seq-difference variables elsewhere))
+         (elsewhere (seq-filter #'eaalm-setup--elsewhere-p variables))
+         (here (seq-difference variables elsewhere)))
+    (when here
+      (eaalm-setup--ask-all (list (eaalm-setup--pick here))))
     (when elsewhere
       (message "Set in your personal file, so not asked: %s"
                (mapconcat #'symbol-name elsewhere ", ")))))

@@ -43,9 +43,14 @@
 ;; installs one that a form `:ensure's).  The name is the form's:
 ;; (setq boot-disabled-packages '(minuet spacious-padding))
 
-;; Optional modules to load.  init-evil gives Vim keys with a SPC leader
-;; (see modules/init-evil.el); it also drops crux from the user file.
+;; Optional modules to load.  The only one so far, init-evil, is turned on
+;; by the keys below.
 ;; (setq boot-enabled-modules '(init-evil))
+
+;; The keys: `holy' (Emacs's, with crux's additions) or `evil' (Vim's with a
+;; SPC leader, without crux; see modules/init-evil.el).  Without this line
+;; EaaLM asks once, and M-x eaalm-setup changes the answer.
+;; (setq eaalm-keys 'holy)
 
 ;; Package versions: `stable' (pins.eld, updated with EaaLM) or `rolling'
 ;; (yours to update with Elpaca).  Without this line EaaLM asks once, and
