@@ -168,7 +168,8 @@ loads when it is named in `boot-enabled-modules`.
   requests and CI" below.
 - Before every commit, bring `README.org` up to date in the same commit:
   any change to a key, command, module, package, requirement, file layout
-  or behavior the manual describes. Check the table of contents and the
+  or behavior the manual describes.  A program outside Emacs that EaaLM
+  starts using gets a row in "Programs it uses", the one list of them all. Check the table of contents and the
   links too (see "README.org" below). A commit that leaves the manual
   wrong is not finished.
 - Finish every job with `tests/finish`, committing or not, and report a job

@@ -191,6 +191,43 @@ other way to send.  The draft picks neither: its own are dropped."
         (should-not (string-search "boss@" sent))
         (should-not (string-search "evil@" sent))))))
 
+(ert-deftest outbox-review-keeps-drafts-and-sent-mail-in-their-folders ()
+  "A waiting draft is in Drafts, and what was sent is in Sent.
+As in any mail program, and on the server too when the folders are
+synced.  Drafts holds the message the review would send, never the
+draft's file, and loses it once the draft is sent or deleted."
+  (outbox-test-with-outbox root
+    (let ((outbox-review-drafts-directory (expand-file-name "Drafts" root))
+          (outbox-review-sent-directory (expand-file-name "Sent" root)))
+      (cl-flet ((folder (name)
+                  (directory-files (expand-file-name (concat name "/cur") root)
+                                   t "\\`[^.]"))
+                (text (file)
+                  (with-temp-buffer
+                    (insert-file-contents-literally file)
+                    (buffer-string))))
+        (outbox-test-put "1" (concat "Fcc: ~/.bashrc\nTo: ok@example.org\n"
+                                     "Subject: one\n\nFirst.\n"))
+        (outbox-test-put "2" "To: ok@example.org\nSubject: two\n\nSecond.\n")
+        (pcase-let ((`(,one ,two) (outbox-test-drafts)))
+          (should (length= (folder "Drafts") 2))
+          (let ((copy (text (seq-find (lambda (file)
+                                        (string-search "one" (text file)))
+                                      (folder "Drafts")))))
+            (should (string-match-p "^To: ok@example.org$" copy))
+            (should (string-search "First." copy))
+            (should-not (string-search "bashrc" copy)))
+          ;; Looking again makes no second copy.
+          (outbox-review--load nil)
+          (should (length= (folder "Drafts") 2))
+          (should (outbox-review--deliver one))
+          (outbox-review--sent one)
+          (outbox-review--drop two)
+          (should-not (folder "Drafts"))
+          (should (length= (folder "Sent") 1))
+          (should (string-match-p ":2,S\\'" (car (folder "Sent"))))
+          (should (string-match-p "^Subject: one$" (text (car (folder "Sent"))))))))))
+
 (ert-deftest outbox-review-sends-to-plain-addresses-only ()
   "A name before an address can show one address and carry another."
   (outbox-test-with-outbox root

@@ -43,6 +43,8 @@
 ;; `mail-fetch-commands' names other programs (mpop, for POP).  Your
 ;; own From and Reply-To for what the review sends: `outbox-review-headers',
 ;; and `message-server-alist' sends it through that account's server.
+;; The drafts waiting for you and what was sent go to your mail's folders
+;; with `outbox-review-drafts-directory' and `outbox-review-sent-directory'.
 ;;
 ;; On the system, for a profile: bubblewrap (bwrap) and tmux, and passt
 ;; for one with a network.  The review needs nothing.

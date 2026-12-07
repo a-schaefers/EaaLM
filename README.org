@@ -272,6 +272,7 @@ The chapters, in the order to read them:
   - [[#leader-optional][Leader (optional)]]
   - [[#the-user-file][The user file]]
   - [[#libraries][Libraries]]
+  - [[#programs-it-uses][Programs it uses]]
 - [[#contrib-modules][Contrib modules]]
   - [[#org-contrib][Org (contrib)]]
   - [[#notes-contrib][Notes (contrib)]]
@@ -458,6 +459,8 @@ Recommended, for the best of it:
 | a language server for your languages  | exact definitions, references, renames, completion      |
 | =sbcl=                                | Common Lisp through SLIME                               |
 | =mpv=                                 | music and video                                         |
+
+Every program EaaLM uses, and what for: [[#programs-it-uses][Programs it uses]].
 
 ** Connect Emacs to Workbench
 In Emacs, run =M-x eaalm-connect=. It checks each step, does the missing
@@ -2968,6 +2971,49 @@ Small local libraries in =lib/=, code rather than configuration, loaded with
 =themeit=, =env-manager= and =better-defaults= are configuration libraries: they
 act when loaded. The others change nothing until called.
 
+** Programs it uses
+Every program outside Emacs that EaaLM uses, and what for. Only the first five
+are needed; the rest make something work, or work better, when they are on
+your PATH. A contrib module's programs matter only when you turn it on.
+
+| Program                                    | What for                                                    | Where                     |
+|--------------------------------------------+-------------------------------------------------------------+---------------------------|
+| Emacs 31 or newer                          | everything                                                  | [[#install][Install]]                   |
+| =git=, a C compiler                        | Elpaca builds the packages; tree-sitter grammars            | [[#install][Install]]                   |
+| the Claude Code CLI (=claude=)             | the agent                                                   | [[#what-you-need][What you need]]             |
+| Workbench (=wb=)                           | the agent's plugin, its subagents, sandboxed agents         | [[#workbench-first][Workbench first]]           |
+| =tmux=                                     | keeps the agent running; a sandboxed Emacs's terminal       | [[#what-you-need][What you need]]             |
+| ripgrep (=rg=)                             | file finding, project search                                | [[#install][Install]]                   |
+| Universal Ctags (=ctags=)                  | definitions without a language server                       | [[#install][Install]]                   |
+| =man-pages=                                | ~C-c C-d m~ in C and C++                                    | [[#install][Install]]                   |
+| language servers, linters                  | exact definitions, completion, diagnostics                  | [[#core][Core]]                      |
+| debug adapters, or gdb, pdb and the like   | ~F7~                                                        | [[#core][Core]]                      |
+| =sbcl=                                     | Common Lisp through SLIME                                    | [[#core][Core]]                      |
+| =mpv=                                      | music and video                                             | [[#media][Media]]                     |
+| embr's browser (its own setup)             | =M-x embr-browse=                                           | [[#media][Media]]                     |
+| a language's own program                   | running Org's code blocks                                   | [[#org-contrib][Org]]                       |
+| Enchant, a dictionary, =pkg-config=        | spelling                                                    | [[#spelling-contrib][Spelling]]                  |
+| =pandoc=, a TeX distribution               | Markdown to other formats, PDF                              | [[#markdown-contrib][Markdown]]                  |
+| a TeX distribution, Ghostscript (=gs=)     | LaTeX, its PDF and pictures                                 | [[#latex-contrib][LaTeX]]                     |
+| ripgrep (=rg=)                             | the project search of Actions                               | [[#actions-contrib][Actions]]                   |
+| your languages' formatters, =diff=         | format on save                                              | [[#format-on-save-contrib][Format on save]]            |
+| =direnv=                                   | a project's environment                                     | [[#direnv-contrib][Direnv]]                    |
+| =docker= or =podman=, =kubectl=            | containers, Kubernetes                                      | [[#containers-contrib][Containers]]                |
+| =sqlite3=, =psql=, =mysql=                 | your databases                                              | [[#databases-contrib][Databases]]                 |
+| =terraform-ls=, =tofu-ls= and others       | DevOps languages                                            | [[#devops-contrib][DevOps]]                    |
+| =jupytext=, =R=, =julia=                   | notebooks, R and Julia                                      | [[#notebooks-r-and-julia-contrib][Notebooks, R and Julia]]    |
+| =ghc=, =ocaml=, =elm=, =gleam=             | functional languages                                        | [[#functional-languages-contrib][Functional languages]]      |
+| =guile= or =racket=                        | Scheme and Racket                                           | [[#scheme-and-racket-contrib][Scheme and Racket]]         |
+| =zig=, =nim=, =nasm=, =cmake=, =gdb=       | systems languages                                           | [[#systems-contrib][Systems]]                   |
+| =flutter=, =dart=, =swift=                 | mobile languages                                            | [[#mobile-contrib][Mobile]]                    |
+| =mutool= or =gs=, =pdftotext=, =unzip=     | PDF and EPUB                                                | [[#reading-contrib][Reading]]                   |
+| =curl=                                     | feeds                                                       | [[#feeds-contrib][Feeds]]                     |
+| =notmuch=, =mbsync= (isync)                | mail on your disk                                           | [[#mail-with-notmuch-contrib][Mail with notmuch]]         |
+| =gpg=, =pass=                              | passwords                                                   | [[#passwords-contrib][Passwords]]                 |
+| =bwrap= (bubblewrap), =tmux=, Linux        | sandboxed Emacsen                                           | [[#sandbox-contrib][Sandbox]]                   |
+| =pasta= (passt)                            | the web in the browse sandbox                               | [[#sandbox-contrib][Sandbox]]                   |
+| =notmuch=, =mbsync= (isync) or =mpop=      | the mail sandbox's mail, by IMAP or by POP                  | [[#sandbox-contrib][Sandbox]]                   |
+
 * Contrib modules
 Optional modules for what not everyone does: Org and notes, mail, LaTeX,
 containers, databases, more languages. Each is off until you name it in the
@@ -4024,8 +4070,12 @@ then =notmuch new=, without making you wait; the first program that fails stops
 the rest, and the buffer =*mail-fetch*= says why. =M-x mail-fetch-mode= fetches
 every five minutes, and says something only when a fetch fails.
 
-1. Put the account in =~/.mbsyncrc= (IMAP). Fetch one way, so that nothing on
-   the server changes: =Sync Pull=, =Expunge None=, =Remove None=. The password
+1. Put the account in =~/.mbsyncrc= (IMAP), in two channels. One for every
+   folder but Drafts and Sent, one way, so that nothing on the server changes:
+   =Patterns * !Drafts !Sent=, =Sync Pull=, =Expunge None=, =Remove None=. One
+   for Drafts and Sent, both ways, so that the review's drafts and sent mail
+   reach the server (below): =Patterns Drafts Sent=, =Sync Full=,
+   =Expunge Far=. A =Group= with both makes =mbsync -a= run them. The password
    comes from [[#passwords-in-authinfo][authinfo]] with
    =PassCmd "emacs -Q --batch --eval '(progn (require (quote auth-source)) (princ (auth-source-pick-first-password :host \"mail.example.org\" :user \"me\")))'"=.
 2. In =~/.notmuch-config=, the store's place, your name and your address; then
@@ -4037,11 +4087,14 @@ every five minutes, and says something only when a fetch fails.
 
 For POP, mpop takes mbsync's place: the account in =~/.mpoprc=, with =keep on=
 for the mail to stay on the server, and =delivery maildir= to the store's inbox.
+POP fetches the inbox only, and many servers then mark what it fetched as read
+there. There are no Drafts or Sent folders on the server: the review keeps
+them on your disk.
 
 #+BEGIN_SRC emacs-lisp
   (setq eaalm-sandbox-fetch-flag t            ; fetch from the start
         mail-fetch-interval 300                ; every five minutes
-        mail-fetch-commands '(("mbsync" "-a")  ; ("mpop" "-a") for POP
+        mail-fetch-commands '(("mbsync" "-a")  ; ("mpop" "-q" "-a") for POP
                               ("notmuch" "new")))
 #+END_SRC
 
@@ -4057,6 +4110,16 @@ for that address:
 #+END_SRC
 The password is the account's line in [[#passwords-in-authinfo][authinfo]]. A draft cannot pick any
 of these: its own From and Reply-To are dropped.
+
+*Drafts and Sent.* As in any mail program, a draft waiting for your yes is in
+the Drafts folder, and what you sent is in Sent. A draft goes into Drafts as
+the message the review would send, when the review first sees it, and leaves
+when you send or delete it. With the two channels above, mbsync puts both
+folders on the server at its next fetch.
+#+BEGIN_SRC emacs-lisp
+  (setq outbox-review-drafts-directory "~/Mail-sandbox/Drafts"
+        outbox-review-sent-directory "~/Mail-sandbox/Sent")
+#+END_SRC
 
 * Modules tutorial
 ** Introduction

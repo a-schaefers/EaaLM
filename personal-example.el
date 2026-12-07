@@ -179,10 +179,14 @@
 ;; (setq eaalm-sandbox-mail-store "~/Mail-sandbox"
 ;;       outbox-review-directory "~/Mail-outbox"
 ;;       outbox-review-lookup-function #'outbox-review-notmuch-lookup)
-;; To fetch every five minutes (mbsync, then notmuch new; mpop for POP):
+;; To fetch every five minutes (mbsync, then notmuch new; "mpop" "-q" "-a"
+;; for POP):
 ;; (setq eaalm-sandbox-fetch-flag t
 ;;       mail-fetch-interval 300
 ;;       mail-fetch-commands '(("mbsync" "-a") ("notmuch" "new")))
+;; Drafts waiting for your yes, and what was sent, in your mail's folders:
+;; (setq outbox-review-drafts-directory "~/Mail-sandbox/Drafts"
+;;       outbox-review-sent-directory "~/Mail-sandbox/Sent")
 ;; To send what you review from another account than your usual one:
 ;; (setq outbox-review-headers '(("From" . "Me <me@example.org>")
 ;;                               ("Reply-To" . "me@example.net"))
