@@ -171,11 +171,13 @@
 ;; (setq auth-source-pass-filename "~/secrets"
 ;;       eaalm-env '((PASSWORD_STORE_DIR . "$HOME/secrets")))
 
-;; Sandbox (init-sandbox): where an agent leaves its mail drafts, for M-x
-;; outbox-review.  Not under /tmp or a dot directory.  With the second line
-;; a reply keeps its thread, from your notmuch store.  Sending is
-;; `send-mail-function', as under Mail with notmuch above.
-;; (setq outbox-review-directory "~/Mail-outbox"
+;; Sandbox (init-sandbox): the mail that the sandboxed mail profile reads (a
+;; Maildir that mbsync fills and notmuch indexes), and where its agent leaves
+;; drafts, for M-x outbox-review.  Neither under /tmp or a dot directory.
+;; With the third line a reply keeps its thread, from your notmuch store.
+;; Sending is `send-mail-function', as under Mail with notmuch above.
+;; (setq eaalm-sandbox-mail-store "~/Mail-sandbox"
+;;       outbox-review-directory "~/Mail-outbox"
 ;;       outbox-review-lookup-function #'outbox-review-notmuch-lookup)
 
 ;;;; Repositories
