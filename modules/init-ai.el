@@ -77,26 +77,97 @@
   :commands eaalm-connect
   :hook (emacs-startup . eaalm-connect-hint))
 
-;; Minuet: AI code completion at point, on demand.  The one IDE-ish
-;; package here, on purpose: for writing real code in a pinch (in front
-;; of a coworker, say), it is one key and loads only when pressed, with
-;; no language server and nothing running in the background.
+;; Minuet: AI code completion at point, on demand.  One key, and it loads
+;; only when pressed: no language server, nothing in the background.
 ;;
-;;   M-/        complete at point with the current backend
-;;   C-u M-/    switch backend: DeepInfra (remote) -> Ollama (local) ->
-;;              hippie-expand (offline); remembered between sessions
+;;   M-/        complete at point with the model in use
+;;   C-u M-/    the next model, and after the last one hippie-expand, which
+;;              needs none; remembered between sessions
 ;;   While a suggestion shows:
 ;;   TAB        accept it              M-a  accept a line
 ;;   M-w        accept a word          M-e  dismiss
 ;;   M-n / M-p  next / previous suggestion
 ;;
-;; Key: "machine api.deepinfra.com login apikey password ..." in
-;; ~/.authinfo.  Ollama needs `ollama serve' with mimo-v2.6:9b-q8_0.
+;; Which models is the user's business: `eaalm-completion-models', set in
+;; ~/.personal.el (see personal-example.el).  Without any, M-/ is
+;; hippie-expand, and no code leaves the machine.
 (use-package minuet
   :ensure t
-  ;; :bind autoloads `eaalm-minuet-complete' from minuet, so the first M-/
-  ;; loads minuet and the :config below defines it.
-  :bind (("M-/" . eaalm-minuet-complete)
+  :preface
+  (defvar minuet-request-timeout)
+  (defvar minuet-openai-compatible-options)
+  (declare-function minuet-show-suggestion "minuet" ())
+  (defvar eaalm-completion-models nil
+    "Models for \\[eaalm-complete], each (NAME . PLIST); the first is the default.
+Any service or local server with an OpenAI-compatible chat API will do.
+:url      its chat completions address
+:model    the model's name there
+:timeout  seconds to wait (default 15)
+:options  more request parameters, a plist
+The key is the password of the address's host in ~/.authinfo.  A server on
+this machine needs none.")
+  (defvar eaalm-completion-file (locate-user-emacs-file "completion-model")
+    "File that remembers the model in use between sessions.")
+  (defvar eaalm-completion-model 'unset
+    "Name of the model in use, or nil for `hippie-expand'.
+It is the symbol `unset' until the first completion.")
+  (defun eaalm-completion-restore ()
+    "Return the model to start with: the one last used, or the first.
+Nil, which is `hippie-expand', when that was last used or there is none."
+    (let ((saved (and (file-readable-p eaalm-completion-file)
+                      (with-temp-buffer
+                        (insert-file-contents eaalm-completion-file)
+                        (string-trim (buffer-string))))))
+      (cond ((equal saved "") nil)
+            ((assoc saved eaalm-completion-models) saved)
+            (t (caar eaalm-completion-models)))))
+  (defun eaalm-completion-key (url)
+    "Return the API key for URL from auth-source (~/.authinfo).
+A server on this machine gets a word it ignores: minuet sends no request
+without a key."
+    (require 'url-parse)
+    (let ((host (url-host (url-generic-parse-url url))))
+      (or (auth-source-pick-first-password :host host)
+          (and (member host '("localhost" "127.0.0.1")) "none"))))
+  (defun eaalm-completion-use (name)
+    "Complete with the model NAME from now on; nil is `hippie-expand'."
+    (setq eaalm-completion-model name)
+    (when-let* ((model (cdr (assoc name eaalm-completion-models)))
+                (url (plist-get model :url)))
+      (require 'minuet)
+      (setq minuet-request-timeout (or (plist-get model :timeout) 15))
+      (pcase-dolist (`(,key ,value)
+                     `((:name ,name)
+                       (:end-point ,url)
+                       (:api-key ,(lambda () (eaalm-completion-key url)))
+                       (:model ,(plist-get model :model))
+                       (:optional ,(plist-get model :options))))
+        (setf (plist-get minuet-openai-compatible-options key) value))))
+  (defun eaalm-completion-next ()
+    "Switch to the next model, or to `hippie-expand' after the last."
+    (let* ((names (append (mapcar #'car eaalm-completion-models) '(nil)))
+           (name (or (cadr (member eaalm-completion-model names))
+                     (and (null eaalm-completion-model) (car names)))))
+      (eaalm-completion-use name)
+      (with-temp-file eaalm-completion-file
+        (insert (or name "")))
+      (message "Completion: %s"
+               (cond (name)
+                     (eaalm-completion-models "hippie-expand, no model")
+                     (t "hippie-expand (models: `eaalm-completion-models')")))))
+  (defun eaalm-complete (arg)
+    "Complete at point with the model in use, or with `hippie-expand'.
+With prefix argument ARG, switch to the next one instead."
+    (interactive "P")
+    (when (eq eaalm-completion-model 'unset)
+      (eaalm-completion-use (eaalm-completion-restore)))
+    (cond (arg (eaalm-completion-next))
+          (eaalm-completion-model (minuet-show-suggestion))
+          ;; Pose as `hippie-expand', so pressing M-/ again cycles its
+          ;; expansions like a plain M-/ would.
+          (t (setq this-command 'hippie-expand)
+             (hippie-expand nil))))
+  :bind (("M-/" . eaalm-complete)
          :map minuet-active-mode-map
          ("TAB" . minuet-accept-suggestion)
          ("M-a" . minuet-accept-suggestion-line)
@@ -104,92 +175,10 @@
          ("M-e" . minuet-dismiss-suggestion)
          ("M-n" . minuet-next-suggestion)
          ("M-p" . minuet-previous-suggestion))
-  :config
-  (setq minuet-provider 'openai-compatible
-        minuet-n-completions 1
-        minuet-context-window 8192)
-
-  (defvar eaalm-minuet-backends '(deepinfra ollama hippie)
-    "Completion backends, in the order `eaalm-minuet-complete' cycles them.")
-
-  (defvar eaalm-minuet-backend-file (locate-user-emacs-file "minuet-backend")
-    "File that remembers the completion backend between sessions.")
-
-  (defvar eaalm-minuet-backend
-    (let ((saved (ignore-errors
-                   (with-temp-buffer
-                     (insert-file-contents eaalm-minuet-backend-file)
-                     (intern (string-trim (buffer-string)))))))
-      (if (memq saved eaalm-minuet-backends) saved 'deepinfra))
-    "The completion backend in use, one of `eaalm-minuet-backends'.")
-
-  (defun eaalm-minuet-backend-name (backend)
-    "Return a readable name for BACKEND."
-    (pcase backend
-      ('deepinfra "DeepSeek V4.1 Flash (remote)")
-      ('ollama "MiMo V2.6 9B Q8 (local)")
-      ('hippie "Hippie Expand (native)")))
-
-  (defun eaalm-minuet-deepinfra-key ()
-    "Return the DeepInfra API key from auth-source (~/.authinfo)."
-    (auth-source-pick-first-password :host "api.deepinfra.com"))
-
-  (defun eaalm-minuet-use (name end-point api-key model timeout optional)
-    "Point minuet's OpenAI-compatible provider at NAME.
-END-POINT is its chat completions URL, API-KEY a function returning the
-key, MODEL the model, TIMEOUT seconds per request and OPTIONAL the
-extra request parameters."
-    (setq minuet-request-timeout timeout)
-    (setf (plist-get minuet-openai-compatible-options :name) name
-          (plist-get minuet-openai-compatible-options :end-point) end-point
-          (plist-get minuet-openai-compatible-options :api-key) api-key
-          (plist-get minuet-openai-compatible-options :model) model
-          (plist-get minuet-openai-compatible-options :optional) optional))
-
-  (defun eaalm-minuet-configure-backend ()
-    "Point minuet at `eaalm-minuet-backend'; hippie-expand needs nothing."
-    (pcase eaalm-minuet-backend
-      ;; Fast and cheap: no reasoning, short and nearly deterministic.
-      ('deepinfra
-       (eaalm-minuet-use "DeepInfra"
-                         "https://api.deepinfra.com/v1/openai/chat/completions"
-                         #'eaalm-minuet-deepinfra-key
-                         "deepseek-ai/DeepSeek-V4.1-Flash-1017"
-                         15
-                         '(:reasoning_effort "none" :max_tokens 256
-                        :temperature 0.1)))
-      ;; Local, so slower to answer; Ollama ignores the key.
-      ('ollama
-       (eaalm-minuet-use "Ollama"
-                         "http://localhost:11434/v1/chat/completions"
-                         (lambda () "ollama")
-                         "mimo-v2.6:9b-q8_0"
-                         60
-                         '(:max_tokens 128 :temperature 0.1)))))
-
-  (defun eaalm-minuet-next-backend ()
-    "Switch to the next backend in `eaalm-minuet-backends' and remember it."
-    (setq eaalm-minuet-backend
-          (or (cadr (memq eaalm-minuet-backend eaalm-minuet-backends))
-              (car eaalm-minuet-backends)))
-    (eaalm-minuet-configure-backend)
-    (with-temp-file eaalm-minuet-backend-file
-      (insert (symbol-name eaalm-minuet-backend)))
-    (message "Completion: %s" (eaalm-minuet-backend-name eaalm-minuet-backend)))
-
-  (defun eaalm-minuet-complete (arg)
-    "Complete at point with the current backend.
-With prefix argument ARG, switch to the next backend instead."
-    (interactive "P")
-    (cond (arg (eaalm-minuet-next-backend))
-          ((eq eaalm-minuet-backend 'hippie)
-           ;; Pose as `hippie-expand', so pressing M-/ again cycles its
-           ;; expansions like a plain M-/ would.
-           (setq this-command 'hippie-expand)
-           (hippie-expand nil))
-          (t (minuet-show-suggestion))))
-
-  (eaalm-minuet-configure-backend))
+  :custom
+  (minuet-provider 'openai-compatible)
+  (minuet-n-completions 1)
+  (minuet-context-window 8192))
 
 (provide 'init-ai)
 ;;; init-ai.el ends here
