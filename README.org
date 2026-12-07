@@ -500,11 +500,12 @@ each kind, and the buffer says which: the agent in the commander's own
 buffer, a sandboxed agent in a buffer whose header says =sandbox: mail= (see
 [[#commander-keys][Commander keys]]).
 
-Sandboxes need Linux. Each part sets up its own piece; do them in this order,
-or ask the agent to:
+Sandboxes need Linux, or for mail a Mac (see [[#sandbox-contrib][Sandbox]]). Each part sets up its
+own piece; do them in this order, or ask the agent to:
 
 1. emacs-os-mcp starts the sandboxed Emacsen: [[https://github.com/emacs-os/emacs-os-mcp][its README]], under Sandboxed
-   Emacsen, says what to install (=bwrap=, =tmux=, and =pasta= for the web).
+   Emacsen, says what to install (=bwrap=, =tmux=, and =pasta= for the web; on
+   a Mac, =tmux= from Homebrew).
 2. EaaLM gives them their inits, and for mail the fetch and the review of
    what is sent: turn on =init-sandbox=, as [[#sandbox-contrib][Sandbox]] says.
 3. Workbench runs the sandboxed agent: one profile file for each, written
@@ -3100,7 +3101,9 @@ your PATH. A contrib module's programs matter only when you turn it on.
 | =curl=                                     | feeds                                                       | [[#feeds-contrib][Feeds]]                     |
 | =gpg=, =pass=                              | passwords                                                   | [[#passwords-contrib][Passwords]]                 |
 | =bwrap= (bubblewrap), =tmux=, Linux        | sandboxed Emacsen                                           | [[#sandbox-contrib][Sandbox]]                   |
+| =sandbox-exec=, =tmux=, macOS              | the mail sandbox on a Mac                                   | [[#sandbox-contrib][Sandbox]]                   |
 | =pasta= (passt)                            | the web in the browse sandbox                               | [[#sandbox-contrib][Sandbox]]                   |
+| =osascript=, macOS                         | the new-mail notice on a Mac                                | [[#your-mail-on-disk][Your mail on disk]]       |
 
 * Contrib modules
 Optional modules for what not everyone does: Org and notes, mail, LaTeX,
@@ -4149,8 +4152,19 @@ When the mailer refuses a draft, what it said is on the screen, and the draft
 stays.
 
 Needs: for a profile, =bwrap= (bubblewrap) and =tmux=; =pasta= (the passt
-package) for browse; =notmuch= and =mbsync= (the isync package; or =mpop=, for POP) for mail; Linux
-only. Nothing to review. To send, Emacs
+package) for browse; =notmuch= and =mbsync= (the isync package; or =mpop=, for POP) for mail.
+Nothing to review.
+
+*On a Mac* the sandbox is macOS's own, Seatbelt (=sandbox-exec=), and =tmux=,
+=notmuch= and =mbsync= come from Homebrew. A Mac cannot show a folder under
+another name, so the mail profile's home holds links to your store and your
+outbox, and the sandbox's rules are on the real folders: the store read-only,
+the outbox writable. A profile opens in Terminal.app
+(=emacs-os-mcp-profile-terminal= names another terminal). What is not yet
+proven on a Mac refuses to start and says why, rather than run with a weaker
+sandbox: the mail profile runs once emacs-os-mcp's tests on a Mac pass, and
+browse is refused there for now, because Seatbelt alone cannot keep it off
+your home network. To send, Emacs
 must know how: =send-mail-function=, as
 for [[#mail-with-notmuch-contrib][notmuch]] and [[#mail-with-gnus-contrib][Gnus]]. For replies to keep their thread, =notmuch= and
 the lookup below. The outbox must not be under =/tmp= or a dot directory of your
