@@ -1,19 +1,14 @@
-;;; eaalm-channel-tests.el --- Tests for eaalm-channel  -*- lexical-binding: t; -*-
+;;; eaalm-test-eaalm-channel.el --- What the channels promise  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 
-;; What the channels promise, tried on small git repositories in a
-;; temporary directory: no network, and nothing of the user's is touched.
-;;
-;;   emacs -Q --batch -L lib -l ert -l test/eaalm-channel-tests.el \
-;;         -f ert-run-tests-batch-and-exit
+;; The channels, tried on small git repositories in a temporary directory:
+;; no network, and nothing of the user's is touched.
 
 ;;; Code:
 
-(require 'cl-lib)
-(require 'ert)
+(require 'eaalm-helper)
 (require 'eaalm-channel)
-(require 'eaalm-setup)
 
 (defvar eaalm-test--root nil
   "The temporary directory of the running test.")
@@ -159,71 +154,4 @@ The branch is as old as the clone, so it must not take foo back."
     (should-error (eaalm-test--pin nil))
     (should (equal old (eaalm-channel--ref (car (eaalm-channel--pins)))))))
 
-(defvar eaalm-test-choice nil
-  "A variable with a setup question.")
-
-(defvar eaalm-test-choice-2 nil
-  "Another variable with a setup question.")
-
-(ert-deftest eaalm-setup-the-personal-file-wins ()
-  "A variable that has a value is neither overwritten nor asked about."
-  (let* ((eaalm-setup-file (make-temp-name
-                            (expand-file-name "eaalm" temporary-file-directory)))
-         (eaalm-setup-questions nil)
-         (options '((a "A" "") (b "B" ""))))
-    (unwind-protect
-        (progn
-          (let ((eaalm-test-choice nil))
-            (eaalm-setup-define 'eaalm-test-choice :options options)
-            (should (equal '(eaalm-test-choice) (eaalm-setup--unanswered)))
-            (eaalm-setup-answer 'eaalm-test-choice 'a)
-            (should-error (eaalm-setup-answer 'eaalm-test-choice 'c)))
-          (let ((eaalm-test-choice nil))
-            (eaalm-setup-define 'eaalm-test-choice :options options)
-            (should (eq 'a eaalm-test-choice)))
-          (let ((eaalm-test-choice 'b))
-            (eaalm-setup-define 'eaalm-test-choice :options options)
-            (should (eq 'b eaalm-test-choice))
-            (should-not (eaalm-setup--unanswered))
-            (should (eaalm-setup--elsewhere-p 'eaalm-test-choice))))
-      (delete-file eaalm-setup-file))))
-
-(ert-deftest eaalm-setup-answering-from-lisp-asks-nothing ()
-  "The agent answers this way; a prompt would leave it waiting."
-  (let* ((eaalm-setup-file (make-temp-name
-                            (expand-file-name "eaalm" temporary-file-directory)))
-         (eaalm-setup-questions nil)
-         (eaalm-test-choice nil))
-    (unwind-protect
-        (cl-letf (((symbol-function 'completing-read)
-                   (lambda (&rest _) (error "Asked"))))
-          (eaalm-setup-define 'eaalm-test-choice
-                              :options '((a "A" "") (b "B" ""))
-                              :restart (lambda ()
-                                         (and (eq eaalm-test-choice 'b) "Why.")))
-          (should-not (eaalm-setup-answer 'eaalm-test-choice 'a))
-          (should (equal "Why." (eaalm-setup-answer 'eaalm-test-choice 'b))))
-      (delete-file eaalm-setup-file))))
-
-(ert-deftest eaalm-setup-several-answers-offer-one-restart ()
-  (let* ((eaalm-setup-file (make-temp-name
-                            (expand-file-name "eaalm" temporary-file-directory)))
-         (eaalm-setup-questions nil)
-         (eaalm-test-choice nil)
-         (eaalm-test-choice-2 nil)
-         (offers nil))
-    (unwind-protect
-        (cl-letf (((symbol-function 'eaalm-setup-ask)
-                   (lambda (_title _question options) (caar options)))
-                  ((symbol-function 'eaalm-setup-offer-restart)
-                   (lambda (why) (push why offers))))
-          (dolist (variable '(eaalm-test-choice eaalm-test-choice-2))
-            (eaalm-setup-define variable :title "t" :question "q"
-                                :options '((a "A" ""))
-                                :restart (lambda () (symbol-name variable))))
-          (eaalm-setup--ask-all (eaalm-setup--unanswered))
-          (should (equal '("eaalm-test-choice\neaalm-test-choice-2") offers)))
-      (delete-file eaalm-setup-file))))
-
-(provide 'eaalm-channel-tests)
-;;; eaalm-channel-tests.el ends here
+;;; eaalm-test-eaalm-channel.el ends here

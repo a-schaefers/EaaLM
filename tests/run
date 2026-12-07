@@ -1,0 +1,56 @@
+#!/bin/sh
+# Run the tests, each file in an Emacs of its own.
+#
+#   tests/run NAME [REGEXP]  one file, tests/eaalm-test-NAME.el, or only its
+#                            tests whose names match REGEXP
+#   tests/run                all of them
+#   tests/run --shard I/N    the I-th of N parts, for CI
+#   tests/run --plan         the parts CI should run, as JSON
+
+cd "$(dirname "$0")/.." || exit 1
+
+# How many test files a part has at most before CI adds another one, and
+# how many parts it may have (GitHub runs 20 jobs at once).
+files_per_shard=4
+max_shards=12
+
+files() { ls tests/eaalm-test-*.el; }
+
+run_file() {
+    echo "== $1"
+    emacs -Q --batch -L lib -L tests -l eaalm-helper -f eaalm-test-run-file "$@"
+}
+
+case $1 in
+    --plan)
+        files | awk -v per=$files_per_shard -v max=$max_shards '
+            END { n = int((NR + per - 1) / per); if (n > max) n = max
+                  printf "["
+                  for (i = 1; i <= n; i++) printf "%s\"%d/%d\"", (i > 1 ? "," : ""), i, n
+                  print "]" }'
+        exit ;;
+    --shard)
+        # The biggest files first, dealt out in turn, so the parts are even.
+        list=$(ls -S tests/eaalm-test-*.el |
+                   awk -v i="${2%/*}" -v n="${2#*/}" 'NR % n == i % n') ;;
+    '')
+        if [ -n "$CLAUDECODE$OPENCODE" ] && [ -z "$CI" ]; then
+            echo "An agent does not run the whole suite here: CI does, on the pull" >&2
+            echo "request.  Name the one you are working on: tests/run NAME [REGEXP]" >&2
+            exit 2
+        fi
+        list=$(files) ;;
+    *)
+        file=tests/eaalm-test-${1%.el}.el
+        [ -f "$file" ] || { echo "No $file" >&2; exit 2; }
+        shift
+        run_file "$file" "$@"
+        exit ;;
+esac
+
+failed=
+for file in $list; do
+    run_file "$file" || failed="$failed $file"
+done
+[ -z "$failed" ] || { echo "FAILED:$failed"; exit 1; }
+echo "All passed"

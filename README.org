@@ -12,6 +12,9 @@ environment for humans and artificial intelligence to inhabit together.
 [[https://www.gnu.org/software/emacs/][https://img.shields.io/badge/Supports-Emacs%2031-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
 [[https://github.com/a-schaefers/EaaLM/releases][https://img.shields.io/github/v/release/a-schaefers/EaaLM.svg?style=flat-square&label=release]]
 [[https://github.com/a-schaefers/EaaLM/commits/master][https://img.shields.io/github/last-commit/a-schaefers/EaaLM/master.svg?style=flat-square&label=latest%20commit]]
+[[https://github.com/a-schaefers/EaaLM/actions/workflows/ci.yml][https://img.shields.io/github/actions/workflow/status/a-schaefers/EaaLM/ci.yml.svg?branch=master&style=flat-square&label=CI]]
+[[https://github.com/a-schaefers/EaaLM/actions/workflows/nightly-emacs-31.yml][https://img.shields.io/github/actions/workflow/status/a-schaefers/EaaLM/nightly-emacs-31.yml.svg?branch=master&style=flat-square&label=nightly%20Emacs%2031]]
+[[https://github.com/a-schaefers/EaaLM/actions/workflows/nightly-emacs-master.yml][https://img.shields.io/github/actions/workflow/status/a-schaefers/EaaLM/nightly-emacs-master.yml.svg?branch=master&style=flat-square&label=nightly%20Emacs%20master]]
 
 #+ATTR_HTML: :align right :width 320
 [[file:images/promo/eaalm-2.jpg]]
@@ -322,6 +325,9 @@ The chapters, in the order to read them:
   - [[#reviewing-pull-requests][Reviewing pull requests]]
     - [[#testing-pull-requests-with-magit][Testing pull requests with Magit]]
   - [[#testing][Testing]]
+    - [[#what-to-test][What to test]]
+    - [[#writing-one][Writing one]]
+    - [[#where-they-run][Where they run]]
 - [[#vim-users][Vim users]]
   - [[#turn-on-evil][Turn on Evil]]
   - [[#what-it-brings][What it brings]]
@@ -1085,7 +1091,7 @@ package is configured is knowing its concern.
     |     |-- better-defaults.el
     |     |-- ...            small local libraries: code, not configuration
     |     `-- eglot-autostart.el
-    |-- test/                tests for the libraries, and for finishing a job
+    |-- tests/               the tests, and what runs them
     `-- lisp.d/              yours, untracked: loaded last
           `-- user.el        your user file, copied from user-defaults.el
 #+END_EXAMPLE
@@ -1099,7 +1105,8 @@ package is configured is knowing its concern.
 | =personal-example.el= | the template for =~/.personal.el=, every personal setting documented  |
 | =user-defaults.el=    | the template for =lisp.d/user.el=: crux and commented examples        |
 | =pins.eld=            | a commit for every package: the stable channel, an Elpaca lock file   |
-| =test/=               | ERT tests for the libraries, and what an agent must pass to finish    |
+| =tests/=              | the ERT tests, and what an agent must pass to finish a job            |
+| =.github/workflows/=  | what GitHub runs: the tests, for pull requests and every night        |
 | =lisp.d/=             | yours, untracked: every =.el= in it loads after the modules           |
 
 *** The boot sequence
@@ -3401,42 +3408,39 @@ keys, docstrings and documentation all have rules, and a change that follows
 them is merged faster.
 
 *** The checks
-Run these from the root of your clone before you send a change. They need
-Emacs and git, not an installed EaaLM, and touch nothing of yours.
+GitHub runs every check on your pull request and posts the results in its
+thread, so you don't have to run them all yourself. Before you send a change:
 
-1. Every file parses. No output means they do:
-
-   #+BEGIN_SRC sh
-     for f in init.el modules/init-*.el personal-example.el user-defaults.el; do
-       emacs -Q --batch --eval \
-         "(with-temp-buffer (insert-file-contents \"$f\") (emacs-lisp-mode) (check-parens))"
-     done
-   #+END_SRC
-
-2. A library you changed byte-compiles without warnings:
+1. Run the tests of the file you changed. This runs
+   =tests/eaalm-test-init-lsp.el=:
 
    #+BEGIN_SRC sh
-     emacs -Q --batch -L lib -f batch-byte-compile lib/FILE.el; rm -f lib/FILE.elc
+     tests/run init-lsp
    #+END_SRC
 
-3. The tests pass. The last lines say how many ran, and name any that failed:
+   A second word picks tests by name (=tests/run init-lsp linter=), and
+   =tests/run= alone runs them all. The last lines say how many ran, and name
+   any that failed.
 
-   #+BEGIN_SRC sh
-     emacs -Q --batch -L lib -l ert -l test/eaalm-channel-tests.el \
-       -f ert-run-tests-batch-and-exit
-   #+END_SRC
+2. If you changed a library or added a file, =tests/checks= says whether
+   everything parses and the libraries byte-compile without warnings. It needs
+   shellcheck for the shell scripts, and leaves them out without it.
 
-4. This manual is up to date with your change (see [[#document-every-change][Document every change]]).
+3. Bring this manual up to date with your change (see [[#document-every-change][Document every change]]).
+
+They need Emacs and git, not an installed EaaLM. A test of a language's
+indentation also compiles its tree-sitter grammar into your clone the first
+time, which takes a C compiler.
 
 If an agent writes the change, turn this on once in your clone, before it
 starts:
 
 #+BEGIN_SRC sh
-  git config core.hooksPath test/hooks
+  git config core.hooksPath tests/hooks
 #+END_SRC
 
-Git then refuses the agent's commits until it passes =test/finish=, which asks
-it about step 4. It answers with what it checked:
+Git then refuses the agent's commits until it passes =tests/finish=, which asks
+it about step 3. It answers with what it checked:
 
 #+BEGIN_SRC sh
   README_CHECKED="the how-tos and the Libraries table" git commit
@@ -3445,8 +3449,7 @@ it about step 4. It answers with what it checked:
 That is for agents only. The hook acts in the shells of Claude Code and
 OpenCode, and never stops a commit you make yourself.
 
-(=lib/better-defaults.el= has three known warnings from upstream; leave them.)
-Test a change in a throwaway =emacs -Q --batch=, or with =M-x boot-reload= in an
+Try a change in a throwaway =emacs -Q --batch=, or with =M-x boot-reload= in an
 Emacs you can afford to restart. Verify key bindings, commands and variables
 against the installed packages (=elpaca/builds/=), not from memory.
 
@@ -3480,6 +3483,13 @@ Magit's commit buffer (~c c~) helps you keep to it.
 - Rebase on =master= before you send it.
 - Run [[#the-checks][The checks]], and say what else you tested, and how.
 
+Nobody pushes to =master=, the owner included: it takes only pull requests that
+passed CI. The results come as a comment in the thread, with a link to each
+job and the message of each test that failed, and the comment is updated when
+you push again. If it is your first pull request here, GitHub waits for the
+owner's approval before it runs anything. The owner merges yours by hand after
+reading it; only the owner's own pull requests merge themselves.
+
 ** The pins
 =pins.eld= is what stable users get, so a change to it is a release. Two
 commands write it, for every package at once, the optional modules' included:
@@ -3495,7 +3505,7 @@ To bring the channel up to date, be on stable yourself:
 2. Restart Emacs. It moves to the new pins, as everyone's will.
 3. Use it for a while. If something broke, =git checkout pins.eld= and a
    restart bring you back.
-4. Commit =pins.eld=.
+4. Send =pins.eld= as a pull request.
 
 A package built from a local clone is pinned at the commit you have pushed;
 =M-x eaalm-pins-installed= refuses one that only you have.
@@ -3503,7 +3513,7 @@ A package built from a local clone is pinned at the commit you have pushed;
 ** Contributing a module
 Read the [[#modules-tutorial][Modules tutorial]] first. A new concern gets a new module:
 =modules/init-NAME.el= with the standard header, a line in the manifest of
-=init.el=, a line in the parse check of =CLAUDE.md=, and an entry in [[#modules][Modules]].
+=init.el=, and an entry in [[#modules][Modules]].
 An optional module goes at the end of the manifest and in
 =boot-optional-modules=. A package for an existing concern goes in that
 concern's module; a choice of taste goes in =user-defaults.el=. A new package
@@ -3536,7 +3546,7 @@ it here, in the same commit.
 Most changes here are written by the agent, and the
 rules for it are in =CLAUDE.md=: propose before editing, test in a
 throwaway Emacs, never commit secrets, document every change. Before it calls
-a job done it has to pass =test/finish= (see [[#the-checks][The checks]]). If you work
+a job done it has to pass =tests/finish= (see [[#the-checks][The checks]]). If you work
 the same way, give your agent that file; if you work by hand, it is a good
 checklist too. When the agent needs to see more of Emacs, the answer is a tool
 in emacs-os-mcp, not a package here.
@@ -3557,21 +3567,54 @@ contributor's fork as a remote (~M a~), then check out their branch (~b b~).
 Back to =master= with ~b b~, and ~b k~ deletes the branch when you're done.
 
 ** Testing
-Tests are written only when a library in =lib/= grows real logic, with ERT.
-A test explains a contract, a decision or a "why"; skip getter and setter
-round trips, default values and "the feature is provided". They are in
-=test/LIBRARY-tests.el=, and [[#the-checks][The checks]] says how to run them.
+EaaLM has few tests, and each one says something. They are written in ERT,
+Emacs's own test library, and they are for the people who read the code.
 
-=test/eaalm-channel-tests.el= is the one to imitate: it tries the channels on
-small git repositories in a temporary directory, without the network.
+*** What to test
+Not everything that can be tested needs a test. Each one explains a contract,
+a decision or a "why", and its name says which:
+=eaalm-channel-the-users-edits-are-never-lost=.
 
-=test/finish= is what an agent must pass at the end of every job; [[#the-checks][The checks]]
-says how to turn it on. It runs each test in =test/finish.d/=, so far one. A
-new one is an executable file there: it gets the changed files on standard
-input, one a line, and passes by exiting 0.
+| Good tests                                          | Bad tests                                        |
+|-----------------------------------------------------+--------------------------------------------------|
+| a table of decisions: what loads, what is trusted   | setting a value and reading it back              |
+| what always holds, in whatever order things happen  | the default value of an option                   |
+| two places that must agree, and would drift apart   | that a feature is provided                       |
+| what happens when something fails, and afterwards   | the same check again for every field             |
 
-Indentation is checked by hand: retype a demo file of the language's hard
-cases in Emacs and compare the copy with the original.
+*** Writing one
+- A test file is named after the file it tests: =modules/init-foo.el= is tested
+  by =tests/eaalm-test-init-foo.el=, and =lib/foo.el= by
+  =tests/eaalm-test-foo.el=. There is nothing to register.
+- It starts with =(require 'eaalm-helper)=. A module is a file of =use-package=
+  forms, so a test evaluates just the form it is about:
+  =(eaalm-test-configure 'init-web 'css-mode)=. For a package that is not built
+  in, =eaalm-test-define= takes only the form's functions.
+- Nothing of yours is touched: temporary directories, no network, no server.
+- See it fail without the code it is about before you trust it.
+
+=tests/eaalm-test-eaalm-channel.el= is one to imitate: it tries the channels on
+small git repositories in a temporary directory.
+
+*** Where they run
+| When                | On                      | What                                                   |
+|---------------------+-------------------------+--------------------------------------------------------|
+| every pull request  | Emacs 31                | the checks, the tests, and a new user's first start    |
+| every night         | the newest Emacs 31     | the same, with every package installed again           |
+| every night         | Emacs's master branch   | the same, to see what the next Emacs will break        |
+
+The badges at the top of this page show how the last ones went. The tests run
+in several parts at once, and =tests/run= adds parts as there are more files.
+
+The first start is =tests/first-start=: an empty home, every package installed
+at its pin, once with Holy and once with Evil. No module may fail, and every
+code key and leader key has to name a command that exists. It runs only on
+GitHub.
+
+=tests/finish= is something else: what an agent must pass at the end of every
+job. [[#the-checks][The checks]] says how to turn it on. It runs each test in =tests/finish.d/=, so
+far one. A new one is an executable file there: it gets the changed files on
+standard input, one a line, and passes by exiting 0.
 
 * Vim users
 #+ATTR_HTML: :align right :width 320

@@ -16,7 +16,7 @@ fi
 [ -n "$files" ] || { echo "finish: nothing changed"; exit 0; }
 
 failed=0
-for test in test/finish.d/*; do
+for test in tests/finish.d/*; do
     if printf '%s\n' "$files" | "$test"; then
         echo "finish: pass $(basename "$test")"
     else

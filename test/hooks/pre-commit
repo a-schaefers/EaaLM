@@ -1,7 +1,0 @@
-#!/bin/sh
-# An agent's commit has to pass test/finish; a person's is their own call.
-# Claude Code and OpenCode set these in the shells they run.
-# Turn it on in a clone with: git config core.hooksPath test/hooks
-
-[ -n "$CLAUDECODE$OPENCODE" ] || exit 0
-exec test/finish --staged

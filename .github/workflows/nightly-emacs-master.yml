@@ -1,0 +1,20 @@
+# Every night on the newest build of Emacs's master branch, with everything
+# installed anew as a new user's would be.  It finds what broke outside this
+# repository, and what the next Emacs will break.
+name: Emacs master
+
+on:
+  schedule:
+    - cron: '43 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nightly:
+    name: nightly
+    uses: ./.github/workflows/tests.yml
+    with:
+      image: silex/emacs:master-ci
+      fresh: true

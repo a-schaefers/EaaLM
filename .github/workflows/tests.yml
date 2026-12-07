@@ -1,0 +1,94 @@
+# Everything that is tested, on one Emacs.  ci.yml calls it for pull
+# requests, and the nightly workflows for the newest Emacs 31 and master.
+name: Tests
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: The container image with the Emacs to test on
+        type: string
+        required: true
+      fresh:
+        description: Install every package and grammar again, without the cache
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: sh
+
+jobs:
+  # As many parts as there are tests for: see tests/run.
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: plan
+        run: echo "shards=$(tests/run --plan)" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    container: ${{ inputs.image }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: apt-get -qq update && apt-get -qq install -y shellcheck >/dev/null
+      - run: tests/checks
+
+  tests:
+    name: tests ${{ matrix.shard }}
+    needs: plan
+    runs-on: ubuntu-latest
+    container: ${{ inputs.image }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The tree-sitter grammars, which Emacs compiles when a test opens a
+      # file of the language.
+      - id: grammars
+        if: ${{ !inputs.fresh }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tree-sitter
+          key: grammars-${{ inputs.image }}-${{ matrix.shard }}-${{ hashFiles('tests/*.el', 'modules/*.el') }}
+          restore-keys: grammars-${{ inputs.image }}-${{ matrix.shard }}-
+      - if: ${{ steps.grammars.outputs.cache-hit != 'true' }}
+        run: apt-get -qq update && apt-get -qq install -y gcc g++ libc6-dev >/dev/null
+      - env:
+          SHARD: ${{ matrix.shard }}
+        run: tests/run --shard "$SHARD"
+
+  first-start:
+    name: first start
+    runs-on: ubuntu-latest
+    container: ${{ inputs.image }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: ${{ !inputs.fresh }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: elpaca
+          key: elpaca-${{ inputs.image }}-${{ hashFiles('pins.eld') }}
+      - run: tests/first-start
