@@ -12,6 +12,7 @@
 !modules
 !personal-example.el
 !pins.eld
+!profiles/
 !tests/
 !.github/
 !user-defaults.el

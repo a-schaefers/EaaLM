@@ -95,10 +95,10 @@
  :recipe (:ref "c16559abef25f0210b36dc1c789d2632d1b39d7f"
   :package "elpaca-use-package" :wait t :repo "https://github.com/progfolio/elpaca.git" :files ("extensions/elpaca-use-package.el") :main "extensions/elpaca-use-package.el" :build (:not elpaca-source elpaca-build-docs) :id elpaca-use-package :type git :protocol https :inherit t))
 (emacs-os-commander :source "EaaLM pins" :directory "emacs-os-commander"
- :recipe (:ref "6c99f4563fa5fe37f7dd12784dd04cf7a6b3602c"
+ :recipe (:ref "a5bd8a824aba2b6825db44389c96f3ec415b464a"
   :package "emacs-os-commander" :id emacs-os-commander :host github :repo "emacs-os/emacs-os-commander" :type git :protocol https :inherit t))
 (emacs-os-mcp :source "EaaLM pins" :directory "emacs-os-mcp"
- :recipe (:ref "bcf8118c42a792a1c3833182d212340b0fb3fe9c"
+ :recipe (:ref "d6556ab5d6aa4b6eb6a2dd2c2d5dc7418c6a265a"
   :package "emacs-os-mcp" :id emacs-os-mcp :host github :repo "emacs-os/emacs-os-mcp" :type git :protocol https :inherit t))
 (emacsql :source "EaaLM pins" :directory "emacsql"
  :recipe (:ref "7a4c607912c8fdd1fca4def4915d68f43b12d4da"

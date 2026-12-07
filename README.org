@@ -589,6 +589,7 @@ next start.
   =init.el=.
 - =~/.emacs.d/modules/= -- the modules.
 - =~/.emacs.d/contrib/= -- the optional modules nobody gets unless they ask.
+- =~/.emacs.d/profiles/= -- the inits of the sandboxed Emacsen ([[#sandbox-contrib][Sandbox]]).
 - =~/.emacs.d/lib/= -- small local libraries the modules load.
 - =~/.emacs.d/pins.eld= -- the package versions of the stable channel.
 - =~/.emacs.d/elpaca/= -- installed packages (ignored by git).
@@ -3875,12 +3876,34 @@ Personal: nothing, unless your store is not =~/.password-store=:
 ** Sandbox (contrib)
 [[file:contrib/init-sandbox.el][contrib/init-sandbox.el]]
 
-Let an agent write your mail without letting it send any. An agent that has
-read your mail leaves what it wants sent as drafts in a directory, the outbox.
-=M-x outbox-review= shows them one at a time, and nothing goes out before you
-said yes to it.
+Give risky work to an agent that cannot reach your account: it gets an Emacs
+of its own, in a sandbox, and what it wants to send waits for your yes.
 
-Features:
+*A sandboxed Emacs for browsing.* =M-x emacs-os-mcp-profile-start=, then
+=browse=, starts an Emacs that has the web and nothing of yours: an empty home
+kept in memory, none of your files, no way to this machine's own ports or your
+network at home. It opens in a terminal window of its own, marked =SANDBOX
+browse=, and a sandboxed agent drives it (=/sandbox browse= in the [[#commander-keys][commander]],
+with a Workbench that offers sandbox profiles). It leaks only what you tell
+it. [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]'s README says what the sandbox holds, under Sandboxed Emacsen.
+
+| Command                            | What it does                                 |
+|------------------------------------+----------------------------------------------|
+| =M-x emacs-os-mcp-profile-start=   | start a profile, in a terminal window        |
+| =M-x emacs-os-mcp-profile-show=    | open its window again                        |
+| =M-x emacs-os-mcp-profile-stop=    | stop it; its home is gone                    |
+| =M-x emacs-os-mcp-profile-restart= | a clean one, after anything that looked wrong |
+| =M-x emacs-os-mcp-profile-status=  | which profiles are up                        |
+
+A profile's init is in =profiles/NAME/=: it starts no server, loads nothing
+personal and uses built-ins only, here eww. Your own profiles go in
+=emacs-os-mcp-profiles=, in the personal file, and win over these.
+
+*The mail you did not write.* An agent that has read your mail leaves what it
+wants sent as drafts in a directory, the outbox. =M-x outbox-review= shows them
+one at a time, and nothing goes out before you said yes to it.
+
+Features of the review:
 - Recipients first, one a line, To, Cc and Bcc alike. An address you never sent
   a reviewed draft to is marked =NEW=.
 - The draft's text stands behind a gutter (=|=), so a line in it that looks like
@@ -3920,7 +3943,9 @@ with the one message id it answers), an empty line, and the text in UTF-8.
 When the mailer refuses a draft, what it said is on the screen, and the draft
 stays.
 
-Needs: nothing to review. To send, Emacs must know how: =send-mail-function=, as
+Needs: for a profile, =bwrap= (bubblewrap) and =tmux=, and =pasta= (the passt
+package) for one with a network; Linux only. Nothing to review. To send, Emacs
+must know how: =send-mail-function=, as
 for [[#mail-with-notmuch-contrib][notmuch]] and [[#mail-with-gnus-contrib][Gnus]]. For replies to keep their thread, =notmuch= and
 the lookup below. The outbox must not be under =/tmp= or a dot directory of your
 home, where other programs read and write; the screen refuses those.
