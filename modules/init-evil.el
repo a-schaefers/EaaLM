@@ -21,7 +21,7 @@
 ;; - A leader key, SPC in normal, visual and motion states, with
 ;;   which-key naming each prefix.  SPC SPC is M-x.
 ;;
-;;   SPC f  files     f find  r recent  s save  d Dired here
+;;   SPC f  files     f find  r recent  s save  d Dired here  e ediff two
 ;;   SPC b  buffers   b switch  k kill  i ibuffer
 ;;   SPC p  project   p switch  f find file  s search  d Dired  c compile
 ;;   SPC s  search    s this buffer  p the project
@@ -30,6 +30,7 @@
 ;;   SPC g  git       g Magit  b blame
 ;;   SPC t  terminal  t eat here  s a shell here
 ;;   SPC c  code      c compile (F5)  d debug (F7)  b breakpoint (F9)
+;;   SPC a  apps      a the commander  m mail  i IRC  w eww  b embr  s songs
 ;;   SPC h  help      h this manual (F1)  f function  v variable  k key
 ;;   SPC e  Emacs     u your user file  d diff it with the template
 ;;                    p your personal file  r reload a module
@@ -95,56 +96,23 @@
   :config
   (global-evil-matchit-mode 1))
 
+;; What the leader key offers; the leader module has the same on M-m.
+(use-package leader-keys
+  :ensure nil
+  :load-path "lib"
+  :demand t)
+
 ;; The leader key, with which-key (built in) naming its prefixes.
 (use-package which-key
   :ensure nil
   :demand t
   :after evil
   :preface
-  (defvar my/evil-leader-keys
-    '((" " execute-extended-command)
-      ("f" "files")
-      ("ff" find-file) ("fr" consult-recent-file) ("fs" save-buffer)
-      ("fd" dired-jump)
-      ("b" "buffers")
-      ("bb" consult-buffer) ("bk" kill-current-buffer) ("bi" ibuffer)
-      ("p" "project")
-      ("pp" project-switch-project) ("pf" project-find-file)
-      ("ps" consult-ripgrep) ("pd" project-dired) ("pc" project-compile)
-      ("s" "search")
-      ("ss" consult-line) ("sp" consult-ripgrep)
-      ("w" "windows")
-      ("ww" other-window) ("wv" split-window-right)
-      ("ws" split-window-below) ("wd" delete-window)
-      ("wo" delete-other-windows)
-      ("g" "git")
-      ("gg" magit-status) ("gb" magit-blame)
-      ("t" "terminal")
-      ("tt" my/terminal) ("ts" better-shell-for-current-dir)
-      ("c" "code")
-      ("cc" compile) ("cd" my/debug) ("cb" my/debug-breakpoint)
-      ("h" "help")
-      ("hh" my/readme) ("hf" describe-function) ("hv" describe-variable)
-      ("hk" describe-key)
-      ("e" "Emacs")
-      ("eu" boot-user-file-edit) ("ed" boot-user-file-diff)
-      ("ep" my/evil-personal-file) ("er" boot-reload)
-      ("q" "quit")
-      ("qq" save-buffers-kill-terminal))
-    "The leader's keys: (KEYS COMMAND) or (PREFIX \"which-key name\").")
-  (defun my/evil-personal-file ()
-    "Visit `boot-personal-file'."
-    (interactive)
-    (find-file boot-personal-file))
-  (defun my/evil-leader-key-names (keys)
-    "Return KEYS, a string of characters, as `kbd' key names."
-    (mapconcat (lambda (char) (if (eq char ?\s) "SPC" (char-to-string char)))
-               keys " "))
   (defun my/evil-leader-setup ()
-    "Bind `my/evil-leader-keys' under SPC, and name the prefixes."
+    "Bind `leader-keys' under SPC, and name the prefixes."
     (evil-set-leader '(normal visual motion) (kbd "SPC"))
-    (pcase-dolist (`(,keys ,target) my/evil-leader-keys)
-      (let ((names (my/evil-leader-key-names keys)))
+    (pcase-dolist (`(,keys ,target) (leader-keys-available))
+      (let ((names (leader-keys-names keys)))
         (if (stringp target)
             (which-key-add-key-based-replacements (concat "SPC " names) target)
           (evil-define-key* '(normal visual motion) 'global
