@@ -31,7 +31,7 @@ can be in `boot-log' as loaded with a package in it that is not."
         (goto-char (point-min))
         (let ((lines nil))
           (while (re-search-forward "^.*\\_<Error (.*$" nil t)
-            (push (match-string 0) lines))
+            (push (string-trim (match-string-no-properties 0)) lines))
           (nreverse lines))))))
 
 (defun eaalm-first-start--not-commands (commands)
@@ -39,8 +39,15 @@ can be in `boot-log' as loaded with a package in it that is not."
   (mapcar (lambda (command) (format "a key runs %s, which is no command" command))
           (seq-remove #'commandp commands)))
 
-(defun eaalm-first-start-check (keys)
-  "Return what is wrong in this Emacs, started with KEYS, or nil.
+(defun eaalm-first-start-check (keys file)
+  "Write to FILE what is wrong in this Emacs, started with KEYS.
+One thing a line; an empty file means that nothing is."
+  (with-temp-file file
+    (dolist (problem (eaalm-first-start--problems keys))
+      (insert (string-replace "\n" " " problem) "\n"))))
+
+(defun eaalm-first-start--problems (keys)
+  "Return what is wrong in this Emacs, started with KEYS, as strings.
 KEYS is `holy' or `evil'."
   (append
    (eaalm-first-start--failed-modules)
