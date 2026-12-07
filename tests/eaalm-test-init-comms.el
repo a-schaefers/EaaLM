@@ -107,4 +107,35 @@ the server count your own mail as unread."
       (should-not (directory-files (expand-file-name "Sent/new" directory)
                                    nil "\\`[^.]")))))
 
+(defvar elmo-msgdb-directory)
+(defvar wl-summary-cache-file)
+(defvar wl-summary-line-format)
+(defvar wl-summary-flag-alist)
+(defvar wl-summary-persistent-mark-priority-list)
+
+(ert-deftest init-comms-a-new-look-redraws-every-folder ()
+  "Wanderlust shows a folder's list as it saved it: when the look changes,
+the saved lists go, once, and never while it stays the same."
+  (eaalm-test-define 'init-comms 'wl)
+  (eaalm-test-with-directory directory
+    (let* ((elmo-msgdb-directory directory)
+           (wl-summary-cache-file ".wl-summary-cache")
+           (wl-summary-line-format "%T%P %s")
+           (wl-summary-flag-alist nil)
+           (wl-summary-persistent-mark-priority-list nil)
+           (cache (expand-file-name "maildir/INBOX/.wl-summary-cache" directory))
+           (msgdb (expand-file-name "maildir/INBOX/msgdb.el" directory)))
+      (make-directory (file-name-directory cache) t)
+      (write-region "old lines" nil cache)
+      (write-region "kept" nil msgdb)
+      (eaalm-wl-forget-stale-lists)
+      (should-not (file-exists-p cache))
+      (should (file-exists-p msgdb))
+      (write-region "new lines" nil cache)
+      (eaalm-wl-forget-stale-lists)
+      (should (file-exists-p cache))
+      (setq wl-summary-line-format "%T%P %E %s")
+      (eaalm-wl-forget-stale-lists)
+      (should-not (file-exists-p cache)))))
+
 ;;; eaalm-test-init-comms.el ends here

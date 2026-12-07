@@ -2631,7 +2631,8 @@ Wanderlust and Gnus read your mail on the server.
 says only who you are and how you send.
 
 A folder opens on its list of messages, the newest on top: unread ones in
-bold, the time for today's mail, the day for this year's. A message shows
+bold, flagged ones marked =F=, the time for today's mail, the day for this
+year's. A message shows
 who sent it, to whom, when and its subject, then the text. HTML mail is shown
 as it was laid out, in your theme's colors, and never fetches an image from
 the sender, which would tell them you read it. What you send carries no

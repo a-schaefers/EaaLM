@@ -100,6 +100,11 @@ value set in ~/.personal.el is never asked about.")
         wl-summary-order 'descending
         wl-summary-width nil
         wl-summary-line-format "%T%P %E %t%22(%c %f%)  %s"
+        ;; Flagged mail is marked F, as in every other mail program, on
+        ;; a plain line; unread mail stays bold whether flagged or not.
+        wl-summary-flag-alist '((important nil "F"))
+        wl-summary-persistent-mark-priority-list
+        '(killed new unread flag answered forwarded)
         ;; The message under it, with the list a third of the frame.
         wl-message-window-size '(1 . 2)
         ;; The headers people read, and none of the rest.
@@ -139,7 +144,8 @@ value set in ~/.personal.el is never asked about.")
               ("r" . eaalm-wl-reply)
               ("R" . eaalm-wl-reply-all)
               ("d" . eaalm-wl-delete))
-  :hook (wl-mail-setup . eaalm-wl-sent-read-setup)
+  :hook ((wl-mail-setup . eaalm-wl-sent-read-setup)
+         (wl-init-hook . eaalm-wl-forget-stale-lists))
   :config
   (add-to-list 'wl-summary-line-format-spec-alist
                '(?E (eaalm-wl-summary-date)))
@@ -166,8 +172,8 @@ value set in ~/.personal.el is never asked about.")
   (wl-highlight-summary-answered-face ((t (:inherit default))))
   (wl-highlight-summary-forwarded-face ((t (:inherit default))))
   (wl-highlight-summary-resend-face ((t (:inherit default))))
-  (wl-highlight-summary-important-flag-face ((t (:inherit warning))))
-  (wl-highlight-summary-flagged-face ((t (:inherit warning))))
+  (wl-highlight-summary-important-flag-face ((t (:inherit default))))
+  (wl-highlight-summary-flagged-face ((t (:inherit default))))
   (wl-highlight-summary-target-face ((t (:inherit font-lock-keyword-face))))
   (wl-highlight-summary-temp-face ((t (:inherit font-lock-keyword-face))))
   (wl-highlight-summary-copied-face ((t (:inherit font-lock-keyword-face))))
@@ -242,6 +248,31 @@ Marks left on other messages are carried out with it."
     (interactive)
     (wl-summary-dispose)
     (wl-summary-exec))
+  (defvar elmo-msgdb-directory)
+  (defvar wl-summary-cache-file)
+  (defvar wl-summary-flag-alist)
+  (defvar wl-summary-persistent-mark-priority-list)
+  (defun eaalm-wl-summary-look ()
+    "Return what decides how a line of a folder's list looks."
+    (prin1-to-string (list wl-summary-line-format wl-summary-flag-alist
+                           wl-summary-persistent-mark-priority-list)))
+  (defun eaalm-wl-forget-stale-lists ()
+    "Delete the lists Wanderlust saved when they were drawn differently.
+Wanderlust keeps each folder's list as it was drawn and shows it again,
+so a change to the line format would not show in folders you had opened."
+    (let ((stamp (expand-file-name "eaalm-summary-look" elmo-msgdb-directory))
+          (look (eaalm-wl-summary-look)))
+      (unless (and (file-readable-p stamp)
+                   (equal look (with-temp-buffer
+                                 (insert-file-contents stamp)
+                                 (buffer-string))))
+        (when (file-directory-p elmo-msgdb-directory)
+          (dolist (file (directory-files-recursively
+                         elmo-msgdb-directory
+                         (concat "\\`" (regexp-quote wl-summary-cache-file)
+                                 "\\'")))
+            (delete-file file))
+          (write-region look nil stamp nil 'silent)))))
   (defvar wl-fcc)
   (defun eaalm-wl-sent-read ()
     "Mark the mail in the sent folder as read on disk as well.
