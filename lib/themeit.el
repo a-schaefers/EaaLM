@@ -127,7 +127,9 @@
     (when (fboundp mode)
       (funcall mode -1))))
 
-(when themeit/frame-size
+;; A terminal's frame has the terminal's size, and Emacs 32 signals an error
+;; when asked to change it.
+(when (and themeit/frame-size (display-graphic-p))
   (set-frame-size nil themeit/frame-width themeit/frame-height))
 
 (setq initial-major-mode themeit/scratch-mode)
