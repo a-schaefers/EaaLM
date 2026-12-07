@@ -75,7 +75,10 @@ with `boot-reload`. On the first start `user-defaults.el` is copied to
 `lisp.d/user.el`; after an update `M-x boot-user-file-diff` compares the
 two. Taste that a user may well not share (crux's takeover of `C-g`,
 `C-a`, `C-o` and friends) goes in `user-defaults.el`, not in a module, and
-anything there must work when the user deletes it. A change to
+anything there must work when the user deletes it. It also lists themeit's
+knobs, commented, with the values `init-look` sets: change both together (a
+test compares them). The look is not a setup question; the owner wants it
+there, for the user to edit. A change to
 `user-defaults.el` reaches existing users only through that diff: say so
 when you make one.
 

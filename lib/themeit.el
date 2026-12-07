@@ -30,6 +30,7 @@
 ;;   :init
 ;;   (setq themeit/font "Aporetic Sans Mono"
 ;;         themeit/font-size 130
+;;         themeit/prose-font "Aporetic Sans"
 ;;         themeit/theme-builtin nil
 ;;         ;; themeit/theme 'modus-operandi
 ;;         themeit/alpha-background 95
@@ -47,6 +48,11 @@
 ;;         themeit/silent-bell t
 ;;         themeit/scroll-step 1))
 ;;
+;; Loading this applies the variables.  To change one later, set it and call
+;; `themeit/apply', which acts only on what changed since the last time:
+;;
+;; (setq themeit/font-size 140)
+;; (themeit/apply)
 
 ;;; Code:
 
@@ -55,6 +61,8 @@
   "Font family name. Falls back to Monospace if unavailable.")
 (defvar themeit/font-size 150
   "Font height (e.g. 150 = 15pt).")
+(defvar themeit/prose-font nil
+  "Proportional font family, for prose.  Nil leaves Emacs's own.")
 (defvar themeit/context-menu nil
   "When non-nil, enable right-click context menu.")
 (defvar themeit/startup-screen t
@@ -88,56 +96,140 @@
 (defvar themeit/scroll-step 1
   "Lines to scroll when point moves off-screen. Nil to disable.")
 
-(add-hook 'window-setup-hook
-          (lambda ()
-            (let ((height themeit/font-size))
-              (if (find-font (font-spec :name themeit/font))
-                  (set-face-attribute 'default nil :family themeit/font :height height)
-                (set-face-attribute 'default nil :family "Monospace" :height height)
-                (message "%s unavailable, falling back to Monospace" themeit/font)))))
+;; Applying
 
-(context-menu-mode (if themeit/context-menu 1 -1))
+(defvar themeit--applied nil
+  "Alist of (FUNCTION . VALUES): what `themeit/apply' last applied.
+Nil until everything has been applied once.  Until then a knob that is
+off leaves Emacs as it is; afterwards it undoes what it did when on.")
 
-(setq inhibit-startup-screen (not themeit/startup-screen))
+(defconst themeit--knobs
+  '((themeit--context-menu themeit/context-menu)
+    (themeit--startup-screen themeit/startup-screen)
+    (themeit--alpha-background themeit/alpha-background)
+    (themeit--line-numbers themeit/line-numbers)
+    (themeit--theme themeit/theme-builtin themeit/theme)
+    (themeit--hl-line themeit/hl-line)
+    (themeit--blink-cursor themeit/blink-cursor)
+    (themeit--minimal-ui themeit/minimal-ui)
+    (themeit--frame-size themeit/frame-size
+                         themeit/frame-width themeit/frame-height)
+    (themeit--scratch-mode themeit/scratch-mode)
+    (themeit--silent-bell themeit/silent-bell)
+    (themeit--scroll-step themeit/scroll-step)
+    (themeit/set-fonts themeit/font themeit/font-size themeit/prose-font))
+  "Alist of (FUNCTION . VARIABLES): FUNCTION applies VARIABLES.
+`themeit/kill-scratch' is not here: it is read once, after startup.")
 
-(when themeit/kill-scratch
-  (add-hook 'window-setup-hook
-            (lambda () (when (get-buffer "*scratch*")
-                         (kill-buffer "*scratch*")))))
+(defun themeit/set-fonts (&rest _)
+  "Set the default, fixed-pitch and variable-pitch fonts.
+A theme may recompute these faces, so this can go on
+`enable-theme-functions'."
+  (when (find-font (font-spec :name themeit/font))
+    (set-face-attribute 'default nil
+                        :family themeit/font :height themeit/font-size))
+  (set-face-attribute 'fixed-pitch nil :family themeit/font)
+  (when themeit/prose-font
+    (set-face-attribute 'variable-pitch nil :family themeit/prose-font)))
 
-(when themeit/alpha-background
-  (set-frame-parameter nil 'alpha-background themeit/alpha-background)
-  (add-to-list 'default-frame-alist `(alpha-background . ,themeit/alpha-background)))
+(defun themeit--context-menu ()
+  "Apply `themeit/context-menu'."
+  (context-menu-mode (if themeit/context-menu 1 -1)))
 
-(when themeit/line-numbers
-  (setq display-line-numbers-type themeit/line-numbers)
-  (add-hook 'prog-mode-hook #'display-line-numbers-mode))
+(defun themeit--startup-screen ()
+  "Apply `themeit/startup-screen'."
+  (setq inhibit-startup-screen (not themeit/startup-screen)))
 
-(when (and themeit/theme-builtin themeit/theme)
-  (load-theme themeit/theme t))
+(defun themeit--alpha-background ()
+  "Apply `themeit/alpha-background' to the frames, open and to come."
+  (when (or themeit/alpha-background themeit--applied)
+    (let ((alpha (or themeit/alpha-background 100)))
+      (setf (alist-get 'alpha-background default-frame-alist) alpha)
+      (dolist (frame (frame-list))
+        (set-frame-parameter frame 'alpha-background alpha)))))
 
-(global-hl-line-mode (if themeit/hl-line 1 -1))
+(defun themeit--line-numbers ()
+  "Apply `themeit/line-numbers' to code buffers, open and to come."
+  (when themeit/line-numbers
+    (setq display-line-numbers-type themeit/line-numbers))
+  (if themeit/line-numbers
+      (add-hook 'prog-mode-hook #'display-line-numbers-mode)
+    (remove-hook 'prog-mode-hook #'display-line-numbers-mode))
+  (when themeit--applied
+    (dolist (buffer (buffer-list))
+      (with-current-buffer buffer
+        (when (derived-mode-p 'prog-mode)
+          (display-line-numbers-mode (if themeit/line-numbers 1 -1)))))))
 
-(blink-cursor-mode (if themeit/blink-cursor 1 -1))
+(defun themeit--theme ()
+  "Load `themeit/theme' if `themeit/theme-builtin' is non-nil."
+  (when (and themeit/theme-builtin themeit/theme)
+    (load-theme themeit/theme t)))
 
-(when themeit/minimal-ui
-  ;; An Emacs built for the terminal only lacks some of these.
-  (dolist (mode '(scroll-bar-mode fringe-mode menu-bar-mode tool-bar-mode
-                                  tooltip-mode))
-    (when (fboundp mode)
-      (funcall mode -1))))
+(defun themeit--hl-line ()
+  "Apply `themeit/hl-line'."
+  (global-hl-line-mode (if themeit/hl-line 1 -1)))
 
-;; A terminal's frame has the terminal's size, and Emacs 32 signals an error
-;; when asked to change it.
-(when (and themeit/frame-size (display-graphic-p))
-  (set-frame-size nil themeit/frame-width themeit/frame-height))
+(defun themeit--blink-cursor ()
+  "Apply `themeit/blink-cursor'."
+  (blink-cursor-mode (if themeit/blink-cursor 1 -1)))
 
-(setq initial-major-mode themeit/scratch-mode)
+(defun themeit--minimal-ui ()
+  "Apply `themeit/minimal-ui'."
+  (when (or themeit/minimal-ui themeit--applied)
+    ;; An Emacs built for the terminal only lacks some of these.
+    (dolist (mode '(scroll-bar-mode menu-bar-mode tool-bar-mode tooltip-mode))
+      (when (fboundp mode)
+        (funcall mode (if themeit/minimal-ui -1 1))))
+    (when (fboundp 'fringe-mode)
+      (fringe-mode (if themeit/minimal-ui -1 nil)))))
 
-(when themeit/silent-bell
-  (setq ring-bell-function 'ignore))
+(defun themeit--frame-size ()
+  "Apply `themeit/frame-size' to the selected frame."
+  ;; A terminal's frame has the terminal's size, and Emacs 32 signals an
+  ;; error when asked to change it.
+  (when (and themeit/frame-size (display-graphic-p))
+    (set-frame-size nil themeit/frame-width themeit/frame-height)))
 
-(when themeit/scroll-step
-  (setq scroll-step themeit/scroll-step))
+(defun themeit--scratch-mode ()
+  "Apply `themeit/scratch-mode'."
+  (setq initial-major-mode themeit/scratch-mode))
+
+(defun themeit--silent-bell ()
+  "Apply `themeit/silent-bell'."
+  (when (or themeit/silent-bell themeit--applied)
+    (setq ring-bell-function (and themeit/silent-bell #'ignore))))
+
+(defun themeit--scroll-step ()
+  "Apply `themeit/scroll-step'."
+  (when (or themeit/scroll-step themeit--applied)
+    (setq scroll-step (or themeit/scroll-step 0))))
+
+(defun themeit--after-startup ()
+  "Do what has to wait for the first window: the font and *scratch*."
+  (unless (find-font (font-spec :name themeit/font))
+    (set-face-attribute 'default nil
+                        :family "Monospace" :height themeit/font-size)
+    (message "%s unavailable, falling back to Monospace" themeit/font))
+  (themeit/set-fonts)
+  (when (and themeit/kill-scratch (get-buffer "*scratch*"))
+    (kill-buffer "*scratch*")))
+
+(defun themeit/apply ()
+  "Put the themeit variables that changed since the last call in place.
+What did not change is left alone, with whatever else has been done to
+it since: a package may have brought the fringes back."
+  (interactive)
+  (let ((applied nil))
+    (pcase-dolist (`(,function . ,variables) themeit--knobs)
+      (let ((values (mapcar #'symbol-value variables))
+            (before (assq function themeit--applied)))
+        (unless (and before (equal values (cdr before)))
+          (funcall function))
+        (push (cons function values) applied)))
+    (setq themeit--applied applied)))
+
+(add-hook 'window-setup-hook #'themeit--after-startup)
+(themeit/apply)
 
 (provide 'themeit)
