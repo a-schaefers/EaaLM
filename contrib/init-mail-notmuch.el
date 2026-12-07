@@ -9,12 +9,11 @@
 ;;          search, s searches, G fetches mail, ? lists the keys
 ;;   C-x m  write a mail
 ;;
-;; Needs notmuch, mbsync (the package is often called isync) and, to send
-;; with it, msmtp; Emacs can send by itself.  The accounts are in the files
-;; of those programs (~/.mbsyncrc, ~/.notmuch-config, ~/.msmtprc).  In
-;; ~/.personal.el go your address, where sent mail and drafts are kept
-;; (`notmuch-fcc-dirs', `notmuch-draft-folder') and how mail is sent
-;; (`send-mail-function').
+;; Needs notmuch.  The mail is your store (`eaalm-mail-store', init-comms),
+;; fetched with M-x mail-fetch; drafts and sent mail go to its Drafts and
+;; Sent folders, unless ~/.personal.el says otherwise (`notmuch-fcc-dirs',
+;; `notmuch-draft-folder').  How mail is sent: `send-mail-function', or
+;; `message-server-alist' for one server per address.
 ;;
 ;; Remote images stay off, so a sender does not learn that you read it
 ;; (`notmuch-show-text/html-blocked-images', as notmuch has it).
@@ -36,6 +35,13 @@
   :init
   ;; The system's copy is not a package, so nothing has loaded these yet.
   (require 'notmuch-autoloads nil t)
+  ;; With your mail on disk (init-comms), notmuch's database is the store,
+  ;; and drafts and sent mail go to its folders, unless you said otherwise.
+  (when (bound-and-true-p eaalm-mail-store)
+    (unless (boundp 'notmuch-fcc-dirs)
+      (setq notmuch-fcc-dirs "Sent +sent -inbox -unread"))
+    (unless (boundp 'notmuch-draft-folder)
+      (setq notmuch-draft-folder "Drafts")))
   ;; C-x m, mailto: links and friends, unless you chose another program
   ;; or notmuch is not installed.
   (when (and (eq mail-user-agent 'message-user-agent)

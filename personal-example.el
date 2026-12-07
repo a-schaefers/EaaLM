@@ -14,7 +14,17 @@
 ;; ~/.authinfo, which the modules read through auth-source.
 ;;
 ;; Mail has its own file, as Gnus has ~/.gnus.el: Wanderlust loads ~/.wl
-;; at M-x wl.  A ~/.wl for an IMAP account:
+;; at M-x wl.  With your mail on disk (`eaalm-mail-store', below), the
+;; folders are the store's, and ~/.wl says who you are and how you send:
+;;
+;;   (setq wl-smtp-posting-server "smtp.example.com"
+;;         wl-smtp-posting-port 465
+;;         wl-smtp-connection-type 'ssl
+;;         wl-smtp-authenticate-type "plain"
+;;         wl-smtp-posting-user "you"
+;;         wl-from "Your Name <you@example.com>")
+;;
+;; Without it, a ~/.wl for an IMAP account:
 ;;
 ;;   (setq elmo-imap4-default-server "imap.example.com"
 ;;         elmo-imap4-default-port 993
@@ -62,6 +72,17 @@
 
 (setq user-full-name "Your Name"
       user-mail-address "you@example.com")
+
+;;;; Mail on disk
+
+;; Your mail in one store on your disk, which every mail program reads
+;; (README.org, Your mail on disk).  The account is in ~/.mbsyncrc (IMAP)
+;; or ~/.mpoprc (POP), and ~/.notmuch-config; the password in ~/.authinfo.
+;; With the second line, it is fetched every five minutes from the start.
+;; (setq eaalm-mail-store "~/Mail"
+;;       eaalm-mail-fetch-flag t
+;;       mail-fetch-interval 300
+;;       mail-fetch-commands '(("mbsync" "-a") ("notmuch" "new"))) ; or ("mpop" "-q" "-a")
 
 ;;;; IRC (rcirc)
 
@@ -144,13 +165,13 @@
 ;;       '(("https://planet.emacslife.com/atom.xml" emacs)
 ;;         "https://example.org/feed.xml"))
 
-;; Mail with notmuch (init-mail-notmuch): the account is in ~/.mbsyncrc and
-;; ~/.notmuch-config.  Here: where sent mail and drafts go, and how to send;
-;; the SMTP password is in ~/.authinfo.  With msmtp, whose account is in
-;; ~/.msmtprc, send with: send-mail-function 'sendmail-send-it
-;; sendmail-program "msmtp".
-;; (setq notmuch-fcc-dirs "home/Sent +sent -inbox -unread"
-;;       notmuch-draft-folder "home/Drafts"
+;; Mail with notmuch (init-mail-notmuch): it reads your mail store (Mail on
+;; disk, above), with drafts and sent mail in its Drafts and Sent.  Here:
+;; how to send, and other folders if you like; the SMTP password is in
+;; ~/.authinfo.  With msmtp, whose account is in ~/.msmtprc, send with:
+;; send-mail-function 'sendmail-send-it sendmail-program "msmtp".
+;; (setq notmuch-fcc-dirs "Sent +sent -inbox -unread"
+;;       notmuch-draft-folder "Drafts"
 ;;       send-mail-function 'smtpmail-send-it
 ;;       smtpmail-smtp-server "smtp.example.org"
 ;;       smtpmail-smtp-service 587
@@ -171,22 +192,14 @@
 ;; (setq auth-source-pass-filename "~/secrets"
 ;;       eaalm-env '((PASSWORD_STORE_DIR . "$HOME/secrets")))
 
-;; Sandbox (init-sandbox): the mail that the sandboxed mail profile reads (a
-;; Maildir that mbsync fills and notmuch indexes), and where its agent leaves
-;; drafts, for M-x outbox-review.  Neither under /tmp or a dot directory.
-;; With the third line a reply keeps its thread, from your notmuch store.
-;; Sending is `send-mail-function', as under Mail with notmuch above.
-;; (setq eaalm-sandbox-mail-store "~/Mail-sandbox"
-;;       outbox-review-directory "~/Mail-outbox"
+;; Sandbox (init-sandbox): where the sandboxed mail profile's agent leaves
+;; drafts, for M-x outbox-review; the profile reads your mail store (Mail
+;; on disk, above).  Not under /tmp or a dot directory.  With the second
+;; line a reply keeps its thread, from your notmuch store.  The drafts
+;; waiting for your yes, and what was sent, go to the store's Drafts and
+;; Sent folders (`outbox-review-drafts-directory', `-sent-directory').
+;; (setq outbox-review-directory "~/Mail-outbox"
 ;;       outbox-review-lookup-function #'outbox-review-notmuch-lookup)
-;; To fetch every five minutes (mbsync, then notmuch new; "mpop" "-q" "-a"
-;; for POP):
-;; (setq eaalm-sandbox-fetch-flag t
-;;       mail-fetch-interval 300
-;;       mail-fetch-commands '(("mbsync" "-a") ("notmuch" "new")))
-;; Drafts waiting for your yes, and what was sent, in your mail's folders:
-;; (setq outbox-review-drafts-directory "~/Mail-sandbox/Drafts"
-;;       outbox-review-sent-directory "~/Mail-sandbox/Sent")
 ;; To send what you review from another account than your usual one:
 ;; (setq outbox-review-headers '(("From" . "Me <me@example.org>")
 ;;                               ("Reply-To" . "me@example.net"))

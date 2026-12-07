@@ -37,6 +37,36 @@ that file nothing of Gnus's needs to be in the home directory."
   (eaalm-test-configure 'init-mail-gnus 'gnus)
   (should (equal gnus-select-method '(nnimap "home"))))
 
+(defvar eaalm-mail-store)
+
+(ert-deftest eaalm-test-gnus-reads-the-store-and-files-sent-mail-there ()
+  "With your mail on disk, Gnus reads the store, and a sent copy goes to
+its Sent folder, where the other mail programs and the server see it.
+An account of the personal file still wins."
+  (let* ((eaalm-mail-store "~/Mail/")
+         (variables '(gnus-select-method gnus-message-archive-method
+                                         gnus-message-archive-group))
+         ;; Another test may have loaded Gnus, which set them.
+         (saved (mapcar (lambda (variable)
+                          (and (boundp variable) (list (symbol-value variable))))
+                        variables)))
+    (unwind-protect
+        (progn
+          (mapc #'makunbound variables)
+          (eaalm-test-configure 'init-mail-gnus 'gnus)
+          (should (equal '(nnmaildir "" (directory "~/Mail/")) gnus-select-method))
+          ;; The same server as the select method: Gcc is plain "Sent".
+          (should (equal gnus-select-method
+                         (symbol-value 'gnus-message-archive-method)))
+          (should (equal "Sent" (symbol-value 'gnus-message-archive-group)))
+          (mapc #'makunbound variables)
+          (setq gnus-select-method '(nnimap "home"))
+          (eaalm-test-configure 'init-mail-gnus 'gnus)
+          (should (equal '(nnimap "home") gnus-select-method)))
+      (cl-mapc (lambda (variable value)
+                 (if value (set variable (car value)) (makunbound variable)))
+               variables saved))))
+
 (ert-deftest eaalm-test-gnus-blocks-remote-images-in-newsgroups ()
   "An image fetched from its sender says who read the message, and when.
 Gnus itself blocks them in mail only."
