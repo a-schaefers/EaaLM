@@ -40,6 +40,10 @@
 ;;   /model /effort /mode    what it runs with (alone: pick with completion)
 ;;   /usage /compact [TEXT]  context and rate limits; compact, keeping TEXT
 ;;   /new [TEXT] /resume     another conversation here; switch between them
+;;   /sandbox [PROFILE [TEXT]]  a sandboxed agent (mail, browse) in a
+;;            sandboxed Emacs of its own, for risky work; a buffer of its
+;;            own, whose header says "sandbox: mail"
+;;   /who     which door this buffer is: the orchestrator or a sandbox
 ;;   /away /back             its questions go to the phone, or come back
 ;;   /save [FILE]            the conversation as text or Org
 ;;   M-x emacs-os-commander-send-region, -send-buffer, -send-file  from any
@@ -47,8 +51,9 @@
 ;;
 ;; Token: "machine localhost port 8090 login emacs-os-commander password
 ;; ..." in ~/.authinfo (wb server token add emacs-os-commander --repo
-;; DIR, DIR being that repository).  /answer, /new, /resume, /away, /back and
-;; bypass mode also need a delegate token, which only the owner can make:
+;; DIR, DIR being that repository).  /answer, /new, /resume, /sandbox, /away,
+;; /back and bypass mode also need a delegate token, which only the owner
+;; can make:
 ;; wb server token add emacs-os-commander-as-user --as-user, saved as login
 ;; emacs-os-commander-as-user; and wb server answers on for /answer.
 (use-package emacs-os-commander
