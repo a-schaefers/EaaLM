@@ -109,10 +109,12 @@ pinned: Elpaca would check out the pin in the owner's working copy.
 
 A choice every new user should make is a setup question: an
 `eaalm-setup-define` in the module it is about, with a variable that
-`~/.personal.el` may set instead. Keep them few. There are two: `eaalm-keys`
-(`holy`, or `evil`, which adds `init-evil` to `boot-enabled-modules`; in
-`init-defaults`) and `eaalm-channel` (in `init-elpaca`). The owner is on holy
-and stable: try anything else in a throwaway Emacs.
+`~/.personal.el` may set instead. Keep them few. There are three:
+`eaalm-keys` (`holy`, or `evil`, which adds `init-evil` to
+`boot-enabled-modules`; in `init-defaults`), `eaalm-channel` (in
+`init-elpaca`) and `eaalm-mail-program` (`wanderlust`, or `notmuch` and
+`gnus`, which add their contrib module; in `init-comms`). The owner is on
+holy, stable and Wanderlust: try anything else in a throwaway Emacs.
 
 A language's house indentation style is a mode hook function named
 `eaalm-MODE-style` plus indent options set in `:custom` (names containing

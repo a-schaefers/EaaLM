@@ -439,13 +439,15 @@ builds every package (its log is in =*elpaca-log*=). Later starts take
 well under a second. The first file of each language fetches and compiles its
 tree-sitter grammar, once, in a few seconds.
 
-Then a box in the middle of the frame asks two things; the arrows move and
+Then a box in the middle of the frame asks three things; the arrows move and
 ~RET~ picks:
 
 1. Your keys. /Holy/ is Emacs's keys, which this manual teaches. /Evil/ is
    Vim's, if your fingers know them. See [[#holy-or-evil][Holy or evil]].
 2. Your packages. Pick /Stable/ unless you want to look after them yourself.
    See [[#stable-or-rolling][Stable or rolling]].
+3. Your mail program: /Wanderlust/, with folders, /notmuch/, with search and
+   tags, or /Gnus/. Each reads [[#your-mail-on-disk][your mail on disk]].
 
 It offers a restart if your answers need one. =M-x eaalm-setup= changes an
 answer later.
@@ -720,6 +722,7 @@ Quick answers, each a link into the [[#documentation][Documentation]]:
 - Switch between Emacs and Vim keys: =M-x eaalm-setup=, /Keys/ ([[#holy-or-evil][Holy or evil]]).
 - Switch between stable and rolling packages: =M-x eaalm-setup=, /Packages/
   ([[#stable-or-rolling][Stable or rolling]]).
+- Switch mail programs: =M-x eaalm-setup=, /Mail/ ([[#your-mail-on-disk][Your mail on disk]]).
 - Open a file of this project: ~C-c p f~ ([[#buffers-and-files][Buffers and files]]).
 - Search the whole project: ~C-c p s g~ ([[#searching][Searching]]).
 - Jump to a definition: ~M-.~, and back with ~M-,~ ([[#definitions][Definitions]]).
@@ -2609,7 +2612,10 @@ as read there. Drafts and Sent stay on your disk.
                               ("notmuch" "new")))
 #+END_SRC
 
-Each mail program then takes its folders from the store: Wanderlust's inbox,
+Which mail program you use is a setup question: =M-x eaalm-setup=, then /Mail/.
+/notmuch/ and /Gnus/ turn on their contrib modules, with a restart;
+=eaalm-mail-program= in the personal file answers it for good. Each mail
+program takes its folders from the store: Wanderlust's inbox,
 drafts, sent mail and trash, notmuch's drafts and sent mail, and a Gnus group
 for each folder. A folder you name yourself, in the personal file or =~/.wl=,
 wins. Each sends with its own settings: Wanderlust's in =~/.wl=, the others'
