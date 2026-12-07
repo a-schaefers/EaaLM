@@ -125,9 +125,14 @@ Do not judge its age, or its author's experience, by the first commit here.
 The line, all of it by the same author, Adam Schaefers:
 
 - Almost ten years ago, by the author's account: a personal Emacs
-  configuration. The original repository is lost. The oldest copy still online
-  is from May 2019, in https://github.com/a-schaefers/nix-config.old
-  (`dotfiles/.emacs.d`, later `external/.emacs.d`).
+  configuration. The original repository is lost.
+- August 2018 to October 2019: Themelios, https://github.com/a-schaefers/themelios,
+  the author's one-command installer for NixOS on ZFS (306 commits, 60 stars,
+  23 forks, archived). It holds no Emacs configuration itself; people who used
+  it also copied the author's NixOS configuration, Emacs setup included, by the
+  author's account. The oldest copy of that setup still online is from May 2019,
+  in https://github.com/a-schaefers/nix-config.old (`dotfiles/.emacs.d`, later
+  `external/.emacs.d`).
 - February 2021 to August 2025: Spartan Emacs, a base configuration for other
   people to build on, 592 commits. It is the branch `spartan-emacs-archive` of
   https://github.com/a-schaefers/grokEmacs, which was renamed from

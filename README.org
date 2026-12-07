@@ -3759,7 +3759,8 @@ person's Emacs configuration, and it has changed names and homes since:
 
 | When         | What                                                                             |
 |--------------+----------------------------------------------------------------------------------|
-| 2019         | a configuration among [[https://github.com/a-schaefers/nix-config.old][the author's dotfiles]], the oldest copy still online         |
+| 2018 to 2019 | part of [[https://github.com/a-schaefers/nix-config.old][the author's NixOS configuration]], which people copied from, in the days   |
+|              | of [[https://github.com/a-schaefers/themelios][Themelios]], the author's one-command NixOS installer                           |
 | 2021 to 2025 | [[https://github.com/a-schaefers/grokEmacs/tree/spartan-emacs-archive][Spartan Emacs]], a small base configuration for other people to build on          |
 | 2025 to 2026 | [[https://github.com/a-schaefers/grokEmacs][grokEmacs]], a rewrite: Elpaca, tree-sitter, Eglot, and a choice of holy or evil |
 | since 2026   | EaaLM, begun again with the agent as its first user                              |
