@@ -108,7 +108,7 @@
   :demand t
   :after evil
   :preface
-  (defun my/evil-leader-setup ()
+  (defun eaalm-evil-leader-setup ()
     "Bind `leader-keys' under SPC, and name the prefixes."
     (evil-set-leader '(normal visual motion) (kbd "SPC"))
     (pcase-dolist (`(,keys ,target) (leader-keys-available))
@@ -120,7 +120,7 @@
   :config
   (setq which-key-idle-delay 0.3)
   (which-key-mode 1)
-  (my/evil-leader-setup))
+  (eaalm-evil-leader-setup))
 
 (provide 'init-evil)
 ;;; init-evil.el ends here

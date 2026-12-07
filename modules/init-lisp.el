@@ -76,17 +76,17 @@
   ;; Emacs's own cl-indent lines every loop clause up under the first;
   ;; SLIME's indents the ones that continue another (for ... thereis,
   ;; when ... collect), as Common Lisp code is written.
-  (defun my/slime-cl-indent ()
+  (defun eaalm-slime-cl-indent ()
     "Indent Common Lisp as SLIME does, with or without a running Lisp."
     (unless (boundp 'lisp-loop-indent-subclauses)
       (load (expand-file-name "contrib/slime-cl-indent"
                               (file-name-directory (locate-library "slime")))
             nil t))
-    (add-hook 'post-command-hook #'my/lisp-indent-finished-line nil t))
+    (add-hook 'post-command-hook #'eaalm-lisp-indent-finished-line nil t))
   ;; A loop clause's indentation hangs on its own keyword, which is not
   ;; typed yet when RET indents the new line; paredit's RET never goes
   ;; back to the line it finished, as electric-indent would.
-  (defun my/lisp-indent-finished-line ()
+  (defun eaalm-lisp-indent-finished-line ()
     "Indent the line RET just finished again, then the new one.
 For `post-command-hook'."
     (when (memq this-command '(paredit-RET newline))
@@ -95,7 +95,7 @@ For `post-command-hook'."
         (unless (nth 8 (syntax-ppss (line-beginning-position)))
           (lisp-indent-line)))
       (lisp-indent-line)))
-  :hook (lisp-mode . my/slime-cl-indent)
+  :hook (lisp-mode . eaalm-slime-cl-indent)
   :init (setq inferior-lisp-program "sbcl"))
 
 ;; C-c C-d d (or C-c C-d C-d): the documentation for the symbol at point,
@@ -104,7 +104,7 @@ For `post-command-hook'."
 (use-package elisp-mode
   :ensure nil
   :preface
-  (defun my/describe-symbol-at-point ()
+  (defun eaalm-describe-symbol-at-point ()
     "Describe the symbol at point, as \\[describe-symbol] would.
 Without asking, like the other languages' C-c C-d d; with no known
 symbol at point, ask for one."
@@ -115,18 +115,18 @@ symbol at point, ask for one."
           (describe-symbol symbol)
         (call-interactively #'describe-symbol))))
   :bind (:map emacs-lisp-mode-map
-         ("C-c C-d d"   . my/describe-symbol-at-point)
-         ("C-c C-d C-d" . my/describe-symbol-at-point)
+         ("C-c C-d d"   . eaalm-describe-symbol-at-point)
+         ("C-c C-d C-d" . eaalm-describe-symbol-at-point)
          :map lisp-interaction-mode-map
-         ("C-c C-d d"   . my/describe-symbol-at-point)
-         ("C-c C-d C-d" . my/describe-symbol-at-point)))
+         ("C-c C-d d"   . eaalm-describe-symbol-at-point)
+         ("C-c C-d C-d" . eaalm-describe-symbol-at-point)))
 
 (use-package ielm
   :ensure nil
   :defer t
   :bind (:map ielm-map
-         ("C-c C-d d"   . my/describe-symbol-at-point)
-         ("C-c C-d C-d" . my/describe-symbol-at-point)))
+         ("C-c C-d d"   . eaalm-describe-symbol-at-point)
+         ("C-c C-d C-d" . eaalm-describe-symbol-at-point)))
 
 ;; Structural editing, just in case: Emacs Lisp and Common Lisp only.
 (use-package paredit

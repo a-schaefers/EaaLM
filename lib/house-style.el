@@ -61,7 +61,7 @@
   "Toggle the house indentation style off and on."
   :group 'indent)
 
-(defcustom house-style-function-regexp "\\`my/.*-style\\'"
+(defcustom house-style-function-regexp "\\`\\(?:eaalm-\\|my/\\).*-style\\'"
   "Regexp matching the names of mode hook functions in the house style."
   :type 'regexp)
 

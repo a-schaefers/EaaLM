@@ -12,14 +12,14 @@
   :ensure nil
   :demand t
   :init
-  (setq my/env '((EDITOR . "emacsclient")
-                 (VISUAL . "$EDITOR")
-                 (PAGER  . "cat"))
-        my/path-insert '("~/bin"
-                         "~/.local/bin"
-                         "~/.cargo/bin"
-                         "~/go/bin")
-        my/path-append '()))
+  (setq eaalm-env '((EDITOR . "emacsclient")
+                    (VISUAL . "$EDITOR")
+                    (PAGER  . "cat"))
+        eaalm-path-insert '("~/bin"
+                            "~/.local/bin"
+                            "~/.cargo/bin"
+                            "~/go/bin")
+        eaalm-path-append '()))
 
 (provide 'init-env)
 ;;; init-env.el ends here

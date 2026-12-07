@@ -10,7 +10,7 @@
 
 (defvar boot-log)
 (defvar boot-skipped)
-(defvar my/code-keys)
+(defvar eaalm-code-keys)
 ;; Holy has no leader until init-leader is enabled; its keys are checked anyway.
 (require 'leader-keys (locate-user-emacs-file "lib/leader-keys"))
 (declare-function boot-loaded-p "init" (module))
@@ -57,7 +57,7 @@ KEYS is `holy' or `evil'."
            (eaalm-channel--pending (eaalm-channel--pins)))
    (unless (eq (eq keys 'evil) (boot-loaded-p 'init-evil))
      (list (format "asked for %s, but skipped %S" keys boot-skipped)))
-   (eaalm-first-start--not-commands (mapcar #'cdr my/code-keys))
+   (eaalm-first-start--not-commands (mapcar #'cdr eaalm-code-keys))
    (eaalm-first-start--not-commands
     (seq-remove #'stringp (mapcar #'cadr leader-keys)))))
 

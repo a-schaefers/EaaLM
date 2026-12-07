@@ -80,7 +80,7 @@
 ;;;; Repositories
 
 ;; Where your repositories live, for Magit and project.el.
-(setq my/projects "~/repos")
+(setq eaalm-projects "~/repos")
 
 ;;;; Trusted code
 

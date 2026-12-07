@@ -57,15 +57,15 @@
   :ensure nil
   :defer t
   :preface
-  (defun my/lsp-p ()
+  (defun eaalm-lsp-p ()
     "Return t if a language server manages this buffer."
     (and (fboundp 'eglot-managed-p) (eglot-managed-p) t))
-  (defun my/lsp-capable-p (capability)
+  (defun eaalm-lsp-capable-p (capability)
     "Return t if this buffer's language server has CAPABILITY."
-    (and (my/lsp-p) (eglot-server-capable capability) t))
+    (and (eaalm-lsp-p) (eglot-server-capable capability) t))
   ;; With a server: its help in the buffer, as you type; the echo area
   ;; is left alone.  When it stops, the buffer is as it was.
-  (defun my/lsp-buffer-setup ()
+  (defun eaalm-lsp-buffer-setup ()
     "Turn on completion and docs at point while a server manages this buffer.
 For `eglot-managed-mode-hook', which runs when it starts and stops."
     (if (eglot-managed-p)
@@ -85,9 +85,9 @@ For `eglot-managed-mode-hook', which runs when it starts and stops."
   :custom
   (eglot-ignored-server-capabilities '(:inlayHintProvider))
   (eglot-autoshutdown t)                ; when its last buffer is killed
-  :hook (eglot-managed-mode . my/lsp-buffer-setup)
+  :hook (eglot-managed-mode . eaalm-lsp-buffer-setup)
   :config
-  (my/code-keys-set eglot-mode-map))
+  (eaalm-code-keys-set eglot-mode-map))
 
 ;; The keys, in every programming buffer (prog-mode-map) and in every
 ;; buffer a server manages (HTML and YAML are not programming modes).
@@ -96,31 +96,31 @@ For `eglot-managed-mode-hook', which runs when it starts and stops."
 (use-package prog-mode
   :ensure nil
   :preface
-  (defun my/manual-command ()
+  (defun eaalm-manual-command ()
     "Return the command on \\`C-c C-d m' here, the language's manual, or nil."
     (let ((command (key-binding (kbd "C-c C-d m"))))
       (and (commandp command) command)))
-  (defun my/doc-at-point ()
+  (defun eaalm-doc-at-point ()
     "Show the documentation for the symbol at point, in another window.
 From the language server when one runs, else from the language's own
 manual (\\`C-c C-d m': man, pydoc, rustdoc...)."
     (interactive)
-    (cond ((my/lsp-p) (eldoc-print-current-symbol-info t))
-          ((my/manual-command) (call-interactively (my/manual-command)))
+    (cond ((eaalm-lsp-p) (eldoc-print-current-symbol-info t))
+          ((eaalm-manual-command) (call-interactively (eaalm-manual-command)))
           (t (user-error "No documentation for %s: no language server, no manual"
                          major-mode))))
-  (defun my/symbol-at-point ()
+  (defun eaalm-symbol-at-point ()
     "Return the name of the symbol at point, or signal an error."
     (or (thing-at-point 'symbol t) (user-error "No symbol at point")))
-  (defun my/rename-symbol ()
+  (defun eaalm-rename-symbol ()
     "Rename the symbol at point everywhere it is used.
 Through the language server, which knows scopes and types; without
 one, a query-replace of the whole word in every file of the project
 (this buffer outside one), each occurrence confirmed."
     (interactive)
-    (if (my/lsp-capable-p :renameProvider)
+    (if (eaalm-lsp-capable-p :renameProvider)
         (call-interactively #'eglot-rename)
-      (let* ((name (my/symbol-at-point))
+      (let* ((name (eaalm-symbol-at-point))
              (regexp (format "\\_<%s\\_>" (regexp-quote name)))
              (new (read-string (format "Rename %s to (no server: query-replace): "
                                        name)
@@ -130,80 +130,80 @@ one, a query-replace of the whole word in every file of the project
           (save-excursion
             (goto-char (point-min))
             (query-replace-regexp regexp new))))))
-  (defun my/format-dwim ()
+  (defun eaalm-format-dwim ()
     "Format the region, or the buffer.
 With the language server's formatter when it has one (clang-format,
 rustfmt, ...); without, indent with the indentation rules."
     (interactive)
     (cond ((and (use-region-p)
-                (my/lsp-capable-p :documentRangeFormattingProvider))
+                (eaalm-lsp-capable-p :documentRangeFormattingProvider))
            (eglot-format (region-beginning) (region-end)))
           ;; The buffer, asked for as a whole: a formatter that takes no
           ;; range still formats the document.
           ((and (not (use-region-p))
-                (my/lsp-capable-p :documentFormattingProvider))
+                (eaalm-lsp-capable-p :documentFormattingProvider))
            (eglot-format-buffer))
           (t
            (if (use-region-p)
                (indent-region (region-beginning) (region-end))
              (indent-region (point-min) (point-max)))
            (message "Indented (no language server formatter)"))))
-  (defun my/lsp-only (feature)
+  (defun eaalm-lsp-only (feature)
     "Signal that FEATURE needs a language server, and how to see why."
     (user-error "%s needs a language server, and none runs for %s (C-c l l)"
                 feature major-mode))
-  (defun my/code-actions ()
+  (defun eaalm-code-actions ()
     "Offer the language server's code actions at point or in the region."
     (interactive)
-    (if (my/lsp-capable-p :codeActionProvider)
+    (if (eaalm-lsp-capable-p :codeActionProvider)
         (call-interactively #'eglot-code-actions)
-      (my/lsp-only "Code actions")))
-  (defun my/organize-imports ()
+      (eaalm-lsp-only "Code actions")))
+  (defun eaalm-organize-imports ()
     "Sort and prune the imports, as the language server does."
     (interactive)
-    (if (my/lsp-capable-p :codeActionProvider)
+    (if (eaalm-lsp-capable-p :codeActionProvider)
         (call-interactively #'eglot-code-action-organize-imports)
-      (my/lsp-only "Organizing imports")))
-  (defun my/find-type-definition ()
+      (eaalm-lsp-only "Organizing imports")))
+  (defun eaalm-find-type-definition ()
     "Jump to the definition of the type of the symbol at point.
 Without a language server, to the symbol's own definition."
     (interactive)
-    (if (my/lsp-capable-p :typeDefinitionProvider)
+    (if (eaalm-lsp-capable-p :typeDefinitionProvider)
         (call-interactively #'eglot-find-typeDefinition)
       (call-interactively #'xref-find-definitions)))
-  (defun my/find-implementations ()
+  (defun eaalm-find-implementations ()
     "List the implementations of the interface or method at point.
 Without a language server, every use of the name."
     (interactive)
-    (if (my/lsp-capable-p :implementationProvider)
+    (if (eaalm-lsp-capable-p :implementationProvider)
         (call-interactively #'eglot-find-implementation)
       (call-interactively #'xref-find-references)))
-  (defun my/who-calls ()
+  (defun eaalm-who-calls ()
     "Show what calls the function at point: the server's call hierarchy.
 Without a language server, every use of the name (ripgrep or tags)."
     (interactive)
-    (if (my/lsp-capable-p :callHierarchyProvider)
+    (if (eaalm-lsp-capable-p :callHierarchyProvider)
         (eglot-show-call-hierarchy 'incoming)
       (call-interactively #'xref-find-references)))
-  (defun my/calls-who ()
+  (defun eaalm-calls-who ()
     "Show what the function at point calls: the server's call hierarchy."
     (interactive)
-    (if (my/lsp-capable-p :callHierarchyProvider)
+    (if (eaalm-lsp-capable-p :callHierarchyProvider)
         (eglot-show-call-hierarchy 'base)    ; base: outgoing
-      (my/lsp-only "What a function calls")))
-  (defun my/type-hierarchy ()
+      (eaalm-lsp-only "What a function calls")))
+  (defun eaalm-type-hierarchy ()
     "Show the supertypes and subtypes of the type at point."
     (interactive)
-    (if (my/lsp-capable-p :typeHierarchyProvider)
+    (if (eaalm-lsp-capable-p :typeHierarchyProvider)
         (call-interactively #'eglot-show-type-hierarchy)
-      (my/lsp-only "The type hierarchy")))
-  (defun my/lsp-status ()
+      (eaalm-lsp-only "The type hierarchy")))
+  (defun eaalm-lsp-status ()
     "Say which language server runs here; start one if it should.
 Outside `trusted-content', where none starts by itself, ask first.
 When none is found, say which programs this mode looks for."
     (interactive)
     (cond
-     ((my/lsp-p)
+     ((eaalm-lsp-p)
       (let ((server (eglot-current-server)))
         (message "Language server: %s"
                  (or (ignore-errors
@@ -232,37 +232,37 @@ indentation keys work without one"
                              (mapconcat #'eglot-autostart--program
                                         (cdr entry) ", "))
                    ""))))))
-  (defun my/lsp-shutdown ()
+  (defun eaalm-lsp-shutdown ()
     "Stop this buffer's language server."
     (interactive)
-    (if (my/lsp-p) (call-interactively #'eglot-shutdown) (my/lsp-only "Stopping")))
-  (defun my/lsp-reconnect ()
+    (if (eaalm-lsp-p) (call-interactively #'eglot-shutdown) (eaalm-lsp-only "Stopping")))
+  (defun eaalm-lsp-reconnect ()
     "Restart this buffer's language server."
     (interactive)
-    (if (my/lsp-p) (call-interactively #'eglot-reconnect) (my/lsp-only "Restarting")))
-  (defvar my/code-keys
-    '(("C-c C-d d"   . my/doc-at-point)
-      ("C-c C-d C-d" . my/doc-at-point)
+    (if (eaalm-lsp-p) (call-interactively #'eglot-reconnect) (eaalm-lsp-only "Restarting")))
+  (defvar eaalm-code-keys
+    '(("C-c C-d d"   . eaalm-doc-at-point)
+      ("C-c C-d C-d" . eaalm-doc-at-point)
       ("M-_"         . xref-find-references)
-      ("C-c C-w c"   . my/who-calls)
-      ("C-c C-w w"   . my/calls-who)
-      ("C-c C-w i"   . my/find-implementations)
-      ("C-c C-w t"   . my/type-hierarchy)
-      ("C-c l r"     . my/rename-symbol)
-      ("C-c l f"     . my/format-dwim)
-      ("C-c l a"     . my/code-actions)
-      ("C-c l o"     . my/organize-imports)
-      ("C-c l t"     . my/find-type-definition)
-      ("C-c l l"     . my/lsp-status)
-      ("C-c l q"     . my/lsp-shutdown)
-      ("C-c l s"     . my/lsp-reconnect))
+      ("C-c C-w c"   . eaalm-who-calls)
+      ("C-c C-w w"   . eaalm-calls-who)
+      ("C-c C-w i"   . eaalm-find-implementations)
+      ("C-c C-w t"   . eaalm-type-hierarchy)
+      ("C-c l r"     . eaalm-rename-symbol)
+      ("C-c l f"     . eaalm-format-dwim)
+      ("C-c l a"     . eaalm-code-actions)
+      ("C-c l o"     . eaalm-organize-imports)
+      ("C-c l t"     . eaalm-find-type-definition)
+      ("C-c l l"     . eaalm-lsp-status)
+      ("C-c l q"     . eaalm-lsp-shutdown)
+      ("C-c l s"     . eaalm-lsp-reconnect))
     "The code keys: (KEY . COMMAND), the same with or without a server.")
-  (defun my/code-keys-set (map)
-    "Bind `my/code-keys' in keymap MAP."
-    (pcase-dolist (`(,key . ,command) my/code-keys)
+  (defun eaalm-code-keys-set (map)
+    "Bind `eaalm-code-keys' in keymap MAP."
+    (pcase-dolist (`(,key . ,command) eaalm-code-keys)
       (keymap-set map key command)))
   :config
-  (my/code-keys-set prog-mode-map))
+  (eaalm-code-keys-set prog-mode-map))
 
 ;; Diagnostics, from the server, or else from a linter on PATH through
 ;; the backend Emacs ships for the language (Rust: flymake-clippy, for
@@ -271,7 +271,7 @@ indentation keys work without one"
   :ensure nil
   :defer t
   :preface
-  (defvar my/linters
+  (defvar eaalm-linters
     '((sh-base-mode "shellcheck")
       (python-base-mode "ruff" "pyflakes")
       (ruby-base-mode "rubocop" "ruby")
@@ -279,26 +279,26 @@ indentation keys work without one"
       (rust-ts-mode "cargo-clippy" "clippy-driver"))
     "Linters per major mode: (MODE PROGRAMS...), the first on PATH used.
 Only for a mode Emacs, or a package here, has a Flymake backend for.")
-  (defun my/linter ()
+  (defun eaalm-linter ()
     "Return the linter program on PATH for this buffer's mode, or nil."
     (let ((entry (seq-find (lambda (entry)
                              (derived-mode-p (car entry)))
-                           my/linters)))
+                           eaalm-linters)))
       (seq-find #'executable-find (cdr entry))))
-  (defun my/sh-shell-from-shebang ()
+  (defun eaalm-sh-shell-from-shebang ()
     "Return the shell this buffer's #! line names, as a `sh-shell' symbol.
 Return nil if the buffer has no #! line."
     (save-excursion
       (goto-char (point-min))
       (when (looking-at auto-mode-interpreter-regexp)
         (sh-canonicalize-shell (match-string 2)))))
-  (defun my/linter-setup (linter)
+  (defun eaalm-linter-setup (linter)
     "Point this buffer's Flymake backend at LINTER, a program name."
     (pcase linter
       ;; `bash-ts-mode' says bash whatever the #! line says, and the
       ;; backend passes that to shellcheck; bash-language-server lets
       ;; shellcheck read the #! line, so #!/bin/sh is checked as POSIX sh.
-      ("shellcheck" (when-let* ((shell (my/sh-shell-from-shebang)))
+      ("shellcheck" (when-let* ((shell (eaalm-sh-shell-from-shebang)))
                       (setq-local sh-shell shell)))
       ("ruff" (setq-local python-flymake-command
                           '("ruff" "check" "--quiet" "--output-format=concise"
@@ -312,7 +312,7 @@ Return nil if the buffer has no #! line."
              (flymake-clippy-setup))
          (setq linter nil))))
     linter)
-  (defun my/flymake-maybe ()
+  (defun eaalm-flymake-maybe ()
     "Turn on Flymake in this file if a linter for its language is on PATH.
 For `prog-mode-hook'.  Not where a language server is about to start:
 it turns Flymake on itself, with its own diagnostics (bash-language-server
@@ -321,10 +321,10 @@ does, so the linter it is."
     (when-let* (((and buffer-file-name (not (file-remote-p buffer-file-name))))
                 ((not (and (bound-and-true-p eglot-autostart-mode)
                            (eglot-autostart-server-here))))
-                (linter (my/linter))
-                ((my/linter-setup linter)))
+                (linter (eaalm-linter))
+                ((eaalm-linter-setup linter)))
       (flymake-mode 1)))
-  (defun my/flymake-show-diagnostics (&optional project)
+  (defun eaalm-flymake-show-diagnostics (&optional project)
     "List this buffer's diagnostics; with PROJECT (\\[universal-argument]), the project's."
     (interactive "P")
     (if project
@@ -333,17 +333,17 @@ does, so the linter it is."
   :config
   ;; Flymake runs a backend only in `trusted-content', since a checker
   ;; may run the code it checks.  These two only read it (shellcheck;
-  ;; ruff or pyflakes, as `my/linter-setup' sets), so they run anywhere.
+  ;; ruff or pyflakes, as `eaalm-linter-setup' sets), so they run anywhere.
   ;; The rest wait for `trusted-content' in ~/.personal.el: rubocop and
   ;; luacheck load project config that is code, clippy builds the crate,
   ;; the Emacs Lisp checkers expand its macros.
   (dolist (backend '(sh-shellcheck-flymake python-flymake))
     (put backend 'flymake-always-safe t))
-  :hook (prog-mode . my/flymake-maybe)
+  :hook (prog-mode . eaalm-flymake-maybe)
   :bind (:map flymake-mode-map
          ("M-n"   . flymake-goto-next-error)
          ("M-p"   . flymake-goto-prev-error)
-         ("C-c !" . my/flymake-show-diagnostics)))
+         ("C-c !" . eaalm-flymake-show-diagnostics)))
 
 (use-package flymake-clippy
   :ensure t
@@ -355,14 +355,14 @@ does, so the linter it is."
   :ensure t
   :defer t
   :preface
-  (defun my/sideline-follow-flymake ()
+  (defun eaalm-sideline-follow-flymake ()
     "Show diagnostics on their lines while Flymake runs in this buffer.
 For `flymake-mode-hook'."
     (when (fboundp 'sideline-mode)
       (sideline-mode (if flymake-mode 1 -1))))
   :custom
   (sideline-backends-right '(sideline-flymake))
-  :hook (flymake-mode . my/sideline-follow-flymake))
+  :hook (flymake-mode . eaalm-sideline-follow-flymake))
 
 (use-package sideline-flymake
   :ensure t
@@ -372,7 +372,7 @@ For `flymake-mode-hook'."
   (sideline-flymake-max-lines 1))
 
 ;; Completion as you type, from the server; only where one runs (see
-;; `my/lsp-buffer-setup').  Elsewhere: C-M-i, and M-/ (init-ai).
+;; `eaalm-lsp-buffer-setup').  Elsewhere: C-M-i, and M-/ (init-ai).
 (use-package corfu
   :ensure t
   :defer t

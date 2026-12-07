@@ -52,13 +52,13 @@
   :demand t
   :preface
   ;; User files from before `themeit/apply' call it by this name.
-  (defalias 'my/look-fonts #'themeit/set-fonts)
-  (defun my/prose-pitch ()
+  (defalias 'eaalm-look-fonts #'themeit/set-fonts)
+  (defun eaalm-prose-pitch ()
     "Use the proportional font in prose buffers, never in YAML and kin."
     (when (derived-mode-p '(org-mode markdown-mode markdown-ts-mode
                             message-mode wl-draft-mode mime-view-mode))
       (variable-pitch-mode 1)))
-  (defun my/prose-pitch-in-text-mode ()
+  (defun eaalm-prose-pitch-in-text-mode ()
     "Use the proportional font in plain `text-mode' only."
     (when (eq major-mode 'text-mode)
       (variable-pitch-mode 1)))
@@ -71,37 +71,37 @@
                       'prepend))
   (add-hook 'enable-theme-functions #'themeit/set-fonts) ; a theme resets them
   :hook (((org-mode markdown-mode markdown-ts-mode message-mode
-           wl-draft-mode mime-view-mode) . my/prose-pitch)
-         (text-mode . my/prose-pitch-in-text-mode)))
+           wl-draft-mode mime-view-mode) . eaalm-prose-pitch)
+         (text-mode . eaalm-prose-pitch-in-text-mode)))
 
 ;; The Ef themes: legible, colorful, built on the Modus themes.  Dark is
 ;; the default; F8 switches to the light sibling and back.
 (use-package ef-themes
   :ensure t
   :demand t
-  :bind ("<f8>" . my/theme-toggle)
+  :bind ("<f8>" . eaalm-theme-toggle)
   :init
-  (defvar my/theme-dark 'ef-dream
+  (defvar eaalm-theme-dark 'ef-dream
     "The dark theme, loaded at startup.")
-  (defvar my/theme-light 'ef-reverie
-    "The light theme \\[my/theme-toggle] switches to.")
+  (defvar eaalm-theme-light 'ef-reverie
+    "The light theme \\[eaalm-theme-toggle] switches to.")
   :config
   ;; The Ef themes read the Modus options: code, tables and code blocks
   ;; stay in the mono font where prose is proportional.
   (setq modus-themes-mixed-fonts t)
-  (defun my/theme-load (theme)
+  (defun eaalm-theme-load (theme)
     "Disable every enabled theme, then load THEME.
 Nothing of the old theme is left to mix with the new one."
     (mapc #'disable-theme custom-enabled-themes)
     (load-theme theme t))
-  (defun my/theme-toggle ()
-    "Switch between `my/theme-dark' and `my/theme-light'."
+  (defun eaalm-theme-toggle ()
+    "Switch between `eaalm-theme-dark' and `eaalm-theme-light'."
     (interactive)
-    (my/theme-load (if (memq my/theme-dark custom-enabled-themes)
-                       my/theme-light
-                     my/theme-dark))
+    (eaalm-theme-load (if (memq eaalm-theme-dark custom-enabled-themes)
+                          eaalm-theme-light
+                        eaalm-theme-dark))
     (message "Theme: %s" (car custom-enabled-themes)))
-  (my/theme-load my/theme-dark))
+  (eaalm-theme-load eaalm-theme-dark))
 
 ;; Room to breathe, as NANO does: padding at the frame's edge and around
 ;; the mode and header lines, thin 1px lines between windows, and slim
@@ -173,13 +173,13 @@ Nothing of the old theme is left to mix with the new one."
          (magit-post-refresh . diff-hl-magit-post-refresh))
   :custom
   (diff-hl-draw-borders nil)
-  (diff-hl-fringe-bmp-function #'my/diff-hl-bar)
+  (diff-hl-fringe-bmp-function #'eaalm-diff-hl-bar)
   :preface
-  (defun my/diff-hl-bar (_type _pos)
+  (defun eaalm-diff-hl-bar (_type _pos)
     "Return the fringe bitmap for every diff-hl change: a thin bar."
-    'my/diff-hl-bar)
+    'eaalm-diff-hl-bar)
   :config
-  (define-fringe-bitmap 'my/diff-hl-bar [#b11100000] nil nil '(center t)))
+  (define-fringe-bitmap 'eaalm-diff-hl-bar [#b11100000] nil nil '(center t)))
 
 ;;;; Tab bar
 
@@ -214,35 +214,35 @@ Nothing of the old theme is left to mix with the new one."
   (tab-bar-separator "")                ; tabs side by side, no gap
   (tab-bar-new-tab-to 'rightmost)
   (tab-bar-auto-width-max '((200) 20))
-  (tab-bar-format '(tab-bar-format-tabs my/tab-bar-format-add-tab
+  (tab-bar-format '(tab-bar-format-tabs eaalm-tab-bar-format-add-tab
                     tab-bar-format-align-right tab-bar-format-global))
-  (tab-bar-tab-name-function #'my/tab-bar-name)
+  (tab-bar-tab-name-function #'eaalm-tab-bar-name)
   ;; The close button comes last, so tab-bar widens a tab before it and
   ;; the button sits at the tab's right end.
-  (tab-bar-tab-name-format-functions '(my/tab-bar-pad
+  (tab-bar-tab-name-format-functions '(eaalm-tab-bar-pad
                                        tab-bar-tab-name-format-close-button
-                                       my/tab-bar-look))
+                                       eaalm-tab-bar-look))
   :preface
-  (defvar-local my/tab-bar--project nil
+  (defvar-local eaalm-tab-bar--project nil
     "This buffer's project name for the tab bar, as (DIRECTORY . NAME).")
-  (defun my/tab-bar--project-name ()
+  (defun eaalm-tab-bar--project-name ()
     "Return the current buffer's project name, or nil; cached per directory."
-    (unless (equal (car my/tab-bar--project) default-directory)
-      (setq my/tab-bar--project
+    (unless (equal (car eaalm-tab-bar--project) default-directory)
+      (setq eaalm-tab-bar--project
             (cons default-directory
                   (when-let* ((project (project-current nil)))
                     (project-name project)))))
-    (cdr my/tab-bar--project))
-  (defun my/tab-bar-name ()
+    (cdr eaalm-tab-bar--project))
+  (defun eaalm-tab-bar-name ()
     "Name the current tab after its project, else after its buffer."
     (with-current-buffer (window-buffer (or (minibuffer-selected-window)
                                             (selected-window)))
-      (let ((project (my/tab-bar--project-name)))
+      (let ((project (eaalm-tab-bar--project-name)))
         (concat (cond ((not (fboundp 'nerd-icons-icon-for-buffer)) "")
                       (project (concat (nerd-icons-octicon "nf-oct-repo") " "))
                       (t (concat (nerd-icons-icon-for-buffer) " ")))
                 (or project (buffer-name))))))
-  (defun my/tab-bar-buttons ()
+  (defun eaalm-tab-bar-buttons ()
     "Draw the close and new tab buttons as icons, once icons can load."
     (when (require 'nerd-icons nil t)
       (setq tab-bar-close-button
@@ -252,33 +252,33 @@ Nothing of the old theme is left to mix with the new one."
                         'close-tab t :help "Close tab")
             tab-bar-new-button
             (concat "  " (nerd-icons-codicon "nf-cod-add" :height 0.9) "  "))))
-  (defun my/tab-bar-format-add-tab ()
+  (defun eaalm-tab-bar-format-add-tab ()
     "Return the new tab button, on the bar, as tall as the tabs."
     (when tab-bar-new-button
       `((add-tab menu-item
-                 ,(propertize (concat " " (my/tab-bar-strut) tab-bar-new-button)
+                 ,(propertize (concat " " (eaalm-tab-bar-strut) tab-bar-new-button)
                               'face `(:background ,(face-background 'tab-bar nil t)))
                  tab-bar-new-tab :help "New tab"))))
-  (defvar my/tab-bar-height 2.0
+  (defvar eaalm-tab-bar-height 2.0
     "Height of the tab bar, in lines of its font; the mode line's.")
-  (defun my/tab-bar-strut ()
+  (defun eaalm-tab-bar-strut ()
     "Return an invisible, zero-width space as tall as the tab bar.
 It makes the bar tall without a box, whose border would not match the
 tab's color in a translucent frame, with the text centered in it."
     (if-let* ((font (face-font 'tab-bar))  ; none in a terminal
               (info (font-info font)))
-        (let* ((extra (* (aref info 3) (- my/tab-bar-height 1) 0.5))
+        (let* ((extra (* (aref info 3) (- eaalm-tab-bar-height 1) 0.5))
                (ascent (/ (+ (aref info 8) extra)
-                          (* (aref info 3) my/tab-bar-height))))
-          (propertize " " 'display `(space :width 0 :height ,my/tab-bar-height
+                          (* (aref info 3) eaalm-tab-bar-height))))
+          (propertize " " 'display `(space :width 0 :height ,eaalm-tab-bar-height
                                            :ascent ,(round (* 100 ascent)))))
       ""))
-  (defun my/tab-bar-pad (name _tab _i)
+  (defun eaalm-tab-bar-pad (name _tab _i)
     "Pad NAME, a tab's name, so tabs read as buttons, and make it tall.
 The strut is not first: tab-bar widens a tab with copies of its first
 character."
-    (concat " " (my/tab-bar-strut) " " name " "))
-  (defun my/tab-bar-look (name tab _i)
+    (concat " " (eaalm-tab-bar-strut) " " name " "))
+  (defun eaalm-tab-bar-look (name tab _i)
     "Give NAME the look of TAB: the current tab stands out.
 The current tab takes the buffer's background, bold; the others are
 dim on the bar.  No hover highlight: Emacs redraws a highlighted tab
@@ -296,7 +296,7 @@ as it is drawn."
          :foreground ,(face-foreground 'shadow nil t)))
      t name)
     name)
-  :hook (elpaca-after-init . my/tab-bar-buttons)
+  :hook (elpaca-after-init . eaalm-tab-bar-buttons)
   :config
   ;; Some modes track the mouse; moving it over the bar would then
   ;; complain that <tab-bar> <mouse-movement> is undefined.
@@ -342,24 +342,24 @@ as it is drawn."
   :custom
   (which-func-display 'none)         ; shown in the breadcrumbs instead
   :preface
-  (defvar my/breadcrumbs-depth 3
+  (defvar eaalm-breadcrumbs-depth 3
     "How many directories above the file the breadcrumbs show.")
-  (defvar-local my/breadcrumbs--cache nil
+  (defvar-local eaalm-breadcrumbs--cache nil
     "The breadcrumbs path of this buffer, as (FILE . STRING).")
-  (defun my/breadcrumbs-path ()
+  (defun eaalm-breadcrumbs-path ()
     "Return the breadcrumbs of the current file: its project and path.
 Computed once per file name, not at each redisplay."
-    (unless (equal (car my/breadcrumbs--cache) buffer-file-name)
-      (setq my/breadcrumbs--cache
-            (cons buffer-file-name (my/breadcrumbs--compute))))
-    (cdr my/breadcrumbs--cache))
-  (defun my/breadcrumbs--compute ()
+    (unless (equal (car eaalm-breadcrumbs--cache) buffer-file-name)
+      (setq eaalm-breadcrumbs--cache
+            (cons buffer-file-name (eaalm-breadcrumbs--compute))))
+    (cdr eaalm-breadcrumbs--cache))
+  (defun eaalm-breadcrumbs--compute ()
     "Compute the breadcrumbs path of the current file."
     (let* ((file buffer-file-name)
            (project (project-current))
            (root (if project (project-root project) default-directory))
            (dirs (butlast (file-name-split (file-relative-name file root))))
-           (shown (last dirs my/breadcrumbs-depth))
+           (shown (last dirs eaalm-breadcrumbs-depth))
            (separator (propertize " \u203a " 'face 'shadow)))
       (concat (when project
                 (concat (propertize (file-name-nondirectory
@@ -374,19 +374,19 @@ Computed once per file name, not at each redisplay."
               (when (fboundp 'nerd-icons-icon-for-file)
                 (concat (nerd-icons-icon-for-file file) " "))
               (propertize (file-name-nondirectory file) 'face 'bold))))
-  (defun my/breadcrumbs ()
+  (defun eaalm-breadcrumbs ()
     "Return the header line: the file's breadcrumbs and its function."
     (let ((function (format-mode-line which-func-current)))
-      (concat " " (my/breadcrumbs-path)
+      (concat " " (eaalm-breadcrumbs-path)
               (unless (string-empty-p function)
                 (concat (propertize " \u203a " 'face 'shadow)
                         (propertize function
                                     'face 'font-lock-function-name-face))))))
-  (defun my/breadcrumbs-maybe ()
+  (defun eaalm-breadcrumbs-maybe ()
     "Show breadcrumbs in the header line when this buffer visits a file."
     (when (and buffer-file-name (null header-line-format))
-      (setq header-line-format '(:eval (my/breadcrumbs)))))
-  :hook ((prog-mode conf-mode text-mode) . my/breadcrumbs-maybe)
+      (setq header-line-format '(:eval (eaalm-breadcrumbs)))))
+  :hook ((prog-mode conf-mode text-mode) . eaalm-breadcrumbs-maybe)
   :config
   ;; Nothing, rather than "n/a", outside a function.  (Set here: given
   ;; to `:custom', this one keeps its default.)
@@ -443,13 +443,13 @@ Computed once per file name, not at each redisplay."
   (use-package vertico-posframe
     :ensure t
     :preface
-    (defun my/vertico-posframe-size (_buffer)
+    (defun eaalm-vertico-posframe-size (_buffer)
       "Return the palette's size: most of the frame, at most 120 columns.
 Wide enough for marginalia's notes beside each candidate."
       (let ((width (min 120 (round (* 0.8 (frame-width))))))
         (list :width width :min-width width :min-height (1+ vertico-count))))
     :custom
-    (vertico-posframe-size-function #'my/vertico-posframe-size)
+    (vertico-posframe-size-function #'eaalm-vertico-posframe-size)
     (vertico-posframe-border-width 1)
     (vertico-posframe-parameters '((left-fringe . 12) (right-fringe . 12)))
     (vertico-multiform-commands '((consult-line (:not posframe))

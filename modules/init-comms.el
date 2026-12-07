@@ -38,7 +38,7 @@
   :ensure nil
   :defer t
   :config
-  (defun my/rcirc-libera-authinfo ()
+  (defun eaalm-rcirc-libera-authinfo ()
     "Return an `rcirc-authinfo' entry for Libera from auth-source, or nil.
 Nil when ~/.authinfo has no password: a nil one would be sent to
 NickServ as \"nil\"."
@@ -49,7 +49,7 @@ NickServ as \"nil\"."
       (list "libera\\.chat" 'nickserv (plist-get entry :user)
             (if (functionp secret) (funcall secret) secret))))
 
-  (when-let* ((libera (my/rcirc-libera-authinfo)))
+  (when-let* ((libera (eaalm-rcirc-libera-authinfo)))
     (add-to-list 'rcirc-authinfo libera)))
 
 (provide 'init-comms)

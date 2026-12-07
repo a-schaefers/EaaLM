@@ -79,9 +79,9 @@
 ;; The themes, dark and light, that F8 switches between.  Any theme will
 ;; do: an Ef theme (M-x ef-themes-select tries them), one that comes with
 ;; Emacs, or one from a package you add below.
-;; (setq my/theme-dark 'modus-vivendi
-;;       my/theme-light 'modus-operandi)
-;; (my/theme-load my/theme-dark)
+;; (setq eaalm-theme-dark 'modus-vivendi
+;;       eaalm-theme-light 'modus-operandi)
+;; (eaalm-theme-load eaalm-theme-dark)
 
 ;; The cursor (box, bar, hbar) and the space between lines:
 ;; (setq-default cursor-type 'box

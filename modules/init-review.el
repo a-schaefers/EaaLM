@@ -7,7 +7,7 @@
 
 ;;; Code:
 
-(defvar my/projects "~/repos"
+(defvar eaalm-projects "~/repos"
   "Directory holding your repositories, for Magit and project.el.
 Set it in `boot-personal-file' when yours live elsewhere.")
 
@@ -17,10 +17,10 @@ Set it in `boot-personal-file' when yours live elsewhere.")
   :defer t
   :commands (magit-status)
   :init
-  (setq magit-repository-directories `((,my/projects . 1))))
+  (setq magit-repository-directories `((,eaalm-projects . 1))))
 
 ;; Built-in project.el: C-x p, also on C-c p.  It learns every repo in
-;; my/projects the first time it loads.  C-c p is C-x p plus my own keys:
+;; eaalm-projects the first time it loads.  C-c p is C-x p plus a few keys:
 ;;
 ;;   C-c p s g   search the project's contents, live (consult-ripgrep)
 ;;               (C-x p s is still the project shell)
@@ -28,14 +28,14 @@ Set it in `boot-personal-file' when yours live elsewhere.")
   :ensure nil
   :defer t
   :init
-  (defvar-keymap my/project-map
-    :doc "C-x p's project commands, plus my own keys, for C-c p."
+  (defvar-keymap eaalm-project-map
+    :doc "C-x p's project commands, plus a few keys, for C-c p."
     :parent project-prefix-map
     "s g" #'consult-ripgrep)
-  (keymap-global-set "C-c p" my/project-map)
+  (keymap-global-set "C-c p" eaalm-project-map)
   :config
-  (when (file-directory-p my/projects)
-    (project-remember-projects-under my/projects)))
+  (when (file-directory-p eaalm-projects)
+    (project-remember-projects-under eaalm-projects)))
 
 ;; ediff, Magit's too (e on a file), shows the two sides next to each
 ;; other.
@@ -53,7 +53,7 @@ Set it in `boot-personal-file' when yours live elsewhere.")
   :ensure t
   :defer t
   :preface
-  (defun my/terminal (arg)
+  (defun eaalm-terminal (arg)
     "Open eat, a terminal, in this buffer's directory.
 With prefix argument ARG, open a shell there instead, reusing one
 \(`better-shell-for-current-dir')."
@@ -63,7 +63,7 @@ With prefix argument ARG, open a shell there instead, reusing one
       ;; A real terminal pages: the environment's PAGER is cat, for comint.
       (let ((process-environment (cons "PAGER=less" process-environment)))
         (eat))))
-  :bind ("C-<return>" . my/terminal))
+  :bind ("C-<return>" . eaalm-terminal))
 
 ;; A shell in this buffer's directory, reusing one if it exists
 ;; (C-u C-<return>).

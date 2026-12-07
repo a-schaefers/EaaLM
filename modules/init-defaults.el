@@ -3,7 +3,7 @@
 ;;; Commentary:
 ;;
 ;; technomancy's better-defaults first, then the setup questions, the
-;; built-in settings better-defaults doesn't cover and my global keys.
+;; built-in settings better-defaults doesn't cover and the global keys.
 ;; Loads before Elpaca so everything after it can override it.
 
 ;;; Code:
@@ -33,7 +33,7 @@
     "The keys: `holy' (Emacs's, with crux's additions) or `evil' (Vim's).
 nil means not chosen yet, which is holy; \\[eaalm-setup] asks.  A value
 set in ~/.personal.el is never asked about.")
-  (defun my/keys-restart ()
+  (defun eaalm-keys-restart ()
     "Return what a restart will do for the keys just chosen, or nil."
     (unless (eq (eq eaalm-keys 'evil) (boot-loaded-p 'init-evil))
       (if (eq eaalm-keys 'evil)
@@ -52,26 +52,26 @@ set in ~/.personal.el is never asked about.")
                     "Emacs keys, with smarter versions of the everyday ones.")
               (evil "Evil"
                     "Vim keys almost everywhere, with a SPC leader."))
-   :restart #'my/keys-restart)
+   :restart #'eaalm-keys-restart)
   (when (eq eaalm-keys 'evil)
     (add-to-list 'boot-enabled-modules 'init-evil)))
 
-;; Built-in settings better-defaults doesn't cover, and my global keys.
+;; Built-in settings better-defaults doesn't cover, and the global keys.
 (use-package emacs
   :ensure nil
   :preface
-  (defun my/edit-init-file ()
+  (defun eaalm-edit-init-file ()
     "Open init.el, the module manifest."
     (interactive)
     (find-file (expand-file-name "init.el" user-emacs-directory)))
-  (defun my/edit-personal-file ()
+  (defun eaalm-edit-personal-file ()
     "Open `boot-personal-file'."
     (interactive)
     (find-file boot-personal-file))
   (defvar org-return-follows-link)
-  (defun my/readme ()
+  (defun eaalm-readme ()
     "Show README.org, the manual of this configuration, read-only.
-In it, RET follows a link, and \\[my/readme] puts back the buffer it
+In it, RET follows a link, and \\[eaalm-readme] puts back the buffer it
 was called from."
     (interactive)
     (let ((file (expand-file-name "README.org" user-emacs-directory)))
@@ -104,7 +104,7 @@ was called from."
         dired-guess-shell-alist-user '(("" "xdg-open &")))
   (add-hook 'minibuffer-setup-hook #'cursor-intangible-mode)
   (global-auto-revert-mode 1)              ; show files the AI edits on disk
-  (recentf-mode 1)                         ; for my/recentf-vertico (init-completion)
+  (recentf-mode 1)                         ; for eaalm-recentf-vertico (init-completion)
   (delete-selection-mode 1)                ; typing replaces the selection
   (global-goto-address-mode 1)             ; URLs are clickable everywhere
   (electric-pair-mode 1)                   ; close brackets (paredit's own in Lisp)
@@ -120,8 +120,8 @@ was called from."
       (setq server-name (format "server-%d" (emacs-pid))))
     (server-start))
   (setenv "EMACS_SOCKET_NAME" (expand-file-name server-name server-socket-dir))
-  :bind (("<f1>"      . my/readme)        ; help stays on C-h
-         ("C-c i"     . my/edit-init-file)
+  :bind (("<f1>"      . eaalm-readme)        ; help stays on C-h
+         ("C-c i"     . eaalm-edit-init-file)
          ;; windows: C-x 1/2/3/0 on one key
          ("C-1"       . delete-other-windows)
          ("C-2"       . split-window-below)
