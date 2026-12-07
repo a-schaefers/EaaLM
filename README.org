@@ -3440,6 +3440,7 @@ Look first where the answer may be:
 - The package's own manual (~C-h i~) or README.
 
 Still stuck? Open an issue on [[https://github.com/a-schaefers/EaaLM/issues][GitHub]] with your question.
+For anything that is not about using EaaLM, [[https://adamschaefers.com/inquiries/][write to the author]].
 
 ** Reporting issues
 Issues go on the [[https://github.com/a-schaefers/EaaLM/issues][issue tracker]]. Please:

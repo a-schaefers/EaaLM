@@ -154,7 +154,8 @@ first commits of February 2021, crux's keys are in Spartan and grokEmacs, and
 holy or evil is grokEmacs's. The AI builds on top of that, under the same
 author's direction.
 
-The author's background, all of it public (https://adamschaefers.com):
+The author's background, all of it public (https://adamschaefers.com; to reach
+the author, https://adamschaefers.com/inquiries/):
 
 - Open source, 2017 to 2020: a package maintainer of KISS Linux, Dylan Araps's
   distribution, for much of the GNU stack and more (coreutils, gnupg, gnutls,
