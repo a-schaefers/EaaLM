@@ -49,4 +49,39 @@ would put the old password there."
       (should (string-prefix-p backups
                                (make-backup-file-name "/home/me/notes.txt"))))))
 
+(defvar auth-sources)
+(declare-function eaalm-secret-file-p "init-defaults" (file))
+(declare-function eaalm-backup-enable-p "init-defaults" (file))
+(declare-function eaalm-keep-secret-uncopied "init-defaults" ())
+
+(ert-deftest init-defaults-a-file-of-secrets-gets-no-second-copy ()
+  "Every backup goes to one directory, in plain text, whatever was edited.
+A backup of ~/.authinfo there is every password again, where programs
+that are kept from ~/.authinfo can read it.  An auto-save copy is the
+same beside the file.  So neither is made of a file of secrets, and
+both are made of everything else, as before."
+  (eaalm-test-define 'init-defaults 'emacs)
+  (dolist (file '("~/.authinfo" "~/.authinfo.gpg" "~/.netrc" "~/.ssh/config"
+                  "/home/me/.gnupg/gpg.conf" "~/.mbsyncrc"))
+    (ert-info (file)
+      (should (eaalm-secret-file-p file))
+      (should-not (eaalm-backup-enable-p file))))
+  (dolist (file '("~/notes/authinfo.org" "~/src/ssh.c" "~/.emacs.d/init.el"))
+    (ert-info (file)
+      (should-not (eaalm-secret-file-p file))
+      (should (eaalm-backup-enable-p file))))
+  ;; One of your own, named in `auth-sources'.
+  (let ((auth-sources '("~/keys/mine")))
+    (should (eaalm-secret-file-p "~/keys/mine")))
+  (eaalm-test-with-directory directory
+    (dolist (case '((".authinfo" . nil) ("notes.txt" . t)))
+      (let ((file (expand-file-name (car case) directory))
+            (find-file-hook nil))
+        (write-region "machine x password y\n" nil file nil 'silent)
+        (with-current-buffer (find-file-noselect file)
+          (auto-save-mode 1)            ; as a visit does, with a terminal
+          (eaalm-keep-secret-uncopied)
+          (should (eq (cdr case) (and buffer-auto-save-file-name t)))
+          (kill-buffer))))))
+
 ;;; eaalm-test-init-defaults.el ends here

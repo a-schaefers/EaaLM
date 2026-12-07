@@ -84,6 +84,36 @@ was called from."
           (quit-window)
         (find-file-read-only file)
         (setq-local org-return-follows-link t))))
+  (defvar eaalm-secret-files
+    '("/\\.authinfo\\(?:\\.gpg\\)?\\'" "/\\.netrc\\'" "/\\.ssh/" "/\\.gnupg/"
+      "/\\.password-store/" "/\\.mbsyncrc\\'" "/\\.msmtprc\\'" "/\\.wl\\'"
+      "/\\.pgpass\\'" "/\\.git-credentials\\'" "/\\.aws/credentials\\'")
+    "Regexps for the names of files that hold passwords, keys or tokens.
+Emacs keeps no backup and no auto-save copy of one: a copy would be a
+second place to read the secret from, and it is in plain text, in a
+directory that other programs read.  Add yours in the user file.")
+  (defun eaalm-secret-file-p (file)
+    "Return t if FILE holds secrets.
+It is one of `auth-sources', or its name matches `eaalm-secret-files'."
+    (let ((file (expand-file-name file))
+          (case-fold-search nil))
+      (and (or (seq-some (lambda (source)
+                           (and (stringp source)
+                                (equal file (expand-file-name source))))
+                         (bound-and-true-p auth-sources))
+               (seq-some (lambda (regexp) (string-match-p regexp file))
+                         eaalm-secret-files))
+           t)))
+  (defun eaalm-backup-enable-p (file)
+    "Return t if Emacs may keep a backup of FILE: of a secret one, never.
+For `backup-enable-predicate'."
+    (and (normal-backup-enable-predicate file)
+         (not (eaalm-secret-file-p file))))
+  (defun eaalm-keep-secret-uncopied ()
+    "Make no auto-save copy of this file if it holds secrets.
+For `find-file-hook'.  Its backup is `eaalm-backup-enable-p''s matter."
+    (when (and buffer-file-name (eaalm-secret-file-p buffer-file-name))
+      (auto-save-mode -1)))
   :init
   (setq use-short-answers t                ; y/n, never "yes"/"no"
         ;; packages' native-compile warnings go to the log, not a window
@@ -107,7 +137,10 @@ was called from."
         password-cache-expiry nil
         ;; ! in Dired opens the file in its desktop application
         dired-guess-shell-alist-user
-        `(("" ,(if (eq system-type 'darwin) "open" "xdg-open &"))))
+        `(("" ,(if (eq system-type 'darwin) "open" "xdg-open &")))
+        ;; no second, plain copy of a file of passwords
+        backup-enable-predicate #'eaalm-backup-enable-p)
+  (add-hook 'find-file-hook #'eaalm-keep-secret-uncopied)
   (add-hook 'minibuffer-setup-hook #'cursor-intangible-mode)
   (global-auto-revert-mode 1)              ; show files the AI edits on disk
   (recentf-mode 1)                         ; for eaalm-recentf-vertico (init-completion)
