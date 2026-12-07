@@ -34,7 +34,8 @@ Set it in `boot-personal-file' when yours live elsewhere.")
     "s g" #'consult-ripgrep)
   (keymap-global-set "C-c p" my/project-map)
   :config
-  (project-remember-projects-under my/projects))
+  (when (file-directory-p my/projects)
+    (project-remember-projects-under my/projects)))
 
 ;; ediff, Magit's too (e on a file), shows the two sides next to each
 ;; other.

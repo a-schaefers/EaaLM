@@ -47,6 +47,11 @@
 ;; (see modules/init-evil.el); it also drops crux from the user file.
 ;; (setq boot-enabled-modules '(init-evil))
 
+;; Package versions: `stable' (pins.eld, updated with EaaLM) or `rolling'
+;; (yours to update with Elpaca).  Without this line EaaLM asks once, and
+;; M-x eaalm-setup changes the answer.
+;; (setq eaalm-channel 'stable)
+
 ;;;; Who you are
 
 (setq user-full-name "Your Name"

@@ -10,5 +10,7 @@
 !lib
 !modules
 !personal-example.el
+!pins.eld
+!test/
 !user-defaults.el
 !FIXME.org

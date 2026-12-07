@@ -146,6 +146,7 @@ The chapters, in the order to read them:
   - [[#highlighted-features][Highlighted features]]
   - [[#who-can-benefit-from-this][Who can benefit from this]]
   - [[#update-and-rollback][Update and rollback]]
+    - [[#stable-or-rolling][Stable or rolling]]
     - [[#update-eaalm][Update EaaLM]]
     - [[#update-packages][Update packages]]
     - [[#roll-back][Roll back]]
@@ -312,6 +313,7 @@ The chapters, in the order to read them:
     - [[#document-every-change][Document every change]]
     - [[#commit-messages][Commit messages]]
     - [[#pull-requests][Pull requests]]
+  - [[#the-pins][The pins]]
   - [[#contributing-a-module][Contributing a module]]
   - [[#contributing-a-language][Contributing a language]]
   - [[#contributing-a-key-binding][Contributing a key binding]]
@@ -389,6 +391,10 @@ The first start takes a few minutes: Elpaca, the package manager, clones and
 builds every package (its log is in =*elpaca-log*=). Later starts take
 well under a second. The first file of each language fetches and compiles its
 tree-sitter grammar, once, in a few seconds.
+
+Then a box in the middle of the frame asks how your packages should be
+updated. Pick /Stable/ with ~RET~ unless you want to look after them
+yourself; see [[#stable-or-rolling][Stable or rolling]].
 
 Recommended, for the best of it:
 
@@ -511,7 +517,10 @@ next start.
   =init.el=.
 - =~/.emacs.d/modules/= -- the modules.
 - =~/.emacs.d/lib/= -- small local libraries the modules load.
+- =~/.emacs.d/pins.eld= -- the package versions of the stable channel.
 - =~/.emacs.d/elpaca/= -- installed packages (ignored by git).
+- =~/.emacs.d/eaalm-setup.eld= -- your answers to the setup questions
+  (ignored by git).
 - =~/.emacs.d/tree-sitter/= -- the tree-sitter grammars (ignored by git).
 - =~/.emacs.d/debug-adapters/= -- debug adapters fetched by ~F7~ (ignored by
   git).
@@ -592,6 +601,7 @@ Quick answers, each a link into the [[#documentation][Documentation]]:
 - Ask the agent for anything: ~C-`~ drops the commander down, ~F12~ opens it
   in a window ([[#talk-to-the-agent][Talk to the agent]]).
 - Connect Emacs to Workbench: =M-x eaalm-connect= ([[#connect-emacs-to-workbench][Connect Emacs to Workbench]]).
+- Update everything: =M-x eaalm-update= ([[#update-and-rollback][Update and rollback]]).
 - Open a file of this project: ~C-c p f~ ([[#buffers-and-files][Buffers and files]]).
 - Search the whole project: ~C-c p s g~ ([[#searching][Searching]]).
 - Jump to a definition: ~M-.~, and back with ~M-,~ ([[#definitions][Definitions]]).
@@ -937,21 +947,51 @@ options to toggle: EaaLM is opinionated, made to be read, forked and
 driven.
 
 ** Update and rollback
+*** Stable or rolling
+EaaLM asks this once, after the first start:
+
+| Channel | Where package versions come from                                          |
+|---------+---------------------------------------------------------------------------|
+| Stable  | =pins.eld=, in the repository: one exact commit for each package          |
+| Rolling | the newest of each package when you install or update it, through Elpaca  |
+
+On stable, everyone who has the same EaaLM has the same packages, and they
+change only when you update EaaLM. On rolling they are yours to manage, and
+=pins.eld= is ignored.
+
+=M-x eaalm-setup= asks again, whenever you change your mind. The packages
+move when Emacs restarts, which it offers to do. You can also decide it in
+=~/.personal.el=, and then you are never asked:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-channel 'stable)   ; or 'rolling
+#+END_SRC
+
+Two kinds of package are never pinned: those you add yourself in =lisp.d=,
+and those you build from [[#local-clones][Local clones]].
+
 *** Update EaaLM
-EaaLM is a git repository: update it with git, then restart
-Emacs.
+Run =M-x eaalm-update=, or ask the agent to run it. It pulls the repository,
+then does what the update needs: it reloads the modules that changed, or
+offers a restart when packages or libraries did.
+
+From a terminal it is a pull and a restart. The packages follow on stable:
+when Emacs starts and finds new pins, it moves the packages that changed and
+builds them before it loads them.
 
 #+BEGIN_SRC sh
   cd ~/.emacs.d && git pull --rebase
 #+END_SRC
 
-Or from Emacs: ~C-c i~, then ~C-x g~ and ~F p~ in Magit. A change to one module can
-be applied without a restart: =M-x boot-reload= and pick it (see
-[[#reloading-a-module][Reloading a module]]).
+Commits of your own are kept, on top of the new ones. If a pull conflicts
+with them, or you have uncommitted changes, =M-x eaalm-update= says so and
+leaves everything as it was. Without a network, or when you edited a
+package's files, that package stays as it is and the next start tries again.
 
 *** Update packages
-Elpaca keeps a git clone of every package in =~/.emacs.d/elpaca/sources/= and
-builds it into =~/.emacs.d/elpaca/builds/=.
+On stable, =M-x eaalm-update= is all there is to do. On rolling, these are
+yours. Elpaca keeps a git clone of every package in
+=~/.emacs.d/elpaca/sources/= and builds it into =~/.emacs.d/elpaca/builds/=.
 
 | Command                     | What it does                                           |
 |-----------------------------+--------------------------------------------------------|
@@ -969,14 +1009,21 @@ builds it into =~/.emacs.d/elpaca/builds/=.
 Restart Emacs after an update.
 
 *** Roll back
-A package update that broke something: its source is a git clone, so check
-out the commit before in =~/.emacs.d/elpaca/sources/PACKAGE/= (=git log=,
-=git checkout COMMIT=), then =M-x elpaca-rebuild= and restart. To pin every
-package at the versions that work, =M-x elpaca-write-lock-file= writes them
-down; see Elpaca's manual (~C-h i~, /Elpaca/) for using a lock file.
+On stable, go back to an EaaLM that worked and restart: the packages go back
+with it.
 
-A configuration change that broke something: ~C-x g~, then ~l l~ for the log,
-and revert the commit (~V V~ on it), or =git checkout= an earlier one.
+#+BEGIN_SRC sh
+  cd ~/.emacs.d
+  git log --oneline          # find the commit
+  git checkout COMMIT        # later, git checkout master returns
+#+END_SRC
+
+On rolling, a package's source is a git clone: check out the commit before in
+=~/.emacs.d/elpaca/sources/PACKAGE/= (=git log=, =git checkout COMMIT=), then
+=M-x elpaca-rebuild= and restart.
+
+A change of your own that broke something: ~C-x g~, then ~l l~ for the log,
+and revert the commit (~V V~ on it).
 
 ** How the modules fit together
 This section is an overview; the [[#modules-tutorial][Modules tutorial]] explains how to write
@@ -996,6 +1043,7 @@ package is configured is knowing its concern.
     |-- init.el              the boot macro, boot-reload and the module manifest
     |-- personal-example.el  the template for ~/.personal.el
     |-- user-defaults.el     the template for lisp.d/user.el
+    |-- pins.eld             the package versions of the stable channel
     |-- modules/
     |     |-- init-defaults.el
     |     |-- init-elpaca.el
@@ -1006,6 +1054,7 @@ package is configured is knowing its concern.
     |     |-- better-defaults.el
     |     |-- ...            small local libraries: code, not configuration
     |     `-- eglot-autostart.el
+    |-- test/                tests for the libraries
     `-- lisp.d/              yours, untracked: loaded last
           `-- user.el        your user file, copied from user-defaults.el
 #+END_EXAMPLE
@@ -1018,6 +1067,8 @@ package is configured is knowing its concern.
 | =lib/NAME.el=         | a library the modules load with =:load-path "lib"=, with its own prefix |
 | =personal-example.el= | the template for =~/.personal.el=, every personal setting documented  |
 | =user-defaults.el=    | the template for =lisp.d/user.el=: crux and commented examples        |
+| =pins.eld=            | a commit for every package: the stable channel, an Elpaca lock file   |
+| =test/=               | ERT tests for the libraries                                           |
 | =lisp.d/=             | yours, untracked: every =.el= in it loads after the modules           |
 
 *** The boot sequence
@@ -1032,7 +1083,9 @@ package is configured is knowing its concern.
    =boot-skipped=. After each module it runs what that module queued in Elpaca
    (=boot--settle=), so a module's packages are configured before the next
    module loads.
-4. =init-elpaca= installs Elpaca the first time. Modules after it may use
+4. =init-elpaca= reads your setup answers. On stable, when the pins changed
+   since the last start, it moves those packages. Then it loads Elpaca,
+   installing it the first time. Modules after it may use
    =:ensure t=; modules before it (=init-defaults=) use built-ins and =lib/= only.
 5. =boot-lisp= creates =lisp.d/user.el= from =user-defaults.el= if it is
    missing, then loads every =.el= file of =lisp.d/= in alphabetical order,
@@ -1041,6 +1094,8 @@ package is configured is knowing its concern.
    and loaded. This is deliberate: it fixed real startup races.
 7. Hooks on =elpaca-after-init-hook= then run: the diff gutter, the MCP server,
    the tab bar's icons.
+8. Once Emacs has been idle for a second, =eaalm-setup= asks the questions
+   you have not answered yet.
 
 *** The boot log
 =boot-log= holds one entry per module, =(MODULE SECONDS ERROR)=, in the order
@@ -2433,6 +2488,10 @@ The package manager, [[https://github.com/progfolio/elpaca][Elpaca]], with its =
 after this one can use =:ensure=.
 
 Features:
+- The setup questions (=lib/eaalm-setup.el=), asked in the completion box
+  after the first start; =M-x eaalm-setup= asks them again.
+- The stable and rolling channels, and =M-x eaalm-update=
+  (=lib/eaalm-channel.el=). See [[#stable-or-rolling][Stable or rolling]].
 - Elpaca's installer, verbatim from its README; replaced whole on upgrade.
 - =:ensure t= installs through Elpaca, =:ensure (:host github :repo ...)=
   from any git repository.
@@ -3267,7 +3326,8 @@ Still stuck? Open an issue on [[https://github.com/a-schaefers/EaaLM/issues][Git
 Issues go on the [[https://github.com/a-schaefers/EaaLM/issues][issue tracker]]. Please:
 
 - Search the tracker first: it may be known.
-- Update first (=git pull=, =M-x elpaca-update-all=, restart): it may be fixed.
+- Update first (=M-x eaalm-update=; on rolling, =M-x elpaca-update-all= too):
+  it may be fixed.
 - Use a clear title, and describe the problem in full sentences.
 - Include:
   - =M-x emacs-version= and your system;
@@ -3302,6 +3362,10 @@ byte-compile cleanly:
 
   # a library byte-compiles without warnings
   emacs -Q --batch -L lib -f batch-byte-compile lib/FILE.el
+
+  # the tests pass
+  emacs -Q --batch -L lib -l ert -l test/eaalm-channel-tests.el \
+    -f ert-run-tests-batch-and-exit
 #+END_SRC
 
 (=lib/better-defaults.el= has three known warnings from upstream; leave them.)
@@ -3339,13 +3403,34 @@ Magit's commit buffer (~c c~) helps you keep to it.
 - Rebase on =master= before you send it.
 - Say what you tested, and how.
 
+** The pins
+=pins.eld= is what stable users get, so a change to it is a release. Two
+commands write it, for every package at once, the optional modules' included:
+
+| Command                    | What it pins                                                       |
+|----------------------------+--------------------------------------------------------------------|
+| =M-x eaalm-pins-installed= | what is installed here: after adding a package to a module         |
+| =M-x eaalm-pins-latest=    | the newest commit of everything: to bring the stable channel up to date |
+
+To bring the channel up to date, be on stable yourself:
+
+1. =M-x eaalm-pins-latest=. It only writes the file.
+2. Restart Emacs. It moves to the new pins, as everyone's will.
+3. Use it for a while. If something broke, =git checkout pins.eld= and a
+   restart bring you back.
+4. Commit =pins.eld=.
+
+A package built from a local clone is pinned at the commit you have pushed;
+=M-x eaalm-pins-installed= refuses one that only you have.
+
 ** Contributing a module
 Read the [[#modules-tutorial][Modules tutorial]] first. A new concern gets a new module:
 =modules/init-NAME.el= with the standard header, a line in the manifest of
 =init.el=, a line in the parse check of =CLAUDE.md=, and an entry in [[#modules][Modules]].
 An optional module goes at the end of the manifest and in
 =boot-optional-modules=. A package for an existing concern goes in that
-concern's module; a choice of taste goes in =user-defaults.el=.
+concern's module; a choice of taste goes in =user-defaults.el=. A new package
+also needs its pin, in the same commit: see [[#the-pins][The pins]].
 
 A module must earn its place: built-ins first, and a third-party package
 only when no built-in does the job, or does it much worse. A module that

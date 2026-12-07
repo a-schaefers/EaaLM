@@ -1,0 +1,583 @@
+;;; eaalm-channel.el --- Stable or rolling packages, and updating EaaLM  -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2026 Adam Schaefers
+
+;; Author: Adam Schaefers
+;; Keywords: tools, convenience
+;; URL: https://github.com/a-schaefers/EaaLM
+
+;; Permission is hereby granted, free of charge, to any person obtaining a copy
+;; of this software and associated documentation files (the "Software"), to deal
+;; in the Software without restriction, including without limitation the rights
+;; to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+;; copies of the Software, and to permit persons to whom the Software is
+;; furnished to do so, subject to the following conditions:
+
+;; The above copyright notice and this permission notice shall be included in all
+;; copies or substantial portions of the Software.
+
+;; THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+;; IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+;; FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+;; AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+;; LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+;; OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+;; SOFTWARE.
+
+;;; Commentary:
+
+;; EaaLM has two channels, in the variable `eaalm-channel':
+;;
+;;   stable   every package at the commit in pins.eld, which EaaLM's
+;;            maintainers move in the repository.  Updating EaaLM updates
+;;            the packages.
+;;   rolling  no pins: the packages are Elpaca's and the user's business.
+;;
+;; pins.eld is a lock file in Elpaca's format (`elpaca-lock-file').  Elpaca
+;; reads it only to install: it never moves a package that is already
+;; built.  `eaalm-channel-prepare' does that part.  It runs before Elpaca
+;; loads, and when the pins or the channel changed since the last start, it
+;; checks out each package that is somewhere else and deletes its build;
+;; Elpaca then finds it missing and builds it as usual.  So a git pull and
+;; a restart is a whole update, and checking out an older EaaLM and a
+;; restart is a whole rollback.
+;;
+;; Until the user has chosen, a new install uses the pins and an existing
+;; one is left where it is.
+;;
+;; A package built from a local clone (see personal-example.el) is never
+;; pinned: its source directory is the user's own working copy.
+;;
+;; Commands:
+;;
+;;   `eaalm-update'          pull EaaLM, then reload or restart
+;;   `eaalm-pins-installed'  maintainers: pin what is installed here
+;;   `eaalm-pins-latest'     maintainers: pin the newest of everything
+
+;;; Code:
+
+(require 'seq)
+(require 'subr-x)
+
+(defvar elpaca-lock-file)
+(defvar elpaca-menu-lock-file--cache)
+(defvar elpaca-order)
+(defvar elpaca-recipe-functions)
+(defvar boot-log)
+(defvar boot-modules-directory)
+(declare-function boot-reload "init" (module))
+(declare-function eaalm-setup-ask "eaalm-setup" (title question options))
+(declare-function elpaca--queued "elpaca" (&optional n))
+(declare-function elpaca-recipe "elpaca" (&optional order interactive))
+(declare-function elpaca<-declaration "elpaca" (e))
+(declare-function elpaca<-source-dir "elpaca" (e))
+(declare-function elpaca-git--repo-uri "elpaca-git" (recipe))
+
+(defgroup eaalm-channel nil
+  "Stable or rolling packages, and updating EaaLM."
+  :group 'tools
+  :prefix "eaalm-")
+
+(defcustom eaalm-channel nil
+  "Where package versions come from: `stable', `rolling' or nil.
+`stable' is the commits in `eaalm-pins-file', `rolling' whatever Elpaca
+installs.  nil means not chosen yet: \\[eaalm-setup] asks.  A value set
+in ~/.personal.el is never asked about."
+  :type '(choice (const :tag "Not chosen yet" nil)
+                 (const stable)
+                 (const rolling)))
+
+(defcustom eaalm-pins-file (locate-user-emacs-file "pins.eld")
+  "The pins: a lock file in Elpaca's format, in the repository."
+  :type 'file)
+
+(defcustom eaalm-channel-jobs 8
+  "How many git processes may use the network at once."
+  :type 'natnum)
+
+;;;; Files
+
+(defun eaalm-channel--directory (name)
+  "Return the directory NAME of Elpaca's, which may not be loaded yet."
+  (file-name-as-directory
+   (expand-file-name name (locate-user-emacs-file "elpaca/"))))
+
+(defun eaalm-channel--source (pin)
+  "Return the source directory of PIN, an element of the pins."
+  (file-name-as-directory
+   (expand-file-name (plist-get (cdr pin) :directory)
+                     (eaalm-channel--directory "sources"))))
+
+(defun eaalm-channel--ref (pin)
+  "Return the commit of PIN, an element of the pins."
+  (plist-get (plist-get (cdr pin) :recipe) :ref))
+
+(defun eaalm-channel--pins ()
+  "Return the pins, a list of (PACKAGE . ITEM), or nil without a file."
+  (when (file-readable-p eaalm-pins-file)
+    (with-temp-buffer
+      (insert-file-contents eaalm-pins-file)
+      (read (current-buffer)))))
+
+(defun eaalm-channel--stamp-file ()
+  "Return the file that says which channel and pins were applied last.
+It is beside the packages, so deleting them deletes it."
+  (expand-file-name "eaalm-applied" (locate-user-emacs-file "elpaca/")))
+
+(defun eaalm-channel--state ()
+  "Return a string for the channel and, when stable, the pins."
+  (if (eq eaalm-channel 'rolling)
+      "rolling"
+    (with-temp-buffer
+      (insert-file-contents-literally eaalm-pins-file)
+      (concat "stable " (sha1 (current-buffer))))))
+
+(defun eaalm-channel--applied-p ()
+  "Return t if the channel and pins are the ones applied last."
+  (let ((file (eaalm-channel--stamp-file)))
+    (and (file-readable-p file)
+         (equal (eaalm-channel--state)
+                (with-temp-buffer
+                  (insert-file-contents file)
+                  (buffer-string))))))
+
+;;;; Git
+
+(defun eaalm-channel--environment ()
+  "Return `process-environment' for a git that never asks or waits long."
+  (append '("GIT_TERMINAL_PROMPT=0"
+            "GIT_HTTP_LOW_SPEED_LIMIT=1000" "GIT_HTTP_LOW_SPEED_TIME=20")
+          process-environment))
+
+(defun eaalm-channel--git (directory &rest args)
+  "Run git with ARGS in DIRECTORY; return its trimmed output, or nil."
+  (let ((default-directory directory)
+        (process-environment (eaalm-channel--environment)))
+    (with-temp-buffer
+      (when (eql 0 (apply #'call-process "git" nil '(t nil) nil args))
+        (string-trim (buffer-string))))))
+
+(defun eaalm-channel--git-all (jobs done)
+  "Run JOBS, at most `eaalm-channel-jobs' at once, then call DONE.
+Each job is (KEY DIRECTORY . ARGS), a git command.  DONE gets an alist
+of (KEY . OUTPUT), with OUTPUT nil for a command that failed."
+  (let ((results nil)
+        (running 0)
+        (next nil))
+    (setq next
+          (lambda ()
+            (while (and jobs (< running eaalm-channel-jobs))
+              (let* ((job (pop jobs))
+                     (default-directory (cadr job))
+                     (process-environment (eaalm-channel--environment))
+                     (buffer (generate-new-buffer " *eaalm-git*")))
+                (setq running (1+ running))
+                (make-process
+                 :name "eaalm-git" :buffer buffer :noquery t
+                 :connection-type 'pipe
+                 :stderr (get-buffer-create " *eaalm-git-errors*")
+                 :command (cons "git" (cddr job))
+                 :sentinel
+                 (lambda (process _event)
+                   (unless (process-live-p process)
+                     (push (cons (car job)
+                                 (and (eql 0 (process-exit-status process))
+                                      (with-current-buffer buffer
+                                        (string-trim (buffer-string)))))
+                           results)
+                     (kill-buffer buffer)
+                     (setq running (1- running))
+                     (funcall next))))))
+            (when (and (null jobs) (zerop running) done)
+              (funcall (prog1 done (setq done nil)) results))))
+    (funcall next)))
+
+(defun eaalm-channel--head (directory)
+  "Return the commit checked out in DIRECTORY."
+  (let ((file (expand-file-name ".git/HEAD" directory)))
+    (or (and (file-readable-p file)
+             (with-temp-buffer
+               (insert-file-contents file)
+               (and (looking-at "[0-9a-f]\\{40\\}$")
+                    (match-string 0))))
+        (eaalm-channel--git directory "rev-parse" "HEAD"))))
+
+(defun eaalm-channel--detached-p (directory)
+  "Return t if no branch is checked out in DIRECTORY."
+  (null (eaalm-channel--git directory "symbolic-ref" "-q" "HEAD")))
+
+(defun eaalm-channel--has-p (directory ref)
+  "Return t if the repository in DIRECTORY has the commit REF."
+  ;; In a partial clone, looking for a commit would otherwise fetch it.
+  (let ((process-environment (cons "GIT_NO_LAZY_FETCH=1" process-environment)))
+    (and (eaalm-channel--git directory "cat-file" "-e" (concat ref "^{commit}"))
+         t)))
+
+;;;; What has to move
+
+(defun eaalm-channel--installed (pins)
+  "Return one of PINS for each source directory that is on disk.
+Packages can share one (Magit and magit-section do)."
+  (seq-filter (lambda (pin)
+                (file-exists-p (expand-file-name ".git" (eaalm-channel--source pin))))
+              (seq-uniq pins (lambda (a b)
+                               (equal (plist-get (cdr a) :directory)
+                                      (plist-get (cdr b) :directory))))))
+
+(defun eaalm-channel--pending (pins)
+  "Return those of PINS whose source is not where the channel wants it.
+One for each source directory."
+  (seq-filter (lambda (pin)
+                (let ((source (eaalm-channel--source pin)))
+                  (if (eq eaalm-channel 'rolling)
+                      (eaalm-channel--detached-p source)
+                    (not (equal (eaalm-channel--head source)
+                                (eaalm-channel--ref pin))))))
+              (eaalm-channel--installed pins)))
+
+;;;; Moving
+
+(defun eaalm-channel--fetch-job (pin)
+  "Return the job, for `eaalm-channel--git-all', that fetches PIN's source."
+  (let ((source (eaalm-channel--source pin)))
+    `(,(car pin) ,source "fetch" "--quiet"
+      ,@(and (file-exists-p (expand-file-name ".git/shallow" source))
+             '("--unshallow"))
+      "origin")))
+
+(defun eaalm-channel--fetch (pins done)
+  "Fetch the sources of PINS that lack their commit, then call DONE.
+DONE takes no arguments."
+  (eaalm-channel--git-all
+   (mapcar #'eaalm-channel--fetch-job
+           (seq-remove (lambda (pin)
+                         (eaalm-channel--has-p (eaalm-channel--source pin)
+                                               (eaalm-channel--ref pin)))
+                       pins))
+   (lambda (_results) (funcall done))))
+
+(defun eaalm-channel--branch (pin)
+  "Return the branch PIN's package follows when it rolls."
+  (or (plist-get (plist-get (cdr pin) :recipe) :branch)
+      (let ((head (eaalm-channel--git (eaalm-channel--source pin) "symbolic-ref"
+                                      "--short" "refs/remotes/origin/HEAD")))
+        (and head (string-remove-prefix "origin/" head)))))
+
+(defun eaalm-channel--checkout (pin)
+  "Check out what the channel wants of PIN; return t if it worked.
+Git refuses to overwrite a file the user changed, and then nothing moves."
+  (let ((source (eaalm-channel--source pin)))
+    ;; Building writes the autoloads, which a few packages track.
+    (eaalm-channel--git source "checkout" "--quiet" "--" "*-autoloads.el")
+    (and (if (eq eaalm-channel 'rolling)
+             (let ((branch (eaalm-channel--branch pin)))
+               (and branch
+                    (eaalm-channel--git source "checkout" "--quiet" branch)
+                    ;; The branch is as old as the clone.
+                    (eaalm-channel--git source "merge" "--quiet" "--ff-only")))
+           (eaalm-channel--git source "checkout" "--quiet" "--detach"
+                               (eaalm-channel--ref pin)))
+         t)))
+
+(defun eaalm-channel--forget-build (pin pins)
+  "Delete the builds made from PIN's source, so that Elpaca makes new ones.
+PINS is all the pins."
+  (let ((directory (plist-get (cdr pin) :directory)))
+    (dolist (other pins)
+      (when (equal directory (plist-get (cdr other) :directory))
+        (let ((build (expand-file-name (symbol-name (car other))
+                                       (eaalm-channel--directory "builds"))))
+          (when (file-directory-p build)
+            (delete-directory build t)))))
+    ;; Elpaca's installer compiles it in place.  Without a build it loads
+    ;; from there, and must not find the old version's files.
+    (when (equal directory "elpaca")
+      (dolist (file (directory-files-recursively
+                     (eaalm-channel--source pin)
+                     "\\(?:\\.elc\\|-autoloads\\.el\\)\\'"))
+        (delete-file file)))))
+
+(defun eaalm-channel--move (pins)
+  "Move the installed packages of PINS to where the channel wants them.
+Return the packages that could not move; they stay as they were."
+  (let* ((pending (eaalm-channel--pending pins))
+         (fetched (eq eaalm-channel 'rolling))
+         (failed nil))
+    (when pending
+      (message "EaaLM: moving %d packages to %s..." (length pending) eaalm-channel)
+      (unless fetched
+        (eaalm-channel--fetch pending (lambda () (setq fetched t)))
+        (while (not fetched)
+          (accept-process-output nil 0.1)))
+      (dolist (pin pending)
+        (let* ((source (eaalm-channel--source pin))
+               (old (eaalm-channel--head source)))
+          (cond ((not (eaalm-channel--checkout pin))
+                 (push (car pin) failed))
+                ;; Going from a commit to its branch may change no file.
+                ((not (equal old (eaalm-channel--head source)))
+                 (eaalm-channel--forget-build pin pins)))))
+      (message "EaaLM: moving %d packages to %s...done"
+               (length pending) eaalm-channel))
+    failed))
+
+(defun eaalm-channel--apply (pins)
+  "Make the installed packages match the channel and PINS.
+This does nothing when they were applied already.  When a package could
+not move, the next start tries again."
+  (when (and (file-directory-p (eaalm-channel--directory "sources"))
+             (not (eaalm-channel--applied-p)))
+    (let ((failed (eaalm-channel--move pins)))
+      (if failed
+          (display-warning
+           'eaalm-channel
+           (format "Not moved to %s: %s.
+They work as before.  The network was down, or you changed their files in
+%s; the next start tries again."
+                   eaalm-channel (mapconcat #'symbol-name failed ", ")
+                   (abbreviate-file-name (eaalm-channel--directory "sources"))))
+        (with-temp-file (eaalm-channel--stamp-file)
+          (insert (eaalm-channel--state)))))))
+
+;;;; Startup
+
+(defun eaalm-channel--spare-clone (recipe)
+  "Return a nil `:ref' for RECIPE when its repository is a local clone.
+For `elpaca-recipe-functions'.  Elpaca uses a local clone in place, so a
+pin would check out a commit in the user's working copy."
+  (let ((repo (plist-get recipe :repo)))
+    (when (and (stringp repo) (string-match-p "\\`[./~]" repo))
+      '(:ref nil))))
+
+;;;###autoload
+(defun eaalm-channel-prepare ()
+  "Set Elpaca up for `eaalm-channel'.  Call it before Elpaca loads.
+During startup, also move the installed packages when the channel or the
+pins changed.  Later it is too late for that: they are loaded."
+  (let ((pins (eaalm-channel--pins)))
+    (when pins
+      (unless (eq eaalm-channel 'rolling)
+        (setq elpaca-lock-file eaalm-pins-file
+              ;; The installer's own order, which no lock file reaches.
+              elpaca-order (cons 'elpaca (plist-get (alist-get 'elpaca pins)
+                                                    :recipe)))
+        ;; Last, after the personal file's function that finds the clones.
+        (add-hook 'elpaca-recipe-functions #'eaalm-channel--spare-clone 90))
+      (when (and eaalm-channel (not after-init-time))
+        (eaalm-channel--apply pins)))))
+
+;;;; Restarting
+
+(defun eaalm-channel--offer-restart (why)
+  "Ask whether to restart Emacs now, saying WHY."
+  (when (eq 'now (eaalm-setup-ask
+                  "Restart Emacs?" why
+                  '((now "Restart now" "Emacs asks about unsaved files first.")
+                    (later "Later" "It happens the next time Emacs starts."))))
+    (restart-emacs)))
+
+(defun eaalm-channel-changed ()
+  "Say what the channel just chosen means, offering a restart if needed."
+  (let ((count (length (eaalm-channel--pending (eaalm-channel--pins)))))
+    (if (zerop count)
+        (message "Packages are on %s" eaalm-channel)
+      (eaalm-channel--offer-restart
+       (format "%d packages move to %s when Emacs starts." count eaalm-channel)))))
+
+;;;; Updating EaaLM
+
+(defun eaalm-update--module (file)
+  "Return the loaded module that FILE, relative to the repository, is."
+  (when (string-match "\\`modules/\\(.+\\)\\.el\\'" file)
+    (let ((module (intern (match-string 1 file))))
+      (and (assq module boot-log) module))))
+
+(defun eaalm-update--needs-restart-p (file)
+  "Return t if a change to FILE takes a restart to apply."
+  (or (member file '("init.el" "early-init.el" "modules/init-elpaca.el"))
+      (and (equal file "pins.eld") (not (eq eaalm-channel 'rolling)))
+      (string-prefix-p "lib/" file)))
+
+(defun eaalm-update--finish (files)
+  "Apply an update that changed FILES, relative to the repository."
+  (let ((modules (delq nil (mapcar #'eaalm-update--module files)))
+        (note (if (member "user-defaults.el" files)
+                  "; M-x boot-user-file-diff shows what is new for your user file"
+                "")))
+    (cond
+     ((seq-some #'eaalm-update--needs-restart-p files)
+      (message "EaaLM: updated%s" note)
+      (eaalm-channel--offer-restart "EaaLM is updated. A restart puts it to use."))
+     (t (mapc #'boot-reload modules)
+        (message "EaaLM: updated%s%s"
+                 (if modules
+                     (format ", reloaded %s" (mapconcat #'symbol-name modules ", "))
+                   "")
+                 note)))))
+
+(defun eaalm-update--pulled (old)
+  "Go on with an update after the pull, from the commit OLD."
+  (let* ((directory (expand-file-name user-emacs-directory))
+         (files (split-string (or (eaalm-channel--git directory "diff" "--name-only"
+                                                      old "HEAD")
+                                  "")
+                              "\n" t)))
+    (cond
+     ((null files) (message "EaaLM is up to date"))
+     ((and (member "pins.eld" files) (eq eaalm-channel 'stable))
+      ;; Fetch now, while Emacs is usable, so the restart is short.
+      (message "EaaLM: fetching packages...")
+      (eaalm-channel--fetch (eaalm-channel--pending (eaalm-channel--pins))
+                            (lambda () (eaalm-update--later files))))
+     (t (eaalm-update--later files)))))
+
+(defun eaalm-update--later (files)
+  "Run `eaalm-update--finish' on FILES from the command loop.
+It may ask a question, which a process sentinel should not."
+  (run-with-timer 0 nil #'eaalm-update--finish files))
+
+;;;###autoload
+(defun eaalm-update ()
+  "Update EaaLM: pull its repository, then reload or offer a restart.
+On the stable channel the packages move with it.  Your own commits are
+rebased on top; when that conflicts, or you have uncommitted changes,
+nothing changes."
+  (interactive)
+  (let* ((directory (expand-file-name user-emacs-directory))
+         (old (or (eaalm-channel--git directory "rev-parse" "HEAD")
+                  (user-error "Not a git repository: %s" directory))))
+    (unless (equal "" (eaalm-channel--git directory "status" "--porcelain" "-uno"))
+      (user-error "Uncommitted changes in %s: commit or stash them first" directory))
+    (when (file-directory-p (expand-file-name ".git/rebase-merge" directory))
+      (user-error "A rebase is in progress in %s: finish it first" directory))
+    (message "EaaLM: pulling...")
+    (eaalm-channel--git-all
+     `((pull ,directory "pull" "--rebase" "--quiet"))
+     (lambda (results)
+       (if (alist-get 'pull results)
+           (eaalm-update--pulled old)
+         ;; There was no rebase before, so one in progress is this one.
+         (eaalm-channel--git directory "rebase" "--abort")
+         (message "EaaLM: git pull failed, nothing changed; run it in %s to see why"
+                  (abbreviate-file-name directory)))))))
+
+;;;; Maintaining the pins
+
+(defun eaalm-pins--recipe (e)
+  "Return the recipe of E, an Elpaca struct, as a new user would get it.
+That is without the pins and the personal file's changes."
+  (let ((elpaca-lock-file nil)
+        (elpaca-recipe-functions nil))
+    (elpaca-recipe (elpaca<-declaration e))))
+
+(defun eaalm-pins--directory (e)
+  "Return the name of the source directory of E, an Elpaca struct."
+  (file-name-nondirectory (directory-file-name (elpaca<-source-dir e))))
+
+(defun eaalm-pins--candidates ()
+  "Return pins, commits aside, for every package queued or pinned.
+A pinned package that is not installed here, such as the optional Evil
+module's, keeps its recipe."
+  (let ((pins nil))
+    (pcase-dolist (`(,id . ,e) (elpaca--queued))
+      (unless (assq id pins)
+        (push `(,id :source "EaaLM pins" :directory ,(eaalm-pins--directory e)
+                    :recipe ,(eaalm-pins--recipe e))
+              pins)))
+    (dolist (pin (eaalm-channel--pins))
+      (unless (assq (car pin) pins)
+        (push pin pins)))
+    (sort pins (lambda (a b) (string< (car a) (car b))))))
+
+(defun eaalm-pins--print (pin)
+  "Insert PIN with its commit on a line of its own, for readable diffs."
+  (let* ((recipe (plist-get (cdr pin) :recipe))
+         (rest nil))
+    (while recipe
+      (let ((key (pop recipe)) (value (pop recipe)))
+        ;; A pinned clone needs its history, so no :depth.
+        (unless (memq key '(:ref :depth :source))
+          (setq rest (append rest (list key value))))))
+    (insert (format "(%S :source %S :directory %S\n :recipe (:ref %S\n  %s))\n"
+                    (car pin) (plist-get (cdr pin) :source)
+                    (plist-get (cdr pin) :directory)
+                    (eaalm-channel--ref pin)
+                    (substring (prin1-to-string rest) 1 -1)))))
+
+(defun eaalm-pins--write (pins refs)
+  "Write PINS to `eaalm-pins-file' with the commits in REFS.
+REFS is an alist of (PACKAGE . COMMIT); all of them must be there."
+  (let ((missing (seq-remove (lambda (pin) (alist-get (car pin) refs)) pins))
+        (print-length nil)
+        (print-level nil))
+    (when missing
+      (error "No commit for %s; %s is unchanged"
+             (mapconcat (lambda (pin) (symbol-name (car pin))) missing ", ")
+             (file-name-nondirectory eaalm-pins-file)))
+    (with-temp-file eaalm-pins-file
+      (insert ";; EaaLM's stable packages: a lock file for Elpaca.  -*- mode: lisp-data -*-\n"
+              ";; Written by M-x eaalm-pins-latest and M-x eaalm-pins-installed.\n(\n")
+      (dolist (pin pins)
+        (eaalm-pins--print
+         `(,(car pin) :source ,(plist-get (cdr pin) :source)
+           :directory ,(plist-get (cdr pin) :directory)
+           :recipe ,(plist-put (copy-sequence (plist-get (cdr pin) :recipe))
+                               :ref (alist-get (car pin) refs)))))
+      (insert ")\n"))
+    (message "Pinned %d packages in %s" (length pins)
+             (abbreviate-file-name eaalm-pins-file))))
+
+(defun eaalm-pins--installed-ref (e)
+  "Return the commit E, an Elpaca struct, is at, checking it is published."
+  (let* ((source (elpaca<-source-dir e))
+         (ref (eaalm-channel--head source)))
+    (when (string-empty-p (or (eaalm-channel--git source "branch" "-r" "--contains" ref)
+                              ""))
+      (user-error "Push %s first: nobody else has its commit %s"
+                  (abbreviate-file-name source) (substring ref 0 7)))
+    ref))
+
+;;;###autoload
+(defun eaalm-pins-installed ()
+  "Pin every package at the commit installed here.
+For EaaLM's maintainers, after adding a package or trying versions out."
+  (interactive)
+  (let ((refs (mapcar (lambda (pin) (cons (car pin) (eaalm-channel--ref pin)))
+                      (eaalm-channel--pins))))
+    (pcase-dolist (`(,id . ,e) (elpaca--queued))
+      (setf (alist-get id refs) (eaalm-pins--installed-ref e)))
+    (eaalm-pins--write (eaalm-pins--candidates) refs)))
+
+(defun eaalm-pins--latest-job (pin)
+  "Return the job that asks PIN's repository for its newest commit."
+  (let ((recipe (plist-get (cdr pin) :recipe)))
+    (list (car pin) (expand-file-name user-emacs-directory)
+          "ls-remote" (elpaca-git--repo-uri recipe)
+          (if (plist-get recipe :branch)
+              (concat "refs/heads/" (plist-get recipe :branch))
+            "HEAD"))))
+
+;;;###autoload
+(defun eaalm-pins-latest ()
+  "Pin every package at its newest commit upstream.
+For EaaLM's maintainers.  This only writes the pins: restart to get the
+packages, try them, then commit the file, or restore it and restart to
+go back."
+  (interactive)
+  (require 'elpaca-git)
+  (let ((pins (eaalm-pins--candidates)))
+    (message "Asking %d repositories..." (length pins))
+    (eaalm-channel--git-all
+     (mapcar #'eaalm-pins--latest-job pins)
+     (lambda (results)
+       (eaalm-pins--write
+        pins
+        (mapcar (lambda (result)
+                  (cons (car result)
+                        (and (cdr result)
+                             (string-match "\\`[0-9a-f]\\{40\\}" (cdr result))
+                             (match-string 0 (cdr result)))))
+                results))))))
+
+(provide 'eaalm-channel)
+;;; eaalm-channel.el ends here

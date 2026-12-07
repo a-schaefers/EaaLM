@@ -22,6 +22,7 @@ Layout:
   is optional and off unless enabled); `use-package` forms only.
 - `personal-example.el` -- template for `~/.personal.el` (below).
 - `user-defaults.el` -- template for the user's `lisp.d/user.el` (below).
+- `pins.eld` -- the stable channel: a commit for every package (below).
 - `lib/` -- small local libraries (code, not configuration) loaded with
   `:load-path "lib"`:
   `better-defaults.el` (vendored from technomancy), `themeit.el`,
@@ -29,7 +30,10 @@ Layout:
   house indentation style or Emacs's defaults), `eglot-autostart.el`
   (starts Eglot when a language server is on PATH, in trusted content),
   `eaalm-connect.el` (`M-x eaalm-connect`: joins this Emacs to Workbench,
-  each missing step done after asking).
+  each missing step done after asking), `eaalm-setup.el` (the questions of
+  the first start, in the completion box), `eaalm-channel.el` (the stable
+  and rolling channels, `M-x eaalm-update`, the pins).
+- `test/` -- ERT tests for `lib/`.
 
 The startup buffer, the emacs-os commander (a comint REPL to the Workbench
 orchestrator), is its own package in `~/repos/emacs-os-commander`, loaded
@@ -63,6 +67,20 @@ two. Taste that a user may well not share (crux's takeover of `C-g`,
 anything there must work when the user deletes it. A change to
 `user-defaults.el` reaches existing users only through that diff: say so
 when you make one.
+
+Package versions: `eaalm-channel` is `stable` (every package at its commit in
+`pins.eld`) or `rolling` (Elpaca's newest, the user's business). Stable is
+what most users run, so `pins.eld` is a release: never edit it by hand, and
+change it only with `M-x eaalm-pins-installed` (after adding a package; the
+new package's pin goes in the same commit) or, when the owner asks,
+`M-x eaalm-pins-latest`. Elpaca never moves a package that is already built,
+so `eaalm-channel-prepare` does it, before Elpaca loads; the Commentary of
+`lib/eaalm-channel.el` has the whole story. A local clone must never be
+pinned: Elpaca would check out the pin in the owner's working copy.
+
+A choice every new user should make is a setup question: an
+`eaalm-setup-define` in the module it is about, with a variable that
+`~/.personal.el` may set instead. Keep them few.
 
 A language's house indentation style is a mode hook function named
 `my/MODE-style` plus indent options set in `:custom` (names containing
@@ -177,6 +195,9 @@ done
 
 # a lib/ file byte-compiles cleanly (write the .elc somewhere temporary)
 emacs -Q --batch -L lib -f batch-byte-compile lib/FILE.el
+
+# the tests pass
+emacs -Q --batch -L lib -l ert -l test/eaalm-channel-tests.el -f ert-run-tests-batch-and-exit
 ```
 
 `lib/better-defaults.el` has three known free-variable warnings from upstream;
