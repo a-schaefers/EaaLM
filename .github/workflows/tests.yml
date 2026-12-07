@@ -90,5 +90,5 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: elpaca
-          key: elpaca-${{ inputs.image }}-${{ hashFiles('pins.eld') }}
+          key: elpaca-lean-${{ inputs.image }}-${{ hashFiles('pins.eld') }}
       - run: tests/first-start

@@ -54,6 +54,7 @@
 ;;; Code:
 
 (require 'eaalm-setup)
+(require 'cl-lib)
 (require 'seq)
 (require 'subr-x)
 
@@ -66,6 +67,7 @@
 (declare-function boot-reload "init" (module))
 (declare-function elpaca--queued "elpaca" (&optional n))
 (declare-function elpaca-recipe "elpaca" (&optional order interactive))
+(declare-function elpaca<-recipe "elpaca" (e))
 (declare-function elpaca<-declaration "elpaca" (e))
 (declare-function elpaca<-source-dir "elpaca" (e))
 (declare-function elpaca-git--repo-uri "elpaca-git" (recipe))
@@ -346,7 +348,28 @@ pin would check out a commit in the user's working copy."
     (when (and (stringp repo) (string-match-p "\\`[./~]" repo))
       '(:ref nil))))
 
+(defun eaalm-channel--set-recipe (e recipe)
+  "Make RECIPE the recipe of E, an Elpaca package.
+What `setf' of `cl-struct-slot-value' does once Elpaca is loaded, which
+it need not be when this file is compiled."
+  (let ((offset (cl-struct-slot-offset 'elpaca 'recipe)))
+    (if (consp e)                       ; Elpaca's structure is a list
+        (setcar (nthcdr offset e) recipe)
+      (aset e offset recipe))))
+
 ;;;###autoload
+(defun eaalm-channel--lean-clone (clone e)
+  "Call CLONE, `elpaca-git--clone', on E without the files of old commits.
+Elpaca does that (`:depth' treeless) unless the recipe has a `:ref', as
+every pinned one has.  Git fetches what the pinned commit needs when Elpaca
+checks it out."
+  (let ((recipe (elpaca<-recipe e)))
+    (if (or (not (plist-get recipe :ref)) (plist-get recipe :remotes))
+        (funcall clone e)
+      (eaalm-channel--set-recipe e (append '(:ref nil :depth treeless) recipe))
+      (unwind-protect (funcall clone e)
+        (eaalm-channel--set-recipe e recipe)))))
+
 (defun eaalm-channel-prepare ()
   "Set Elpaca up for `eaalm-channel'.  Call it before Elpaca loads.
 During startup, also move the installed packages when the channel or the
@@ -359,7 +382,8 @@ pins changed.  Later it is too late for that: they are loaded."
               elpaca-order (cons 'elpaca (plist-get (alist-get 'elpaca pins)
                                                     :recipe)))
         ;; Last, after the personal file's function that finds the clones.
-        (add-hook 'elpaca-recipe-functions #'eaalm-channel--spare-clone 90))
+        (add-hook 'elpaca-recipe-functions #'eaalm-channel--spare-clone 90)
+        (advice-add 'elpaca-git--clone :around #'eaalm-channel--lean-clone))
       (when (and eaalm-channel (not after-init-time))
         (eaalm-channel--apply pins)))))
 
@@ -481,7 +505,8 @@ module's, keeps its recipe."
          (rest nil))
     (while recipe
       (let ((key (pop recipe)) (value (pop recipe)))
-        ;; A pinned clone needs its history, so no :depth.
+        ;; Elpaca ignores the :depth of a pinned package and says so; see
+        ;; `eaalm-channel--lean-clone'.
         (unless (memq key '(:ref :depth :source))
           (setq rest (append rest (list key value))))))
     (insert (format "(%S :source %S :directory %S\n :recipe (:ref %S\n  %s))\n"
