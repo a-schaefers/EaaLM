@@ -231,10 +231,17 @@ The user file starts as a copy of `boot-user-template'."
     (message "Wrote %s from %s" boot-user-file
              (file-name-nondirectory boot-user-template))))
 
+(defvar boot-project-packages nil
+  "The packages queued before lisp.d loaded, a list of symbols.
+Those of the modules and their dependencies: what lisp.d adds after
+them is the user's own, which EaaLM's pins leave out.")
+
 (defun boot-lisp ()
   "Load every .el file of `boot-lisp-directory', after the modules.
 Each is logged in `boot-log' as lisp.d/NAME and can be reloaded with
 \[boot-reload].  `boot-user-file' is created first when missing."
+  (when (fboundp 'elpaca--queued)
+    (setq boot-project-packages (mapcar #'car (elpaca--queued))))
   (boot--user-file-ensure)
   (dolist (file (directory-files boot-lisp-directory nil "\\`[^.].*\\.el\\'"))
     (let ((module (intern (concat "lisp.d/" (file-name-sans-extension file)))))

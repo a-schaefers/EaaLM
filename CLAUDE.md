@@ -109,6 +109,10 @@ new package's pin goes in the same commit) or, when the owner asks,
 so `eaalm-channel-prepare` does it, before Elpaca loads; the Commentary of
 `lib/eaalm-channel.el` has the whole story. A local clone must never be
 pinned: Elpaca would check out the pin in the owner's working copy.
+`pins.eld` holds EaaLM's packages only (`boot-project-packages`, the user
+file template's, those pinned): a user's own from lisp.d go to their
+untracked `lisp.d/pins.eld` (`M-x eaalm-pins-mine`), and
+`eaalm-unpinned-packages` and forks get no pin.
 
 A choice every new user should make is a setup question: an
 `eaalm-setup-define` in the module it is about, with a variable that

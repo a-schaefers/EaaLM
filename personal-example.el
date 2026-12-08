@@ -75,6 +75,11 @@
 ;; M-x eaalm-setup changes the answer.
 ;; (setq eaalm-channel 'stable)
 
+;; Packages to keep at their newest on stable, unpinned; M-x elpaca-update
+;; moves them.  Your own packages (lisp.d) are pinned with M-x
+;; eaalm-pins-mine, in lisp.d/pins.eld, never in EaaLM's pins.eld.
+;; (setq eaalm-unpinned-packages '(magit))
+
 ;;;; Who you are
 
 (setq user-full-name "Your Name"
