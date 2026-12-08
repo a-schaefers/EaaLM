@@ -139,7 +139,7 @@ diagnostics on their line, code actions, docs at point, a debugger on
 The agent drives this Emacs over MCP ([[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]): it sees what you see, opens
 the files, runs the commands and steps the debugger while you watch. When it
 needs to see more, we build an MCP tool rather than install a package. Where that
-trust starts and stops: [[#trust-and-security][Trust and security]].
+trust starts and stops: [[./security.org][Security]].
 
 ** The same keys everywhere
 ~C-c C-d d~ shows the docs, ~F5~ compiles or runs, ~F7~ debugs and ~F9~ sets a
@@ -561,7 +561,7 @@ the project's configuration and build scripts, rust-analyzer runs a crate's
 build scripts and macros, the Emacs Lisp checker expands macros. Those run
 only in trusted directories. Tools that only read the code (shellcheck, ruff,
 pyflakes) run everywhere. In a checkout outside =trusted-content=, ~C-c l l~
-asks before it starts a language server. See [[#trust-and-security][Trust and security]].
+asks before it starts a language server. See [[./security.org#code-you-did-not-write][Code you did not write]].
 
 ** Local clones
 To hack on a package, build it from your own checkout in =~/repos/NAME=
@@ -1115,42 +1115,10 @@ to nil and no port answers at all. =M-x eaalm-connect= accepts either
 entry. emacs-os-mcp's [[https://github.com/emacs-os/emacs-os-mcp#over-a-unix-socket-with-no-port][README]] has the details.
 
 * Trust and security
-Giving an agent a persistent Emacs is a real trust boundary, and EaaLM
-draws it explicitly. emacs-os-mcp gives the agent total control of Emacs, and through it of your
-user account; it has no allowlists by design. So who may connect, and what
-each connection may say, is decided before the agent gets in:
-
-- *Only local, only with the key.* emacs-os-mcp listens on =127.0.0.1= and
-  on unix sockets only you can enter (the port can be turned off), and
-  answers only a bearer token. The token is made new at each login and
-  kept in a mode 600 file in your runtime directory (=/run/user/...=), which
-  is emptied when you log out; Claude Code reads it each time it connects
-  (through the socket, at each message) and holds no copy (=M-x emacs-os-mcp-rotate-token= replaces it). It checks Origin and Host so a
-  web page can't reach it through DNS rebinding. Connect only agents you
-  trust.
-- *The commander is a guest, not you.* The commander talks to the
-  agent with a Workbench /agent/ token, scoped to its one directory,
-  not with a token that speaks as you. Its lines reach the agent
-  downgraded, marked =[agent emacs-os-commander]=, and it sees only its own
-  conversation.
-- *Speaking as you stays yours.* What only you may do (answering a
-  permission prompt, a mode that stops asking, telling Workbench you're
-  away) needs a separate, optional delegate token. Workbench refuses to make
-  one from a model's shell, so no agent can mint it; the commander refuses those
-  commands while an emacs-os-mcp tool call is driving Emacs; and
-  =wb server token revoke= ends it at once. That guards the commands, not the file: Lisp
-  evaluated in Emacs can read =~/.authinfo=, so the agent's
-  instructions forbid it to read either token.
-- *Code you don't trust doesn't run.* Linters and language servers that run
-  a project's code start only in =trusted-content= (see [[#trusted-content][Trusted content]]).
-- *Secrets stay out of the repository.* Tokens and passwords live in
-  =~/.authinfo=, read through auth-source, never in the configuration.
-- *TLS is strict.* A bad certificate is refused, not warned about
-  (=gnutls-verify-error=).
-- *Sandboxes next.* Workbench already runs its subagents in a sandbox
-  (Landlock on Linux, Seatbelt on macOS) that confines their writes to their
-  copy of the project. We track emacs-os-mcp's work on sandboxed agents and
-  will make them the default here as the project matures.
+An agent with your Emacs is a real trust boundary, and EaaLM draws it on
+purpose: who may connect to Emacs, what the commander may say for you, how
+subagents and sandboxed agents are boxed in, and what is never sent without
+your yes. It all has a chapter of its own: [[./security.org][Security]].
 
 * Commands
 ** Completion in prompts

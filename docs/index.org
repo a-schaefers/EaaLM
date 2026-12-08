@@ -127,6 +127,7 @@ it; on the web it is at [[https://emacs-os.github.io/EaaLM/][emacs-os.github.io/
 - [[./beginners-tutorial.org][Beginners tutorial]] -- for those new to Emacs or to this configuration:
   keys, buffers and windows, files, first changes.
 - [[./documentation.org][Documentation]] -- every concept, every package, every key.
+- [[./security.org][Security]] -- what the agent can reach, what keeps it in, and what stays yours.
 - [[./modules.org][Modules]] -- the list of modules and what each one brings.
 - [[./contrib-modules.org][Contrib modules]] -- the optional modules: Org, mail, LaTeX, containers, more languages.
 - [[./modules-tutorial.org][Modules tutorial]] -- how Emacs loads code and how to write a module.

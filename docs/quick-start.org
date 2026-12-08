@@ -136,7 +136,8 @@ yourself, see [[./documentation.org#commander-setup][Commander setup]].
 * Sandboxed agents
 For risky work, such as your mail or the web, the agent has a partner of
 limited reach: a sandboxed agent, which drives a sandboxed Emacs of its own
-and nothing else. For each job you choose one of four ways:
+and nothing else. Why, and what each part keeps out: [[./security.org][Security]]. For each
+job you choose one of four ways:
 
 1. The agent with your Emacs, for local work, as above.
 2. The agent, and beside it a sandboxed agent with its own Emacs (=mail= or
