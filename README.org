@@ -568,7 +568,7 @@ the rest: see [[#contrib-modules][Contrib modules]]. They load after the manifes
 list them.
 
 A disabled package's =use-package= form does nothing: nothing is configured,
-bound or loaded (Elpaca still installs one the form =:ensure='s). In a fork,
+bound or loaded, and it is not installed. In a fork,
 deleting a manifest line or adding =:disabled t= to a form works too. To add
 something, put a =use-package= form in your [[#your-own-lisp-lispd][lisp.d]], or in the module for
 its concern, or write a new module and give it a line in the manifest.
@@ -1134,6 +1134,7 @@ yours. Elpaca keeps a git clone of every package in
 | =M-x elpaca-merge-all=      | apply the fetched changes and rebuild                  |
 | =M-x elpaca-update-all=     | fetch and merge, all at once                           |
 | =M-x elpaca-update=         | the same for one package                               |
+| =M-x eaalm-prune=           | delete the packages nothing uses any more              |
 | =M-x elpaca-rebuild=        | rebuild one package from its source                    |
 | =M-x elpaca-log=            | what Elpaca did, and any errors                        |
 | =M-x elpaca-info=           | a package's recipe, source, dependencies and status    |
@@ -1301,9 +1302,16 @@ Each takes effect at the next start.
 | =boot-disabled-packages= | packages whose =use-package= forms do nothing: nothing configured, bound or loaded |
 | =boot-enabled-modules=   | optional modules to load, of =boot-optional-modules= or =contrib/=: =(init-org)=  |
 
-[[#modules-at-a-glance][Modules at a glance]] has an example. A disabled package is named as in its =use-package= form; Elpaca still
-installs one that the form =:ensure='s. A form that has its own =:if= is left
-alone. Skipped modules are listed in =boot-skipped=, not =boot-log=.
+[[#modules-at-a-glance][Modules at a glance]] has an example. A disabled package is named as in its =use-package= form, and
+it is not installed: a form that would install it does nothing at all,
+unless a package you use needs it. A form that only configures it and has its
+own =:if= is left alone. Skipped modules are listed in =boot-skipped=, not
+=boot-log=.
+
+What you turn off stays on the disk until you prune it: =M-x eaalm-prune=
+lists the packages nothing uses any more (those of a module or package you
+turned off) and deletes them after asking. Turning one on again installs it
+again.
 
 *** Defaults you may switch off
 Some of EaaLM's choices are taste. Each has a name, and naming it in

@@ -80,7 +80,8 @@ which would override it); a new personal setting gets a line in
 What loads is the user's call, in `~/.personal.el`: `boot-disabled-modules`
 skips modules of the manifest, `boot-disabled-packages` turns `use-package`
 forms off by name (a default `:if` that `boot-disable-packages` adds to
-`use-package-defaults`; Elpaca still installs an `:ensure`d one), and
+`use-package-defaults`; a form that `:ensure`s it expands to nothing, so
+it is not installed, `eaalm-elpaca-skip-disabled` in `init-elpaca`), and
 `boot-enabled-modules` turns on the modules in `boot-optional-modules`
 (`init-evil`, `init-leader`). `boot-skipped` lists what did not load; `boot-loaded-p`
 asks whether a module did.

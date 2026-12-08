@@ -49,8 +49,9 @@
 ;; Modules of init.el's manifest to skip, for example mail and Common Lisp:
 ;; (setq boot-disabled-modules '(init-comms init-lisp))
 
-;; Packages to skip: their `use-package' forms do nothing (Elpaca still
-;; installs one that a form `:ensure's).  The name is the form's:
+;; Packages to skip: their `use-package' forms do nothing, and they are
+;; not installed (M-x eaalm-prune deletes one already on the disk).  The
+;; name is the form's:
 ;; (setq boot-disabled-packages '(minuet spacious-padding))
 
 ;; Optional modules to load: init-leader, a menu of keys on M-m, and any of

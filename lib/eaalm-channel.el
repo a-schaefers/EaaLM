@@ -48,6 +48,7 @@
 ;; Commands:
 ;;
 ;;   `eaalm-update'          pull EaaLM, then reload or restart
+;;   `eaalm-prune'           delete the packages nothing uses any more
 ;;   `eaalm-pins-installed'  maintainers: pin what is installed here
 ;;   `eaalm-pins-latest'     maintainers: pin the newest of everything
 
@@ -70,6 +71,9 @@
 (declare-function elpaca<-recipe "elpaca" (e))
 (declare-function elpaca<-declaration "elpaca" (e))
 (declare-function elpaca<-source-dir "elpaca" (e))
+(declare-function elpaca<-build-dir "elpaca" (e))
+(defvar elpaca-sources-directory)
+(defvar elpaca-builds-directory)
 (declare-function elpaca-git--repo-uri "elpaca-git" (recipe))
 
 (defgroup eaalm-channel nil
@@ -470,6 +474,49 @@ nothing changes."
          (eaalm-channel--git directory "rebase" "--abort")
          (message "EaaLM: git pull failed, nothing changed; run it in %s to see why"
                   (abbreviate-file-name directory)))))))
+
+;;;; Pruning
+
+(defun eaalm-prune--unused ()
+  "Return the directories of Elpaca's packages that nothing queued uses.
+They are left by a module or a package that was turned off.  A link (a
+local clone's) is never among them, nor Elpaca's own directories."
+  (let ((used (cl-loop for (_ . e) in (elpaca--queued)
+                       append (delq nil (list (elpaca<-source-dir e)
+                                              (elpaca<-build-dir e)))))
+        (unused nil))
+    (dolist (root (list elpaca-sources-directory elpaca-builds-directory))
+      (dolist (directory (and (file-directory-p root)
+                              (directory-files
+                               root t directory-files-no-dot-files-regexp)))
+        (unless (or (not (file-directory-p directory))
+                    (file-symlink-p directory)
+                    (equal (file-name-nondirectory directory) "elpaca")
+                    (member (file-name-as-directory directory)
+                            (mapcar #'file-name-as-directory used)))
+          (push directory unused))))
+    (nreverse unused)))
+
+;;;###autoload
+(defun eaalm-prune ()
+  "Delete the packages that no module, contrib module or lisp.d file uses.
+A module you turned off leaves its packages on the disk; this lists
+them and deletes them after asking.  Turning the module on again
+installs them again."
+  (interactive)
+  (unless after-init-time
+    (user-error "Once Emacs has started"))
+  (let ((unused (eaalm-prune--unused)))
+    (if (null unused)
+        (message "Nothing to prune: every package on the disk is used")
+      (with-help-window "*eaalm-prune*"
+        (princ "Packages on the disk that nothing uses:\n\n")
+        (dolist (directory unused)
+          (princ (concat "  " (abbreviate-file-name directory) "\n"))))
+      (when (y-or-n-p (format "Delete these %d directories? " (length unused)))
+        (dolist (directory unused)
+          (delete-directory directory t))
+        (message "Deleted %d directories of unused packages" (length unused))))))
 
 ;;;; Maintaining the pins
 
