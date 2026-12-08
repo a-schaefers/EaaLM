@@ -79,6 +79,7 @@ did, in order, and the report as text."
           (emacs-os-commander-url "http://localhost:8090")
           (emacs-os-commander-token-login "emacs-os-commander")
           (emacs-os-commander-directory directory)
+          (emacs-os-commander-orchestrator-command '("claude"))
           (messages nil))
       (cl-letf (((symbol-function 'call-process)
                  (lambda (&rest _) (insert "Token: wba-secret_1\n") 0))
@@ -150,7 +151,8 @@ is a secret and shows up nowhere."
 (ert-deftest eaalm-connect-without-claude-code-the-agent-runs-in-opencode ()
   "OpenCode alone is enough, and its config file is the user's.
 Without Claude Code, connecting adds emacs-os-mcp to OpenCode's config
-file and keeps every other server there, and the old file beside it.  A
+file and keeps every other server there, and the old file beside it.
+Its token dispatches, since nothing listens in tmux.  A
 file with comments is not plain JSON: EaaLM leaves it alone and says
 what to add."
   (eaalm-test-with-directory directory
@@ -168,6 +170,13 @@ what to add."
           (should (equal "opencode" (eaalm-connect-agent-program)))
           (should (string-search "runs in OpenCode"
                                  (cadr (eaalm-connect--check-programs))))
+          ;; Nothing listens in tmux, so the commander's lines must open
+          ;; the conversation themselves.
+          (let ((emacs-os-commander-token-login "emacs-os-commander")
+                (emacs-os-commander-directory directory))
+            (should (member "--dispatch" (eaalm-connect--token-arguments)))
+            (eaalm-test-with-programs '("wb" "tmux" "opencode" "claude")
+              (should-not (member "--dispatch" (eaalm-connect--token-arguments)))))
           (write-region "{\"model\": \"m\", \"mcp\": {\"servers\": {\"krita\": {\"type\": \"local\"}}}}"
                         nil eaalm-connect-opencode-config-file nil 'silent)
           (should (eq 'todo (car (eaalm-connect--check-mcp))))

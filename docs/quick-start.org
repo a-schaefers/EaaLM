@@ -185,10 +185,17 @@ you from any buffer, and they are the ones to remember:
 The agent keeps working while the commander is hidden. To do the setup steps
 yourself instead, see [[./documentation.org#commander-setup][Commander setup]].
 
-Without Claude Code, the agent runs in OpenCode. The commander cannot start
-OpenCode in tmux yet, so you start a conversation with =/new= at its prompt.
-OpenCode's background service runs it, and =opencode= shows it live if you
-want to watch. =/new= needs the [[#let-the-commander-answer-for-you][delegate token]] from the next step.
+Without Claude Code, the agent runs in OpenCode. Nothing runs in tmux then.
+=M-x eaalm-connect= makes the commander's token so that your first line at
+the prompt starts a conversation, which OpenCode's background service runs.
+In =opencode=, =/sessions= shows it. Its model must be an API model, because
+Workbench starts no agent you talk to on your GPU.
+
+Workbench runs such a conversation with nobody at a terminal, so it may only
+read files and run =wb= on its own. Every other tool, the ones that drive
+Emacs too, waits for your yes on Workbench's web page, and only after
+=wb server answers on=. To work with it freely, type in that conversation
+in =opencode=, which takes it over.
 
 ** Let the commander answer for you
 This step is optional. It makes a second token, the /delegate token/, which
@@ -226,7 +233,8 @@ of the first three:
   entry goes in OpenCode's =~/.config/opencode/opencode.json=, and the old
   file stays beside it as =opencode.json~=. The entry holds no copy of
   emacs-os-mcp's token: it reads the token file each time it connects.
-- It makes the commander's agent token with =wb server token add=. It adds the
+- It makes the commander's agent token with =wb server token add=. When the
+  agent runs in OpenCode, the token also starts its conversation. It adds the
   token to =~/.authinfo= and never shows it. A new =~/.authinfo= is readable
   by you alone.
 - It starts the agent in a tmux session named =emacs-os-commander=, when

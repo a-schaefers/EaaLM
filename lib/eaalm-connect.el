@@ -44,7 +44,10 @@
 ;;      working at the next login, where emacs-os-mcp makes a new token
 ;;      for each login.
 ;;   4. The commander's agent token is in ~/.authinfo (made with
-;;      `wb server token add' otherwise; it is never shown).
+;;      `wb server token add' otherwise; it is never shown).  When the
+;;      agent runs in OpenCode, the token dispatches: each line the
+;;      commander sends opens or reuses a conversation that OpenCode's
+;;      background service runs, since nothing in tmux listens.
 ;;   5. The orchestrator runs in tmux, and the commander opens.
 ;;
 ;; The report goes to the *eaalm-connect* buffer.  At its end comes
@@ -280,12 +283,20 @@ A new file is made readable by you alone."
       (write-region (eaalm-connect--authinfo-line token) nil file t 'silent))
     (auth-source-forget-all-cached)))
 
+(defun eaalm-connect--token-arguments ()
+  "Return the arguments of `wb' that make the commander's agent token.
+When the agent runs in OpenCode the token dispatches: a line it sends
+opens a conversation on OpenCode, or reuses the one it opened.
+`--no-boot' leaves the web app's start at login as the user has it."
+  (append (list "server" "token" "add" emacs-os-commander-token-login
+                "--repo" (expand-file-name emacs-os-commander-directory))
+          (and (equal (eaalm-connect-agent-program) "opencode")
+               '("--dispatch" "--driver" "opencode" "--no-boot"))))
+
 (defun eaalm-connect--make-token ()
   "Make the commander's agent token with wb and save it; return t if saved."
   (with-temp-buffer
-    (call-process "wb" nil t nil "server" "token" "add"
-                  emacs-os-commander-token-login
-                  "--repo" (expand-file-name emacs-os-commander-directory))
+    (apply #'call-process "wb" nil t nil (eaalm-connect--token-arguments))
     (let ((token (eaalm-connect--token-from-output (buffer-string))))
       (when token
         (eaalm-connect--save-token token)
@@ -426,15 +437,15 @@ which works until the next login.  Replace it? ")
                             emacs-os-commander-tmux-session))))
 
 (defconst eaalm-connect--opencode-start
-  "The agent runs in OpenCode: type /new in the commander to start a conversation (it needs the delegate token, see the manual's Quick start)"
-  "What to do when the agent runs in OpenCode, which /start cannot start.")
+  "The agent runs in OpenCode: your first line at the commander's prompt starts its conversation, which opencode shows under /sessions.  Its model must be an API model"
+  "What to say when the agent runs in OpenCode, where nothing runs in tmux.")
 
 (defun eaalm-connect--check-orchestrator ()
   "Return the line for the orchestrator: (STATUS TEXT)."
   (cond ((eaalm-connect--orchestrator-running-p)
          (list 'ok "The orchestrator runs in tmux"))
         ((equal (eaalm-connect-agent-program) "opencode")
-         (list 'note eaalm-connect--opencode-start))
+         (list 'ok eaalm-connect--opencode-start))
         (t (list 'note "The orchestrator does not run: M-x eaalm-connect starts it"))))
 
 (defconst eaalm-connect--steps
@@ -467,7 +478,7 @@ When the agent runs in OpenCode, open the commander and say how to start
 a conversation there, which `emacs-os-commander-start-orchestrator'
 cannot do."
   (if (equal (eaalm-connect-agent-program) "opencode")
-      (progn (eaalm-connect--report 'note eaalm-connect--opencode-start)
+      (progn (eaalm-connect--report 'ok eaalm-connect--opencode-start)
              (emacs-os-commander)
              t)
     (eaalm-connect--claude-orchestrator)))
