@@ -1,5 +1,5 @@
 #+TITLE: Your first week
-#+DESCRIPTION: Find your way around EaaLM once it runs: the everyday keys, trusted code, updates, the modules, the personal file, your own Lisp and quick how-tos.
+#+DESCRIPTION: Find your way around EaaLM once it runs: the everyday keys, the personal file, trusted code, updates, the modules, your own Lisp and quick how-tos.
 #+STARTUP: overview
 
 #+ATTR_HTML: :align right :width 320
@@ -20,11 +20,11 @@ have not installed EaaLM yet, start with the [[./quick-start.org][Quick start]].
   - [[#key-bindings-discovery][Key bindings discovery]]
   - [[#describe-functions][Describe functions]]
   - [[#when-something-is-wrong][When something is wrong]]
+- [[#the-personal-file][The personal file]]
 - [[#tell-eaalm-where-your-code-is][Tell EaaLM where your code is]]
 - [[#keep-it-up-to-date][Keep it up to date]]
 - [[#sandboxed-agents][Sandboxed agents]]
 - [[#modules-at-a-glance][Modules at a glance]]
-- [[#the-personal-file][The personal file]]
 - [[#your-own-lisp-lispd][Your own Lisp: lisp.d]]
 - [[#where-the-files-live][Where the files live]]
 - [[#how-tos][How-tos]]
@@ -112,6 +112,35 @@ source. [[./documentation.org#getting-help][Getting help]] has the rest.
 =M-x eaalm-doctor= checks your EaaLM. It says what is missing or wrong, one
 line each, and what to do about it. When Emacs does not start, run
 =~/.emacs.d/bin/eaalm doctor= in a shell for the same check. See [[./documentation.org#the-doctor][The doctor]].
+
+* The personal file
+Two places are yours, and they differ in when they load:
+
+- /The personal file/, =~/.personal.el=, loads /before/ the modules. It says
+  who you are and what loads.
+- /lisp.d/, =~/.emacs.d/lisp.d/=, loads /after/ them. It changes how things
+  work. The /user file/, =lisp.d/user.el=, is the first file in it, made for
+  you. [[#your-own-lisp-lispd][Your own Lisp: lisp.d]] says more.
+
+Nothing personal goes in the repository. Your accounts and settings live in
+your home directory, where git never sees them:
+
+| File             | What goes there                                                                 |
+|------------------+---------------------------------------------------------------------------------|
+| =~/.authinfo=    | passwords and tokens, read through auth-source                                  |
+| =~/.wl=          | your mail account, in Wanderlust's own init file                                |
+| =~/.personal.el= | everything else: your name, IRC nick and channels, servers, trusted directories |
+
+To make your personal file, copy the template:
+
+#+BEGIN_SRC sh
+  cp ~/.emacs.d/personal-example.el ~/.personal.el
+#+END_SRC
+
+Then fill in what you use. The modules never set the personal file's
+variables, so what you put there wins. The file also says what loads (see
+[[#modules-at-a-glance][Modules at a glance]]). Run =M-x boot-reload= =personal= to apply it again
+without a restart. [[./documentation.org#the-personal-file-in-depth][The personal file in depth]] has the rest.
 
 * Tell EaaLM where your code is
 Some tools run the code they look at. rust-analyzer runs a crate's build
@@ -203,35 +232,6 @@ When a module fails to load, EaaLM skips it and starts the rest.
 
 The [[./modules.org][Modules]] chapter lists every module. The [[./modules-tutorial.org][Modules tutorial]] shows how to
 write one.
-
-* The personal file
-Two places are yours, and they differ in when they load:
-
-- /The personal file/, =~/.personal.el=, loads /before/ the modules. It says
-  who you are and what loads.
-- /lisp.d/, =~/.emacs.d/lisp.d/=, loads /after/ them. It changes how things
-  work. The /user file/, =lisp.d/user.el=, is the first file in it, made for
-  you.
-
-Nothing personal goes in the repository. Your accounts and settings live in
-your home directory, where git never sees them:
-
-| File             | What goes there                                                                 |
-|------------------+---------------------------------------------------------------------------------|
-| =~/.authinfo=    | passwords and tokens, read through auth-source                                  |
-| =~/.wl=          | your mail account, in Wanderlust's own init file                                |
-| =~/.personal.el= | everything else: your name, IRC nick and channels, servers, trusted directories |
-
-To make your personal file, copy the template:
-
-#+BEGIN_SRC sh
-  cp ~/.emacs.d/personal-example.el ~/.personal.el
-#+END_SRC
-
-Then fill in what you use. The modules never set the personal file's
-variables, so what you put there wins. The file also says what loads (see
-[[#modules-at-a-glance][Modules at a glance]]). Run =M-x boot-reload= =personal= to apply it again
-without a restart. [[./documentation.org#the-personal-file-in-depth][The personal file in depth]] has the rest.
 
 * Your own Lisp: lisp.d
 =~/.emacs.d/lisp.d/= is yours, and git ignores it. Every =.el= file in it

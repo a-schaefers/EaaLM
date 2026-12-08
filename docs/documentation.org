@@ -6,12 +6,11 @@
 [[file:../images/promo/eaalm-4.jpg]]
 
 This chapter is the reference. It explains every concept, package and key
-of EaaLM, and how to change any of it. The [[./index.org][front page]] says what EaaLM is
-and what it gives you. If EaaLM does not do what that page says, that is a
+of EaaLM, and how to change any of it. The [[./index.org][front page]] says what EaaLM is,
+what it gives you and who it is for. If EaaLM does not do what that page says, that is a
 bug, and you are welcome to report it (see [[./contributing.org][Contributing]]).
 
 * Table of Contents                                       :TOC_4_gh:noexport:
-- [[#who-can-benefit-from-this][Who can benefit from this]]
 - [[#update-and-rollback][Update and rollback]]
   - [[#stable-or-rolling][Stable or rolling]]
   - [[#update-eaalm][Update EaaLM]]
@@ -118,9 +117,6 @@ bug, and you are welcome to report it (see [[./contributing.org][Contributing]])
   - [[#language-servers][Language servers]]
   - [[#the-agents-tools][The agent's tools]]
   - [[#minimal-bug-reports][Minimal bug reports]]
-
-* Who can benefit from this
-[[./index.org][The front page]] says who EaaLM is for, under /Is this for you?/
 
 * Update and rollback
 ** Stable or rolling
@@ -277,21 +273,19 @@ EaaLM's files are laid out like this:
           `-- user.el        your user file, copied from user-defaults.el
 #+END_EXAMPLE
 
-| File or directory     | What it holds                                                          |
-|-----------------------+------------------------------------------------------------------------|
-| =early-init.el=       | before init: package.el off (Elpaca replaces it); no GC or TRAMP during init |
-| =init.el=             | the =boot= macro, =boot-reload=, the manifest; no configuration        |
-| =modules/init-NAME.el= | one concern's =use-package= forms; provides =init-NAME=               |
-| =contrib/init-NAME.el= | the same, optional: loads only when named in =boot-enabled-modules=  |
-| =lib/NAME.el=         | a library the modules load with =:load-path "lib"=, with its own prefix |
-| =personal-example.el= | the template for =~/.personal.el=, every personal setting documented  |
-| =user-defaults.el=    | the template for =lisp.d/user.el=: crux and commented examples        |
-| =pins.eld=            | a commit for every package: the stable channel, an Elpaca lock file   |
-| =bin/eaalm=           | =doctor= and =info= from a shell (see [[#the-doctor][The doctor]])                  |
-| =docs/=               | the manual: =index.org= and a page per chapter, made into the website |
-| =tests/=              | the ERT tests, and what an agent must pass to finish a job            |
-| =.github/workflows/=  | what GitHub runs: the tests, every night too, and the website         |
-| =lisp.d/=             | yours, untracked: every =.el= in it loads after the modules           |
+A few of these need a word more. =init.el= holds no configuration of its
+own. Each =modules/init-NAME.el= provides the feature =init-NAME=. A contrib
+module loads only when you name it in =boot-enabled-modules=. The modules
+load the libraries in =lib/= with =:load-path "lib"=, and each library
+keeps its own prefix for the names it defines.
+
+=personal-example.el= documents every setting of the personal file.
+=user-defaults.el= holds crux's keys, the settings of the look and
+commented examples. =pins.eld= is an Elpaca lock file, with a commit for
+every package of the stable channel. [[#the-doctor][The doctor]] says how to use
+=bin/eaalm=. =tests/= also holds what an agent must pass to finish a job.
+=.github/workflows/= holds what GitHub runs. GitHub runs the tests for every
+pull request and every night, and it builds the website.
 
 ** The boot sequence
 1. =early-init.el= turns off package.el, Emacs's built-in package manager,
@@ -891,9 +885,9 @@ Here is where to put a key:
   minor modes.
 - A key for code goes in =eaalm-code-keys= (=init-lsp=), with both of its
   paths. One says what it does with a language server, and one without.
-- Document every new key in this manual.
 
-See [[./conventions.org#key-bindings-conventions][Key bindings conventions]].
+See [[./conventions.org#key-bindings-conventions][Key bindings conventions]]. To share a key with EaaLM, see
+[[./contributing.org#contributing-a-key-binding][Contributing a key binding]].
 
 * GUI elements
 The layout borrows from NANO Emacs: room to breathe, no menus or bars, and
@@ -1046,26 +1040,28 @@ From any other buffer, ~C-`~ drops the commander down from the top of the
 frame, and ~F12~ shows it in a window.
 
 ** Commander keys
-| Key or command       | What it does                                                        |
-|----------------------+---------------------------------------------------------------------|
-| ~F12~                | show or hide it in a window (selects it if it's in another window)  |
-| ~C-`~                | drop it down from the top of the frame, Quake-style, and back up    |
-| ~RET~                | send the line                                                       |
-| ~M-p~ / ~M-n~        | previous / next line of the history                                 |
-| ~C-c C-c~            | interrupt it (~ESC~ too, while it thinks)                           |
-| ~C-c C-a~            | answer its question or permission prompt, as =/answer= does         |
-| =/help=              | its own commands                                                    |
-| =/start=             | launch the agent in tmux (Claude Code only)                         |
-| =/status=            | check that it listens                                               |
-| =/answer=            | answer its question or permission prompt as you (delegate token)    |
-| =/model=, =/effort=, =/mode= | what it runs with (alone: pick with completion)             |
-| =/usage=, =/compact=   | context and rate limits; compact the conversation                 |
-| =/new=, =/resume=      | another conversation here; switch between them                    |
-| =/sandbox [PROFILE]=   | talk to a sandboxed agent (=mail=, =browse=), in a buffer of its own |
-| =/who=                 | which kind of agent this buffer talks to, and which sandboxes are open |
-| =/away=, =/back=       | its questions go to your phone, or come back                      |
-| =/save [FILE]=       | the conversation as text or Org                                     |
-| =M-x emacs-os-commander-send-region= | send the region from any buffer (also =-send-buffer=, =-send-file=) |
+| Key or command                       | What it does                                                                                         |
+|--------------------------------------+------------------------------------------------------------------------------------------------------|
+| ~F12~                                | Show or hide the commander in a window. Select it if it shows in another window.                     |
+| ~C-`~                                | Drop the commander down from the top of the frame, Quake-style, and back up.                         |
+| ~RET~                                | Send the line.                                                                                       |
+| ~M-p~ / ~M-n~                        | Go to the previous or next line of the history.                                                      |
+| ~C-c C-c~                            | Interrupt the agent. ~ESC~ does it too, while the agent thinks.                                      |
+| ~C-c C-a~                            | Answer the agent's question or permission prompt, as =/answer= does.                                 |
+| =/help=                              | List the commander's own commands.                                                                   |
+| =/start=                             | Start the agent in tmux. This is for Claude Code only.                                               |
+| =/status=                            | Check that the agent listens.                                                                        |
+| =/answer=                            | Answer the agent's question or permission prompt as you. This needs the delegate token.              |
+| =/model=, =/effort=, =/mode=         | Set the agent's model, effort or permission mode. With no argument, pick one from a list.            |
+| =/usage=                             | Show how full the context is and how close the rate limits are.                                      |
+| =/compact=                           | Replace the conversation with a summary, to free context. Text after it says what the summary keeps. |
+| =/new=                               | Start another conversation here. This needs the delegate token.                                      |
+| =/resume=                            | Switch to another conversation of this directory. This needs the delegate token.                     |
+| =/sandbox [PROFILE]=                 | Talk to a sandboxed agent (=mail=, =browse=) in a buffer of its own. This needs the delegate token.  |
+| =/who=                               | Say which kind of agent this buffer talks to, and which sandboxes are open.                          |
+| =/away=, =/back=                     | Send the agent's questions to your phone, or bring them back. This needs the delegate token.         |
+| =/save [FILE]=                       | Save the conversation as text or Org.                                                                |
+| =M-x emacs-os-commander-send-region= | Send the region from any buffer. =-send-buffer= and =-send-file= do the same for a buffer or a file. |
 
 The commander keeps working while it is hidden, and the mode line counts
 the replies you have not seen. With Claude Code, the header line ends with
@@ -1121,12 +1117,13 @@ token and saves it in one go, without showing it:
     && echo saved
 #+END_SRC
 
-With OpenCode alone, add =--dispatch --driver opencode --no-boot= after
-=--repo "$dir"=. That makes a /dispatching/ token. Each line you send with
+With OpenCode alone, the commander needs a /dispatching/ token instead. It
+lets you talk to the agent with no terminal open. Each line you send with
 it starts a conversation in that directory, or carries on the one it
-started. OpenCode's background service runs that conversation. Without
-=--no-boot=, the same command also makes Workbench's web app start with the
-machine. [[./quick-start.org#with-opencode-alone][With OpenCode alone]] says what that conversation may do on its own.
+started. OpenCode's background service runs that conversation. To make the
+token, add =--dispatch --driver opencode --no-boot= after =--repo "$dir"=.
+Without =--no-boot=, the same command also makes Workbench's web app start
+with the machine. [[./quick-start.org#with-opencode-alone][With OpenCode alone]] says what that conversation may do on its own.
 
 A few commands speak as you, so they need a second token, the delegate
 token. Workbench treats what the commander sends with it as your own
@@ -1146,10 +1143,12 @@ needs =wb server answers on=.
 [[./security.org#speaking-as-you-stays-yours][Speaking as you stays yours]] says how it is guarded.
 
 ** Models and media
-These are what Workbench's subagents run on. Its README has the details.
+These are the models and services that the agent and Workbench's subagents
+use. Workbench's README has the details.
 
 - The agent you talk to in the commander runs in Claude Code when it is
-  installed, and in OpenCode otherwise.
+  installed, and in OpenCode otherwise. [[./quick-start.org#what-you-need][What you need]] says which models
+  can run the agent.
 - Code on your GPU runs on Ollama (the fullest support), llama.cpp's
   llama-server, LM Studio, vLLM or any OpenAI-compatible server, here or on
   your network. A local model needs tool calls and a context window of 32K
@@ -1159,8 +1158,8 @@ These are what Workbench's subagents run on. Its README has the details.
 - Media on your GPU comes from ComfyUI, Blender, Aseprite, Kokoro and Qwen
   for speech, ACE-Step for music, and more.
 - Media over an API comes from providers such as VidLab and Higgsfield.
-  Among them they offer more than 130 models, such as Seedance, Kling and
-  Veo for video, Nano Banana Pro for stills and ElevenLabs for voice.
+  Their models include Seedance, Kling and Veo for video, Nano Banana Pro
+  for stills and ElevenLabs for voice.
 
 ** The MCP server
 emacs-os-mcp starts with Emacs, after init (=emacs-os-mcp-mode=). To set up
@@ -2287,10 +2286,9 @@ running, and that it started before the client. Then reconnect the client:
 After a change to emacs-os-mcp's own code, restart Emacs and reconnect the
 client.
 
-=M-x eaalm-connect= says what is wrong. An older setup may have copied the
-token into Claude Code's entry. The token is now made new at each login,
-so that entry works only until the next login. =M-x eaalm-connect= offers
-to replace it.
+=M-x eaalm-connect= says what is wrong. A client entry that holds a copy of
+emacs-os-mcp's token stops working at the next login, and
+=M-x eaalm-connect= offers to replace it.
 
 ** Minimal bug reports
 To tell whether a bug is EaaLM's or a package's, follow these steps:

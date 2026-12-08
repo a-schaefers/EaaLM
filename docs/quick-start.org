@@ -38,13 +38,22 @@ Some of this costs money:
 
 - The agent and the subagents need a model. In OpenCode you can buy a plan
   such as OpenCode Go, or connect an API provider with =/connect= and pay by
-  use. You can also run a local model on your own GPU, which costs nothing
-  more.
+  use. A local model on your own GPU costs nothing more.
 - Claude Code is optional. It needs a Claude subscription or an API key from
   Anthropic, and both are paid. With it installed, the agent runs in Claude
   Code and the subagents still run in OpenCode.
 - Services that make pictures, sound and video are optional. They are paid
   too.
+
+A local model can always run the subagents. Whether it can run the agent
+depends on where the agent runs:
+
+- In Claude Code, the agent is Claude.
+- When you talk to the agent in the commander and it runs in OpenCode, it
+  needs an API model. Workbench starts no such conversation on a local
+  model.
+- When you talk to the agent in OpenCode's own terminal, it may run on a
+  local model.
 
 Workbench's README lists the rest it needs, such as Git and Python, in [[https://github.com/a-schaefers/workbench#what-you-need][What
 you need]].
@@ -78,8 +87,9 @@ EaaLM is built for the agent to drive, and the agent comes from
    terminal, =wb server url= prints the link to open, with the key the web
    app asks for. If =wb= is not found, add =~/.local/bin= to your PATH.
 4. Talk to the agent, in the CLI or in the web app. Tell it how you work and
-   what hardware you have. It sets up the rest with you: API models only, a
-   mix where your GPU does part of the work, or fully local.
+   what hardware you have. It sets up the models with you. It can use API
+   models only, or let your GPU do part of the work. A fully local setup
+   works only in OpenCode's own terminal, as [[#what-you-need][What you need]] explains.
 
 Workbench works when the web app opens and the agent answers you there. You
 don't need to tune anything yet. The agent keeps adjusting the setup as it
@@ -92,7 +102,9 @@ grammars.
 
 =emacs --version= says which Emacs you have. Your package manager's Emacs may
 be older ([[https://repology.org/project/emacs/versions][who ships what]]). In that case, build a release from
-[[https://ftp.gnu.org/gnu/emacs/][ftp.gnu.org/gnu/emacs]]. The =INSTALL= file inside explains how.
+[[https://ftp.gnu.org/gnu/emacs/][ftp.gnu.org/gnu/emacs]]. The =INSTALL= file inside explains how. On macOS,
+most people install Emacs with Homebrew from the [[https://github.com/d12frosted/homebrew-emacs-plus][emacs-plus tap]], whose
+README gives the commands for the newest release.
 
 Move your own configuration out of the way, then clone EaaLM:
 
@@ -191,22 +203,34 @@ When the agent waits for your permission, the commander shows a
 [[#let-the-commander-answer-for-you][delegate token]] lets you answer from Emacs instead.
 
 ** With OpenCode alone
-With OpenCode alone, nothing runs in tmux. =M-x eaalm-connect= makes the
-commander's token so that your first line at the prompt starts a
-conversation. OpenCode's background service runs it. In =opencode=,
-=/sessions= shows it. Its model must be an API model, because Workbench
-starts no agent you talk to on your GPU.
+With OpenCode alone, nothing runs in tmux. OpenCode's background service runs
+the agent instead. That service is OpenCode's own server process, which runs
+conversations with no terminal open.
 
-Workbench runs that conversation with nobody at a terminal. On its own, the
-agent may only read files and run =wb=. Every other tool waits for your yes,
-and that includes the tools that drive Emacs. You have two ways to give it:
+Workbench runs the agent's conversation with nobody at a terminal. On its
+own, the agent may only read files and run =wb=. Every other tool waits for
+your yes, and that includes the tools that drive Emacs. So take these steps
+before your first request:
 
-- Run =wb server answers on= once. Each request then waits on Workbench's
-  web page, where you allow it or not. A request nobody answers within ten
-  minutes is declined. Without this setting, every such request is refused
-  at once.
-- Type in that conversation in =opencode=. That takes the conversation over,
-  and OpenCode asks you its usual questions in that terminal.
+1. Check that the agent's model is an API model, as [[#what-you-need][What you need]]
+   explains.
+2. Run =wb server answers on= once. Without it, Workbench refuses every
+   tool request at once, so the agent cannot drive Emacs.
+3. Open Workbench's web page. =wb server url= prints its link, with the key
+   the page asks for.
+
+=M-x eaalm-connect= has already made the commander's token. So your first
+line at the commander's prompt starts the conversation. In =opencode=,
+=/sessions= shows that conversation.
+
+Each tool request then shows up as a card on Workbench's web page. The card
+says which tool the agent wants and what it would do with it. You press
+/Allow once/ or /Reject/. Expect one card per action the agent takes in
+Emacs. A card nobody answers within ten minutes is declined.
+
+You can also type in that conversation in =opencode=. That takes the
+conversation over, and OpenCode then asks its usual questions in that
+terminal.
 
 ** Talk to the agent
 Type what you want at the commander's =λ= prompt. Two keys bring the
