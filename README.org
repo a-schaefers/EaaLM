@@ -138,7 +138,7 @@ gets your attention. Emacs has always stood between a person and their
 machine; with an agent at the second keyboard, that stops being a figure
 of speech. This is [[https://github.com/emacs-os][emacs-os]].
 
-*Fast.* 0.45 seconds from start to a ready Emacs with its packages
+*Fast.* 0.40 seconds from start to a ready Emacs with its packages
 loaded, on the owner's machine (=M-x boot-time=, once the first start has
 installed the packages). Everything else waits until you use it.
 
