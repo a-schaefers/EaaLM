@@ -164,4 +164,25 @@ way the agent spells its id (bare, id:, or in angle brackets)."
           (should (equal "Yes, Thursday.\n" (outbox-review-draft-body draft)))
           (should-not (outbox-review-draft-problems draft)))))))
 
+(ert-deftest init-sandbox-a-mail-is-read-from-its-start ()
+  "`mail_read' gives the start of a mail, more on request, never all.
+A small model holds few whole mails, and the start is enough to sort
+one; the note at the cut says how much is left and how to ask for it."
+  (eaalm-test-with-directory home
+    (let ((read (eaalm-test--profile-after-init
+                 "mail" home
+                 '(prin1 (mapcar (lambda (max)
+                                   (length (eaalm-profile-mail--clip
+                                            (make-string 30000 ?x) max)))
+                                 '(nil 0 100 25000))))))
+      (pcase-let ((`(,default ,zero ,asked ,most) read))
+        (should (< 4000 default 4200))
+        (should (= zero default))
+        (should (< 100 asked 300))
+        (should (< 20000 most 20200))))
+    (should (equal "short"
+                   (eaalm-test--profile-after-init
+                    "mail" home
+                    '(prin1 (eaalm-profile-mail--clip "short" nil)))))))
+
 ;;; eaalm-test-init-sandbox.el ends here
