@@ -30,9 +30,9 @@ first, without touching it.
 
 You need Emacs 31 or newer, Workbench and OpenCode, and a model for the
 agent. That can be an OpenCode plan, an API key or a model on your own
-GPU. Claude Code is optional. With OpenCode alone, you start the agent
-from the commander with =/new= for now. [[./docs/quick-start.org][Quick start]] covers the rest,
-step by step.
+GPU. Claude Code is optional. With OpenCode alone, the agent asks you on
+Workbench's web page before each action in Emacs, for now. [[./docs/quick-start.org][Quick start]] covers
+the rest, step by step.
 
 #+BEGIN_QUOTE
 In 1958, John McCarthy, who had helped give artificial intelligence its
