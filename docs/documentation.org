@@ -1653,7 +1653,8 @@ are the authority anyway. Here are the answers:
 In every language, ~C-c C-d d~ shows the docs for the symbol at point, in
 another window. ~C-c C-d C-d~, SLIME's key, does the same. With a language
 server, you get the server's docs. Without one, you get the language's own
-manual, from the table below. ~C-c C-d m~ opens that manual either way.
+manual, from the table below. ~C-c C-d m~ opens that manual either way. With
+Evil, ~K~ does the same as ~C-c C-d d~.
 
 | Language    | The manual                                                                                                         |
 |-------------+--------------------------------------------------------------------------------------------------------------------|

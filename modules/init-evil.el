@@ -38,9 +38,10 @@
 ;;   SPC q  quit      q quit Emacs
 ;;
 ;; Everything else keeps its Emacs key: F1 to F12, C-` for the commander,
-;; C-c l for the code keys, M-/ for AI completion.  Buffers with keys of
-;; their own (the embr browser, the Jellyfin galleries, mpv) start in
-;; Emacs keys; C-z switches.  paredit stays on in Lisp buffers and works
+;; C-c l for the code keys, M-/ for AI completion.  K is C-c C-d d, the
+;; documentation for the symbol at point.  Buffers with keys of their own
+;; (the embr browser, the Jellyfin galleries, mpv, Wanderlust, rcirc)
+;; start in Emacs keys; C-z switches.  paredit stays on in Lisp buffers and works
 ;; in insert state.
 ;;
 ;; Your own leader keys go in lisp.d/, in the table the menu is made of
@@ -65,10 +66,20 @@
         evil-respect-visual-line-mode t
         evil-split-window-below t
         evil-vsplit-window-right t)
+  :preface
+  (defun eaalm-evil-lookup ()
+    "Show the documentation for the symbol at point, as \\`C-c C-d d' does.
+That is the language server's or the language's manual in a programming
+buffer (`eaalm-doc-at-point'), and Emacs's own help in Lisp.  Where no
+mode has that key, a man page, as in Evil."
+    (let ((command (key-binding (kbd "C-c C-d d"))))
+      (call-interactively (if (commandp command) command #'woman))))
   :config
   ;; Buffers whose keys are their own.
   (dolist (regexp '("\\`\\*embr" "\\`\\*Jellyfin" "\\`\\*mpv"))
     (add-to-list 'evil-buffer-regexps (cons regexp 'emacs)))
+  ;; K is the documentation key of every language, C-c C-d d.
+  (setq evil-lookup-func #'eaalm-evil-lookup)
   (evil-mode 1))
 
 (use-package evil-collection
@@ -76,6 +87,9 @@
   :demand t
   :after evil
   :config
+  ;; K stays `evil-lookup' in Eglot's buffers and the others where
+  ;; evil-collection gives it to the mode: C-c C-d d knows better.
+  (add-to-list 'evil-collection-binding-overrides '(lookup-doc :enabled nil))
   (evil-collection-init))
 
 (use-package evil-commentary
@@ -98,6 +112,24 @@
   :after evil
   :config
   (global-evil-matchit-mode 1))
+
+;; Wanderlust has no keys in evil-collection and many of its own: the
+;; folders, the summary and the message start in Emacs state, as the embr
+;; browser does.  Its modes are not made the usual way, so each needs its
+;; own way in.  A draft is text, in Vim's keys.
+;; Doom: email/wanderlust/config.el@e48c738:106-113
+(use-package wl
+  :ensure nil
+  :defer t
+  :config
+  (add-hook 'wl-folder-mode-hook #'evil-emacs-state)
+  (add-to-list 'evil-emacs-state-modes 'wl-summary-mode))
+
+(use-package mime-view
+  :ensure nil
+  :defer t
+  :config
+  (add-hook 'mime-view-mode-hook #'evil-emacs-state))
 
 ;; What the leader key offers; the leader module has the same on M-m.
 (use-package leader-keys

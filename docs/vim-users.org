@@ -37,8 +37,14 @@ down. An older personal file that says
 - A ~SPC~ leader in every buffer, below.
 - Everything else keeps its Emacs key: ~F1~ to ~F12~, ~C-`~ for the commander,
   ~C-c l~ for the code keys, ~M-/~ for AI completion.
-- Buffers with keys of their own (the embr browser, the Jellyfin galleries,
-  mpv) start in Emacs keys; ~C-z~ switches.
+- ~K~ shows the documentation for the symbol at point, as ~C-c C-d d~ does in
+  that language: the language server's, or else the language's own manual,
+  and Emacs's help in Lisp. Where no mode has that key, it is a man page, as
+  in Vim.
+- Buffers with keys of their own start in Emacs keys; ~C-z~ switches. They are
+  the embr browser, the Jellyfin galleries, mpv, Wanderlust's folders,
+  summary and messages (a draft is in Vim keys), and rcirc. ERC starts in
+  insert state, at its prompt.
 - paredit stays on in Lisp buffers and works in insert state.
 - crux, from the user file, is not loaded: ~C-g~, ~C-a~ and ~C-o~ keep their
   Vim and Emacs meanings.

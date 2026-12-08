@@ -73,4 +73,26 @@ that installs nothing and is off unless init-evil loaded."
           (should (equal (cadr (memq :if form))
                          '(boot-loaded-p 'init-evil))))))))
 
+(declare-function eaalm-evil-lookup "init-evil" ())
+
+(ert-deftest init-evil-K-is-the-documentation-key ()
+  "K shows what C-c C-d d shows, in every language: the server's or the
+manual's documentation (init-lsp), with or without a server.  Where no
+mode has the key, it is Evil's man page."
+  (eaalm-test-define 'init-evil 'evil)
+  (eaalm-test-configure 'init-lsp 'prog-mode)
+  (let ((shown nil))
+    (cl-letf (((symbol-function 'eaalm-doc-at-point)
+               (lambda () (interactive) (setq shown 'documentation)))
+              ((symbol-function 'woman)
+               (lambda () (interactive) (setq shown 'man))))
+      (with-temp-buffer
+        (prog-mode)
+        (eaalm-evil-lookup)
+        (should (eq shown 'documentation)))
+      (with-temp-buffer
+        (text-mode)
+        (eaalm-evil-lookup)
+        (should (eq shown 'man))))))
+
 ;;; eaalm-test-init-evil.el ends here
