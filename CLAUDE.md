@@ -577,5 +577,5 @@ voice, not by rearranging theirs.
   link to them and say only what is needed to wire them to EaaLM.
 - Repositories: emacs-os-mcp, emacs-os-commander and embr are under
   github.com/emacs-os; Workbench is github.com/a-schaefers/workbench;
-  EaaLM is github.com/a-schaefers/EaaLM.
+  EaaLM is github.com/emacs-os/EaaLM.
 - No em dashes or en dashes; use `--` with spaces in prose, or rewrite.

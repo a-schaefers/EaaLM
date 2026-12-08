@@ -4,7 +4,7 @@
 
 ;; Author: Adam Schaefers
 ;; Keywords: convenience, languages
-;; URL: https://github.com/a-schaefers/EaaLM
+;; URL: https://github.com/emacs-os/EaaLM
 
 ;; This file is not part of GNU Emacs.
 
