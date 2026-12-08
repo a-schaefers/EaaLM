@@ -25,8 +25,9 @@ When you open a file that an off module handles, the echo area names the
 module. For example, a =.tf= file names =init-terraform=. [[./documentation.org#what-loads][What loads]] says
 more, and how to switch this hint off.
 
-=init-devops= still works as a name. It turns on =init-terraform=,
-=init-nix=, =init-ansible= and =init-sysadmin=, which used to be one module.
+=init-devops= is the name of a group. Naming it in =boot-enabled-modules=
+turns on =init-terraform=, =init-nix=, =init-ansible= and =init-sysadmin=
+together.
 
 | Module                 | What you get                                                            |
 |------------------------+-------------------------------------------------------------------------|

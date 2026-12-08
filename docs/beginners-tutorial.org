@@ -37,8 +37,10 @@ programming language. Mail and chat are there too. Music, video and a full
 web browser come from two contrib modules, =init-media= and =init-browser=.
 They are off until you turn them on, as [[./contrib-modules.org][Contrib modules]] explains.
 
-Everything you learn here is plain Emacs, so it works in any Emacs. The
-[[./documentation.org][Documentation]] has the details.
+Most of what you learn here is plain Emacs, so it works in any Emacs.
+Magit's keys work wherever Magit is installed. The exceptions are the keys
+and behaviors that EaaLM adds, and this page marks each of them /EaaLM/.
+The [[./documentation.org][Documentation]] has the details.
 
 * Installation and setup
 Install EaaLM before you start. Follow the [[./quick-start.org][Quick start]] from
@@ -74,8 +76,8 @@ prefixes.
 running command. When in doubt, press ~C-g~.
 
 ** Talk to the agent
-If you learn one key today, make it ~C-`~. Hold ~Ctrl~ and press the backtick.
-On a US keyboard, the backtick is the key above ~Tab~.
+If you learn one key today, make it ~C-`~ (/EaaLM/). Hold ~Ctrl~ and press
+the backtick. On a US keyboard, the backtick is the key above ~Tab~.
 
 A panel drops down over your work. It is the /emacs-os commander/, where you
 talk to the agent. Type what you want in plain words after the =λ= sign, then
@@ -89,8 +91,8 @@ Try it now:
 3. Watch the agent do it. It explains each key as it goes.
 4. Press ~C-`~ to go back to what you were doing.
 
-~F12~ opens the same commander in a window of its own. That suits a longer
-conversation beside your work. Both keys show the same conversation, so use
+~F12~ (/EaaLM/) opens the same commander in a window of its own. That
+suits a longer conversation beside your work. Both keys show the same conversation, so use
 whichever you like.
 
 You can ask for anything: "open my mail", "play some jazz", "find where this
@@ -111,29 +113,29 @@ keys you want, and read [[./vim-users.org][Vim users]]. This tutorial teaches th
 
 These are the keys you need on your first day:
 
-| Key       | What it does                                         |
-|-----------+------------------------------------------------------|
-| ~C-x C-f~ | open a file, or create a new one                     |
-| ~C-x C-s~ | save the file                                        |
-| ~C-x b~   | switch to another buffer                             |
-| ~C-x k~   | close a buffer (Emacs calls it "kill")               |
-| ~C-/~     | undo                                                 |
-| ~C-?~     | redo                                                 |
-| ~C-SPC~   | start selecting text; move the cursor to select more |
-| ~C-w~     | cut the selected text                                |
-| ~M-w~     | copy the selected text                               |
-| ~C-y~     | paste                                                |
-| ~C-s~     | search in this buffer                                |
-| ~M-x~     | run any command by its name                          |
-| ~C-g~     | cancel                                               |
-| ~C-x C-c~ | quit Emacs                                           |
+| Key       | What it does                                          |
+|-----------+-------------------------------------------------------|
+| ~C-x C-f~ | open a file, or create a new one                      |
+| ~C-x C-s~ | save the file                                         |
+| ~C-x b~   | switch to another buffer                              |
+| ~C-x k~   | close a buffer (Emacs calls it "kill")                |
+| ~C-/~     | undo                                                  |
+| ~C-?~     | redo                                                  |
+| ~C-SPC~   | start selecting text; move the cursor to select more  |
+| ~C-w~     | cut the selected text                                 |
+| ~M-w~     | copy the selected text                                |
+| ~C-y~     | paste                                                 |
+| ~C-s~     | search in this buffer (/EaaLM/ searches with consult) |
+| ~M-x~     | run any command by its name                           |
+| ~C-g~     | cancel                                                |
+| ~C-x C-c~ | quit Emacs                                            |
 
 A /buffer/ is the text you are working on, such as an open file. The next
 sections explain buffers in more detail.
 
-Some things work as in other editors. When you type over selected text, the
-typing replaces it. When you type an opening bracket or quote, Emacs adds
-the closing one.
+EaaLM makes two things work as in other editors (/EaaLM/). When you type
+over selected text, the typing replaces it. When you type an opening
+bracket or quote, Emacs adds the closing one.
 
 ** Start the Emacs tutorial
 Emacs comes with its own tutorial. Press ~C-h t~ to open it. You learn by
@@ -144,8 +146,9 @@ takes about half an hour. Everything in it works in EaaLM just as written.
 Every Emacs command has a name. ~M-x~ lets you run a command by its name.
 
 Press ~M-x~. A box opens in the middle of the screen, with a list of
-commands. Type a few letters of what you want. The words can come in any
-order: =buf kill= finds =kill-buffer=. Move through the list with the arrow
+commands (/EaaLM/). Plain Emacs asks at the bottom of the frame instead.
+Type a few letters of what you want. The words can come in any order:
+=buf kill= finds =kill-buffer=. Move through the list with the arrow
 keys, or with ~C-n~ and ~C-p~. Press ~RET~ to run the command.
 
 Next to each command, the list shows its key, if it has one. It also shows
@@ -184,29 +187,29 @@ keeps its own windows and buffers. A tab takes the name of the project you
 work on in it. A /project/ is a folder of files that belong together, such
 as a git repository.
 
-| Key         | What it does           |
-|-------------+------------------------|
-| ~C-x t 2~   | open a new tab         |
-| ~C-x t 0~   | close this tab         |
-| ~C-<next>~  | go to the next tab     |
-| ~C-<prior>~ | go to the previous tab |
+| Key         | What it does                     |
+|-------------+----------------------------------|
+| ~C-x t 2~   | open a new tab                   |
+| ~C-x t 0~   | close this tab                   |
+| ~C-<next>~  | go to the next tab (/EaaLM/)     |
+| ~C-<prior>~ | go to the previous tab (/EaaLM/) |
 
 ~<next>~ is the ~Page Down~ key, and ~<prior>~ is ~Page Up~. You can also
 use the mouse: click ~+~ to open a tab, and click ~x~ on a tab to close it.
 See [[./documentation.org#tabs-and-workspaces][Tabs and workspaces]] for more.
 
 ** Accessing files
-| Key       | What it does                                                    |
-|-----------+-----------------------------------------------------------------|
-| ~C-x C-f~ | open a file by its path; ~TAB~ completes the name               |
-| ~C-c p f~ | open a file of this project by typing a few letters of its name |
-| ~C-c f f~ | the same, and it also works in a folder outside a project       |
-| ~C-x C-s~ | save                                                            |
-| ~C-x C-w~ | save under a new name                                           |
-| ~C-x d~   | look through a folder (Emacs calls this Dired)                  |
+| Key       | What it does                                                              |
+|-----------+---------------------------------------------------------------------------|
+| ~C-x C-f~ | open a file by its path; ~TAB~ completes the name                         |
+| ~C-c p f~ | open a file of this project by typing a few letters of its name (/EaaLM/) |
+| ~C-c f f~ | the same, and it also works in a folder outside a project (/EaaLM/)       |
+| ~C-x C-s~ | save                                                                      |
+| ~C-x C-w~ | save under a new name                                                     |
+| ~C-x d~   | look through a folder (Emacs calls this Dired)                            |
 
 When Emacs asks for a file name, ~DEL~ deletes a whole folder name at a
-time. ~M-DEL~ deletes one word.
+time, and ~M-DEL~ deletes one word (/EaaLM/).
 
 To open a file you used recently, run =M-x eaalm-recentf-vertico=, or
 =M-x recentf-open=.
@@ -217,7 +220,7 @@ EaaLM is made of /modules/. A module is one file of settings for one job,
 such as the look or the code keys. The modules are in =~/.emacs.d/modules/=,
 and =init.el= lists them.
 
-- Press ~C-c i~ to open =init.el=.
+- Press ~C-c i~ (/EaaLM/) to open =init.el=.
 - Press ~C-x d~, type =~/.emacs.d/modules/= and press ~RET~ to see the
   module files.
 
@@ -241,8 +244,8 @@ To turn a module or a package off, name it in your personal file,
 modules step by step.
 
 ** Changing the color theme
-A /theme/ sets the colors of Emacs. Press ~F8~ to switch between a dark
-theme, =ef-dream=, and a light one, =ef-reverie=.
+A /theme/ sets the colors of Emacs. Press ~F8~ (/EaaLM/) to switch between
+a dark theme, =ef-dream=, and a light one, =ef-reverie=.
 
 To try other themes, run =M-x ef-themes-select=. To keep one, set
 =eaalm-theme-dark= (or =eaalm-theme-light=) in =~/.personal.el=, like this:
@@ -268,7 +271,7 @@ for each account:
 
 ** Quitting
 Press ~C-x C-c~ to quit Emacs. If you have unsaved changes, it asks you
-first. Next time, press ~F1~ to come back to this manual.
+first. Next time, press ~F1~ (/EaaLM/) to come back to this manual.
 
 * Additional features, tips and troubleshooting
 ** Org mode

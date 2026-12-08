@@ -38,7 +38,8 @@ is put together. If you have not installed EaaLM yet, start with the
 
 * Finding your way
 ** Editing style
-This manual uses Emacs's own keys, which the setup box calls /Holy/.
+This manual uses Emacs's own keys, which the setup box calls /Holy/. The
+name comes from Spacemacs.
 ~C-x C-f~ opens a file, ~C-x C-s~ saves it and ~M-x~ runs any command by
 name. These are the keys of every Emacs manual and tutorial on the web.
 
@@ -48,7 +49,9 @@ the keys each language already has, such as SLIME's ~C-c C-d d~ for
 documentation and ~M-.~ for definitions.
 
 A few keys sit outside ~C-c~ and a letter, and some of them replace an
-Emacs key. The last column names the default that switches a key off:
+Emacs key. Some of these keys are /named defaults/. A named default is a
+choice EaaLM makes for everyone, which you can switch off by its name. The
+last column gives that name:
 
 | Key                                                               | What it does in EaaLM                                         | Named default     |
 |-------------------------------------------------------------------+---------------------------------------------------------------+-------------------|
@@ -63,9 +66,13 @@ Emacs key. The last column names the default that switches a key off:
 
 To switch a key off, put its default's name in =eaalm-disabled-defaults=
 in [[#the-personal-file][the personal file]]. At the next start, that key does what it does
-in plain Emacs. [[./documentation.org#defaults-you-may-switch-off][Defaults you may switch off]] lists every default. Your
-user file binds ~C-g~, ~C-a~ and ~C-o~ to smarter versions from the crux
-package. You may delete those lines, as [[#your-own-lisp-lispd][Your own Lisp: lisp.d]] says.
+in plain Emacs. [[./documentation.org#defaults-you-may-switch-off][Defaults you may switch off]] lists every default.
+
+Your user file binds three keys to commands from the crux package. ~C-g~
+also closes the minibuffer when you are in another window. ~C-a~ goes to
+the first non-blank character, then to the start of the line. ~C-o~ opens
+an indented line below. You may delete those lines, as [[#your-own-lisp-lispd][Your own Lisp:
+lisp.d]] says.
 
 Coming from Vim? Choose /Evil/ instead, and you get Vim's keys. ~SPC~ then
 opens EaaLM's commands, as a leader key does in Vim. See [[./vim-users.org][Vim users]].
@@ -161,8 +168,10 @@ and it can show you the keys on your screen. The second changes Emacs
 itself. [[#when-the-agent-changes-emacs][When the agent changes Emacs]] says where such a change goes. The
 third is a coding task in one of your projects. The agent plans it and
 hands the work to its subagents, which work apart from the rest of your
-files. EaaLM starts a language server only in directories you trust, so
-first [[#tell-eaalm-where-your-code-is][tell EaaLM where your code is]].
+files. [[./quick-start.org#talk-to-the-agent][Talk to the agent]] says what a project needs for that.
+
+Before you work in your own projects, [[#tell-eaalm-where-your-code-is][tell EaaLM where your code is]].
+Until you do, EaaLM starts no language server in them on its own.
 
 ** Stop it
 Press ~C-c C-c~ in the commander to stop the agent in the middle of a job.
@@ -362,7 +371,7 @@ A file there needs no =provide=. To load one again without a restart, run
 On the first start, Emacs copies =user-defaults.el= to =lisp.d/user.el=, your
 user file. It holds three kinds of things:
 
-- EaaLM's choices of taste that you may not share, such as crux's smarter
+- EaaLM's choices of taste that you may not share, such as crux's
   ~C-g~, ~C-a~ and ~C-o~. See [[./modules.org#the-user-file][The user file]].
 - The settings of the look, such as the font, its size and line numbers.
   See [[./documentation.org#the-knobs][The knobs]].
