@@ -285,7 +285,7 @@ Features:
 - [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]] is the MCP server that lets Claude Code and OpenCode drive
   this Emacs. See [[./documentation.org#the-mcp-server][The MCP server]].
 - The emacs-os commander ([[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]) is the startup buffer, a REPL
-  where you talk to the Workbench agent. It is on ~F12~ and ~C-`~.
+  where you talk to the agent. It is on ~F12~ and ~C-`~.
 - =M-x eaalm-connect= (=lib/eaalm-connect.el=) joins this Emacs to Workbench
   in one command.
 - [[https://github.com/milanglacier/minuet-ai.el][minuet]] offers AI completion at point on ~M-/~, from a remote, local or

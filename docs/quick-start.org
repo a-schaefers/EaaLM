@@ -82,10 +82,9 @@ EaaLM is built for the agent to drive, and the agent comes from
    what hardware you have. It sets up the models with you. It can use API
    models only, or let your GPU do part of the work. [[#costs-and-models][Costs and models]]
    says where the agent itself can use a local model.
-
-Workbench works when the web app opens and the agent answers you there. You
-don't need to tune anything yet. The agent keeps adjusting the setup as it
-learns how you work.
+6. Check that Workbench works. The web app should open, and the agent
+   should answer you there. You don't need to tune anything yet. The agent
+   keeps adjusting the setup as it learns how you work.
 
 * Install
 Next, install Emacs 31 or newer, git and a C compiler. Elpaca uses git and the
@@ -186,17 +185,6 @@ Five things work differently during the trial:
 To keep EaaLM, install it as above, in =~/.emacs.d=. Then delete =~/eaalm=.
 
 * Connect Emacs to Workbench
-The agent runs in Claude Code when it is installed, and in OpenCode
-otherwise. If you have Claude Code but want the agent in OpenCode, put
-=(setq eaalm-agent-program "opencode")= in [[./first-week.org#the-personal-file][the personal file]] and restart
-Emacs first. If you have no personal file yet, make one from the template:
-
-#+BEGIN_SRC sh
-  cp ~/.emacs.d/personal-example.el ~/.personal.el
-#+END_SRC
-
-Read the path below that matches yours before you type to the agent.
-
 In Emacs, run =M-x eaalm-connect=. It checks each step of the connection and
 asks before it does a missing one. It writes a report in the
 =*eaalm-connect*= buffer, and then it opens the commander.
@@ -211,6 +199,11 @@ A line marked =ok= works. Any other line says what is wrong, and usually
 how to fix it. Do what it says, then run =M-x eaalm-connect= again. The
 lines about the [[#let-the-commander-answer-for-you][delegate token]] and [[./first-week.org#sandboxed-agents][sandboxed agents]] stay marked
 =todo= or =note= until you set those up. The agent works without them.
+
+The agent runs in Claude Code when it is installed, and in OpenCode
+otherwise. Read the path below that matches yours before you type to the
+agent. The end of [[#with-opencode-alone][With OpenCode alone]] says how to pick OpenCode when
+you have both.
 
 ** With Claude Code
 =M-x eaalm-connect= starts the agent in a tmux session named
@@ -246,21 +239,27 @@ turns on. [[#where-you-answer-the-agent][Where you answer the agent]] says what 
 
 Take these steps before your first request:
 
-1. Check that the agent's model is an API model, as [[#costs-and-models][Costs and models]]
-   explains. The paragraph after these steps says how.
+1. Run =wb route driver PROVIDER/MODEL= to pick the agent's API model.
+   =opencode models= lists the models you can name. [[#costs-and-models][Costs and models]]
+   explains why the agent needs an API model here. Workbench also looks
+   for the model elsewhere, as [[./documentation.org#commander-setup][Commander setup]] explains.
 2. Open Workbench's web page. =wb server url= prints its link, with the key
    the page asks for.
 
-Workbench picks the agent's model in this order. First comes the model that
-=wb route driver= names. Next comes the =model= that OpenCode's
-=~/.config/opencode/opencode.json= gives its =workbench= agent. Last comes
-the file's own =model=. Run =wb route driver= alone to see whether it names
-one, and =opencode models= to list the models you can name. To pick one,
-run =wb route driver PROVIDER/MODEL=. Once the conversation runs, =/model=
-in the commander changes its model too.
-
 Your first line at the commander's prompt then starts the conversation.
 [[./security.org#a-conversation-nobody-watches][A conversation nobody watches]] says what the agent may do without a card.
+
+If you have Claude Code but want the agent in OpenCode, put
+=(setq eaalm-agent-program "opencode")= in [[./first-week.org#the-personal-file][the personal file]]. Then restart
+Emacs and run =M-x eaalm-connect=. If you have no personal file yet, make
+one from the template:
+
+#+BEGIN_SRC sh
+  cp ~/.emacs.d/personal-example.el ~/.personal.el
+#+END_SRC
+
+If you connected with Claude Code before, the commander's token still
+belongs to Claude Code. =M-x eaalm-connect= then says how to make a new one.
 
 ** Talk to the agent
 Type what you want at the commander's =λ= prompt. Two keys bring the
@@ -283,6 +282,12 @@ is and how to build and test it. Without one, Workbench refuses the work
 unless the agent tells it to skip that check. Git also needs your name and
 email (=git config --global user.name= and =user.email=), because they sign
 the commits.
+
+If your project has no such file, ask the agent to write one. For example,
+type "Write a CLAUDE.md for ~/repos/shop". The subagents may not edit
+these files, but the agent may. It commits the file and runs =wb init= on
+the project. =wb init= makes =AGENTS.md= a link to =CLAUDE.md=, so both
+names lead to the same file.
 
 ** Where you answer the agent
 Before the agent uses a tool, it may wait for your yes. What asks, and where

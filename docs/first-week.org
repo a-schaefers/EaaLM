@@ -68,8 +68,8 @@ To switch a key off, put its default's name in =eaalm-disabled-defaults=
 in [[#the-personal-file][the personal file]]. At the next start, that key does what it does
 in plain Emacs. [[./documentation.org#defaults-you-may-switch-off][Defaults you may switch off]] lists every default.
 
-Your user file also changes three Emacs keys, ~C-g~, ~C-a~ and ~C-o~, with
-commands from the crux package. [[./modules.org#the-user-file][The user file]] says what each one does,
+On /Holy/, your user file also changes three Emacs keys, ~C-g~, ~C-a~ and
+~C-o~, with commands from the crux package. [[./modules.org#the-user-file][The user file]] says what each one does,
 and how to get Emacs's own keys back.
 
 Coming from Vim? Choose /Evil/ instead, and you get Vim's keys. ~SPC~ then
@@ -110,7 +110,8 @@ example:
   when a debug adapter is installed.
 - ~C-u M-/~ switches AI completion to the next model. See [[./documentation.org#completion-as-you-type][Completion as
   you type]].
-- ~C-u C-c !~ lists the whole project's diagnostics.
+- ~C-u C-c !~ lists the whole project's diagnostics. ~C-c !~ alone lists
+  the buffer's. Both are among [[./documentation.org#language-servers-and-linters][the code keys]].
 
 ** Find a module or package
 Every module is one short file. A comment at its top says what it does and
