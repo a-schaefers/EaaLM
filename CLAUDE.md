@@ -523,9 +523,17 @@ places, and must work in all three: on GitHub, on the website
 - In the index, a `#+BEGIN_EXPORT html` block is the website's alone (the
   hero, the video player) and a `#+BEGIN_COMMENT readme` block is
   `README.org`'s alone (the badges, GitHub's video link).
-- A new chapter is a new page: `docs/NAME.org` with a `#+TITLE:`, a table
-  of contents, a line in the index's list and an entry in
-  `eaalm-site-pages` (`docs/publish.el`).
+- A new chapter is a new page: `docs/NAME.org` with a `#+TITLE:`, a
+  `#+DESCRIPTION:` (what a shared link shows), a table of contents, a line
+  in the index's list and an entry in `eaalm-site-pages`
+  (`docs/publish.el`).
+- `docs/security.org` is the one place that says what the agent, the
+  subagents and the sandboxed agents can reach, across EaaLM, emacs-os-mcp,
+  the commander and Workbench. A change to any of that (a token, a door,
+  what a sandbox holds, what leaves the machine) updates it in the same
+  commit, and says where there is no line as plainly as where there is.
+  For the other projects' facts, ask their sessions and link to their
+  pages rather than copy them.
 - The artwork in `images/` is the owner's and stays as it is: never edit,
   crop or recompress an original. The website frames and crops pictures in
   `docs/site.css`. A new derived picture, if one is ever needed, is a new

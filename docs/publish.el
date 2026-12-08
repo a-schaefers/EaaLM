@@ -50,6 +50,7 @@
     ("quick-start" "Quick start" 1)
     ("beginners-tutorial" "Tutorial" 1)
     ("documentation" "Documentation" 4)
+    ("security" "Security" 3)
     ("modules" "Modules" 3)
     ("contrib-modules" "Contrib" 3)
     ("modules-tutorial" "Writing modules" 2)
@@ -62,7 +63,7 @@ Each page's foot links the one before and after it.  ART is the number
 of the picture, images/promo/eaalm-ART.jpg, on the page's card.")
 
 (defconst eaalm-site-menu
-  '("quick-start" "beginners-tutorial" "documentation" "modules"
+  '("quick-start" "beginners-tutorial" "documentation" "security" "modules"
     "contrib-modules" "vim-users" "contributing")
   "The pages in the navigation bar; the foot of each page has them all.")
 
