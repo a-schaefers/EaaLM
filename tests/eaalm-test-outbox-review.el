@@ -443,4 +443,45 @@ its code; an accent on a letter is left alone."
       (search-forward "[end of the draft]")
       (should-not (get-text-property (line-beginning-position) 'line-prefix)))))
 
+(ert-deftest outbox-review-counts-what-waits-and-reads-nothing ()
+  "The count says how many drafts wait for you, without reading one.
+Whole drafts in the outbox and those taken but not yet sent or deleted
+count; one still being written, a link or a directory does not.  No
+draft is opened to count it, and the mode line shows the number only.
+A rise is announced with the count and nothing else."
+  (outbox-test-with-outbox root
+    (let ((risen nil)
+          (outbox-review-count-rise-functions nil)
+          (global-mode-string nil))
+      (add-hook 'outbox-review-count-rise-functions
+                (lambda (count) (push count risen)))
+      (should (= 0 (outbox-review-count)))
+      (outbox-test-put "a.draft" "To: ann@example.org\nSubject: Secret plan\n\nHi\n")
+      (outbox-test-put "b.draft" "To: bob@example.org\nSubject: B\n\nHi\n")
+      (outbox-test-put ".c.draft" "To: half")
+      (make-symbolic-link "/etc/passwd"
+                          (expand-file-name "d.draft" outbox-review-directory))
+      (make-directory (expand-file-name "e.draft" outbox-review-directory))
+      (cl-letf (((symbol-function 'insert-file-contents)
+                 (lambda (&rest _) (error "A draft was read")))
+                ((symbol-function 'insert-file-contents-literally)
+                 (lambda (&rest _) (error "A draft was read"))))
+        (should (= 2 (outbox-review-count)))
+        (unwind-protect
+            (progn
+              (outbox-review-count-mode 1)
+              (should (equal " Drafts 2 " (substring-no-properties
+                                           outbox-review-count-string)))
+              (should (memq 'outbox-review-count-string global-mode-string)))
+          (outbox-review-count-mode -1)))
+      (should (equal '(2) risen))
+      (should-not (memq 'outbox-review-count-string global-mode-string))
+      ;; Taken into the review, they still wait; sent or deleted, not.
+      (let ((drafts (outbox-test-drafts)))
+        (should (= 2 (outbox-review-count)))
+        (outbox-review--drop (car drafts))
+        (should (= 1 (outbox-review-count))))
+      (let ((outbox-review-directory nil))
+        (should-not (outbox-review-count))))))
+
 ;;; eaalm-test-outbox-review.el ends here

@@ -69,6 +69,12 @@
 ;;
 ;; Set `outbox-review-directory'.  Sending is `message-send', with your
 ;; `send-mail-function'.
+;;
+;; `outbox-review-count-mode' shows in the mode line how many drafts
+;; wait, " Drafts 2 ", and a click opens the review.  It counts files
+;; and reads none: no name and no word of a draft is shown.  The
+;; outbox is watched (file-notify), so the count follows as drafts come
+;; in.  `outbox-review-count' returns the number.
 
 ;;; Code:
 
@@ -76,6 +82,7 @@
 (require 'subr-x)
 (require 'message)
 (require 'mml)
+(require 'filenotify)
 
 (defvar textsec-check)
 
@@ -301,6 +308,100 @@ and nothing about its name is acted on."
                                  nil 'silent nil 'excl)
                    (setq done t))
           (file-already-exists (setq number (1+ number))))))))
+
+;;;; How many wait
+
+(defcustom outbox-review-count-rise-functions nil
+  "Functions called with the new count when more drafts wait than before.
+For a notice of your own: nothing of a draft but the count is passed."
+  :type 'hook)
+
+(defvar outbox-review-count-string ""
+  "What the mode line says of the drafts that wait, or the empty string.")
+(put 'outbox-review-count-string 'risky-local-variable t)
+
+(defvar outbox-review--count-watch nil
+  "The file-notify watch on the outbox, or nil.")
+
+(defvar outbox-review--count-timer nil
+  "The timer that counts again shortly after the outbox changed, or nil.")
+
+(defun outbox-review--count-in (directory match)
+  "Return how many regular files in DIRECTORY have names matching MATCH.
+At most `outbox-review-max-drafts' are looked at.  No file is opened."
+  (let ((file-name-handler-alist nil))
+    (if (file-directory-p directory)
+        (seq-count (lambda (file) (eq 'regular (outbox-review--kind file)))
+                   (directory-files directory t match t
+                                    outbox-review-max-drafts))
+      0)))
+
+(defun outbox-review-count ()
+  "Return how many drafts wait for review, or nil when there is no outbox.
+Those in the outbox, whole ones only (a name with a dot in front is a
+draft still being written), and those the review took and you have not
+yet sent or deleted.  Only regular files are counted, and none is read."
+  (when-let* ((outbox (and outbox-review-directory
+                           (file-name-as-directory
+                            (expand-file-name outbox-review-directory))))
+              ((file-directory-p outbox)))
+    (+ (outbox-review--count-in outbox "\\`[^.]")
+       (outbox-review--count-in
+        (or outbox-review-holding-directory
+            (concat (directory-file-name outbox) ".review"))
+        "\\.draft\\'"))))
+
+(defun outbox-review-count-update ()
+  "Count the drafts that wait again, and show the count in the mode line."
+  (setq outbox-review--count-timer nil)
+  (let ((count (or (outbox-review-count) 0))
+        (before (get 'outbox-review-count-string 'count)))
+    (put 'outbox-review-count-string 'count count)
+    (setq outbox-review-count-string
+          (if (zerop count)
+              ""
+            (propertize (format " Drafts %d " count)
+                        'help-echo "Drafts to review: mouse-1 opens them"
+                        'mouse-face 'mode-line-highlight
+                        'local-map (make-mode-line-mouse-map
+                                    'mouse-1 #'outbox-review))))
+    (force-mode-line-update t)
+    (when (> count (or before 0))
+      (run-hook-with-args 'outbox-review-count-rise-functions count))))
+
+(defun outbox-review--count-soon (&rest _)
+  "Count again in a moment, once for a burst of changes in the outbox."
+  (unless outbox-review--count-timer
+    (setq outbox-review--count-timer
+          (run-with-timer 1 nil #'outbox-review-count-update))))
+
+(define-minor-mode outbox-review-count-mode
+  "Show in the mode line how many drafts wait for review.
+A click on it runs `outbox-review'.  The outbox is watched, so the
+count follows as drafts come in; where it cannot be watched, it is
+counted again whenever the review screen changes it."
+  :global t
+  :group 'outbox-review
+  (when outbox-review--count-watch
+    (ignore-errors (file-notify-rm-watch outbox-review--count-watch))
+    (setq outbox-review--count-watch nil))
+  (setq global-mode-string
+        (delq 'outbox-review-count-string global-mode-string))
+  (when outbox-review-count-mode
+    (setq global-mode-string
+          (append global-mode-string '(outbox-review-count-string)))
+    (when outbox-review-directory
+      (setq outbox-review--count-watch
+            (ignore-errors
+              (file-notify-add-watch
+               (expand-file-name outbox-review-directory) '(change)
+               #'outbox-review--count-soon))))
+    (outbox-review-count-update)))
+
+(defun outbox-review--count-changed ()
+  "Count again, when the count is shown: the review changed the drafts."
+  (when outbox-review-count-mode
+    (outbox-review-count-update)))
 
 (defun outbox-review--take ()
   "Move what is in the outbox to the holding directory, keeping drafts.
@@ -848,7 +949,8 @@ draft while the keys act on another."
   "Delete DRAFT's file and its copy in Drafts, and take it off the list."
   (outbox-review--unshelve draft)
   (delete-file (outbox-review-draft-file draft))
-  (setq outbox-review--drafts (delq draft outbox-review--drafts)))
+  (setq outbox-review--drafts (delq draft outbox-review--drafts))
+  (outbox-review--count-changed))
 
 ;;;; Drafts and Sent folders
 
@@ -996,6 +1098,7 @@ The draft stays in the review until you delete it."
   (interactive nil outbox-review-mode)
   (setq outbox-review--notes (outbox-review--take)
         outbox-review--drafts (outbox-review--load outbox-review--drafts))
+  (outbox-review--count-changed)
   (outbox-review--show outbox-review--index))
 
 ;;;###autoload

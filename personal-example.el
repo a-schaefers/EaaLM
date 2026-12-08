@@ -209,6 +209,10 @@
 ;; (setq outbox-review-headers '(("From" . "Me <me@example.org>")
 ;;                               ("Reply-To" . "me@example.net"))
 ;;       message-server-alist '(("me@example.org" . "smtp mail.example.org 465 me")))
+;; A sandboxed Emacs runs with no window; to have each one also open in
+;; a terminal window when it starts (C-u M-x emacs-os-mcp-profile-start
+;; does it once):
+;; (setq emacs-os-mcp-profile-show-on-start t)
 
 ;;;; Repositories
 

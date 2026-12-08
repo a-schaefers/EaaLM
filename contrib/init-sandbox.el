@@ -22,6 +22,7 @@
 ;; goes out before you have seen it:
 ;;
 ;;   M-x outbox-review   the drafts, one at a time, recipients first
+;;                       (or a click on "Drafts N" in the tab bar)
 ;;   y                   send this one, with its end on the screen
 ;;   Y                   send every draft you have seen to its end
 ;;   d  e                delete it unsent; open it as a mail of your own
@@ -83,8 +84,21 @@
 (use-package outbox-review
   :load-path "lib"
   :ensure nil
-  :commands (outbox-review outbox-review-notmuch-lookup)
+  :commands (outbox-review outbox-review-notmuch-lookup
+             outbox-review-count outbox-review-count-mode)
+  :preface
+  (defun eaalm-sandbox-drafts-notify (count)
+    "Say in a desktop notice that COUNT drafts wait, as mail does."
+    (when (and (bound-and-true-p eaalm-mail-notify-flag)
+               (fboundp 'eaalm-mail-notify))
+      (eaalm-mail-notify (format "%d %s to review" count
+                                 (if (= count 1) "draft" "drafts")))))
   :init
+  ;; The drafts that wait, in the tab bar beside the unread mail: a
+  ;; sandboxed agent's answer is there to see without its screen.
+  (add-hook 'outbox-review-count-rise-functions #'eaalm-sandbox-drafts-notify)
+  (when (bound-and-true-p outbox-review-directory)
+    (outbox-review-count-mode 1))
   ;; Drafts waiting for you, and what was sent, in your store's folders,
   ;; unless ~/.personal.el names others.
   (when-let* ((store (bound-and-true-p eaalm-mail-store)))
