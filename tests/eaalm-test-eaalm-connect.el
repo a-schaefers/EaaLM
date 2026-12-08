@@ -233,6 +233,49 @@ what to add."
                                    (insert-file-contents eaalm-connect-opencode-config-file)
                                    (buffer-string)))))))))
 
+;; In OpenCode's background service nobody sits at a terminal, so the
+;; agent's tool requests need an answer from Workbench's web page.  With
+;; answers off, Workbench refuses them, and the agent cannot drive Emacs.
+(ert-deftest eaalm-connect-in-opencode-the-web-page-answers-tool-requests ()
+  "Only an agent in OpenCode needs answers on, and turning them on asks.
+The check runs `wb server answers' with no argument, which only reads
+the setting.  The fix runs `wb server answers on' after a yes and
+nothing after a no.  Claude Code asks in its own terminal, so with it
+the step does not apply and runs nothing."
+  (let ((emacs-os-commander-orchestrator-command '("claude")))
+    (pcase-dolist (`(,programs ,setting ,answer ,status ,ran ,goes-on)
+                   '((("wb" "tmux" "opencode") "on" nil ok
+                      (("server" "answers")) t)
+                     (("wb" "tmux" "opencode") "off (default)" nil todo
+                      (("server" "answers")) nil)
+                     (("wb" "tmux" "opencode") "off (default)" t todo
+                      (("server" "answers") ("server" "answers" "on")
+                       ("server" "answers"))
+                      t)
+                     (("wb" "tmux" "opencode" "claude") "off (default)" t nil
+                      () t)))
+      (ert-info ((format "on PATH: %s, answers: %s, answer: %s"
+                         programs setting answer))
+        (let ((ran-wb nil))
+          (cl-letf (((symbol-function 'y-or-n-p) (lambda (_) answer))
+                    ((symbol-function 'display-buffer) #'ignore)
+                    ((symbol-function 'call-process)
+                     (lambda (_program _infile buffer _display &rest args)
+                       (push args ran-wb)
+                       (when (equal args '("server" "answers" "on"))
+                         (setq setting "on"))
+                       (when buffer
+                         (insert "answering prompts from the web app: " setting "\n"))
+                       0)))
+            (eaalm-test-with-programs programs
+              (should (eq status (car (eaalm-connect--check-answers))))
+              (setq ran-wb nil)
+              (eaalm-connect--start-report)
+              (should (eq goes-on
+                          (eaalm-connect--step #'eaalm-connect--check-answers
+                                               #'eaalm-connect--fix-answers)))
+              (should (equal ran (reverse ran-wb))))))))))
+
 (ert-deftest eaalm-connect-says-which-sandboxed-agents-can-run ()
   "A profile that cannot run is a step to do, not a broken Workbench.
 `wb profiles' exits 1 then, with its verdicts all the same; only a

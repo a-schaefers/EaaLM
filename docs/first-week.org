@@ -168,10 +168,19 @@ and it can show you the keys on your screen. The second changes Emacs
 itself. [[#when-the-agent-changes-emacs][When the agent changes Emacs]] says where such a change goes. The
 third is a coding task in one of your projects. The agent plans it and
 hands the work to its subagents, which work apart from the rest of your
-files. [[./quick-start.org#talk-to-the-agent][Talk to the agent]] says what a project needs for that.
+files.
 
-Before you work in your own projects, [[#tell-eaalm-where-your-code-is][tell EaaLM where your code is]].
-Until you do, EaaLM starts no language server in them on its own.
+Check three things before you ask for a coding task like the third:
+
+- The project is a git repository, and git knows your name and email.
+- The project has a =CLAUDE.md= or =AGENTS.md= file that says how to
+  build and test it.
+- Its directory is in =trusted-content=. Until it is, EaaLM starts no
+  language server there on its own. [[#tell-eaalm-where-your-code-is][Tell EaaLM where your code is]] shows
+  how.
+
+Without the first two, the subagents cannot do the work.
+[[./quick-start.org#talk-to-the-agent][Talk to the agent]] says why they need them.
 
 ** Stop it
 Press ~C-c C-c~ in the commander to stop the agent in the middle of a job.
@@ -193,7 +202,7 @@ keeps a transcript of each session. OpenCode keeps its sessions, and
 ** What it costs
 Each request uses the agent's model, and so may each subagent. A paid
 model costs money for each use, or counts against your plan.
-[[./quick-start.org#what-you-need][What you need]] says what costs money.
+[[./quick-start.org#costs-and-models][Costs and models]] says what costs money.
 
 Workbench's README says that it spends money or raises a limit only when
 you say so. A day cap also stops the subagents' work on API models, and

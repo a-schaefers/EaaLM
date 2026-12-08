@@ -389,6 +389,7 @@ outside it. Remove them too if you want no trace left:
 | Claude Code's entry for emacs-os-mcp       | =claude mcp remove --scope user emacs=                                            |
 | OpenCode's entry for emacs-os-mcp          | delete =emacs= under =mcp= and =servers= in =~/.config/opencode/opencode.json=    |
 | the agent's tmux session, with Claude Code | =tmux kill-session -t emacs-os-commander=                                         |
+| Workbench's answers setting, with OpenCode | =wb server answers off=                                                           |
 | Workbench's web app                        | =wb server off=                                                                   |
 
 emacs-os-mcp's token lives in =/run/user/UID/emacs-os-mcp/=, which is emptied
@@ -1127,7 +1128,7 @@ Sandboxed conversations.
 
 ** What eaalm-connect changes
 =M-x eaalm-connect= changes these things on your system, and asks before each
-of the first three:
+of the first four:
 
 - It starts Workbench's web app with =wb server on=, if it is not running.
 - It adds emacs-os-mcp to the agent's MCP servers, under the name =emacs=.
@@ -1139,6 +1140,9 @@ of the first three:
   agent runs in OpenCode, the token also starts its conversation. It adds the
   token to =~/.authinfo= and never shows it. A new =~/.authinfo= is readable
   by you alone.
+- It turns on Workbench's answers setting with =wb server answers on=, when
+  the agent runs in OpenCode. Workbench's web page and the commander's
+  ~C-c C-a~ can then answer the agent's tool requests.
 - It starts the agent in a tmux session named =emacs-os-commander=, when
   the agent runs in Claude Code.
 
@@ -1157,8 +1161,9 @@ Steps 2 and 4 depend on the program that runs the agent.
 3. Make the commander's token, as shown below.
 4. With Claude Code, type =/start= in the commander. The header line turns
    green when the agent listens. With OpenCode alone, leave out =/start=,
-   which runs Claude Code. Your first line at the prompt starts the
-   conversation instead.
+   which runs Claude Code. Run =wb server answers on= instead, so that
+   Workbench's web page can answer the agent's tool requests. Your first
+   line at the prompt starts the conversation.
 
 Each line you type goes over Workbench's chat API (=wb server on=). It
 carries the agent token =emacs-os-commander=, which the commander reads
@@ -1199,8 +1204,8 @@ OpenCode's background service runs that conversation. The service is
 OpenCode's own server process, and it runs conversations with no terminal
 open. In =opencode=, =/sessions= shows the conversation. You can also type
 in it there. That takes the conversation over, and OpenCode then asks its
-usual questions in that terminal. [[./quick-start.org#with-opencode-alone][With OpenCode alone]] says what the
-conversation may do on its own, and how you approve the rest.
+usual questions in that terminal. Until then, you approve its tool requests
+on Workbench's web page, as [[./quick-start.org#with-opencode-alone][With OpenCode alone]] explains.
 
 A few commands speak as you, so they need a second token, the delegate
 token. Workbench treats what the commander sends with it as your own
@@ -1216,7 +1221,8 @@ Only you can make a delegate token. Workbench refuses to make one from a
 model's shell, so no agent can make one for you. [[./quick-start.org#let-the-commander-answer-for-you][Let the commander answer
 for you]] shows how to make it in your own terminal and save it in
 =~/.authinfo=, under the login =emacs-os-commander-as-user=. =/answer= also
-needs =wb server answers on=.
+needs =wb server answers on=, which =M-x eaalm-connect= turns on when the
+agent runs in OpenCode.
 [[./security.org#speaking-as-you-stays-yours][Speaking as you stays yours]] says how it is guarded.
 
 ** Models and media
@@ -1229,7 +1235,7 @@ use. Workbench's README has the details.
   the personal file, and restart Emacs before you first run
   =M-x eaalm-connect=. If you switch after connecting, the commander's
   token still belongs to Claude Code. =M-x eaalm-connect= and
-  =M-x eaalm-doctor= then say how to make it again. [[./quick-start.org#what-you-need][What you need]]
+  =M-x eaalm-doctor= then say how to make it again. [[./quick-start.org#costs-and-models][Costs and models]]
   says which models can run the agent.
 - Code on your GPU runs on Ollama (the fullest support), llama.cpp's
   llama-server, LM Studio, vLLM or any OpenAI-compatible server, here or on

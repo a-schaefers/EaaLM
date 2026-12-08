@@ -49,7 +49,12 @@
 ;;      agent runs in OpenCode, the token dispatches: each line the
 ;;      commander sends opens or reuses a conversation that OpenCode's
 ;;      background service runs, since nothing in tmux listens.
-;;   5. The orchestrator runs in tmux, and the commander opens.
+;;   5. When the agent runs in OpenCode, Workbench lets its web page
+;;      and the commander's C-c C-a answer the agent's tool requests
+;;      (`wb server answers on' otherwise).  With answers off, Workbench
+;;      refuses every tool request but reading files and running wb, so
+;;      the agent could not drive Emacs.
+;;   6. The orchestrator runs in tmux, and the commander opens.
 ;;
 ;; The report goes to the *eaalm-connect* buffer.  At its end comes
 ;; what each part says of itself: emacs-os-mcp's own check, which also
@@ -291,6 +296,17 @@ says \"dispatch opencode\".  The list shows no token itself."
                  nil t))
          t)))
 
+;; `wb server answers' with no argument only says how the setting is:
+;; "answering prompts from the web app: on", or "off (default)".
+(defun eaalm-connect--answers-on-p ()
+  "Return t if Workbench's web page may answer the agent's tool requests.
+It reads `wb server answers', which changes nothing without an argument."
+  (with-temp-buffer
+    (and (eql 0 (call-process "wb" nil t nil "server" "answers"))
+         (progn (goto-char (point-min))
+                (re-search-forward ": on\\b" nil t))
+         t)))
+
 ;;;; Fixes
 
 (defun eaalm-connect--token-from-output (output)
@@ -474,6 +490,27 @@ A token that is saved but made for Claude Code is left for the user."
        (format "Made the commander's agent token and saved it in %s"
                eaalm-connect-authinfo-file)))
 
+(defun eaalm-connect--check-answers ()
+  "Return the line for answers from Workbench's web page: (STATUS TEXT).
+Return nil when the agent does not run in OpenCode, or wb is missing:
+Claude Code asks in its own terminal, and the programs' line already
+names wb.  In OpenCode's background service nobody is at a terminal,
+so with answers off Workbench refuses every tool request but reading
+files and running wb."
+  (when (and (equal (eaalm-connect-agent-program) "opencode")
+             (executable-find "wb"))
+    (if (eaalm-connect--answers-on-p)
+        (list 'ok "Workbench's web page and C-c C-a can answer the agent's tool requests")
+      (list 'todo "Workbench refuses the agent's tool requests, since nobody may answer them: run wb server answers on"))))
+
+(defun eaalm-connect--fix-answers ()
+  "Turn on answers from Workbench's web page after asking.
+Return what was done, or nil."
+  (and (y-or-n-p "Let Workbench's web page and C-c C-a answer the agent's tool requests (wb server answers on)? ")
+       (eql 0 (call-process "wb" nil nil nil "server" "answers" "on"))
+       (eaalm-connect--answers-on-p)
+       "Workbench's web page and C-c C-a now answer the agent's tool requests (wb server answers on)"))
+
 (defun eaalm-connect--orchestrator-running-p ()
   "Return t if the orchestrator's tmux session runs."
   (and (executable-find "tmux")
@@ -496,21 +533,25 @@ A token that is saved but made for Claude Code is left for the user."
   '((eaalm-connect--check-programs)
     (eaalm-connect--check-chat . eaalm-connect--fix-chat)
     (eaalm-connect--check-mcp . eaalm-connect--fix-mcp)
-    (eaalm-connect--check-token . eaalm-connect--fix-token))
+    (eaalm-connect--check-token . eaalm-connect--fix-token)
+    (eaalm-connect--check-answers . eaalm-connect--fix-answers))
   "The steps before the orchestrator, in order: (CHECK . FIX).
-CHECK returns (STATUS TEXT), STATUS being ok, note or todo.  FIX, which
-may be nil, asks and returns what it did, or nil when it did nothing.")
+CHECK returns (STATUS TEXT), STATUS being ok, note or todo, or nil when
+the step does not apply here.  FIX, which may be nil, asks and returns
+what it did, or nil when it did nothing.")
 
 (defun eaalm-connect--step (check fix)
   "Run CHECK; unless it is ok, FIX; report the outcome.
-Return t if `eaalm-connect' may go on: the step is ok, fixed, or only
-worth a note."
-  (pcase-let ((`(,status ,text) (funcall check)))
-    (let ((done (and (not (eq status 'ok)) fix (funcall fix))))
-      (cond ((eq status 'ok) (eaalm-connect--report 'ok text))
-            (done (eaalm-connect--report 'done done))
-            (t (eaalm-connect--report status text)))
-      (and (or (memq status '(ok note)) done) t))))
+Return t if `eaalm-connect' may go on: the step is ok, fixed, only
+worth a note, or does not apply (CHECK returned nil)."
+  (let ((line (funcall check)))
+    (or (null line)
+        (pcase-let ((`(,status ,text) line))
+          (let ((done (and (not (eq status 'ok)) fix (funcall fix))))
+            (cond ((eq status 'ok) (eaalm-connect--report 'ok text))
+                  (done (eaalm-connect--report 'done done))
+                  (t (eaalm-connect--report status text)))
+            (and (or (memq status '(ok note)) done) t))))))
 
 (defun eaalm-connect--mcp ()
   "Check the agent's emacs-os-mcp entry, offering to set it; return t if set."
@@ -670,7 +711,8 @@ themselves.  emacs-os-mcp's own check, which may ask this Emacs, is
 `eaalm-connect--ask-emacs-os-mcp'.  For `eaalm-doctor'."
   (require 'emacs-os-commander)
   (require 'emacs-os-mcp)
-  (append (mapcar (lambda (step) (funcall (car step))) eaalm-connect--steps)
+  (append (delq nil (mapcar (lambda (step) (funcall (car step)))
+                            eaalm-connect--steps))
           (list (eaalm-connect--check-orchestrator))
           (eaalm-connect--commander-lines)
           (eaalm-connect--workbench-lines)))
