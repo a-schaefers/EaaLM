@@ -171,17 +171,7 @@ For `find-file-hook'.  Its backup is `eaalm-backup-enable-p''s matter."
       (setq server-name (format "server-%d" (emacs-pid))))
     (server-start))
   (setenv "EMACS_SOCKET_NAME" (expand-file-name server-name server-socket-dir))
-  :bind (("C-c i"     . eaalm-edit-init-file)
-         ;; windows: C-x 1/2/3/0 on one key
-         ("C-1"       . delete-other-windows)
-         ("C-2"       . split-window-below)
-         ("C-3"       . split-window-right)
-         ("C-0"       . delete-window)
-         ;; resize with Shift + arrows
-         ("S-<right>" . enlarge-window-horizontally)
-         ("S-<left>"  . shrink-window-horizontally)
-         ("S-<down>"  . shrink-window)
-         ("S-<up>"    . enlarge-window)))
+  :bind ("C-c i" . eaalm-edit-init-file))
 
 (provide 'init-defaults)
 ;;; init-defaults.el ends here
