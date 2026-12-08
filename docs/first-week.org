@@ -59,7 +59,7 @@ last column gives that name:
 | ~F1~                                                              | open this manual (Emacs's help stays on ~C-h~)                | =f1-manual=       |
 | ~C-s~ and ~C-r~                                                   | search the buffer with consult (isearch stays on ~C-M-s~)     | =consult-search=  |
 | ~M-/~                                                             | complete at point, with AI or with hippie-expand              | none              |
-| ~C-<next>~ and ~C-<prior>~                                        | go to the next or previous tab, instead of scrolling sideways | none              |
+| ~C-<next>~ and ~C-<prior>~ (Ctrl+PageDown and Ctrl+PageUp)        | go to the next or previous tab, instead of scrolling sideways | none              |
 | ~C-x C-b~ and ~M-z~                                               | list buffers in ibuffer, and zap up to a character            | none              |
 | ~C-M-n~, ~C-M-p~, ~M-(~, ~M-"~, ~M-s~, ~M-r~, in tree-sitter code | move and edit by brackets, as Paredit does in Lisp            | =structural-keys= |
 | Paredit's keys, in Lisp                                           | keep the brackets balanced as you edit                        | =paredit-lisp=    |
@@ -205,16 +205,19 @@ model costs money for each use, or counts against your plan.
 [[./quick-start.org#costs-and-models][Costs and models]] says what costs money.
 
 Workbench's README says that it spends money or raises a limit only when
-you say so. A day cap also stops the subagents' work on API models, and
-Workbench suggests $5 a day when it first sets the cap ([[https://github.com/a-schaefers/workbench/blob/main/ARCHITECTURE.md#spend-what-an-api-task-costs][Spend]]). You
-change the cap in the Settings of Workbench's web app, or in a terminal
-with =wb route cap= and a number of dollars. A model on a plan, such as
-OpenCode Go, uses up the plan's quota instead of money, and the subagents'
-tasks wait for the plan to reset when the quota runs out.
+you say so.
 
-The day cap does not cover the agent itself. When the agent runs in
-OpenCode, Workbench runs its conversation and counts what it spends, but
-nothing in Workbench caps it. Only your provider's limits stop it, such as
+The subagents have a day cap. It stops their work on API models once they
+have spent that much in a day. Workbench suggests $5 a day when it first
+sets the cap ([[https://github.com/a-schaefers/workbench/blob/main/ARCHITECTURE.md#spend-what-an-api-task-costs][Spend]]). You change the cap in the Settings of Workbench's
+web app, or in a terminal with =wb route cap= and a number of dollars. A
+model on a plan, such as OpenCode Go, uses up the plan's quota instead of
+money. When the quota runs out, the subagents' tasks wait for the plan to
+reset.
+
+The agent itself has no day cap. When the agent runs in OpenCode,
+Workbench runs its conversation and counts what it spends, but nothing in
+Workbench caps it. Only your provider's limits stop it, such as
 your plan's quota or a spending limit you set with an API provider. To see
 what the conversation has cost so far, run =wb chat thread list= in a
 terminal. Each conversation is a line there, and =spend_usd= is its cost in

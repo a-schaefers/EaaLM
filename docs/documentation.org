@@ -13,6 +13,7 @@ bug, and you are welcome to report it (see [[./contributing.org][Contributing]])
 
 * Table of Contents                                       :TOC_4_gh:noexport:
 - [[#concepts][Concepts]]
+  - [[#the-agent-the-commander-and-workbench][The agent, the commander and Workbench]]
   - [[#holy-or-evil][Holy or evil]]
   - [[#a-menu-of-keys-on-m-m][A menu of keys on M-m]]
   - [[#the-code-keys][The code keys]]
@@ -122,6 +123,18 @@ bug, and you are welcome to report it (see [[./contributing.org][Contributing]])
   - [[#minimal-bug-reports][Minimal bug reports]]
 
 * Concepts
+** The agent, the commander and Workbench
+Three names come up on every page of this manual:
+
+- /The agent/ is the one you talk to. It drives this Emacs, and hands work
+  to subagents. It runs in Claude Code when that is installed, and in
+  OpenCode otherwise. [[./quick-start.org#connect-emacs-to-workbench][Connect Emacs to Workbench]] sets it up.
+- /The commander/ is the buffer where you type to the agent. ~C-`~ or ~F12~
+  brings it up from anywhere. [[#the-emacs-os-commander][The emacs-os commander]] lists its keys
+  and commands.
+- /Workbench/ is the plugin that gives the agent its subagents and sandboxed
+  agents. [[./quick-start.org#workbench-first][Workbench first]] installs it, and [[https://github.com/a-schaefers/workbench][its README]] has the rest.
+
 ** Holy or evil
 After the first start, EaaLM asks you once which keys you want:
 
@@ -1092,6 +1105,7 @@ frame, and ~F12~ shows it in a window.
 | =/help=                              | List the commander's own commands.                                                                   |
 | =/start=                             | Start the agent in tmux. This is for Claude Code only.                                               |
 | =/status=                            | Check that the agent listens.                                                                        |
+| =/cancel=                            | Stop waiting for the agent's reply. The agent keeps working, and ~C-c C-c~ stops it.                 |
 | =/answer=                            | Answer the agent's question or permission prompt as you. This needs the delegate token.              |
 | =/model=, =/effort=, =/mode=         | Set the agent's model, effort or permission mode. With no argument, pick one from a list.            |
 | =/usage=                             | Show how full the context is and how close the rate limits are.                                      |
@@ -1220,9 +1234,8 @@ words. With it, the commander can:
 Only you can make a delegate token. Workbench refuses to make one from a
 model's shell, so no agent can make one for you. [[./quick-start.org#let-the-commander-answer-for-you][Let the commander answer
 for you]] shows how to make it in your own terminal and save it in
-=~/.authinfo=, under the login =emacs-os-commander-as-user=. =/answer= also
-needs =wb server answers on=, which =M-x eaalm-connect= turns on when the
-agent runs in OpenCode.
+=~/.authinfo=, under the login =emacs-os-commander-as-user=.
+[[./quick-start.org#where-you-answer-the-agent][Where you answer the agent]] says what else =/answer= needs.
 [[./security.org#speaking-as-you-stays-yours][Speaking as you stays yours]] says how it is guarded.
 
 ** Models and media
