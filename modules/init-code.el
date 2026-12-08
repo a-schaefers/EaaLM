@@ -7,7 +7,7 @@
 ;; into the code, tags jump to definitions, each language's manual is on
 ;; C-c C-d m, GUD drives gdb, rust-gdb and pdb, and code is saved clean.
 ;; A language server, when one is installed, adds to this (init-lsp).
-;; README.org's "Navigating code" section is the user's guide.
+;; The manual's "Navigating code" section (docs/) is the user's guide.
 
 ;;; Code:
 

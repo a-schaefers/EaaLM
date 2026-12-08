@@ -55,7 +55,7 @@
 ;; (setq boot-disabled-packages '(minuet spacious-padding))
 
 ;; Optional modules to load: init-leader, a menu of keys on M-m, and any of
-;; contrib/ (Org, mail, LaTeX, more languages: README.org, Contrib modules),
+;; contrib/ (Org, mail, LaTeX, more languages: docs/contrib-modules.org),
 ;; in the order they should load.  (init-evil is turned on by the keys below.)
 ;; (setq boot-enabled-modules '(init-leader init-org init-format))
 
@@ -92,7 +92,7 @@
 ;;;; Mail on disk
 
 ;; Your mail in one store on your disk, which every mail program reads
-;; (README.org, Your mail on disk).  The account is in ~/.mbsyncrc (IMAP)
+;; (docs/documentation.org, Your mail on disk).  The account is in ~/.mbsyncrc (IMAP)
 ;; or ~/.mpoprc (POP), and ~/.notmuch-config; the password in ~/.authinfo.
 ;; With the second line, it is fetched every five minutes from the start.
 ;; The mail program is a setup question (M-x eaalm-setup); to answer it
@@ -138,7 +138,7 @@
 ;;;; Contrib modules
 
 ;; Only for those named in `boot-enabled-modules'.  Each one's section of
-;; README.org says what it needs.
+;; the manual (docs/contrib-modules.org) says what it needs.
 
 ;; Media (init-media): your Jellyfin server; the account goes in ~/.authinfo.
 ;; (setq jellyfin-server-url "https://jellyfin.example.com")

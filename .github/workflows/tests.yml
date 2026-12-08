@@ -114,3 +114,16 @@ jobs:
       # For the tree-sitter grammars and the packages with a module in C.
       - run: apt-get -qq update && apt-get -qq install -y gcc g++ make libc6-dev >/dev/null
       - run: tests/first-start contrib
+
+  # The website, made from the manual as pages.yml makes it on master: a
+  # link to a heading that is not there fails the build.
+  website:
+    name: website
+    runs-on: ubuntu-latest
+    container: ${{ inputs.image }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: emacs -Q --batch -l docs/publish.el

@@ -1,0 +1,1190 @@
+#+TITLE: Contrib modules
+#+STARTUP: overview
+
+Optional modules for what not everyone does: Org and notes, mail, LaTeX,
+containers, databases, more languages. Each is off until you name it in the
+personal file, and they load after the manifest's modules, in the order you
+name them:
+
+#+BEGIN_SRC emacs-lisp
+  (setq boot-enabled-modules '(init-org init-notes init-format))
+#+END_SRC
+
+Restart Emacs and they are there; the first start installs their packages.
+A module is a file of plain =use-package= forms in =contrib/=, like the
+manifest's modules: read it to see what it sets, and change what you like in
+[[./quick-start.org#your-own-lisp-lispd][lisp.d]]. They install nothing outside Emacs. A program a module uses (pass,
+notmuch, a compiler, a language server) is yours to install, and each section
+says which. Or ask the agent to turn one on.
+
+| Module                                               | What it brings                                            |
+|------------------------------------------------------+-----------------------------------------------------------|
+| [[#org-contrib][=init-org=]]                         | tasks, the agenda, capture, code blocks that run          |
+| [[#notes-contrib][=init-notes=]]                     | notes that link to each other (denote)                    |
+| [[#focus-contrib][=init-focus=]]                     | the text in a column, nothing around it (olivetti)        |
+| [[#spelling-contrib][=init-spelling=]]               | misspellings underlined as you type (jinx)                |
+| [[#snippets-contrib][=init-snippets=]]               | short names that grow into text with fields (tempel)      |
+| [[#markdown-contrib][=init-markdown=]]               | Markdown, previewed and exported                          |
+| [[#latex-contrib][=init-latex=]]                     | LaTeX: compile with a key, the PDF beside it (AUCTeX)     |
+| [[#editing-contrib][=init-editing=]]                 | many cursors, jump to any word, a file's undo history     |
+| [[#actions-contrib][=init-actions=]]                 | act on what is at point or in the completion box (embark) |
+| [[#format-on-save-contrib][=init-format=]]           | the formatter runs when you save (apheleia)               |
+| [[#direnv-contrib][=init-direnv=]]                   | a project's =.envrc= in its own buffers (envrc)           |
+| [[#forge-contrib][=init-forge=]]                     | issues and pull requests in Magit                         |
+| [[#containers-contrib][=init-containers=]]           | Docker, Podman and Kubernetes as lists                    |
+| [[#http-contrib][=init-http=]]                       | requests to a web API from an Org file (verb)             |
+| [[#databases-contrib][=init-database=]]              | SQL in a file, sent to a database a statement at a time   |
+| [[#devops-contrib][=init-devops=]]                   | Terraform, Packer, Nix, just and nginx files              |
+| [[#notebooks-r-and-julia-contrib][=init-notebooks=]] | Jupyter notebooks as scripts, R and Julia                 |
+| [[#functional-languages-contrib][=init-functional=]] | Haskell, OCaml, Scala, Elm and Gleam                      |
+| [[#scheme-and-racket-contrib][=init-schemes=]]       | Guile and Racket, live (geiser, racket-mode)              |
+| [[#systems-contrib][=init-systems=]]                 | Zig, Nim, assembly and CMake                              |
+| [[#mobile-contrib][=init-mobile=]]                   | Kotlin, Swift and Dart, Flutter                           |
+| [[#reading-contrib][=init-reading=]]                 | PDFs and EPUB books (pdf-tools, nov)                      |
+| [[#feeds-contrib][=init-feeds=]]                     | blogs and news (elfeed)                                   |
+| [[#media-contrib][=init-media=]]                     | music and video, a Jellyfin library (EMMS, mpv)           |
+| [[#browser-contrib][=init-browser=]]                 | links in eww, and embr, a real browser inside Emacs       |
+| [[#mail-with-notmuch-contrib][=init-mail-notmuch=]]  | mail on your disk, found by searching (notmuch)           |
+| [[#mail-with-gnus-contrib][=init-mail-gnus=]]        | mail and news with Gnus, built in                         |
+| [[#passwords-contrib][=init-passwords=]]             | pass, the standard Unix password manager                  |
+| [[#sandbox-contrib][=init-sandbox=]]               | review and send the drafts a sandboxed agent wrote        |
+
+* Table of Contents                                       :TOC_4_gh:noexport:
+- [[#org-contrib][Org (contrib)]]
+- [[#notes-contrib][Notes (contrib)]]
+- [[#focus-contrib][Focus (contrib)]]
+- [[#spelling-contrib][Spelling (contrib)]]
+- [[#snippets-contrib][Snippets (contrib)]]
+- [[#markdown-contrib][Markdown (contrib)]]
+- [[#latex-contrib][LaTeX (contrib)]]
+- [[#editing-contrib][Editing (contrib)]]
+- [[#actions-contrib][Actions (contrib)]]
+- [[#format-on-save-contrib][Format on save (contrib)]]
+- [[#direnv-contrib][Direnv (contrib)]]
+- [[#forge-contrib][Forge (contrib)]]
+- [[#containers-contrib][Containers (contrib)]]
+- [[#http-contrib][HTTP (contrib)]]
+- [[#databases-contrib][Databases (contrib)]]
+- [[#devops-contrib][DevOps (contrib)]]
+- [[#notebooks-r-and-julia-contrib][Notebooks, R and Julia (contrib)]]
+- [[#functional-languages-contrib][Functional languages (contrib)]]
+- [[#scheme-and-racket-contrib][Scheme and Racket (contrib)]]
+- [[#systems-contrib][Systems (contrib)]]
+- [[#mobile-contrib][Mobile (contrib)]]
+- [[#reading-contrib][Reading (contrib)]]
+- [[#feeds-contrib][Feeds (contrib)]]
+- [[#media-contrib][Media (contrib)]]
+- [[#browser-contrib][Browser (contrib)]]
+- [[#mail-with-notmuch-contrib][Mail with notmuch (contrib)]]
+- [[#mail-with-gnus-contrib][Mail with Gnus (contrib)]]
+- [[#passwords-contrib][Passwords (contrib)]]
+- [[#sandbox-contrib][Sandbox (contrib)]]
+
+* Org (contrib)
+[[file:../contrib/init-org.el][contrib/init-org.el]]
+
+Write down a task from anywhere, see your week, and run the code in your notes. Press ~C-c c~, then ~t~, type the task, and ~C-c C-c~ files it in =~/org/inbox.org=. The first time, Emacs asks whether to make the directory.
+
+Features:
+- An agenda of every Org file in =~/org=, built by [[https://orgmode.org][Org]], which comes with Emacs. Files you add there later are in it too.
+- Two capture templates, a task and a note. Each keeps the time, and a link to the file you were in.
+- Five states for a task: TODO, NEXT and WAIT are open, DONE and CANCELLED are closed, with the time you closed it.
+- Refiling: move a heading from the inbox to a heading in any of those files, three levels deep.
+- Code blocks that run and show their result: shell, Python, JavaScript, C and C++, Lua, Ruby, Perl, awk, SQLite, Emacs Lisp, and Common Lisp in a running SLIME.
+
+| Key       | What it does                                                 |
+|-----------+--------------------------------------------------------------|
+| ~C-c c~   | capture: ~t~ a task, ~n~ a note                              |
+| ~C-c a~   | the agenda: ~a~ this week, ~t~ every open task, ~n~ both     |
+| ~C-c L~   | store a link to where you are                                |
+| ~C-c C-l~ | in Org: insert a stored link                                 |
+| ~C-c C-t~ | in Org: set the state, by its letter (~t~ in the agenda)     |
+| ~C-c C-s~ | in Org: schedule; ~C-c C-d~ sets a deadline                  |
+| ~C-c C-w~ | in Org: refile                                               |
+| ~C-c C-c~ | on a code block: run it                                      |
+| ~C-c '~   | on a code block: edit it in its own mode, and again to leave |
+
+~q~ leaves the agenda and puts your windows back.
+
+A code block asks before it runs, unless its file is in =trusted-content=. Exporting a file asks everywhere. Org reads a block's header line before it asks, and Lisp in that line (=:var x=(...)=) runs then: look at a stranger's block before you press ~C-c C-c~ on it.
+
+Needs: the program of a language whose blocks you run, on your PATH (=python3 --version=, =node --version=).
+
+Personal: these go in =~/.personal.el=. The states are in the module; change them in =lisp.d=.
+
+#+begin_src emacs-lisp
+(setq org-directory "~/documents/org")  ; the inbox, and the agenda's files
+(setq org-confirm-babel-evaluate t)     ; ask before a block runs, always
+#+end_src
+
+* Notes (contrib)
+[[file:../contrib/init-notes.el][contrib/init-notes.el]]
+
+Keep notes that link to each other. Press ~C-c n n~, give a title and a few keywords, and write. The next note links to it with ~C-c n l~, and ~C-c n b~ shows who links to the one you are reading.
+
+Features:
+- [[https://github.com/protesilaos/denote][Denote]]: one file for each note, named after its date, title and keywords, as in =20261206T190000--first-note__emacs_lisp.org=. There is no database, so any program can find, copy and sync them.
+- Notes in Org, or in Markdown or plain text. Links work between all three.
+- The buffer of a note is named after its title.
+
+| Key       | What it does                                              |
+|-----------+-----------------------------------------------------------|
+| ~C-c n n~ | new note                                                  |
+| ~C-c n f~ | find a note by any part of its name, or make it           |
+| ~C-c n g~ | search the text of all notes                              |
+| ~C-c n d~ | list the notes whose name matches, in dired               |
+| ~C-c n l~ | link to another note                                      |
+| ~C-c n o~ | open a note this one links to (in Org, ~C-c C-o~ as well) |
+| ~C-c n b~ | the notes that link to this one                           |
+| ~C-c n r~ | change the title and keywords, and the file's name        |
+
+Type keywords with commas between them. For none, press ~M-RET~: ~RET~ takes the first one on the list.
+
+Needs: nothing more than EaaLM does.
+
+Personal: notes are in =~/Documents/notes/=, which is made with the first one. To keep them elsewhere, or write Markdown, in =~/.personal.el=:
+
+#+begin_src emacs-lisp
+(setq denote-directory "~/notes/"
+      denote-file-type 'markdown-yaml)
+#+end_src
+
+* Focus (contrib)
+[[file:../contrib/init-focus.el][contrib/init-focus.el]]
+
+Write with nothing around the text. ~C-c z~ puts the buffer in a column in the middle of the window, and ~C-c z~ again brings everything back as it was.
+
+Features:
+- [[https://github.com/rnkn/olivetti][Olivetti]]: a centered column whose long lines wrap at words. The file itself does not change.
+- The mode line, the breadcrumbs and the line numbers are hidden, in this buffer only.
+- ~C-c {~ and ~C-c }~ make the column narrower and wider. Go on with ~{~ and ~}~.
+
+The tab bar and your other windows stay; ~C-x 1~ closes the windows.
+
+Needs: nothing.
+
+Personal: the column is 72 characters wide. For another width, in =~/.personal.el=:
+
+#+begin_src emacs-lisp
+(setq olivetti-body-width 90)
+#+end_src
+
+* Spelling (contrib)
+[[file:../contrib/init-spelling.el][contrib/init-spelling.el]]
+
+Misspelled words are underlined as you type: in text, and in the comments and
+strings of code. Press ~M-$~ and pick the right word.
+
+Features:
+- [[https://github.com/minad/jinx][Jinx]] checks what you can see, and nothing else.
+- Several languages at once, in one file.
+- Your own words, kept in your dictionary or in the file itself.
+
+| Key             | What it does                                                    |
+|-----------------+-----------------------------------------------------------------|
+| ~M-$~           | Correct the nearest one. A digit picks a suggestion, =@= keeps the word |
+| ~C-u M-$~       | Correct all of them, one after the other                        |
+| ~C-M-$~         | Other languages for this buffer (=M-x jinx-languages=)          |
+| ~M-n~ and ~M-p~ | On a misspelled word: the next and the previous one             |
+
+Needs: [[https://rrthomas.github.io/enchant/][Enchant]] with its development files, a dictionary for it (Hunspell's, for
+example), =pkg-config= and a C compiler. =pkg-config --exists enchant-2 && echo yes=
+tells you whether Enchant is found; restart Emacs after installing it. Jinx
+compiles a small module once, when it first checks a buffer. Without Enchant
+nothing is checked and nothing asks, and ~M-$~ is Emacs's own =ispell-word=.
+
+Personal: the language is your locale's. For another one, or for several, in
+=~/.personal.el=:
+
+#+begin_src emacs-lisp
+(setq jinx-languages "en_US de_DE")
+#+end_src
+
+* Snippets (contrib)
+[[file:../contrib/init-snippets.el][contrib/init-snippets.el]]
+
+Type a short name, press ~M-+~, and it becomes a piece of text with fields to
+fill in. Type =todo= in any language and you get a comment in its syntax.
+
+Features:
+- [[https://github.com/minad/tempel][Tempel]], with four templates for every mode: =today=, =now=, =todo= and =fixme=.
+- Your own templates in one file, by language, ready as soon as you save it.
+- Keys of their own: ~TAB~ still indents, and ~M-/~ is still AI completion.
+
+| Key             | What it does                                           |
+|-----------------+--------------------------------------------------------|
+| ~M-+~           | Complete the name before the cursor, and expand it     |
+| ~M-*~           | Pick a template from a list; it can wrap the region    |
+| ~M-}~ and ~M-{~ | The next and the previous field; past the last, done   |
+
+Needs: nothing.
+
+Personal: your templates go in =~/.emacs.d/templates=, under the major modes they
+are for. Yours win over the four of the same name.
+
+#+begin_src emacs-lisp
+python-base-mode
+(main "if __name__ == \"__main__\":" n> q)
+
+rust-ts-mode
+(test "#[test]" n "fn " (p "name") "() {" n> r> n "}" >)
+#+end_src
+
+=p= is a field, =r= the region or a field, =q= the last field, =n= a new line, and =>=
+indents. [[https://github.com/minad/tempel#template-syntax][Tempel's manual]] has the rest. A template can run Lisp, so take one from
+somebody else as you would take code.
+
+* Markdown (contrib)
+[[file:../contrib/init-markdown.el][contrib/init-markdown.el]]
+
+See Markdown as a page while you write it, and turn it into HTML, PDF, Word or
+EPUB.
+
+Features:
+- A preview in another window, drawn again each time you save. It needs no
+  browser and no server, and it reads no picture, not even one on your disk:
+  each shows its alt text. ~C-c C-x C-v~ shows local pictures in the text.
+- Export with [[https://pandoc.org][pandoc]]. You see the command and can change it; the name at its
+  end says the format.
+- The editing is =markdown-ts-mode=, built into Emacs: no package is installed.
+
+| Key            | What it does                                              |
+|----------------+-----------------------------------------------------------|
+| ~C-c C-l~      | Preview; ~q~ in the preview stops it                      |
+| ~C-c C-e~      | Export: end the name in =.html=, =.pdf=, =.docx= or =.epub= |
+| ~C-c C-c~      | Check a box, or align the table                           |
+| ~TAB~ ~RET~    | In a table: the next cell, the next row (graphical frame) |
+| ~C-c C-x C-m~  | Hide the markup, or show it                               |
+| ~C-c C-x C-v~  | Show local pictures in the text                           |
+
+In a table, ~RET~ on the last row adds one, with a dot in its first cell for you
+to replace. If the table is the last thing in the file, press ~RET~ after it first:
+it needs a line end.
+
+An export replaces a file that has the same name, and pandoc fetches the
+pictures a document has on the web.
+
+Needs: pandoc (=pandoc --version=), and a TeX distribution for PDF. If a PDF stops
+at a letter that LaTeX does not know, add =--pdf-engine=xelatex -V mainfont=NAME=,
+with a font that has the letter.
+Optional: the language server [[https://github.com/artempyanykh/marksman][marksman]], which starts by itself in
+=trusted-content=.
+Personal: nothing.
+
+* LaTeX (contrib)
+[[file:../contrib/init-latex.el][contrib/init-latex.el]]
+
+Write a paper in LaTeX, compile it with one key and see the PDF in Emacs.
+
+Features:
+- [[https://www.gnu.org/software/auctex/][AUCTeX]]: environments, sections and macros from a key, errors explained,
+  formulas shown as pictures in the text.
+- Citations, labels and a table of contents with RefTeX, which is built in.
+- The PDF opens in Emacs and follows each compile. With [[file:../contrib/init-reading.el][init-reading]] and
+  pdf-tools it opens at the place you are writing.
+- Papers from strangers run nothing of their own: shell-escape stays off, Lisp
+  beside the document is not loaded, and latexmk reads a =latexmkrc= only in
+  =trusted-content=.
+
+| Key           | What it does                                            |
+|---------------+---------------------------------------------------------|
+| ~C-c C-a~     | Compile until it is done, then show the PDF             |
+| ~C-c C-c~     | One step, by name: LaTeX, BibTeX, LaTeXMk, View, Clean   |
+| ~C-c `~       | The next error, explained                               |
+| ~C-c C-v~     | Show the PDF                                            |
+| ~C-c C-e~     | Insert an environment (~C-c C-s~ a section)             |
+| ~C-c [~       | Cite, by searching the document's =.bib=                |
+| ~C-c (~ ~C-c )~ | Insert a label, refer to one                          |
+| ~C-c =~       | The table of contents                                   |
+| ~C-M-i~       | Complete a macro or what is inside =\cite{}=            |
+| ~C-c C-p C-b~ | Formulas as pictures (~C-c C-p C-c C-b~ as text again)  |
+
+Needs: a TeX distribution (=pdflatex --version=), and Ghostscript (=gs --version=)
+for the PDF and the pictures. Optional: =latexmk=, and the language server
+[[https://github.com/latex-lsp/texlab][texlab]], which starts by itself in =trusted-content=. In a terminal you are told
+where the PDF is.
+
+Personal: your own =.bib= files, for documents that name none:
+#+begin_src emacs-lisp
+(setq reftex-default-bibliography '("~/papers/all.bib"))
+#+end_src
+
+* Editing (contrib)
+[[file:../contrib/init-editing.el][contrib/init-editing.el]]
+
+Edit many places at once, jump to any word you can see, and walk through the
+history of a file.
+
+Features:
+- [[https://github.com/magnars/multiple-cursors.el][multiple-cursors]]: select a word, press ~C->~ until every place you want has a
+  cursor, and type. =M-x mc/edit-lines= puts one on each line of the region.
+- [[https://github.com/abo-abo/avy][avy]]: press ~M-j~, type a character or two of what you look at, then the letter
+  that appears on it.
+- [[https://github.com/casouri/vundo][vundo]]: every state the buffer was in, as a tree at the bottom of the frame. What
+  you undid and typed over is still there, on its own branch.
+
+| Key             | What it does                                                    |
+|-----------------+-----------------------------------------------------------------|
+| ~C->~ and ~C-<~ | One more cursor, at the next or previous match of the region; without a region, on the next or previous line |
+| ~C-c C->~       | A cursor at every match of the region (not in Org, which has that key) |
+| ~C-g~           | Back to one cursor                                              |
+| ~M-j~           | Jump                                                            |
+| ~C-x u~         | The undo tree: ~f~ and ~b~ walk it, ~n~ and ~p~ change branch, ~d~ shows the difference, ~RET~ stays, ~q~ goes back |
+
+The first time you use a command that multiple-cursors does not know, it asks
+whether to run it at each cursor, and remembers. With Evil, use the cursors in
+insert state; Evil's operators work at one place only.
+
+Plain undo is still ~C-/~, and what ~M-j~ did is still on ~C-M-j~. Not every terminal
+sends ~C->~ and ~C-<~; =M-x mc/mark-next-like-this= is the first of them.
+
+Needs: nothing.
+
+* Actions (contrib)
+[[file:../contrib/init-actions.el][contrib/init-actions.el]]
+
+Press ~C-.~ on anything, a file name, a link, a symbol, a line in the completion
+box, and choose what to do with it. Search the whole project, and edit the
+results where they are listed.
+
+Features:
+- [[https://github.com/oantolin/embark][Embark]], with a menu that fits the thing you are on.
+- Any list in the completion box becomes a buffer that stays: files in Dired, lines
+  in Occur, a search in Grep.
+- Editing in those lists is Emacs's own, and it is in the list ~M-?~ gives, too.
+
+| Key     | What it does                                                     |
+|---------+------------------------------------------------------------------|
+| ~C-.~   | Act: the next key is the command; ~C-h~ lets you pick it by name   |
+| ~C-;~   | The usual thing at once: visit the file, open the link, go to the definition |
+| ~C-. E~ | In the completion box: the candidates as a buffer                |
+| ~C-h B~ | The keys that work here, in a list you can search                |
+
+To change a name in every file of a project:
+1. ~C-c p s g~, and type the name.
+2. ~C-. E~ for the list, then ~e~ to edit it.
+3. Change the lines, with ~M-%~ or by hand. The files change as you type.
+4. ~C-c C-c~ when you are done, and ~C-x s~ to save the files.
+
+Needs: ripgrep (=rg=) for the project search. Not every terminal sends ~C-.~ and
+~C-;~. If yours does not, bind the first to another key in your user file:
+=(keymap-global-set "C-c o" #'embark-act)=.
+
+* Format on save (contrib)
+[[file:../contrib/init-format.el][contrib/init-format.el]]
+
+Save a file and its language's formatter writes it out: Prettier, ruff,
+rustfmt, gofmt, shfmt and many more. You do not wait for it, and you stay
+where you are in the file.
+
+Features:
+- [[https://github.com/radian-software/apheleia][apheleia]] runs the formatter after the save and saves the result.
+- ~C-c l f~ runs the same formatter without saving. With a region, or where
+  none is installed, it does what it does without this module: it asks the
+  language server, or indents.
+- Formatters run only in =trusted-content= (see [[./documentation.org#trusted-content][Trusted content]]): they run
+  what a project brings, such as Prettier's plugins or its own copy of Prettier.
+- A project's own configuration decides: =.prettierrc=, =.editorconfig=,
+  =pyproject.toml=, =stylua.toml=, the edition in =Cargo.toml=. Without it, shell
+  and Lua get the indentation you type, not the formatter's tabs.
+- C and C++ are formatted only where there is a =.clang-format=; elsewhere
+  ~C-c l f~ indents, as without this module.
+- Emacs Lisp and Common Lisp are left alone.
+
+| Key                 | What it does                                   |
+|---------------------+------------------------------------------------|
+| ~C-x C-s~           | save, then format and save again               |
+| ~C-c l f~           | format without saving                          |
+| =M-x apheleia-mode= | turn it off in this buffer; again to turn it on |
+
+Needs: the formatters of your languages on PATH, and =diff=. A project's own
+Prettier in =node_modules= is found too. One that is missing changes nothing.
+
+Personal: =trusted-content= in =~/.personal.el=. To choose another formatter,
+put this in a file in lisp.d (=nil= turns the language off):
+
+#+begin_src emacs-lisp
+  (with-eval-after-load 'apheleia
+    (setf (alist-get 'python-ts-mode apheleia-mode-alist) 'black))
+#+end_src
+
+* Direnv (contrib)
+[[file:../contrib/init-direnv.el][contrib/init-direnv.el]]
+
+A project with an =.envrc= file gets its own PATH and variables in Emacs, in the
+buffers of that project and nowhere else.
+
+Features:
+- [[https://github.com/purcell/envrc][envrc]] asks [[https://direnv.net][direnv]] for the environment when you open the first file of a
+  project. The language server, the linter, the compiler and the terminal then
+  come from the project's virtualenv or =bin= directory.
+- An =.envrc= is a shell script, and it runs only after you allowed it. Until
+  then the echo area says =direnv: denied=. Read the file, then press ~C-c e a~.
+  After a change to the file, press it again.
+- What you allow here is allowed in your shell too, and the other way round.
+- =.envrc= files have highlighting of their own.
+
+| Key       | What it does                                        |
+|-----------+-----------------------------------------------------|
+| ~C-c e a~ | allow this project's =.envrc=                       |
+| ~C-c e d~ | deny it again                                       |
+| ~C-c e r~ | load it again                                       |
+| ~C-c e l~ | show what direnv said: look here if something is missing |
+
+A file that was open before you allowed the =.envrc= has the environment at once,
+but not the project's language server: ~C-c l l~ starts it.
+
+Emacs waits for direnv the first time. If that takes long, ~C-g~ (once or
+twice) lets it go on in the background.
+
+Needs: =direnv= on PATH (=direnv version= in a shell). The shell hook that direnv's
+own manual describes is not needed for Emacs. Without direnv nothing happens.
+
+Personal: nothing.
+
+* Forge (contrib)
+[[file:../contrib/init-forge.el][contrib/init-forge.el]]
+
+Read and answer the issues and pull requests of a GitHub or GitLab repository in
+Magit.
+
+Features:
+- [[https://github.com/magit/forge][Forge]] lists them in Magit's status buffer. What it fetched is kept in a database
+  on your disk, so you can read it offline.
+- Nothing is fetched until you ask: first track a repository (~N / a~), then fetch
+  with ~N f f~ when you want news.
+- Its commands are in Magit's own menus too.
+- Pictures in an issue or a comment are not downloaded: one on a stranger's
+  server would tell them who read it, and when.
+
+| Key       | In a Magit buffer                                  |
+|-----------+----------------------------------------------------|
+| ~N~       | forge's menu (with Evil: ~@~)                      |
+| ~N / a~   | track this repository, once                        |
+| ~N f f~   | fetch what is new                                  |
+| ~RET~     | on an issue or a pull request: read it             |
+| ~b f~     | check out a pull request's branch                  |
+| ~N c i~   | open an issue; ~N c p~ opens a pull request        |
+
+Needs: an account and an access token. Forge's manual says [[https://docs.magit.vc/forge/Setup-for-Githubcom.html][which permissions the
+token needs]].
+
+Personal: tell git your name there, in a shell (=gitlab.user= for GitLab):
+
+#+begin_src sh
+  git config --global github.user NAME
+#+end_src
+
+and put the token in =~/.authinfo=, with =^forge= after the name (=machine gitlab.com=
+for GitLab):
+
+#+begin_example
+  machine api.github.com login NAME^forge password TOKEN
+#+end_example
+
+If forge says that github.com is not a host it knows, the token is wrong.
+
+* Containers (contrib)
+[[file:../contrib/init-containers.el][contrib/init-containers.el]]
+
+See your containers, images and clusters as lists, and start, stop, read and
+enter them with a key.
+
+Features:
+- Docker and Podman ([[https://github.com/Silex/docker.el][docker.el]]): containers, images, networks, volumes and
+  Compose. Podman is used by itself when you have it and not Docker.
+- Kubernetes ([[https://eshelyaron.com/kubed.html][Kubed]]): pods, deployments, services and the rest, with edit,
+  apply, scale, logs and port forwarding.
+- The files in a container open as any others do (TRAMP, built in). Copies that
+  Emacs saves as you type go to a directory only you can read, not to =/tmp=.
+- Dockerfiles and YAML are in EaaLM without this module.
+
+| Command                  | What it does                                        |
+|--------------------------+-----------------------------------------------------|
+| =M-x docker=             | A menu with every list                              |
+| =M-x docker-containers=  | One list; also =docker-images=, =docker-volumes=... |
+| =M-x docker-image-build= | Build the Dockerfile you are looking at             |
+| =M-x kubed-list-pods=    | One list; also =kubed-list-deployments=...          |
+| =M-x kubed-transient=    | A menu of what =kubectl= can do                     |
+
+In a list, ~?~ shows its keys. In a container list ~L~ is its log, ~b~ a shell
+in it, ~f~ its files and ~O~ stops it; ~m~ marks several first. To open a file
+by name: ~C-x C-f~ =/docker:NAME:/etc/hosts=, or =/podman:NAME:/...=.
+
+=M-x docker= runs where the buffer is. From a file on another machine, or in a
+container, it asks Docker there.
+
+Needs: =docker= or =podman=, and =kubectl= for Kubernetes. Check that =docker ps=
+or =kubectl get pods= works in a shell; Emacs has the same rights. Compose with
+Podman also needs =podman-compose= or =docker-compose=.
+
+Personal: if you have both and want Podman, =(setq docker-command "podman")= in
+=~/.personal.el=.
+
+* HTTP (contrib)
+[[file:../contrib/init-http.el][contrib/init-http.el]]
+
+Write requests to a web API in an Org file, send one with a key, and read the
+answer beside it.
+
+Features:
+- [[https://github.com/federicotdn/verb][Verb]]: a heading tagged =:verb:= is a request. The headings above it give
+  the address and the headers, so you write them once.
+- Tokens stay in =~/.authinfo=. The file can be shared.
+- A request as a =curl= command, with the token in it: mind where you paste it.
+
+A file for an API:
+#+begin_src org
+  ,* The shop                                                         :verb:
+  template https://api.example.com/v1
+  Authorization: Bearer {{(auth-source-pick-first-password :host "api.example.com")}}
+
+  ,** List the orders
+  get /orders?page=2
+#+end_src
+
+| Key           | What it does                                               |
+|---------------+------------------------------------------------------------|
+| ~C-c C-r C-r~ | Send the request at point, and show the answer             |
+| ~C-c C-r C-s~ | The same, and go to the answer                             |
+| ~C-c C-r C-e~ | Copy it as a =curl= command, or open it in EWW             |
+| ~C-c C-r C-v~ | Set a variable; ={{(verb-var name)}}= puts it in a request |
+| ~C-c C-r C-k~ | Close all answers                                          |
+
+With ~C-u~ in front, the first two show you the request before it goes. The keys
+work in every Org buffer, where ~C-c C-r~ was =M-x org-fold-reveal=.
+
+What is between ={{= and =}}= is Lisp, and runs when you send. In a file outside
+[[./documentation.org#trusted-content][trusted content]] EaaLM asks first.
+
+Needs: nothing.
+Personal: a line for each API in =~/.authinfo=:
+=machine api.example.com password YOUR-TOKEN=.
+
+* Databases (contrib)
+[[file:../contrib/init-database.el][contrib/init-database.el]]
+
+Connect to a database by its name, write SQL in a file, and send it a statement
+at a time.
+
+Features:
+- Emacs's own SQL mode, with the database's own program behind it: SQLite,
+  PostgreSQL, MySQL, MariaDB and others.
+- Connections you save once. Their passwords are in =~/.authinfo=.
+- SQL that indents as you type ([[https://github.com/alex-hhh/emacs-sql-indent][sql-indent]]), and ~C-c l f~ for the whole file.
+
+| Key                         | What it does                                     |
+|-----------------------------+--------------------------------------------------|
+| =M-x sql-connect=           | Open a saved connection                          |
+| =M-x sql-postgres=          | Open another one; also =sql-sqlite=, =sql-mysql= |
+| ~C-c C-c~                   | In a SQL file: send the paragraph                |
+| ~C-c C-r~, ~C-c C-b~        | Send the region, or the whole file               |
+| ~C-c C-l a~, ~C-c C-l t~    | List the tables, or describe one                 |
+| =M-x sqlite-mode-open-file= | Look through an SQLite file; ~RET~ shows a table |
+
+Say on a file's first line which SQL it is: =-- -*- sql-product: postgres -*-=.
+From that file, connect to a database of the same kind.
+
+Needs: the program of your database: =sqlite3=, =psql=, =mysql=. If one is
+missing, Emacs names it when you connect.
+
+Personal: your connections, in =~/.personal.el=:
+#+begin_src emacs-lisp
+  (setq sql-connection-alist
+        '(("notes" (sql-product 'sqlite) (sql-database "~/notes.db"))
+          ("shop" (sql-product 'postgres) (sql-server "db.example.com")
+           (sql-port 5432) (sql-user "you") (sql-database "shop"))))
+#+end_src
+and in =~/.authinfo= a line for each password, with the server and the database
+as the machine: =machine db.example.com/shop port 5432 login you password ...=
+
+* DevOps (contrib)
+[[file:../contrib/init-devops.el][contrib/init-devops.el]]
+
+Write infrastructure as files: each kind opens in its own mode, indented as
+its formatter writes it, with its language server when you have one.
+
+Features:
+- Terraform and OpenTofu ([[https://codeberg.org/ccbash-oss/terraform-ts-mode][terraform-ts-mode]]), and the other =.hcl= files, such as
+  Packer's and Nomad's ([[https://github.com/hcl-emacs/hcl-mode][hcl-mode]]).
+- Ansible: its files stay YAML. In an Ansible project (one with an
+  =ansible.cfg=, a =roles= directory or the like) the Ansible language server
+  takes the place of the YAML one, so a file never has two.
+- Nix ([[https://github.com/nix-community/nix-ts-mode][nix-ts-mode]]), also while a =let= has no =in= yet.
+- nginx ([[https://github.com/ajc/nginx-mode][nginx-mode]]) and justfiles ([[https://github.com/leon-barrett/just-mode.el][just-mode]]).
+- systemd units, drop-ins and Podman's quadlets, in a small mode of their own.
+
+| Key         | What it does                                                   |
+|-------------+----------------------------------------------------------------|
+| ~C-c C-d m~ | Ansible: the documentation of the module at point              |
+| ~F5~        | systemd unit (not a drop-in or quadlet): check it, linked to its lines |
+| ~C-c '~     | justfile: edit the recipe at point as shell, ~C-c '~ again to go back |
+| ~C-c l f~   | all: format, when the language server does it                  |
+
+Needs: nothing to edit. Each of these is used when it is on your PATH, in
+[[./documentation.org#trusted-content][trusted content]]: =terraform-ls= or =tofu-ls= (they format with =terraform= or =tofu=),
+=ansible-language-server= (install =ansible-lint= with it, or it complains),
+=nixd= or =nil=, =just-lsp=, [[https://github.com/JFryy/systemd-lsp][=systemd-lsp=]]. ~C-c C-d m~ runs =ansible-doc=, which
+comes with Ansible. ~F5~ runs =systemd-analyze=; for a unit of your own user,
+make it =systemd-analyze --user verify= in the prompt. =M-x eglot-autostart-list= shows which servers you have.
+The first Terraform or Nix file compiles its grammar, with =git= and a C compiler.
+Personal: nothing.
+
+* Notebooks, R and Julia (contrib)
+[[file:../contrib/init-notebooks.el][contrib/init-notebooks.el]]
+
+Open a Jupyter notebook and edit it as a script: its cells are parts of the
+file that start with =# %%=. Save it, and it is a notebook again.
+
+Features:
+- Python, R and Julia notebooks ([[https://github.com/astoff/code-cells.el][code-cells]], through [[https://jupytext.readthedocs.io][Jupytext]]), and scripts with
+  =# %%= cells in them.
+- A cell runs in the REPL of its language, not in a Jupyter kernel. The outputs
+  already in the notebook stay in it. You do not see them, and new ones are not
+  added.
+- R ([[https://github.com/emacs-ess/ESS][ESS]]), indented as [[https://posit-dev.github.io/air/][Air]] formats it.
+- Julia ([[https://github.com/JuliaEditorSupport/julia-ts-mode][julia-ts-mode]]), with its REPL in a terminal ([[https://github.com/tpapp/julia-repl][julia-repl]]).
+
+Start the REPL first: ~C-c C-p~ in Python, =M-x R= in R, ~C-c C-z~ in Julia. Then:
+
+| Key                  | What it does                  |
+|----------------------+-------------------------------|
+| ~C-c % e~            | run the cell                  |
+| ~C-c % s~            | run it and go to the next one |
+| ~C-c % a~            | run all the cells above       |
+| ~C-c % n~, ~C-c % p~ | next cell, previous cell      |
+
+After any of them, the last key alone is enough: ~C-c % s s s~ runs three cells.
+
+A notebook on another machine (TRAMP) stays JSON. One that Jupytext pairs with a
+script through its own metadata loses that setting when you save it here.
+
+Needs: =jupytext= for notebooks, =R= and =julia= to run those languages. The
+language servers =air= (R) and [[https://github.com/aviatesk/JETLS.jl][=jetls=]] (Julia) start when they are on your PATH,
+in [[./documentation.org#trusted-content][trusted content]]. The first Julia file compiles its grammar, with =git= and a C
+compiler.
+Personal: nothing.
+
+* Functional languages (contrib)
+[[file:../contrib/init-functional.el][contrib/init-functional.el]]
+
+Write Haskell, OCaml, Scala, Elm and Gleam, indented close to how each one's
+formatter writes it. With a REPL in the first two and Elm, and the language server
+when you have one.
+
+Features:
+- Haskell with [[https://github.com/haskell/haskell-mode][haskell-mode]]: =.hs=, =.lhs= and =.cabal= files.
+- OCaml with [[https://github.com/bbatsov/neocaml][neocaml]]: =.ml=, =.mli=, =dune=, =opam=, =ocamllex=, Menhir and odoc files.
+- Scala 2 and 3 with [[https://github.com/KaranAhlawat/scala-ts-mode][scala-ts-mode]]: =.scala=, =.sc= and =.sbt= files.
+- Elm with [[https://github.com/jcollard/elm-mode][elm-mode]], and Gleam with [[https://github.com/gleam-lang/gleam-mode][gleam-ts-mode]].
+- The [[./modules.org#code-in-any-language][code keys]] are the usual ones. ~M-.~ needs no server in Haskell, OCaml
+  and Elm when Universal Ctags is installed (=ctags --version=).
+- A =.t= file opens as before, not as an OCaml cram test (it is Perl's test
+  file too): =M-x neocaml-cram-mode= for one.
+
+| Key           | What it does                                                        |
+|---------------+---------------------------------------------------------------------|
+| ~C-c C-z~     | Haskell, OCaml, Elm: the REPL                                       |
+| ~C-c C-l~     | Haskell, Elm: load the file into it                                 |
+| ~C-c C-c~     | OCaml: send the definition to the REPL; Elm: compile the file       |
+| ~C-c C-o~     | OCaml: dune, then =b= to build, =t= to test, =r= to run              |
+| ~TAB~ ~S-TAB~ | Haskell, Elm: move the line to the next or the previous column      |
+| ~C-c l f~     | all: format, when a server runs                                     |
+
+In Haskell, Elm and Scala 3 the indentation is part of the program, so ~RET~ can
+only propose a column. ~TAB~ and ~S-TAB~ change it; in Scala, ~DEL~ takes it back.
+
+Needs: nothing to edit. Each language's own programs for the rest: =ghc=,
+=ocaml= and =dune=, =elm=, =gleam=. A server starts by itself in
+[[./documentation.org#trusted-content][trusted content]] when it is on your PATH:
+=haskell-language-server-wrapper=, =ocamllsp=, =metals=, =elm-language-server=, or
+=gleam=, which has its own. =M-x eglot-autostart-list= shows which you have. ~F7~
+debugs Haskell with =hdb= and OCaml with =ocamlearlybird=. The first OCaml, Scala
+or Gleam file compiles its grammar, with =git= and a C compiler.
+Personal: nothing.
+
+* Scheme and Racket (contrib)
+[[file:../contrib/init-schemes.el][contrib/init-schemes.el]]
+
+Talk to a running Guile or Racket from your files, as SLIME does with Common
+Lisp: evaluate a form, jump to a definition, read the documentation.
+
+Features:
+- Scheme with [[https://codeberg.org/geiser/geiser][Geiser]] and its [[https://codeberg.org/geiser/guile][Guile support]].
+- Racket with [[https://github.com/greghendershott/racket-mode][racket-mode]]. It checks the file while you type and knows what each
+  name is bound to. That expands the file's macros, which runs its code, so it
+  happens only in [[./documentation.org#trusted-content][trusted content]].
+- Paredit in both, with [[./documentation.org#paredit][the same keys]] as in Emacs Lisp and Common Lisp.
+
+| Key             | What it does                                                  |
+|-----------------+---------------------------------------------------------------|
+| ~C-c C-z~       | Start the REPL, or go to it; again to come back               |
+| ~C-x C-e~       | Evaluate the form before the cursor                           |
+| ~C-M-x~         | Evaluate the definition around it                             |
+| ~C-c C-r~       | Evaluate the region                                           |
+| ~C-c C-k~       | Scheme: compile and load the file; Racket: run it             |
+| ~M-.~           | The definition, from the REPL or the checker, or from the tags |
+| ~C-c C-d d~     | The documentation, in Emacs                                   |
+| ~C-c C-d i~     | Scheme: the symbol in Guile's manual                          |
+| ~C-c C-d m~     | Racket: the manual, in the browser                            |
+| ~C-c # r~       | Racket: rename, in trusted content                            |
+
+Needs: =guile= or =racket=. A minimal Racket also needs its checker:
+=raco pkg install drracket-tool-text-lib=.
+Personal: nothing. For another Scheme, add its package to your user file and
+make it the default:
+
+#+begin_src emacs-lisp
+  (use-package geiser-chez :ensure t :defer t)
+  (setopt geiser-default-implementation 'chez)
+#+end_src
+
+* Systems (contrib)
+[[file:../contrib/init-systems.el][contrib/init-systems.el]]
+
+Zig, Nim, assembly and CMake, with the keys you know from the other languages:
+~M-.~ goes to a definition, ~C-c l f~ formats, ~F7~ debugs.
+
+Features:
+- Zig ([[https://codeberg.org/meow_king/zig-ts-mode][zig-ts-mode]]), indented as =zig fmt= does it.
+- Nim ([[https://github.com/nim-lang/nim-mode][nim-mode]]), 2 spaces. ~DEL~ ends a block.
+- Assembly: =.asm= is NASM ([[https://github.com/skeeto/nasm-mode][nasm-mode]]), =.s= and =.S= are GNU as. What starts a
+  comment differs between x86 and ARM; EaaLM sees in the code which one it is.
+- CMake, built in, 2 spaces.
+
+| Key           | What it does                                        |
+|---------------+-----------------------------------------------------|
+| ~C-c C-r~     | Zig: run this file                                  |
+| ~C-c C-t~     | Zig: run its tests                                  |
+| ~C-c C-b C-b~ | Zig: build the project                              |
+| ~C-c C-c~     | Nim: compile this file and run it                   |
+| ~C-c <~ ~C-c >~ | Nim: move the region, or the line, left or right  |
+
+~F7~ builds a Zig, Nim or GNU as program and debugs it. In Zig and Nim set a
+breakpoint with ~F9~ first, or the program runs to its end. For NASM, assemble and
+link first; ~F7~ is then plain =gdb=.
+
+Needs: nothing to edit; the grammars of Zig and CMake build themselves, with =git=
+and a C compiler. To build and run, =zig=, =nim=, =nasm= or =cmake=. To debug, =gdb= 14 or
+newer, or =lldb-dap=. The language servers are optional: =zls=, =nimlangserver=,
+=asm-lsp= (GNU as only) and =neocmakelsp= or =cmake-language-server=.
+
+* Mobile (contrib)
+[[file:../contrib/init-mobile.el][contrib/init-mobile.el]]
+
+Kotlin, Swift and Dart, for phone apps and everything else they are used for. A
+Flutter app runs inside Emacs and takes your changes while it runs.
+
+Features:
+- Kotlin ([[https://gitlab.com/bricka/emacs-kotlin-ts-mode][kotlin-ts-mode]]), indented as =ktlint= does it, and Gradle's =.kts= files.
+- Swift ([[https://github.com/swift-emacs/swift-mode][swift-mode]]), 4 spaces, with a REPL.
+- Dart ([[https://github.com/50ways2sayhard/dart-ts-mode][dart-ts-mode]]), indented as =dart format= does it.
+- Flutter ([[https://github.com/amake/flutter.el][flutter.el]]): run, hot reload and tests.
+
+| Key         | What it does                                                  |
+|-------------+---------------------------------------------------------------|
+| ~C-M-x~     | Dart: run the Flutter app; if it runs, hot reload             |
+| ~C-c C-t t~ | Dart, Kotlin: run the test at point                           |
+| ~C-c C-t n~ | Dart: run this file's tests; Kotlin: this class's             |
+| ~C-c C-t a~ | Dart: run all tests                                           |
+| ~C-c C-z~   | Swift: the REPL; ~C-c C-r~ sends it the region, ~C-c C-f~ the file |
+
+Save before you hot reload: Flutter reads the files, not your buffers. =M-x
+flutter-run-device= asks which phone or emulator to run on.
+
+~F7~ debugs a Flutter app with Flutter's debugger, any other Dart program with Dart's,
+and a Swift package with =lldb=. For Kotlin there is none.
+
+Needs: nothing to edit; the grammars of Kotlin and Dart build themselves, with =git=
+and a C compiler. To run things, =flutter= or =dart=, =swift=, and for Kotlin's tests a
+Gradle project. The language servers: Dart and Swift bring theirs (=dart=,
+=sourcekit-lsp=); for Kotlin install =kotlin-lsp=, or the older =kotlin-language-server=.
+
+* Reading (contrib)
+[[file:../contrib/init-reading.el][contrib/init-reading.el]]
+
+Read PDFs and EPUB books in Emacs. Open the file, and it is there.
+
+Features:
+- PDFs in DocView, which is built in and works at once.
+- PDFs in [[https://github.com/vedang/pdf-tools][pdf-tools]], if you want more: sharp at any size, an outline, text to
+  copy, links, highlights. Run =M-x pdf-tools-install= once; it compiles a small
+  program, and from then on PDFs open there. Nothing is compiled before
+  you ask.
+- EPUB books with [[https://depp.brause.cc/nov.el/][nov]], which remembers your place. A book's own pictures are
+  shown; nothing is fetched from the network.
+
+| Key             | What it does                                            |
+|-----------------+---------------------------------------------------------|
+| ~n~ ~p~         | Next and previous page, or chapter in a book            |
+| ~SPC~           | Scroll on                                               |
+| ~C-s~           | Search                                                  |
+| ~M-g g~         | Go to a page (PDF)                                      |
+| ~W~ ~H~ ~P~     | Fit the width, the height, the page (PDF)               |
+| ~+~ ~-~ ~0~     | Zoom in, zoom out, as it was (PDF)                      |
+| ~t~             | Contents (book)                                         |
+| ~o~             | Outline (pdf-tools)                                     |
+| ~M-w~           | Copy what the mouse selected (pdf-tools)                |
+| ~C-c C-a h~     | Highlight it; ~C-x C-s~ saves it in the PDF (pdf-tools) |
+
+With Evil, ~g j~ and ~g k~ turn the chapters of a book.
+
+Needs: a graphical Emacs for PDFs. For DocView, =mutool= (from MuPDF) or
+Ghostscript (=gs --version=), and =pdftotext= to search. For EPUB, =unzip=. To
+compile pdf-tools, a C++ compiler, make, automake and Poppler's development files
+(=pkg-config --modversion poppler-glib=); =M-x pdf-tools-install= may ask to install
+what is missing. When the package is updated, run it again.
+Personal: nothing.
+
+* Feeds (contrib)
+[[file:../contrib/init-feeds.el][contrib/init-feeds.el]]
+
+Follow blogs and news with [[https://github.com/emacs-elfeed/elfeed][Elfeed]]: one list of what is new, read in Emacs.
+
+Features:
+- RSS and Atom, with tags and a search filter.
+- Nothing is fetched until you press ~G~.
+- Pictures stay off until you ask, entry by entry: fetching one tells a server
+  who read what, and when. Asked for, only pictures on the web are fetched.
+
+| Key           | What it does                                              |
+|---------------+-----------------------------------------------------------|
+| ~C-c r~       | The list                                                  |
+| ~G~           | Fetch what is new                                         |
+| ~RET~         | Read an entry; ~n~ and ~p~ the next and the previous      |
+| ~s~           | Filter the list                                           |
+| ~r~ ~u~       | Mark as read, as unread                                   |
+| ~b~           | Open it in the browser                                    |
+| ~M-I~         | In an entry: pictures on or off (~I~ the one at point)    |
+| ~f~           | In an entry: the whole article, from its site             |
+
+With Evil, ~g R~ in the list fetches.
+
+Needs: curl (=curl --version=).
+Personal: the feeds. =M-x elfeed-load-opml= brings them from another reader, but
+saves them in =custom.el=, which then wins over the personal file: copy them to
+the personal file and delete them from =custom.el=.
+#+begin_src emacs-lisp
+(setq elfeed-feeds
+      '(("https://planet.emacslife.com/atom.xml" emacs)
+        "https://example.org/feed.xml"))
+#+end_src
+
+* Media (contrib)
+[[file:../contrib/init-media.el][contrib/init-media.el]]
+
+Music and video in Emacs. How to use them: [[./documentation.org#media-and-the-web][Media and the web]].
+
+Features:
+- [[https://www.gnu.org/software/emms/][EMMS]] through mpv, and the [[https://github.com/emacs-os/elcava][elcava]] visualizer.
+- [[https://github.com/emacs-os/jellyfin-emms-mpv.el][jellyfin-emms-mpv]] for a Jellyfin library, video inside Emacs with
+  [[https://github.com/emacs-os/mpv-canvas][mpv-canvas]].
+
+Needs: =mpv=; for video inside Emacs, a C compiler and libmpv (mpv-canvas
+builds its module on first use).
+Personal: =jellyfin-server-url=, and the account in =~/.authinfo=.
+
+* Browser (contrib)
+[[file:../contrib/init-browser.el][contrib/init-browser.el]]
+
+The web in Emacs. How to use it: [[./documentation.org#the-web][The web]].
+
+Features:
+- Links open in eww, Emacs's own browser: a [[./documentation.org#defaults-you-may-switch-off][default you may switch off]],
+  =browse-in-eww=, to send them to your desktop's browser again.
+- [[https://github.com/emacs-os/embr.el][embr]], a real Chromium inside Emacs, for pages that need one:
+  =M-x embr-browse=.
+
+Needs: embr's own setup (its README).
+Personal: =embr-passwd-encrypt-to=, the GPG key of its password vault.
+
+* Mail with notmuch (contrib)
+[[file:../contrib/init-mail-notmuch.el][contrib/init-mail-notmuch.el]]
+
+Have all your mail on your own disk, and find any of it by searching.
+[[https://notmuchmail.org][notmuch]] sorts with tags instead of folders.
+
+Features:
+- Saved searches for the inbox, unread mail and the rest, the newest on top.
+- A thread opens on its unread messages, when it has read ones too.
+- Remote images are never fetched, so the sender does not learn that you read it,
+  and HTML mail is shown in your theme's colors.
+- The start page and the lists show new mail as soon as =M-x mail-fetch= brings it.
+- In Dired, ~C-c RET C-a~ attaches the marked files to a mail.
+- notmuch's Lisp has to fit the program. EaaLM takes the one your system installed
+  when Emacs finds it, and otherwise that of the last release.
+
+| Key       | What it does                                                                |
+|-----------+-----------------------------------------------------------------------------|
+| ~C-c m~   | The start page; there, ~j~ and a letter opens a saved search, ~s~ searches  |
+| ~G~       | Index new mail in the store; Emacs waits until it is done                   |
+| ~a~       | Archive: take the tags =inbox= and =unread= off; ~+~ and ~-~ change any tag |
+| ~d~       | Move to the store's Trash folder; it gets the tag =deleted=                 |
+| ~C-x C-s~ | In the mail you are writing: keep it as a draft                             |
+
+With [[./documentation.org#your-mail-on-disk][the keys every mail program shares]]. ~C-c m~ and ~C-x m~ are notmuch's
+once =notmuch= is installed (and Emacs restarted), unless you chose another mail
+program. ~d~ moves the files, so
+Wanderlust, Gnus and your server see it too; without a store it only tags.
+
+Needs: =notmuch=, and [[./documentation.org#your-mail-on-disk][your mail on disk]]: notmuch reads the store, and keeps
+drafts and sent mail in its Drafts and Sent folders. ~G~ indexes what is there;
+=M-x mail-fetch= fetches first. In the store's place,
+=PassCmd "pass show mail/imap.example.org | head -n 1"= reads the password from
+[[#passwords-contrib][pass]].
+
+Personal: how to send, and other folders if you like. The password for sending
+goes in [[./documentation.org#passwords-in-authinfo][authinfo]].
+#+BEGIN_SRC emacs-lisp
+  (setq notmuch-fcc-dirs "Sent +sent -inbox -unread"
+        notmuch-draft-folder "Drafts"
+        send-mail-function 'smtpmail-send-it ; or 'sendmail-send-it, and
+        ;; sendmail-program "msmtp"          ; with the account in ~/.msmtprc
+        smtpmail-smtp-server "smtp.example.org"
+        smtpmail-smtp-service 587
+        smtpmail-stream-type 'starttls)
+#+END_SRC
+
+* Mail with Gnus (contrib)
+[[file:../contrib/init-mail-gnus.el][contrib/init-mail-gnus.el]]
+
+Read mail and newsgroups with Gnus, which is part of Emacs. With [[./documentation.org#your-mail-on-disk][your mail on
+disk]], Gnus reads the store, a group for each folder, and files what you send
+in Sent. Without it, your mail stays on the server, and there is nothing to
+install.
+
+Features:
+- A list of your mailboxes and groups. The inbox is always in it, the others when
+  they have something new.
+- A group opens on its list of messages: their date, sender and subject, replies
+  under what they answer, drawn with lines, and the newest thread on top.
+- A message shows who sent it, to whom, when and its subject, then the text: the
+  plain-text part when there is one, HTML in your theme's colors otherwise.
+- Remote images are never fetched, so the sender does not learn that you read it.
+- With [[./documentation.org#your-mail-on-disk][your mail on disk]] and =notmuch= installed, ~TAB~ in To or Cc completes an
+  address.
+- In Dired, ~C-c RET C-a~ attaches the marked files to a mail.
+- What Gnus remembers is in =~/.emacs.d/gnus/=. If you have a =~/.newsrc.eld= from
+  before, it goes on with that one.
+
+| Key       | What it does                                                           |
+|-----------+------------------------------------------------------------------------|
+| ~C-c m~   | Gnus (~C-c g~ too); ~RET~ opens a group, ~g~ looks for mail, ~q~ quits |
+| ~L~       | In the list of groups: those with nothing new as well                  |
+
+With [[./documentation.org#your-mail-on-disk][the keys every mail program shares]]; without a store, ~d~ is Gnus's own and
+marks the message read. ~C-x m~ starts Gnus when it is not running, because Gnus files what you send. With
+both mail modules on, that key belongs to the first one in =boot-enabled-modules=.
+
+Needs: nothing but Emacs.
+
+Personal: how to send; and without a store, your accounts, here or in =~/.gnus.el=.
+The passwords go in [[./documentation.org#passwords-in-authinfo][authinfo]].
+#+BEGIN_SRC emacs-lisp
+  (setq gnus-select-method '(nnimap "home" (nnimap-address "imap.example.org"))
+        gnus-message-archive-group "nnimap+home:Sent"
+        send-mail-function 'smtpmail-send-it
+        smtpmail-smtp-server "smtp.example.org"
+        smtpmail-smtp-service 587
+        smtpmail-stream-type 'starttls)
+#+END_SRC
+
+* Passwords (contrib)
+[[file:../contrib/init-passwords.el][contrib/init-passwords.el]]
+
+Keep your passwords in [[https://www.passwordstore.org][pass]], the standard Unix password manager, and take them
+from there with a key. Mail, IRC and whatever else asks Emacs for a password finds
+them too.
+
+Features:
+- ~C-c x~ copies a password. After 45 seconds it is gone from Emacs and from the
+  clipboard. A clipboard manager of your desktop may keep it longer.
+- The other commands of [[https://git.zx2c4.com/password-store/tree/contrib/emacs][password-store]]: =M-x password-store-generate= makes a new
+  password (and replaces the old one when the entry exists), =password-store-edit=
+  opens an entry, and =password-store-copy-field= copies another line of it.
+- The store is asked when [[./documentation.org#passwords-in-authinfo][authinfo]] does not have the password. Name the entry after
+  the server, =mail/imap.example.org=. Its first line is the password, and the user
+  is a line below: =user: you@example.org=.
+- When Emacs reads something encrypted, GnuPG asks for the passphrase in the
+  minibuffer, also in a terminal. Your =gpg-agent.conf= stays as it is.
+- Editing an entry leaves no unencrypted backup behind (the core makes none in =/dev/shm=).
+
+=password-store-edit= runs =pass= itself, which asks with your system's pinentry
+window. Where there is none, press ~C-c x~ first: the passphrase counts for both.
+
+=password-store-insert= saves a password you already have. For a moment it is on a
+command line, where other users of the machine can see it. If there are any,
+generate a password and edit the entry instead.
+
+Needs: =gpg= with a key of your own (=gpg -K= lists them), and =pass= to change the
+store. =M-x password-store-init= makes a store for your key.
+
+Personal: nothing, unless your store is not =~/.password-store=:
+#+BEGIN_SRC emacs-lisp
+  (setq auth-source-pass-filename "~/secrets"
+        eaalm-env '((PASSWORD_STORE_DIR . "$HOME/secrets")))
+#+END_SRC
+
+* Sandbox (contrib)
+[[file:../contrib/init-sandbox.el][contrib/init-sandbox.el]]
+
+Give risky work to an agent that cannot reach your account: it gets an Emacs
+of its own, in a sandbox, and what it wants to send waits for your yes.
+
+*A sandboxed Emacs for browsing.* =M-x emacs-os-mcp-profile-start=, then
+=browse=, starts an Emacs that has the web and nothing of yours: an empty home
+kept in memory, none of your files, no way to this machine's own ports or your
+network at home. It runs with no window: a sandboxed agent drives it, and you
+talk to that agent from your own Emacs (=/sandbox browse= in the
+[[./documentation.org#commander-keys][commander]], with a Workbench that offers sandbox profiles). To watch it,
+=M-x emacs-os-mcp-profile-peek= shows its screen as text in a buffer of
+yours, and =M-x emacs-os-mcp-profile-show= opens it in a terminal window,
+marked =SANDBOX browse=, where the mouse works as in a window. It leaks only
+what you tell it. [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]'s README says what the sandbox holds, under Sandboxed Emacsen.
+
+| Command                            | What it does                                                  |
+|------------------------------------+---------------------------------------------------------------|
+| =M-x emacs-os-mcp-profile-start=   | start a profile, with no window (~C-u~: in a terminal window) |
+| =M-x emacs-os-mcp-profile-peek=    | its screen as text, in a read-only buffer of yours            |
+| =M-x emacs-os-mcp-profile-show=    | open it in a terminal window                                  |
+| =M-x emacs-os-mcp-profile-stop=    | stop it; its home is gone                                     |
+| =M-x emacs-os-mcp-profile-restart= | a clean one, after anything that looked wrong                 |
+| =M-x emacs-os-mcp-profile-status=  | which profiles are up                                         |
+
+To have every profile open its terminal window when it starts, set
+=emacs-os-mcp-profile-show-on-start= in the personal file.
+
+To give a profile a graphical frame instead, a window of its own on your
+desktop, name it in =eaalm-sandbox-graphical-profiles= in the personal file
+(='("browse")=). The window is an X server of the profile's alone
+(Xwayland), so the sandbox sees nothing of your desktop: no clipboard
+either way, none of your windows. It needs Linux on a Wayland desktop. Peek
+and show still show the profile's terminal, which is then nearly empty: the
+window is the view.
+
+*A sandboxed Emacs for mail.* The =mail= profile is the other way round: it
+holds your mail and has no network at all. It reads, with notmuch, a copy of
+your mail that a fetcher outside the sandbox keeps (mbsync and =notmuch new=;
+[[#mail-with-notmuch-contrib][Mail with notmuch]] has the setup), and it cannot tag, move or delete in it. Its
+"send" key, ~C-c C-c~, sends nothing: it writes a draft to the outbox, which is
+the one directory it may write. The profile is there once the personal file
+says where the mail and the outbox are (below).
+
+The agent there gets three tools of its own, so that it works in a few calls:
+=mail_list= (a folder's messages, newest first, narrowed by a notmuch query),
+=mail_read= (one message: its headers, the start of its text, 4000 characters
+unless it asks for more, HTML as text, and the names of its attachments) and =mail_draft= (a draft to the outbox, the same file ~C-c C-c~
+writes). It is told to use them, and that there is no shell to fall back on.
+
+A profile's init is in =profiles/NAME/=: it starts no server, loads nothing
+personal and uses built-ins, or what the system installs (notmuch's own
+Lisp). Your own profiles go in =emacs-os-mcp-profiles=, in the personal
+file, and win over these.
+
+*The mail you did not write.* An agent that has read your mail leaves what it
+wants sent as drafts in a directory, the outbox. =M-x outbox-review= shows them
+one at a time, and nothing goes out before you said yes to it.
+
+When drafts wait, the tab bar says so, =Drafts 2=, beside the unread mail; a
+click opens the review, and the commander's answer from a sandboxed agent ends
+with the same count and a button. The count only counts files: no name and no
+word of a draft is shown. With =eaalm-mail-notify-flag= set, a desktop notice
+says when more drafts wait.
+
+Features of the review:
+- Recipients first, one a line, To, Cc and Bcc alike. An address you never sent
+  a reviewed draft to is marked =NEW=.
+- The draft's text stands behind a gutter (=|=), so a line in it that looks like
+  the screen's own, such as "end of the draft", is seen to be the draft's. A
+  character that leaves no trace on the screen is shown by its code, and
+  blanks at the end of a line by their number.
+- A draft is treated as hostile: the agent that wrote it may have been turned
+  by a mail it read. It is moved out of the outbox before it is looked at (into
+  a holding directory marked so that no sandbox is ever given it), only
+  a plain file is opened, and it is read as bytes and never visited. A file
+  whose name starts with a dot is a draft still being written, and stays in
+  the outbox until it is whole.
+- What is sent is a new message, made from the draft's recipients, subject and
+  text. Every other header is dropped and listed: =Fcc= would write a file on
+  your machine, =Reply-To= would turn the answer to someone else. An address is
+  a plain one (=a@example.org=) or the draft is not sent.
+- The text goes out as text. A mark in it that would make Emacs attach one of
+  your files, or sign with your key, is sent as the characters it is. There are
+  no attachments.
+- A reply keeps its thread only through your own mail store: the draft names
+  the mail it answers, and the thread headers come from your copy of that mail.
+- Its buffers carry emacs-os-mcp's private mark, which asks its tools not to
+  hand the screen to an agent that drives this Emacs; the screen says so on its
+  first line when the emacs-os-mcp in use does not know the mark. No word of a
+  draft goes to the echo area or into a question.
+
+| Key     | What it does                                                    |
+|---------+-----------------------------------------------------------------|
+| ~y~     | Send this draft; it works only once its end was drawn on screen |
+| ~Y~     | Send, after one question, every draft you have seen to its end  |
+| ~d~     | Delete this draft, unsent                                       |
+| ~e~     | Open it as a message of your own, to edit and send yourself     |
+| ~n~ ~p~ | The next draft, the previous one                                |
+| ~g~     | Look into the outbox again                                      |
+| ~q~     | Leave; the drafts wait                                          |
+
+A draft is one file: header lines (=To=, =Cc=, =Bcc=, =Subject=, and =In-Reply-To=
+with the one message id it answers), an empty line, and the text in UTF-8.
+
+When the mailer refuses a draft, what it said is on the screen, and the draft
+stays.
+
+Needs: for a profile, =bwrap= (bubblewrap) and =tmux=; =pasta= (the passt
+package) for browse; =notmuch= and =mbsync= (the isync package; or =mpop=, for POP) for mail;
+=Xwayland= for a graphical frame.
+Nothing to review.
+
+*On a Mac* the sandbox is macOS's own, Seatbelt (=sandbox-exec=), and =tmux=,
+=notmuch= and =mbsync= come from Homebrew. A Mac cannot show a folder under
+another name, so the mail profile's home holds links to your store and your
+outbox, and the sandbox's rules are on the real folders: the store read-only,
+the outbox writable. The home is a real directory on disk, emptied at each
+start and removed at stop. A profile's terminal window, when you ask for one,
+is Terminal.app (=emacs-os-mcp-profile-terminal= names another terminal), and
+a graphical frame is not offered. The mail profile is
+tested on a Mac with Homebrew's =emacs=. What is not yet proven on a Mac
+refuses to start and says why, rather than run with a weaker sandbox: browse
+is refused there for now, because Seatbelt alone cannot keep it off your home
+network. To send, Emacs
+must know how: =send-mail-function=, as
+for [[#mail-with-notmuch-contrib][notmuch]] and [[#mail-with-gnus-contrib][Gnus]]. For replies to keep their thread, =notmuch= and
+the lookup below. The outbox must not be under =/tmp= or a dot directory of your
+home, where other programs read and write; the screen refuses those.
+
+Personal:
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-mail-store "~/Mail"               ; the mail profile reads it
+        outbox-review-directory "~/Mail-outbox"   ; and writes drafts here
+        outbox-review-lookup-function #'outbox-review-notmuch-lookup)
+#+END_SRC
+
+*Fetching the mail.* The mail profile reads [[./documentation.org#your-mail-on-disk][your mail store]], fetched in your own
+Emacs, outside the sandbox, where the network is.
+
+*Sending from another account.* The review sends with your config, as
+=C-x m= does. For the sandbox's mail to go out from its own account, give the
+review your From (and a Reply-To, if answers go elsewhere), and Emacs a server
+for that address:
+#+BEGIN_SRC emacs-lisp
+  (setq outbox-review-headers '(("From" . "Me <me@mail.example.org>")
+                                ("Reply-To" . "me@example.net"))
+        message-server-alist
+        '(("me@mail.example.org" . "smtp mail.example.org 465 me")))
+#+END_SRC
+The password is the account's line in [[./documentation.org#passwords-in-authinfo][authinfo]]. A draft cannot pick any
+of these: its own From and Reply-To are dropped.
+
+*Drafts and Sent.* As in any mail program, a draft waiting for your yes is in
+the store's Drafts folder, and what you sent is in Sent. A draft goes into
+Drafts as the message the review would send, when the review first sees it, and
+leaves when you send or delete it. mbsync puts both folders on the server at
+its next fetch. To keep them elsewhere (=nil= for nowhere):
+#+BEGIN_SRC emacs-lisp
+  (setq outbox-review-drafts-directory "~/Mail/Drafts"
+        outbox-review-sent-directory "~/Mail/Sent")
+#+END_SRC

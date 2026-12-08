@@ -7,7 +7,8 @@ repository is public.
 
 An Emacs 31 configuration: Emacs as a Lisp machine. The AI writes the
 code, the owner reviews it in Magit, and the AI drives the running Emacs over
-MCP (emacs-os-mcp). `README.org` states the philosophy; read it.
+MCP (emacs-os-mcp). The manual's first page, `docs/index.org`, states the
+philosophy; read it.
 
 Layout:
 
@@ -34,6 +35,11 @@ Layout:
 - `personal-example.el` -- template for `~/.personal.el` (below).
 - `user-defaults.el` -- template for the user's `lisp.d/user.el` (below).
 - `pins.eld` -- the stable channel: a commit for every package (below).
+- `docs/` -- the manual: `index.org` (the introduction and the list of
+  chapters) and a page per chapter, `docs/publish.el` and `docs/site.css`,
+  which make it the website, emacs-os.github.io/EaaLM. `README.org` is
+  written from `docs/index.org` (see "The manual" below).
+- `images/` -- the artwork and the diagram; the originals, never edited.
 - `lib/` -- small local libraries (code, not configuration) loaded with
   `:load-path "lib"`:
   `better-defaults.el` (vendored from technomancy), `themeit.el`,
@@ -49,10 +55,11 @@ Layout:
   `eaalm-connect.el` (`M-x eaalm-connect`: joins this Emacs to Workbench,
   each missing step done after asking), `eaalm-defaults.el` (the named
   defaults a user may switch off, `eaalm-disabled-defaults`),
-  `eaalm-code.el` (the helpers the language setups share, tree-sitter
-  indent rules among them; a module uses them from here, never from
-  another module), `eaalm-setup.el` (the questions of
-  the first start, in the completion box), `eaalm-channel.el` (the stable
+  `eaalm-manual.el` (F1: the manual in Emacs, its links, writing
+  `README.org` from the index), `eaalm-code.el` (the helpers the language
+  setups share, tree-sitter indent rules among them; a module uses them
+  from here, never from another module), `eaalm-setup.el` (the questions
+  of the first start, in the completion box), `eaalm-channel.el` (the stable
   and rolling channels, `M-x eaalm-update`, the pins).
 - `tests/` -- the ERT tests, `eaalm-test-NAME.el` for `NAME.el` (a module, a
   library, `init.el`), with `eaalm-helper.el`, which they share, and
@@ -62,8 +69,9 @@ Layout:
   finish a job; `tests/hooks/`, the pre-commit hook; `tests/ship`, which
   sends a branch up as a pull request and waits for its merge.
 - `.github/workflows/` -- CI: `tests.yml` is everything that is tested,
-  `ci.yml` runs it for pull requests, `nightly-emacs-*.yml` every night, and
-  `report.yml` posts the results in the pull request.
+  `ci.yml` runs it for pull requests, `nightly-emacs-*.yml` every night,
+  `report.yml` posts the results in the pull request, and `pages.yml`
+  publishes the website from master.
 
 The startup buffer, the emacs-os commander (a comint REPL to the Workbench
 orchestrator), is its own package in `~/repos/emacs-os-commander`, loaded
@@ -119,7 +127,7 @@ untracked `lisp.d/pins.eld` (`M-x eaalm-pins-mine`), and
 `eaalm-unpinned-packages` and forks get no pin.
 
 When a user asks for a change to their EaaLM, take the first step of
-README.org's "Changing EaaLM" that does it: a switch in `~/.personal.el`,
+the manual's "Changing EaaLM" (`docs/documentation.org`) that does it: a switch in `~/.personal.el`,
 a `use-package` form with `:ensure nil` in lisp.d, a replaced package
 (disabled, then their own form in lisp.d), their own pins, their own
 module directory, and only last a commit in their clone. Each step
@@ -184,9 +192,9 @@ loads when it is named in `boot-enabled-modules`.
   (`tests/typed/contrib/`; a mode where the typist picks the column goes in
   `eaalm-test-dedent-modes`).
 - Its personal settings are documented in `personal-example.el` (Contrib
-  modules), never set by the module; its section is in README.org's
-  "Contrib modules" chapter, with a row in its table and the table of
-  contents.
+  modules), never set by the module; its section is in the manual's
+  `docs/contrib-modules.org`, with a row in its table and the page's table
+  of contents.
 - CI turns every contrib module on at once (`tests/first-start contrib`),
   in alphabetical order, and checks that each loads with its packages and
   types its samples. Its test file is `tests/eaalm-test-init-NAME.el` as
@@ -199,14 +207,14 @@ loads when it is named in `boot-enabled-modules`.
 - Nothing is pushed to `master`: GitHub refuses it, the owner's pushes too.
   Finished work goes up as a pull request, without asking first: see "Pull
   requests and CI" below.
-- Before every commit, bring `README.org` up to date in the same commit:
+- Before every commit, bring the manual (`docs/`) up to date in the same commit:
   any change to a key, command, module, package, requirement, file layout
   or behavior the manual describes.  A program outside Emacs that EaaLM
   starts using gets a row in "Programs it uses", the one list of them all. Check the table of contents and the
-  links too (see "README.org" below). A commit that leaves the manual
+  links too (see "The manual" below). A commit that leaves the manual
   wrong is not finished.
 - Finish every job with `tests/finish`, committing or not, and report a job
-  as done only when it passes. It asks whether you checked `README.org`
+  as done only when it passes. It asks whether you checked the manual
   against your changes. Do the check it describes first, then answer with
   what you checked: `README_CHECKED="..." tests/finish`, and the same in
   front of `git commit`, whose pre-commit hook runs it again. Never answer
@@ -335,6 +343,10 @@ In the workflows:
 - An action is GitHub's own and pinned by commit, and the image of `ci.yml` by
   digest. The nightly ones follow the newest image on purpose.
 - `master` requires the job `ci` by that name. Keep it last, needing the rest.
+- `pages.yml` runs on master only, never for a pull request. Only its
+  `deploy` job may write, to GitHub Pages (`pages: write`, `id-token:
+  write`); `build` reads. The `website` job of `tests.yml` builds the same
+  site in every pull request, so a broken link fails there first.
 - Keep it fast. `tests/run --plan` decides how many parts the tests run in,
   and adds one as files are added. A slow test file is split, not waited for.
 
@@ -491,11 +503,38 @@ Where they run:
 No Unicode em-dashes, en-dashes or emojis in `CLAUDE.md` or code comments.
 Use `--` with spaces, or rewrite.
 
-## README.org
+## The manual
 
-`README.org` is the whole manual and the project's front page. It is
+The manual is `docs/`: `docs/index.org`, the introduction and the list of
+chapters, and a page for each chapter (`quick-start.org`,
+`documentation.org`, `modules.org`, `contrib-modules.org`, ...). It is
 written in the spirit of the Spacemacs documentation: simple, helpful,
-task first, technical only as far as the reader needs.
+task first, technical only as far as the reader needs. It is read in three
+places, and must work in all three: on GitHub, on the website
+(emacs-os.github.io/EaaLM, built by `docs/publish.el` in CI) and in Emacs
+(`F1`, `eaalm-manual`).
+
+- `README.org`, GitHub's front page, is written from `docs/index.org`: edit
+  the index, then `M-x eaalm-manual-write-readme` (in batch:
+  `emacs -Q --batch -L lib -l eaalm-manual --eval
+  '(eaalm-manual-write-readme)'` from the top of the repository, with
+  `eaalm-manual-directory` set to its `docs/`), and commit both. Never edit
+  `README.org` by hand; a test compares it with the index.
+- In the index, a `#+BEGIN_EXPORT html` block is the website's alone (the
+  hero, the video player) and a `#+BEGIN_COMMENT readme` block is
+  `README.org`'s alone (the badges, GitHub's video link).
+- A new chapter is a new page: `docs/NAME.org` with a `#+TITLE:`, a table
+  of contents, a line in the index's list and an entry in
+  `eaalm-site-pages` (`docs/publish.el`).
+- The artwork in `images/` is the owner's and stays as it is: never edit,
+  crop or recompress an original. The website frames and crops pictures in
+  `docs/site.css`. A new derived picture, if one is ever needed, is a new
+  file beside the original.
+- Large media (the tour video) stays out of the repository, which every
+  user clones into `~/.emacs.d`: the website plays it from the release's
+  assets.
+- Build the website before a pull request that changes `docs/`:
+  `emacs -Q --batch -l docs/publish.el`, then look at `_site/` (untracked).
 
 ### What EaaLM is (keep to it)
 
@@ -519,11 +558,12 @@ task first, technical only as far as the reader needs.
 
 ### The introduction is the owner's
 
-Everything above "This file is the whole manual" is the marketing
-introduction. Change it only when the owner asks, and when the owner gives
-wording, use it word for word; do not paraphrase it or "improve" it. When
-asked to write new copy there, write it in your own words in the same
-voice, not by rearranging theirs.
+Everything in `docs/index.org` above "The manual is in chapters" is the
+marketing introduction, and `README.org` repeats it. Change it only when
+the owner asks, and when the owner gives wording, use it word for word; do
+not paraphrase it or "improve" it. When asked to write new copy there,
+write it in your own words in the same voice, not by rearranging theirs.
+The website's hero (the `#+BEGIN_EXPORT html` block) shows the same words.
 
 ### Voice and tone
 
@@ -556,13 +596,18 @@ voice, not by rearranging theirs.
 
 - Lead each section with what the reader does or gets, then the details.
   Keys in tables when there are more than three.
-- Org markup: keys as `~C-c p f~`, code, files and commands as `=M-x foo=`,
-  links as `[[#heading-name][Heading name]]` (GitHub's anchor: lower case,
-  punctuation dropped, spaces as hyphens).
-- The table of contents (`:TOC_4_gh:`) is not regenerated when the file is
-  edited outside Emacs: add, rename or remove its lines by hand, and update
-  every link to a renamed heading. Check that every `[[#...]]` link has a
-  heading before committing.
+- Org markup: keys as `~C-c p f~` (the website shows them as keys), code,
+  files and commands as `=M-x foo=`.
+- Links: `[[#heading-name][Heading name]]` within a page, and
+  `[[./page.org#heading-name][Heading name]]` (or `[[./page.org][Page]]`) to
+  another (GitHub's anchor: lower case, punctuation dropped, spaces as
+  hyphens). Only these two forms: GitHub does not follow Org's
+  `file:page.org::...`. Pictures and files outside `docs/` as
+  `[[file:../images/NAME]]` and `[[file:../modules/NAME.el]]`.
+- Each page's table of contents (`:TOC_4_gh:`) is not regenerated when the
+  page is edited outside Emacs: add, rename or remove its lines by hand, and
+  update every link to a renamed heading, on every page.
+  `tests/run README` checks the links and the tables of contents.
 - Say each thing once. A key table, a setup step or a list has one home;
   everywhere else gets a sentence and a link to it.
 - Setup has one path: Quick start, ending in `M-x eaalm-connect`. The steps
@@ -571,8 +616,9 @@ voice, not by rearranging theirs.
 - Nothing that expires: no release dates or "distro X ships version Y".
   Link to a page that stays current.
 - No jokes or asides in the reference sections.
-- Raw HTML only where Org cannot do it (the small caption under the tour
-  video); everything else is plain Org.
+- Raw HTML only where Org cannot do it (the index's hero and video for the
+  website, the small caption under the tour video); everything else is
+  plain Org.
 - Do not copy the READMEs of Workbench, emacs-os-mcp or the commander:
   link to them and say only what is needed to wire them to EaaLM.
 - Repositories: emacs-os-mcp, emacs-os-commander and embr are under

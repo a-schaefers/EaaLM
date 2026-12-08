@@ -1,0 +1,135 @@
+#+TITLE: EaaLM
+#+STARTUP: overview
+#+OPTIONS: title:nil toc:nil
+
+#+BEGIN_EXPORT html
+<header class="hero">
+  <img class="hero-art" src="../images/promo/eaalm-2.jpg" alt="A wizard with a lambda staff, a small robot and a smiling computer at a keyboard, over the word EaaLM">
+  <div class="hero-text">
+    <p class="hero-tag">The Lisp machine reborn.</p>
+    <p class="hero-lede">EaaLM (Emacs as a Lisp Machine) is an open-source, AI-native computing
+    environment for humans and artificial intelligence to inhabit together.</p>
+    <p class="hero-actions">
+      <a class="button primary" href="./quick-start.org">Quick start</a>
+      <a class="button" href="https://github.com/emacs-os/EaaLM">GitHub</a>
+      <a class="button sponsor" href="https://github.com/sponsors/a-schaefers">Sponsor</a>
+    </p>
+  </div>
+</header>
+#+END_EXPORT
+
+# The website shows the hero above; README.org shows this instead.
+#+BEGIN_COMMENT readme
+*The Lisp machine reborn.*
+
+EaaLM (Emacs as a Lisp Machine) is an open-source, AI-native computing
+environment for humans and artificial intelligence to inhabit together.
+
+[[https://github.com/sponsors/a-schaefers][https://img.shields.io/badge/Sponsor%20me-on%20GitHub-ea4aaa.svg?style=for-the-badge&logo=githubsponsors&logoColor=white]]
+
+[[https://github.com/emacs-os/EaaLM][https://img.shields.io/badge/Made%20with-Emacs%20as%20a%20Lisp%20machine-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
+[[https://www.gnu.org/software/emacs/][https://img.shields.io/badge/Supports-Emacs%2031-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
+[[./quick-start.org#what-you-need][https://img.shields.io/badge/Runs%20on-Linux%20%7C%20macOS%20%7C%20Windows%20%28WSL2%29-7f5ab6.svg?style=flat-square]]
+[[https://github.com/emacs-os/EaaLM/releases][https://img.shields.io/github/v/release/emacs-os/EaaLM.svg?style=flat-square&label=release]]
+[[https://github.com/emacs-os/EaaLM/commits/master][https://img.shields.io/github/last-commit/emacs-os/EaaLM/master.svg?style=flat-square&label=latest%20commit]]
+[[https://github.com/emacs-os/EaaLM/actions/workflows/ci.yml][https://img.shields.io/github/actions/workflow/status/emacs-os/EaaLM/ci.yml.svg?branch=master&style=flat-square&label=CI]]
+[[https://github.com/emacs-os/EaaLM/actions/workflows/nightly-emacs-31.yml][https://img.shields.io/github/actions/workflow/status/emacs-os/EaaLM/nightly-emacs-31.yml.svg?branch=master&style=flat-square&label=nightly%20Emacs%2031]]
+[[https://github.com/emacs-os/EaaLM/actions/workflows/nightly-emacs-master.yml][https://img.shields.io/github/actions/workflow/status/emacs-os/EaaLM/nightly-emacs-master.yml.svg?branch=master&style=flat-square&label=nightly%20Emacs%20master]]
+
+#+ATTR_HTML: :align right :width 320
+[[file:../images/promo/eaalm-2.jpg]]
+#+END_COMMENT
+
+#+BEGIN_QUOTE
+In 1958, John McCarthy, who had helped give artificial intelligence its
+name, began designing Lisp: a language in which code is data and programs
+can rewrite themselves. MIT built entire computers around this idea, Lisp
+machines, whose running systems could be inspected, extended and reshaped
+on the spot. The machines faded into history, but GNU Emacs carried their
+philosophy forward. Nearly seven decades later, that philosophy finds
+renewed purpose in artificial intelligence: a living computing environment
+that human and machine can inhabit, operate and extend together.
+#+END_QUOTE
+
+EaaLM brings the Lisp machine into the age of AI.
+
+#+BEGIN_COMMENT readme
+# Keep this an Org link: GitHub shows its video player only for one, not for HTML.
+[[https://github.com/user-attachments/assets/6a88b74d-d1c2-4f6a-b4b5-da19ab8735ec][https://github.com/user-attachments/assets/c2482042-abe0-4584-bb7e-ff5a1a88548a?.gif]]
+#+END_COMMENT
+#+BEGIN_EXPORT html
+<video class="tour" controls preload="metadata" playsinline
+       src="https://github.com/emacs-os/EaaLM/releases/download/v0.99-1/eaalm-tour.mp4#t=0.5"
+       aria-label="EaaLM as an autonomous, self-driving Emacs"></video>
+<div class="caption">
+<p><sub>This video demonstrates EaaLM as an autonomous, self-driving Emacs.</sub><br>
+<sub><sub>Style credits: Protesilaos Stavrou (Ef themes, Aporetic, spacious-padding, pulsar), Jonas Bernoulli (moody, minions), Nicolas Rougier (NANO Emacs), nerd-icons, org-modern.</sub></sub></p>
+</div>
+#+END_EXPORT
+#+BEGIN_COMMENT readme
+#+BEGIN_HTML
+<p><sub>This video demonstrates EaaLM as an autonomous, self-driving Emacs.</sub><br>
+<sub><sub>Style credits: Protesilaos Stavrou (Ef themes, Aporetic, spacious-padding, pulsar), Jonas Bernoulli (moody, minions), Nicolas Rougier (NANO Emacs), nerd-icons, org-modern.</sub></sub></p>
+#+END_HTML
+#+END_COMMENT
+
+- *You and the AI, in the same Emacs.* Through
+  [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]] an agent
+  works your running Emacs the way you do (=M-x=, buffers, the debugger,
+  the music player) on the screen you are watching. Not a chatbot in a
+  sidebar: a second pair of hands at the keyboard.
+- *A self-driving Emacs.* Ask for a feature and the agent writes the
+  Lisp, evaluates it and starts using it, on its own and while Emacs
+  runs: no restart, no rebuild. It is an autonomous Emacs that changes
+  itself.
+- *A creative studio, with Emacs as the hub.* The startup screen, the
+  emacs-os commander, is a REPL to [[https://github.com/a-schaefers/workbench][Workbench]].
+  Workbench turns OpenCode and Claude Code into an orchestrated creative
+  studio. The lead agent plans, reviews, and makes media while
+  subagents (local GPU or API) write, test, and execute the work. Code is
+  one output; images, sprites, 3D, voice, sound, music and video are
+  others.
+- *Local or API, for code and for media.* Subagents write code and make
+  images, sound and video on your own GPU, on paid APIs, or both. No
+  model is built in: swap one whenever a better or cheaper one comes out.
+  See [[./documentation.org#models-and-media][Models and media]].
+- *Emacs underneath, keys and all.* Language servers, completion,
+  diagnostics, a debugger, compile on a key and the same code keys in
+  every language. Write every line yourself if you like; it is the floor
+  of the house, not the point of it.
+
+Beyond the editor, a day here can look like this. You ask how
+rectangles work, and the agent shows you on your own screen, one key at
+a time, saying what each one does as it presses it. A YouTube video
+plays in a buffer through embr, headless Chromium drawn inside Emacs; a
+movie plays in mpv. Three clips render at once, one on your GPU and two
+on paid APIs, while the lead agent retouches a still in PhotoCraft over
+MCP. Your mail gets checked every hour in the background, and only the
+message that matters gets your attention. Emacs has always stood
+between a person and their machine; with an agent at the second
+keyboard, that stops being a figure of speech. This is
+[[https://github.com/emacs-os][emacs-os]].
+
+*Fast.* 0.28 seconds to a ready Emacs on the owner's machine
+(=M-x emacs-init-time=, once the first start has installed the packages):
+everything is deferred.
+
+#+CAPTION: How the human, Emacs, the commander, emacs-os-mcp and the models fit together.
+[[file:../images/flow-chart-architecture.svg]]
+
+The manual is in chapters, in the order to read them. In Emacs, ~F1~ opens
+it; on the web it is at [[https://emacs-os.github.io/EaaLM/][emacs-os.github.io/EaaLM]].
+
+#+ATTR_HTML: :class chapters
+- [[./quick-start.org][Quick start]] -- for the impatient: Workbench, install, connecting the
+  two, the modules, the personal file, your own Lisp, how to find your way.
+- [[./beginners-tutorial.org][Beginners tutorial]] -- for those new to Emacs or to this configuration:
+  keys, buffers and windows, files, first changes.
+- [[./documentation.org][Documentation]] -- every concept, every package, every key.
+- [[./modules.org][Modules]] -- the list of modules and what each one brings.
+- [[./contrib-modules.org][Contrib modules]] -- the optional modules: Org, mail, LaTeX, containers, more languages.
+- [[./modules-tutorial.org][Modules tutorial]] -- how Emacs loads code and how to write a module.
+- [[./conventions.org][Conventions]] -- naming, key bindings, docstrings, writing the manual.
+- [[./contributing.org][Contributing]] -- asking, reporting, sending code.
+- [[./vim-users.org][Vim users]] -- Vim keys with a ~SPC~ leader, in an optional module.
+- [[./thank-you.org][Thank you]] -- to the projects and people EaaLM is made of.
