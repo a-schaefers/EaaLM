@@ -1231,7 +1231,8 @@ needs =wb server answers on=.
 ** Models and media
 These are what Workbench's subagents run on. Its README has the details.
 
-- The agent runs on Claude Code or OpenCode.
+- The agent you talk to in the commander runs on Claude Code. Workbench
+  itself also runs in OpenCode.
 - Code on your GPU runs on Ollama (the fullest support), llama.cpp's
   llama-server, LM Studio, vLLM or any OpenAI-compatible server, here or on
   your network. A local model needs tool calls and a context window of 32K

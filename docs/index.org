@@ -46,6 +46,9 @@ connects your Emacs to an AI agent, and the agent works in it beside you.
 It presses keys, runs commands and changes Emacs while it runs, on the
 screen you are watching.
 
+You need Emacs 31 or newer, and a Claude subscription or API key for the
+agent. [[./quick-start.org][Quick start]] covers the rest, step by step.
+
 #+BEGIN_QUOTE
 In 1958, John McCarthy, who had helped give artificial intelligence its
 name, began designing Lisp: a language in which code is data and programs
@@ -79,70 +82,40 @@ EaaLM brings the Lisp machine into the age of AI.
 #+END_HTML
 #+END_COMMENT
 
-*What it is made of.* EaaLM is the center of [[https://github.com/emacs-os][emacs-os]], a family of
-projects that work as one. This repository is the Emacs side. The agent
-and its studio come from the other three.
+*What you get, and from where.* EaaLM is the center of [[https://github.com/emacs-os][emacs-os]], a family
+of four projects. This repository is the Emacs. The other three bring
+the agent and its studio.
 
-| Project                | What it brings                                                                                                                | How you get it       |
-|------------------------+-------------------------------------------------------------------------------------------------------------------------------+----------------------|
-| EaaLM, this repository | The Emacs: modules, keys, languages, the debugger, the manual, and =M-x eaalm-connect=, which joins it to the rest            | you clone it         |
-| [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]           | The agent's hands: a server inside Emacs that lets the agent press keys, run commands and see the screen                      | EaaLM installs it    |
-| [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]     | The startup buffer, where you type to the agent                                                                               | EaaLM installs it    |
-| [[https://github.com/a-schaefers/workbench][Workbench]]              | The studio: the agent runs in Claude Code with Workbench's plugin and hands work to subagents in OpenCode, local or on an API | you install it first |
+| Project                | What it gives you                                                                                                                                                                                             | How you get it       |
+|------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------|
+| EaaLM, this repository | The Emacs. The same keys jump to a definition, rename or debug in every language. Its packages are a tested set you can update and roll back. =M-x eaalm-doctor= says what to fix, and ~F1~ opens this manual | you clone it         |
+| [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]           | The agent's hands. It lets the agent press keys, run commands and see the screen, with full control on purpose                                                                                                | EaaLM installs it    |
+| [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]     | The chat buffer where you talk to the agent, on ~C-`~ or ~F12~. =/model= changes the agent's model as you go                                                                                                  | EaaLM installs it    |
+| [[https://github.com/a-schaefers/workbench][Workbench]]              | The studio. The agent runs in Claude Code with Workbench's plugin. It hands work to subagents in OpenCode, on your GPU or an API, and they work in a sandbox                                                  | you install it first |
+
+*What the agent does.* How well it does these things depends on the
+model you give it.
+
+- *You and the agent, in the same Emacs.* The agent works your running
+  Emacs the way you do (=M-x=, buffers, the debugger, the music player),
+  on the screen you are watching. It is not a chatbot in a sidebar. It
+  is a second pair of hands at the keyboard.
+- *A self-driving Emacs.* Ask for a feature, and the agent writes the
+  Lisp, evaluates it and starts using it, while Emacs runs. There is no
+  restart and no rebuild.
+- *A creative studio, with Emacs as the hub.* The agent plans and
+  reviews, and subagents write, test and run the work. Code is one
+  output. Images, sprites, 3D, voice, sound, music and video are others.
+- *Local or API.* Subagents run on your own GPU, on paid APIs, or both.
+  No model is built in, so you can swap one whenever a better or cheaper
+  one comes out. See [[./documentation.org#models-and-media][Models and media]].
 
 *Is this for you?* It is made for an Emacs user who wants an agent to
-work inside their own Emacs, and who has a model to run it.
-
-- *You need* Emacs 31 or newer, git, a C compiler and =tmux=, plus
-  Workbench and OpenCode. The commander starts the agent in Claude Code,
-  which needs a Claude subscription or an API key. Workbench can run the
-  agent in OpenCode instead, with any model, local ones too. Paid media
-  APIs are optional. [[./quick-start.org#what-you-need][What you need]] has the full list, and [[./quick-start.org][Quick start]]
-  takes you through it in order.
-- *It is not* a small, quiet Emacs setup, and not a distribution with
-  hundreds of options to toggle. It is opinionated and made to be read,
-  changed and driven by the agent.
-- *It also suits* Lispers, people who work in many languages, game
-  developers and other creators, and people who run models on their own
-  GPU. Vim users can choose Evil on the first start.
-  [[./documentation.org#who-can-benefit-from-this][Who can benefit from this]] says more.
-
-*What this repository gives you.* This repository is the Emacs itself.
-You can still write every line by hand, but the agent is what it is
-built for. It gives you:
-
-- The same code keys in every language, with a language server or
-  without one.
-- A debugger on ~F7~ in every language it supports.
-- A stable channel: every package is pinned at a tested commit.
-  =M-x eaalm-update= moves you forward, and you can roll back.
-- =M-x eaalm-doctor=, which checks your setup and tells you what to fix.
-- Sandbox profiles, so that mail and the web can go to agents that see
-  only what they need.
-- =M-x eaalm-connect=, which joins this Emacs to Workbench one step at a
-  time, asking before each one.
-- This manual, on ~F1~.
-
-*What the agent adds.* With Workbench, emacs-os-mcp and the commander
-installed, the agent brings:
-
-- *You and the agent, in the same Emacs.* Through
-  [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]], the agent
-  works your running Emacs the way you do (=M-x=, buffers, the debugger,
-  the music player) on the screen you are watching. It is not a chatbot
-  in a sidebar. It is a second pair of hands at the keyboard.
-- *A self-driving Emacs.* Ask for a feature, and the agent writes the
-  Lisp, evaluates it and starts using it. It does this on its own, while
-  Emacs runs, with no restart and no rebuild.
-- *A creative studio, with Emacs as the hub.* The startup screen, the
-  emacs-os commander, is a chat with [[https://github.com/a-schaefers/workbench][Workbench]]. Workbench turns
-  OpenCode and Claude Code into a studio. The agent plans, reviews and
-  makes media, and subagents write, test and run the work. Code is one
-  output. Images, sprites, 3D, voice, sound, music and video are others.
-- *Local or API, for code and for media.* Subagents run on your own GPU,
-  on paid APIs, or both. No model is built in, so you can swap one
-  whenever a better or cheaper one comes out. See
-  [[./documentation.org#models-and-media][Models and media]].
+work inside their own Emacs. Lispers, people who work in many languages,
+game developers and people who run models on their own GPU will find a
+lot here too, and Vim users can choose Evil on the first start. It is
+not a small, quiet Emacs setup, and not a distribution with hundreds of
+options to toggle. [[./quick-start.org#what-you-need][What you need]] lists everything to install.
 
 *What the agent can reach.* The agent works as you, with your
 permissions, on your screen. Riskier jobs, like reading mail or browsing
@@ -150,28 +123,11 @@ the web, can go to sandboxed agents that see only what they need.
 [[./security.org][Security]] says what each part can reach, and what nothing protects
 against.
 
-*Where each feature lives.* Each project does one part of the job, so
-here is where to look for what you want.
-
-| You want to                                  | Where it is                                                                                |
-|----------------------------------------------+--------------------------------------------------------------------------------------------|
-| talk to the agent from Emacs                 | the commander, on ~C-`~ or ~F12~                                                           |
-| change the agent's model or effort as you go | the commander's =/model= and =/effort=; Workbench carries them out                         |
-| run the agent in Claude Code or in OpenCode  | Workbench. OpenCode runs any provider's model, local ones too                              |
-| choose which model does which kind of work   | Workbench's roles                                                                          |
-| let the agent drive your Emacs               | emacs-os-mcp. It gives the agent full control on purpose                                   |
-| limit what an agent can do                   | a sandbox. Workbench's subagents run in one; mail and the web can run in a sandbox profile |
-| code keys, a debugger, languages and updates | EaaLM                                                                                      |
-
 Beyond the editor, a day here can look like this. You ask how
 rectangles work, and the agent shows you on your own screen, one key at
 a time, saying what each one does as it presses it. With the Browser
-and Media modules turned on, a YouTube video plays in a buffer through
-embr, a web browser drawn inside Emacs, and a movie plays in mpv. Three
-clips render at once, one on your GPU and two on paid APIs, while the
-agent retouches a still in PhotoCraft, one of Workbench's media tools.
-Your mail gets checked every hour in the background, and only the
-message that matters gets your attention. Emacs has always stood between a person and their
+and Media modules turned on, a YouTube video plays in a buffer, and a
+movie plays in mpv. Emacs has always stood between a person and their
 machine; with an agent at the second keyboard, that stops being a figure
 of speech. This is [[https://github.com/emacs-os][emacs-os]].
 
