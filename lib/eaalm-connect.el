@@ -32,10 +32,11 @@
 ;;
 ;; The steps:
 ;;
-;;   1. wb, tmux and OpenCode are on PATH.  The agent runs in the
-;;      orchestrator's program (Claude Code) when it is installed, and
-;;      in OpenCode otherwise (`eaalm-connect-agent-program').  The
-;;      user may choose either with `eaalm-agent-program'.
+;;   1. wb and OpenCode are on PATH, and tmux too when the agent runs
+;;      in Claude Code.  The agent runs in the orchestrator's program
+;;      (Claude Code) when it is installed, and in OpenCode otherwise
+;;      (`eaalm-connect-agent-program').  The user may choose either
+;;      with `eaalm-agent-program'.
 ;;   2. Workbench's chat listens (`wb server on' otherwise).
 ;;   3. The agent's program knows emacs-os-mcp, and its entry reads the
 ;;      token when it connects, or runs emacs-os-mcp's bridge to its
@@ -197,15 +198,33 @@ sets it.  init-ai reads it too, for the conversations /new starts."
                  (const :tag "Claude Code" "claude")
                  (const :tag "OpenCode" "opencode")))
 
+(defun eaalm-connect--orchestrator-program ()
+  "Return the program that starts the orchestrator, Claude Code's.
+Before the commander loads, as in bin/eaalm doctor, it is the
+commander's default, claude."
+  (if (boundp 'emacs-os-commander-orchestrator-command)
+      (car emacs-os-commander-orchestrator-command)
+    "claude"))
+
 (defun eaalm-connect-agent-program ()
   "Return the program the agent runs in: \"claude\", \"opencode\" or nil.
 It is `eaalm-agent-program' when the user chose one.  Otherwise it is
 the orchestrator's program, Claude Code, when that is on PATH, and
 OpenCode otherwise, which Workbench needs in any case."
   (cond (eaalm-agent-program)
-        ((executable-find (car emacs-os-commander-orchestrator-command))
+        ((executable-find (eaalm-connect--orchestrator-program))
          "claude")
         ((executable-find "opencode") "opencode")))
+
+(defun eaalm-connect-needed-programs ()
+  "Return the programs the connection needs on PATH.
+Workbench and OpenCode are always needed.  tmux is needed only when the
+agent runs in Claude Code, which the commander starts in a tmux
+session.  With OpenCode alone, OpenCode's background service runs the
+agent, and nothing runs in tmux."
+  (append '("wb")
+          (and (equal (eaalm-connect-agent-program) "claude") '("tmux"))
+          '("opencode")))
 
 (defun eaalm-connect--opencode-config ()
   "Return OpenCode's config as an alist, or nil if there is none.
@@ -363,19 +382,19 @@ The command replaces an entry of the same name."
 
 (defun eaalm-connect--check-programs ()
   "Return the line for the programs: (STATUS TEXT)."
-  (let ((missing (seq-remove #'executable-find '("wb" "tmux" "opencode"))))
+  (let ((missing (seq-remove #'executable-find (eaalm-connect-needed-programs))))
     (cond
      (missing
       (list 'todo (format "Not on PATH: %s (for Workbench, see the manual's Quick start, Workbench first)"
                           (string-join missing ", "))))
      ((equal (eaalm-connect-agent-program) "claude")
-      (if (executable-find (car emacs-os-commander-orchestrator-command))
+      (if (executable-find (eaalm-connect--orchestrator-program))
           (list 'ok "wb, tmux and OpenCode are on PATH; the agent runs in Claude Code")
         (list 'todo "eaalm-agent-program chooses Claude Code, but claude is not on PATH")))
      (eaalm-agent-program
-      (list 'ok "wb, tmux and OpenCode are on PATH; the agent runs in OpenCode, as eaalm-agent-program chooses"))
+      (list 'ok "wb and OpenCode are on PATH; the agent runs in OpenCode, as eaalm-agent-program chooses"))
      (t
-      (list 'ok "wb, tmux and OpenCode are on PATH; the agent runs in OpenCode, since Claude Code is not installed")))))
+      (list 'ok "wb and OpenCode are on PATH; the agent runs in OpenCode, since Claude Code is not installed")))))
 
 (defun eaalm-connect--check-chat ()
   "Return the line for Workbench's chat: (STATUS TEXT)."

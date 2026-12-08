@@ -105,8 +105,8 @@
      :programs ("claude") :module init-ai)
     ("Workbench (=wb=)" "the agent's plugin, its subagents, sandboxed agents"
      :programs ("wb") :needed t :module init-ai)
-    ("=tmux=" "keeps the agent running; a sandboxed Emacs's terminal"
-     :programs ("tmux") :needed t :module init-ai)
+    ("=tmux=" "keeps the agent running, when it runs in Claude Code"
+     :programs ("tmux") :needed t :module init-ai :agent "claude")
     ("ripgrep (=rg=)" "file finding, project search"
      :programs ("rg") :module init-completion)
     ("Universal Ctags (=ctags=)" "definitions without a language server"
@@ -184,7 +184,9 @@ them the same.  PLIST says what to check:
 `:needed'    non-nil when EaaLM needs them: missing is a todo, not a note
 `:module'    the module they are for: checked only when it is on
 `:system'    the `system-type' they are for
-`:when'      a variable that must be non-nil for them to be needed")
+`:when'      a variable that must be non-nil for them to be needed
+`:agent'     the program the agent must run in, \"claude\" or
+             \"opencode\" (`eaalm-connect-agent-program')")
 
 (defvar eaalm-doctor--offline nil
   "Non-nil means no boot ran here: `eaalm-doctor-batch' set things up.
@@ -211,11 +213,13 @@ loaded.")
   "Return t if the programs of a row with PLIST are to be checked here."
   (let ((module (plist-get plist :module))
         (system (plist-get plist :system))
-        (flag (plist-get plist :when)))
+        (flag (plist-get plist :when))
+        (agent (plist-get plist :agent)))
     (and (plist-get plist :programs)
          (or (not module) (eaalm-doctor--module-on-p module))
          (or (not system) (eq system system-type))
          (or (not flag) (and (boundp flag) (symbol-value flag)))
+         (or (not agent) (equal agent (eaalm-connect-agent-program)))
          t)))
 
 (defun eaalm-doctor--names (need)

@@ -119,6 +119,24 @@ is a todo, not a doctor that fails."
     (should (eq 'todo (caar lines)))
     (should (eql 2 (eaalm-doctor-exit-code lines)))))
 
+(ert-deftest eaalm-doctor-wants-tmux-only-for-claude-code ()
+  "The doctor's tmux row agrees with `eaalm-connect': tmux is a todo
+when the agent runs in Claude Code, and not checked with OpenCode
+alone.  The sandbox's own rows check it when that module is on."
+  (let ((eaalm-doctor-programs (list (assoc "=tmux=" eaalm-doctor-programs)))
+        (eaalm-doctor--offline nil))
+    (pcase-dolist (`(,programs ,agent ,statuses)
+                   '((("wb" "opencode" "claude") nil (todo))
+                     (("wb" "opencode") nil ())
+                     (("wb" "opencode" "claude") "opencode" ())))
+      (ert-info ((format "on PATH: %s, eaalm-agent-program: %s" programs agent))
+        (let ((eaalm-agent-program agent))
+          (cl-letf (((symbol-function 'eaalm-doctor--shell-path) #'ignore)
+                    ((symbol-function 'eaalm-doctor--module-on-p) #'always))
+            (eaalm-test-with-programs programs
+              (should (equal statuses
+                             (mapcar #'car (eaalm-doctor-check-programs)))))))))))
+
 (ert-deftest eaalm-doctor-says-what-eaalm-connect-would-stop-at ()
   "The doctor runs `eaalm-connect''s own checks, doing nothing: what
 the doctor has to do is what `eaalm-connect' reports when told no."
