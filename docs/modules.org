@@ -385,6 +385,7 @@ when you turn that module on.
 | =nixd= or =nil=                          | Nix                                                   | [[./contrib-modules.org#nix-contrib][Nix]]                    |
 | =ansible-language-server=, =ansible-doc= | Ansible                                               | [[./contrib-modules.org#ansible-contrib][Ansible]]                |
 | =systemd-lsp=, =just-lsp=                | systemd units and justfiles                           | [[./contrib-modules.org#sysadmin-contrib][Sysadmin]]               |
+| =godot=                                  | running and debugging a Godot game                    | [[./contrib-modules.org#godot-contrib][Godot]]                  |
 | =jupytext=, =R=, =julia=                 | notebooks, R and Julia                                | [[./contrib-modules.org#notebooks-r-and-julia-contrib][Notebooks, R and Julia]] |
 | =ghc=, =ocaml=, =elm=, =gleam=           | functional languages                                  | [[./contrib-modules.org#functional-languages-contrib][Functional languages]]   |
 | =guile= or =racket=                      | Scheme and Racket                                     | [[./contrib-modules.org#scheme-and-racket-contrib][Scheme and Racket]]      |
