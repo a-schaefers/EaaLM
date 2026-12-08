@@ -27,6 +27,8 @@
 (declare-function eaalm-test-typing-differs "eaalm-helper" (sample))
 (declare-function eaalm-channel--pending "eaalm-channel" (pins))
 (declare-function eaalm-channel--pins "eaalm-channel" ())
+(declare-function evil-local-mode "evil-core" (&optional arg))
+(declare-function evil-normalize-keymaps "evil-core" (&optional state))
 
 (defun eaalm-first-start--failed-modules ()
   "Return a line for each module that failed to load."
@@ -140,6 +142,28 @@ Their modes are packages, so this is not done in tests/run."
             ;; What a `:config' signaled just now is only a warning, too.
             (eaalm-first-start--errors))))
 
+;;;; Evil
+
+(defun eaalm-first-start--leader-everywhere ()
+  "Return a line for each mode where SPC is not the leader, with Evil.
+evil-collection gives SPC a key of Magit's and Dired's; the leader's
+keymap must come before theirs."
+  (cl-loop for (mode feature) in '((magit-status-mode magit) (dired-mode dired))
+           for problem = (eaalm-first-start--try
+                          (format "SPC in %s" mode)
+                          (lambda ()
+                            (require feature)
+                            (with-temp-buffer
+                              (if (eq mode 'dired-mode)
+                                  (dired-mode default-directory)
+                                (funcall mode))
+                              (evil-local-mode 1)
+                              (evil-normalize-keymaps)
+                              (unless (eq (key-binding (kbd "SPC f f")) #'find-file)
+                                (error "It runs %S, not the leader"
+                                       (key-binding (kbd "SPC")))))))
+           when problem collect problem))
+
 ;;;; The check
 
 (defun eaalm-first-start-check (start file)
@@ -177,6 +201,7 @@ KEYS is `holy' or `evil'."
    (unless (eq (eq keys 'evil) (boot-loaded-p 'init-evil))
      (list (format "asked for %s, but skipped %S" keys boot-skipped)))
    (eaalm-first-start--dead-keys)
+   (and (eq keys 'evil) (eaalm-first-start--leader-everywhere))
    (eaalm-first-start--not-commands (mapcar #'cdr eaalm-code-keys))
    (eaalm-first-start--not-commands
     (seq-remove #'stringp (mapcar #'cadr leader-keys)))))
