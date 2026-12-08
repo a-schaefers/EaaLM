@@ -485,6 +485,14 @@ A module in =boot-contrib-directories= is an =init-NAME.el= that provides
 header, =;; Requires: init-comms=, and is skipped with a warning when that one
 did not load (or name them in =boot-module-requires=, an alist).
 
+A module may also name the files it is for. Each header line such as
+=;; Handles: \.tf\'= holds one regexp. When you open such a file while the
+module is off, the echo area names the module:
+=init-terraform handles .tf files: add it to boot-enabled-modules=. It does
+this once for each module in a session. Emacs reads these headers when the
+first file opens, not at startup. The =contrib-hints= default switches the
+hint off.
+
 What you turn off stays on the disk until you prune it: =M-x eaalm-prune=
 lists the packages nothing uses any more (those of a module or package you
 turned off) and deletes them after asking. Turning one on again installs it
@@ -508,6 +516,7 @@ stays and keeps the rest of its setup:
 | =tab-bar-clock=       | the date and time at the right of the tab bar                         |
 | =f1-manual=           | ~F1~ opens this manual (Emacs's help stays on ~C-h~)                  |
 | =paredit-lisp=        | Paredit in Emacs Lisp, Common Lisp, IELM and ~M-:~                    |
+| =contrib-hints=       | opening a file names the contrib module it needs, when that is off    |
 | =browse-in-eww=       | links open in eww (with the [[./contrib-modules.org#browser-contrib][Browser]] module)                           |
 
 A few defaults work the other way: they are off until you name them in
@@ -673,12 +682,17 @@ when that module is off:
   ;; Requires: init-comms
 #+END_SRC
 
+A module for a language can name its files with one =;; Handles:= line for
+each regexp, such as =;; Handles: \.gd\'=. Opening such a file while the
+module is off then names the module.
+
 ** What a module may add to
 These lists are where a module plugs in. Add to one in the package's =:config=
 (or after the library loads), as contrib does, and the rest of EaaLM uses it.
 A language's server and debuggers go beside its mode: the core's languages add
 theirs in the =:init= of their own form, so they are known before the mode
-loads. The first four start empty.
+loads. =eglot-autostart-servers= and the debugger tables start empty, and the
+languages fill them.
 
 | Variable                           | What an entry adds                                      | Defined in        |
 |------------------------------------+---------------------------------------------------------+-------------------|

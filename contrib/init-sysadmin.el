@@ -1,4 +1,7 @@
 ;;; init-sysadmin.el --- systemd units, nginx, justfiles -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Handles: \.\(?:service\|socket\|timer\|mount\|path\|target\)\'
+;; Handles: /nginx/sites-\(?:available\|enabled\)/
+;; Handles: \(?:\`\|/\)[Jj]ustfile\'\|\.just\'
 
 ;;; Commentary:
 ;;

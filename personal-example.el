@@ -66,7 +66,7 @@
 ;; EaaLM's defaults of taste to switch off, keeping their packages; M-x
 ;; eaalm-defaults lists them (consult-search, structural-keys,
 ;; electric-pair, trailing-whitespace, tab-bar-clock, f1-manual,
-;; paredit-lisp):
+;; paredit-lisp, contrib-hints):
 ;; (setq eaalm-disabled-defaults '(consult-search))
 
 ;; EaaLM's defaults that are off until you switch them on; M-x

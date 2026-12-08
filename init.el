@@ -393,6 +393,74 @@ running Emacs:
           (set-default (car cell) (cdr cell)))))
     (message "Reloaded module %s" module)))
 
+;;;; Contrib hints
+
+(defun boot--module-handles (module)
+  "Return the file name regexps MODULE handles, from its file's header.
+The file names each on a header line of its own, \";; Handles: REGEXP\",
+read as it is written there (\\. for a dot), above its Commentary."
+  (let ((file (concat (boot--file module) ".el")))
+    (when (file-readable-p file)
+      (with-temp-buffer
+        (insert-file-contents file nil 0 4000)
+        (let ((end (save-excursion
+                     (re-search-forward "^;;; Commentary:" nil 'move)))
+              regexps)
+          (while (re-search-forward "^;; Handles: \\(.+\\)$" end t)
+            (push (string-trim (match-string 1)) regexps))
+          (nreverse regexps))))))
+
+(defun boot--contrib-modules ()
+  "Return the contrib modules there are, in contrib/ and the others.
+Those are `boot-contrib-directory' and `boot-contrib-directories'."
+  (delete-dups
+   (mapcan (lambda (directory)
+             (and (file-directory-p directory)
+                  (mapcar (lambda (file) (intern (file-name-base file)))
+                          (directory-files directory nil "\\`init-.*\\.el\\'"))))
+           (cons boot-contrib-directory boot-contrib-directories))))
+
+(defvar boot--handles 'unread
+  "The contrib modules' headers, as (REGEXP . MODULE), or `unread'.
+Read by `boot--handles' the first time a file opens, not at startup.")
+
+(defun boot--handles ()
+  "Return (REGEXP . MODULE) for each file name a contrib module handles."
+  (when (eq boot--handles 'unread)
+    (setq boot--handles
+          (mapcan (lambda (module)
+                    (mapcar (lambda (regexp) (cons regexp module))
+                            (boot--module-handles module)))
+                  (boot--contrib-modules))))
+  boot--handles)
+
+(defvar boot--hinted nil
+  "The contrib modules `boot-contrib-hint' has named already.")
+
+(defun boot--hint-for (file)
+  "Return the contrib module to name for FILE, or nil.
+That is the first one whose header says it handles FILE, unless it is
+enabled, loaded or named already."
+  (let ((enabled (boot--enabled-modules)))
+    (seq-some (pcase-lambda (`(,regexp . ,module))
+                (and (string-match-p regexp file)
+                     (not (memq module enabled))
+                     (not (boot-loaded-p module))
+                     (not (memq module boot--hinted))
+                     module))
+              (boot--handles))))
+
+(defun boot-contrib-hint ()
+  "Say which contrib module handles this buffer's file, when it is off.
+Once a module, for the session.  For `find-file-hook'."
+  (when-let* ((file buffer-file-name)
+              (module (boot--hint-for file)))
+    (push module boot--hinted)
+    (message "%s handles %s: add it to boot-enabled-modules"
+             module (if-let* ((extension (file-name-extension file)))
+                        (format ".%s files" extension)
+                      (format "files like %s" (file-name-nondirectory file))))))
+
 ;;;; Startup time
 
 (defvar boot-ready nil

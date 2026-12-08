@@ -63,6 +63,8 @@
      "F1 opens EaaLM's manual (Emacs's help stays on C-h)")
     (paredit-lisp
      "Paredit in Emacs Lisp, Common Lisp, IELM and M-:")
+    (contrib-hints
+     "Opening a file names the contrib module it needs, when that is off")
     (house-style
      "Indentation as the agent writes it, in every language (F6 switches it)"
      off))

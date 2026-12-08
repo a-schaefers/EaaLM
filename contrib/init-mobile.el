@@ -1,4 +1,5 @@
 ;;; init-mobile.el --- Kotlin, Swift, Dart and Flutter -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Handles: \.\(?:kts?\|swift\|dart\)\'
 
 ;;; Commentary:
 ;;

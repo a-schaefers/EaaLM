@@ -165,6 +165,10 @@ For `find-file-hook'.  Its backup is `eaalm-backup-enable-p''s matter."
     (electric-pair-mode 1))                ; close brackets (paredit's own in Lisp)
   (when (eaalm-default-p 'f1-manual)
     (keymap-global-set "<f1>" #'eaalm-manual)) ; help stays on C-h
+  ;; A .tf file without init-terraform says so (init.el reads the
+  ;; contrib modules' ";; Handles:" headers then, not at startup).
+  (when (eaalm-default-p 'contrib-hints)
+    (add-hook 'find-file-hook #'boot-contrib-hint))
   ;; $EDITOR is emacsclient (see init-env), so serve it.  The first Emacs
   ;; takes the usual socket; another gets its own, and points emacsclient in
   ;; its own shells at it, so files open in the Emacs you are in.  An

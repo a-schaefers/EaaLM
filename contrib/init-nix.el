@@ -1,4 +1,5 @@
 ;;; init-nix.el --- Nix -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Handles: \.nix\'
 
 ;;; Commentary:
 ;;

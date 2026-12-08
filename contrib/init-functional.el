@@ -1,4 +1,5 @@
 ;;; init-functional.el --- Haskell, OCaml, Scala, Elm, Gleam -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Handles: \.\(?:hs\|lhs\|hsc\|cabal\|mli?\|ml[ly]\|scala\|sbt\|elm\|gleam\)\'
 
 ;;; Commentary:
 ;;

@@ -1,4 +1,5 @@
 ;;; init-reading.el --- PDF and EPUB: DocView, pdf-tools, nov -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Handles: \.epub\'
 
 ;;; Commentary:
 ;;

@@ -1,4 +1,5 @@
 ;;; init-terraform.el --- Terraform, OpenTofu and HCL -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Handles: \.\(?:tf\(?:vars\)?\|tofu\|hcl\)\'
 
 ;;; Commentary:
 ;;

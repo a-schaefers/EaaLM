@@ -1,4 +1,5 @@
 ;;; init-godot.el --- GDScript, for the Godot game engine -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Handles: \.gd\'
 
 ;;; Commentary:
 ;;

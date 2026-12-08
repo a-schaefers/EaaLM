@@ -1,4 +1,5 @@
 ;;; init-systems.el --- Zig, Nim, assembly, CMake -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Handles: \.\(?:zig\|nim\|nasm\)\'
 
 ;;; Commentary:
 ;;

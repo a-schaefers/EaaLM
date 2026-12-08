@@ -1,4 +1,5 @@
 ;;; init-notebooks.el --- Jupyter notebooks as scripts, R and Julia -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Handles: \.\(?:jl\|[Rr]\|ipynb\)\'
 
 ;;; Commentary:
 ;;

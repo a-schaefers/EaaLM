@@ -1,4 +1,5 @@
 ;;; init-schemes.el --- Scheme and Racket -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Handles: \.rkt\'
 
 ;;; Commentary:
 ;;

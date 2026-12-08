@@ -23,6 +23,8 @@
 (defvar boot-contrib-directories)
 (defvar boot-module-requires)
 (defvar boot-module-groups)
+(defvar boot--handles)
+(defvar boot--hinted)
 (defvar boot--lisp-d-flag)
 
 ;; Its definitions only: the rest of init.el starts the configuration.
@@ -43,6 +45,8 @@ It is in a temporary directory, with modules/ and lisp.d/ in it."
           (boot-contrib-directories nil)
           (boot-module-requires nil)
           (boot-module-groups nil)
+          (boot--handles 'unread)
+          (boot--hinted nil)
           (boot-lisp-directory (expand-file-name "lisp.d/" root))
           (boot-user-file (expand-file-name "user.el" boot-lisp-directory))
           (boot-user-template (expand-file-name "user-defaults.el" root))
@@ -131,6 +135,54 @@ named one by one.  A part named alone loads alone."
       (should (equal '(just tf nix) (reverse eaalm-test-trace)))
       (should (equal '(eaalm-t-just eaalm-t-tf eaalm-t-nix) (mapcar #'car boot-log)))
       (should-not warned))))
+
+(ert-deftest eaalm-init-a-contrib-module-says-what-files-it-handles ()
+  "A header line each, read as written in the file, so a regexp needs no
+second backslash.  A module without one handles nothing."
+  (eaalm-test--with-config
+      '(("contrib/init-eaalm-t-ops.el" . ";;; init-eaalm-t-ops.el --- Ops
+;; Requires: init-comms
+;; Handles: \\.tf\\'
+;; Handles: \\(?:\\`\\|/\\)justfile\\'
+
+;;; Commentary:
+;; Handles: what a later comment says is no header
+")
+        ("contrib/init-eaalm-t-org.el" . ";;; init-eaalm-t-org.el --- Org\n"))
+    (should (equal '("\\.tf\\'" "\\(?:\\`\\|/\\)justfile\\'")
+                   (boot--module-handles 'init-eaalm-t-ops)))
+    (should-not (boot--module-handles 'init-eaalm-t-org))))
+
+(ert-deftest eaalm-init-a-file-names-the-contrib-module-that-is-off ()
+  "Once a module, and only while it is off: enabled by name or by its
+group, or loaded, it says nothing."
+  (eaalm-test--with-config
+      '(("contrib/init-eaalm-t-tf.el" . ";; Handles: \\.tf\\'\n")
+        ("contrib/init-eaalm-t-nix.el" . ";; Handles: \\.nix\\'\n"))
+    (let ((said nil))
+      (cl-letf (((symbol-function 'message)
+                 (lambda (format &rest args)
+                   (push (apply #'format-message format args) said))))
+        (pcase-dolist (`(,file ,enabled ,hint)
+                       '(("/p/main.tf" (init-eaalm-t-ops) nil)
+                         ("/p/main.c"  ()                 nil)
+                         ("/p/main.tf" ()                 init-eaalm-t-tf)
+                         ("/p/vars.tf" ()                 nil)
+                         ("/p/x.nix"   (init-eaalm-t-nix) nil)
+                         ("/p/x.nix"   ()                 init-eaalm-t-nix)))
+          (let ((boot-enabled-modules enabled)
+                (boot-module-groups '((init-eaalm-t-ops init-eaalm-t-tf)))
+                (count (length said)))
+            (with-temp-buffer
+              (setq buffer-file-name file)
+              (boot-contrib-hint)
+              (setq buffer-file-name nil))
+            (ert-info ((format "%s, enabled: %s" file enabled))
+              (should (equal (and hint (list hint))
+                             (and (length> said count)
+                                  (list (intern (car (split-string (car said)))))))))))
+        (should (equal "init-eaalm-t-tf handles .tf files: add it to boot-enabled-modules"
+                       (car (last said))))))))
 
 (ert-deftest eaalm-init-a-module-without-what-it-needs-is-skipped ()
   "A module that calls into one the user turned off would fail at its
