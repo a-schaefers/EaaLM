@@ -120,21 +120,7 @@ bug, and you are welcome to report it (see [[./contributing.org][Contributing]])
   - [[#minimal-bug-reports][Minimal bug reports]]
 
 * Who can benefit from this
-EaaLM suits these people best:
-
-- People who work with agents. The agent drives the same Emacs you use,
-  while you watch, steer or take over.
-- Lispers. SLIME and paredit serve Common Lisp, and most of Emacs is
-  written in Emacs Lisp.
-- People who work in many languages. They get the same code keys in every
-  language, and a debugger in each one that EaaLM supports.
-- Creators and game developers. The prompt that writes the code can also
-  make the art, sprites, sound, music and video.
-- People who run models on their own GPU, beside paid APIs or instead of
-  them.
-- Vim users, who choose Evil on the first start and keep their keys. See
-  [[./vim-users.org][Vim users]].
-- Newcomers to Emacs, who can ask the agent to show them the keys.
+[[./index.org][The front page]] says who EaaLM is for, under /Is this for you?/
 
 * Update and rollback
 ** Stable or rolling
@@ -1069,7 +1055,7 @@ frame, and ~F12~ shows it in a window.
 | ~C-c C-c~            | interrupt it (~ESC~ too, while it thinks)                           |
 | ~C-c C-a~            | answer its question or permission prompt, as =/answer= does         |
 | =/help=              | its own commands                                                    |
-| =/start=             | launch the agent in tmux                                            |
+| =/start=             | launch the agent in tmux (Claude Code only)                         |
 | =/status=            | check that it listens                                               |
 | =/answer=            | answer its question or permission prompt as you (delegate token)    |
 | =/model=, =/effort=, =/mode= | what it runs with (alone: pick with completion)             |
@@ -1082,9 +1068,10 @@ frame, and ~F12~ shows it in a window.
 | =M-x emacs-os-commander-send-region= | send the region from any buffer (also =-send-buffer=, =-send-file=) |
 
 The commander keeps working while it is hidden, and the mode line counts
-the replies you have not seen. The header line ends with
+the replies you have not seen. With Claude Code, the header line ends with
 =tmux attach -t emacs-os-commander=. Run that in a terminal to watch the
-agent, or to answer its prompts there.
+agent, or to answer its prompts there. With OpenCode alone, run =opencode=
+in a terminal and type =/sessions= to find the agent's conversation.
 
 The commander talks to two kinds of agent, and each buffer always says
 which one it talks to:
@@ -1103,14 +1090,20 @@ yours does not. The [[https://github.com/emacs-os/emacs-os-commander][emacs-os-c
 Sandboxed conversations.
 
 ** Commander setup
-=M-x eaalm-connect= does all of this for you. These are the steps by hand:
+=M-x eaalm-connect= does all of this for you. These are the steps by hand.
+Steps 2 and 4 depend on the program that runs the agent.
 
 1. Start Workbench's chat: =wb server on=.
-2. Let the agent into Emacs. =M-x emacs-os-mcp-claude-code-setup= copies
-   the command that sets up Claude Code's entry. Run it in a terminal.
+2. Let the agent into Emacs. With Claude Code,
+   =M-x emacs-os-mcp-claude-code-setup= copies the command that sets up
+   Claude Code's entry. Run it in a terminal. With OpenCode alone,
+   =M-x emacs-os-mcp-opencode-setup= copies an entry. Add it under ="mcp"=
+   and ="servers"= in =~/.config/opencode/opencode.json=.
 3. Make the commander's token, as shown below.
-4. Type =/start= in the commander. The header line turns green when the
-   agent listens.
+4. With Claude Code, type =/start= in the commander. The header line turns
+   green when the agent listens. With OpenCode alone, leave out =/start=,
+   which runs Claude Code. Your first line at the prompt starts the
+   conversation instead.
 
 Each line you type goes over Workbench's chat API (=wb server on=). It
 carries the agent token =emacs-os-commander=, which the commander reads
@@ -1127,6 +1120,13 @@ token and saves it in one go, without showing it:
     && printf 'machine localhost port 8090 login emacs-os-commander password %s\n' "$t" >> ~/.authinfo \
     && echo saved
 #+END_SRC
+
+With OpenCode alone, add =--dispatch --driver opencode --no-boot= after
+=--repo "$dir"=. That makes a /dispatching/ token. Each line you send with
+it starts a conversation in that directory, or carries on the one it
+started. OpenCode's background service runs that conversation. Without
+=--no-boot=, the same command also makes Workbench's web app start with the
+machine. [[./quick-start.org#with-opencode-alone][With OpenCode alone]] says what that conversation may do on its own.
 
 A few commands speak as you, so they need a second token, the delegate
 token. Workbench treats what the commander sends with it as your own
@@ -1476,15 +1476,16 @@ passwords for sudo and TRAMP for the session.
 This table shows how EaaLM handles each part of working on code. The keys
 are the same in every language, as [[#the-code-keys][The code keys]] explains.
 
-| Task         | How                                                                                                                  |
-|--------------+----------------------------------------------------------------------------------------------------------------------|
-| highlighting | tree-sitter, built into Emacs: every language with a tree-sitter mode uses it                                        |
-| indenting    | tree-sitter too, with Emacs's own rules until you turn on [[#the-house-style][the house style]] (~F6~)               |
-| writing      | by hand, with the server's completion as you type and minuet on demand; or the agent, through the commander         |
-| navigating   | the server, else tags, for definitions (~M-.~ ~M-,~ ~M-?~); consult and ripgrep to find files and search them        |
-| checking     | the server's diagnostics, else a linter's, on their line as you type                                                 |
-| reviewing    | Magit, and ediff when it takes two files side by side                                                                |
-| debugging    | the compiler or interpreter through ~F5~, errors linked into the code; ~F7~ to step and ~F9~ to break                |
+| Task         | How                                                                                                                         |
+|--------------+-----------------------------------------------------------------------------------------------------------------------------|
+| highlighting | Tree-sitter colors the code. It is built into Emacs, and every language with a tree-sitter mode uses it.                    |
+| indenting    | Tree-sitter indents too. It follows Emacs's own rules until you turn on [[#the-house-style][the house style]] (~F6~).       |
+| writing      | You type, with the server's completion as you go and minuet on demand. Or the agent writes it, through the commander.       |
+| navigating   | ~M-.~ jumps to a definition, ~M-?~ lists references and ~M-,~ jumps back. They use the server, or tags without one.         |
+| searching    | Consult and ripgrep find files and search them.                                                                             |
+| checking     | The server's diagnostics show on their line as you type. Without a server, a linter's do.                                   |
+| reviewing    | Magit shows and stages your changes. Ediff compares two files side by side.                                                 |
+| debugging    | ~F5~ runs the compiler or interpreter and links its errors into the code. ~F7~ steps through it and ~F9~ sets a breakpoint. |
 
 Lisp has more, because the REPL is the IDE. See [[#slime][SLIME]].
 
@@ -2276,9 +2277,15 @@ Emacs's PATH? =M-x eglot-autostart-list= shows what Emacs finds, and
 
 ** The agent's tools
 When the MCP tools are missing or refuse to connect, check that Emacs is
-running, and that it started before the client. In Claude Code, =/mcp=
-reconnects. After a change to emacs-os-mcp's own code, restart Emacs and
-reconnect the client.
+running, and that it started before the client. Then reconnect the client:
+
+- In Claude Code, type =/mcp= and reconnect =emacs=.
+- In OpenCode, type =/mcps=, move to =emacs= and press ~SPC~. A server
+  that is not connected connects then. OpenCode tries each server only once,
+  when it starts, so it needs this when Emacs started after OpenCode.
+
+After a change to emacs-os-mcp's own code, restart Emacs and reconnect the
+client.
 
 =M-x eaalm-connect= says what is wrong. An older setup may have copied the
 token into Claude Code's entry. The token is now made new at each login,

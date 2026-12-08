@@ -352,8 +352,9 @@ calls them.
 
 * Programs it uses
 This table lists every program outside Emacs that EaaLM uses, and what for.
-Only the first five are required. The rest make something work, or work
-better, when they are on your PATH. A contrib module's programs matter only
+EaaLM requires Emacs, git, a C compiler, OpenCode, Workbench and =tmux=.
+Every other row is optional, Claude Code included. Those programs make
+something work, or work better, when they are on your PATH. A contrib module's programs matter only
 when you turn that module on.
 
 | Program                                  | What for                                              | Where                  |

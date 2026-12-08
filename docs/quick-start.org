@@ -11,6 +11,9 @@
 - [[#install][Install]]
   - [[#try-it-beside-your-own-configuration][Try it beside your own configuration]]
 - [[#connect-emacs-to-workbench][Connect Emacs to Workbench]]
+  - [[#with-claude-code][With Claude Code]]
+  - [[#with-opencode-alone][With OpenCode alone]]
+  - [[#talk-to-the-agent][Talk to the agent]]
   - [[#let-the-commander-answer-for-you][Let the commander answer for you]]
   - [[#what-eaalm-connect-changes][What eaalm-connect changes]]
   - [[#undo][Undo]]
@@ -163,8 +166,8 @@ To keep EaaLM, install it as above, in =~/.emacs.d=. Then delete =~/eaalm=.
 
 * Connect Emacs to Workbench
 In Emacs, run =M-x eaalm-connect=. It checks each step of the connection and
-asks before it does a missing one. Then it starts the agent and opens the
-commander. It writes a report in the =*eaalm-connect*= buffer.
+asks before it does a missing one. It writes a report in the
+=*eaalm-connect*= buffer, and then it opens the commander.
 
 Running it again is safe. It is also the first thing to run when the agent's
 tools stop answering.
@@ -175,8 +178,39 @@ how to fix it. Do what it says, then run =M-x eaalm-connect= again. The
 lines about the [[#let-the-commander-answer-for-you][delegate token]] and [[./first-week.org#sandboxed-agents][sandboxed agents]] stay marked
 =todo= or =note= until you set those up. The agent works without them.
 
-Then type what you want at the =λ= prompt. Two keys bring the commander to
-you from any buffer, and they are the ones to remember:
+The agent runs in Claude Code when it is installed, and in OpenCode
+otherwise. Read the path below that matches yours before you type.
+
+** With Claude Code
+=M-x eaalm-connect= starts the agent in a tmux session named
+=emacs-os-commander=. The commander's header line turns green when the
+agent listens.
+
+When the agent waits for your permission, the commander shows a
+=tmux attach= command. Run it in a terminal and answer there. The
+[[#let-the-commander-answer-for-you][delegate token]] lets you answer from Emacs instead.
+
+** With OpenCode alone
+With OpenCode alone, nothing runs in tmux. =M-x eaalm-connect= makes the
+commander's token so that your first line at the prompt starts a
+conversation. OpenCode's background service runs it. In =opencode=,
+=/sessions= shows it. Its model must be an API model, because Workbench
+starts no agent you talk to on your GPU.
+
+Workbench runs that conversation with nobody at a terminal. On its own, the
+agent may only read files and run =wb=. Every other tool waits for your yes,
+and that includes the tools that drive Emacs. You have two ways to give it:
+
+- Run =wb server answers on= once. Each request then waits on Workbench's
+  web page, where you allow it or not. A request nobody answers within ten
+  minutes is declined. Without this setting, every such request is refused
+  at once.
+- Type in that conversation in =opencode=. That takes the conversation over,
+  and OpenCode asks you its usual questions in that terminal.
+
+** Talk to the agent
+Type what you want at the commander's =λ= prompt. Two keys bring the
+commander to you from any buffer, and they are the ones to remember:
 
 - ~C-`~ (~Ctrl~ and the backtick) drops it down over whatever you are doing,
   like the console in Quake. Press it again and it slides away.
@@ -185,27 +219,12 @@ you from any buffer, and they are the ones to remember:
 The agent keeps working while the commander is hidden. To do the setup steps
 yourself instead, see [[./documentation.org#commander-setup][Commander setup]].
 
-Without Claude Code, the agent runs in OpenCode. Nothing runs in tmux then.
-=M-x eaalm-connect= makes the commander's token so that your first line at
-the prompt starts a conversation, which OpenCode's background service runs.
-In =opencode=, =/sessions= shows it. Its model must be an API model, because
-Workbench starts no agent you talk to on your GPU.
-
-Workbench runs such a conversation with nobody at a terminal, so it may only
-read files and run =wb= on its own. Every other tool, the ones that drive
-Emacs too, waits for your yes on Workbench's web page, and only after
-=wb server answers on=. To work with it freely, type in that conversation
-in =opencode=, which takes it over.
-
 ** Let the commander answer for you
-This step is optional. It makes a second token, the /delegate token/, which
-lets the commander speak as you. With it, you answer the agent's permission
-prompts from Emacs with ~C-c C-a~. You can also start a new conversation
-(=/new=) or a sandboxed agent (=/sandbox=) from the commander.
-
-Without it, everything else works. When the agent waits for your answer,
-the commander shows a =tmux attach= command. Run it in a terminal and answer
-there.
+This step is optional with either program. It makes a second token, the
+/delegate token/, which lets the commander speak as you. With it, you answer
+the agent's permission prompts from Emacs with ~C-c C-a~. You can also start
+a new conversation (=/new=) or a sandboxed agent (=/sandbox=) from the
+commander. Everything else works without it.
 
 Only you can make this token. Workbench refuses to make it from an agent's
 shell, so neither =M-x eaalm-connect= nor the agent can do it for you. Run
@@ -257,16 +276,16 @@ EaaLM keeps almost everything in its own directory: packages, grammars, your
 setup answers and lisp.d. A few things live outside it. Remove them too if you
 want no trace left:
 
-| What                                     | How to remove it                                                                  |
-|------------------------------------------+-----------------------------------------------------------------------------------|
-| your personal file, if you made one      | delete =~/.personal.el=                                                           |
-| the commander's tokens, in =~/.authinfo= | delete the lines with =login emacs-os-commander= and =emacs-os-commander-as-user= |
-| the agent token, in Workbench            | =wb server token revoke emacs-os-commander=                                       |
-| the delegate token, if you made one      | =wb server token revoke emacs-os-commander-as-user=                               |
-| Claude Code's entry for emacs-os-mcp     | =claude mcp remove --scope user emacs=                                            |
-| OpenCode's entry for emacs-os-mcp        | delete =emacs= under =mcp= and =servers= in =~/.config/opencode/opencode.json=    |
-| the agent's tmux session                 | =tmux kill-session -t emacs-os-commander=                                         |
-| Workbench's web app                      | =wb server off=                                                                   |
+| What                                       | How to remove it                                                                  |
+|--------------------------------------------+-----------------------------------------------------------------------------------|
+| your personal file, if you made one        | delete =~/.personal.el=                                                           |
+| the commander's tokens, in =~/.authinfo=   | delete the lines with =login emacs-os-commander= and =emacs-os-commander-as-user= |
+| the agent token, in Workbench              | =wb server token revoke emacs-os-commander=                                       |
+| the delegate token, if you made one        | =wb server token revoke emacs-os-commander-as-user=                               |
+| Claude Code's entry for emacs-os-mcp       | =claude mcp remove --scope user emacs=                                            |
+| OpenCode's entry for emacs-os-mcp          | delete =emacs= under =mcp= and =servers= in =~/.config/opencode/opencode.json=    |
+| the agent's tmux session, with Claude Code | =tmux kill-session -t emacs-os-commander=                                         |
+| Workbench's web app                        | =wb server off=                                                                   |
 
 emacs-os-mcp's token lives in =/run/user/UID/emacs-os-mcp/=, which is emptied
 when you log out. On a Mac it is inside the Emacs directory. Claude Code,
@@ -280,11 +299,14 @@ Try a first request. Bring up the commander with ~C-`~, type this at the
   Open ~/.emacs.d/init.el and tell me what the boot form does.
 #+END_EXAMPLE
 
+If you are trying EaaLM beside your own configuration, write
+=~/eaalm/init.el= instead.
+
 The agent opens =init.el= in a window of this Emacs, where you watch it
 work. While it works, the commander's header line says what it is doing.
 Its answer then appears in the commander, below your line. If it needs
-your permission first, the commander says so (see [[#let-the-commander-answer-for-you][Let the commander answer
-for you]]).
+your permission first, you answer it as your path says, [[#with-claude-code][With Claude Code]]
+or [[#with-opencode-alone][With OpenCode alone]].
 
 That is the whole loop. You ask in the commander, and the agent works in
 your Emacs. Next, [[./first-week.org][Your first week]] shows you around. It covers the keys

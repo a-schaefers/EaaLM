@@ -28,6 +28,7 @@ Their own pages have the details. This page puts them together.
 * Table of Contents                                       :TOC_4_gh:noexport:
 - [[#in-one-minute][In one minute]]
 - [[#the-agent-runs-as-you][The agent runs as you]]
+  - [[#a-conversation-nobody-watches][A conversation nobody watches]]
 - [[#who-can-connect-to-emacs][Who can connect to Emacs]]
 - [[#the-commander-is-a-guest][The commander is a guest]]
   - [[#speaking-as-you-stays-yours][Speaking as you stays yours]]
@@ -48,14 +49,15 @@ Their own pages have the details. This page puts them together.
 - [[#reporting-a-security-problem][Reporting a security problem]]
 
 * In one minute
-| Who                                           | What it can reach                                                   | What holds it                                                         |
-|-----------------------------------------------+---------------------------------------------------------------------+-----------------------------------------------------------------------|
-| the agent, which you talk to in the commander | everything you can: your Emacs, your files, your shell              | its host's permission mode, and your eyes: it works on your screen    |
-| Workbench's subagents                         | their own copy of the project; they read the rest, minus the hidden | a sandbox (Landlock, Seatbelt): no keys, no secrets, git read-only    |
-| a sandboxed agent (=mail=, =browse=)          | one Emacs of its own, in a sandbox, through one MCP server          | the sandbox; mail's Emacs has no network, browse has nothing of yours |
-| the commander                                 | its own conversation with the agent                                 | a token that does not speak as you                                    |
-| other users, web pages, other machines        | nothing                                                             | loopback only, a token, a socket only you may open                    |
-| mail you receive, pages an agent reads        | the mind of the agent that reads them                               | a sandbox around that agent, and your yes before anything is sent     |
+| Who                                                         | What it can reach                                                                                                | What holds it                                                                                          |
+|-------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------|
+| the agent, which you talk to in the commander               | It reaches everything you can, such as your Emacs, your files and your shell.                                    | Its host's permission rules decide what it asks first. It also works on your screen, where you see it. |
+| the agent, when the commander's token starts it in OpenCode | It reads files and runs =wb= on its own. Everything else waits for your yes.                                     | Workbench's rules for [[#a-conversation-nobody-watches][a conversation nobody watches]] hold it.       |
+| Workbench's subagents                                       | Each one writes only in its own copy of the project. It can read the rest of the machine, except what is hidden. | A sandbox (Landlock or Seatbelt) holds it. It gets no keys and no secrets, and git is read-only.       |
+| a sandboxed agent (=mail=, =browse=)                        | It reaches one Emacs of its own, in a sandbox, through one MCP server.                                           | The sandbox holds it. The mail Emacs has no network, and the browse Emacs holds nothing of yours.      |
+| the commander                                               | It reaches its own conversation with the agent.                                                                  | Its token does not speak as you.                                                                       |
+| other users, web pages, other machines                      | They reach nothing.                                                                                              | Nothing listens beyond this machine. A connection needs a token, or a socket that only you may open.   |
+| mail you receive, pages an agent reads                      | They reach the mind of the agent that reads them.                                                                | A sandbox holds that agent, and nothing is sent without your yes.                                      |
 
 In short, you trust the agent beside you as you trust yourself, so it works
 where you can see it. Everything that handles text you didn't write runs in a
@@ -71,9 +73,11 @@ subagents the agent starts, but not the agent itself.
 
 Five things hold it:
 
-- *Its host's permission mode.* Claude Code asks before it runs a command or
-  edits a file, unless you chose a mode that doesn't ask. That choice is
-  yours, and no agent can make it for you (see [[#speaking-as-you-stays-yours][Speaking as you stays yours]]).
+- *Its host's permission rules.* Claude Code asks before it runs a command or
+  edits a file, unless you chose a mode that doesn't ask. OpenCode asks as
+  its permission rules say. That choice is yours, and no agent can make it
+  for you (see [[#speaking-as-you-stays-yours][Speaking as you stays yours]]). A conversation that nobody
+  watches is held tighter (see [[#a-conversation-nobody-watches][A conversation nobody watches]]).
 - *Your eyes.* It works in your Emacs, on your screen. You see the files it
   opens, the commands it runs and the text it types, as it does them.
 - *Its instructions.* It is told never to read a token, the authinfo file or
@@ -87,11 +91,40 @@ Five things hold it:
   agent. What you type into one is hidden from the agent.
 
 emacs-os-mcp keeps the last 1000 events in memory, so the agent knows what
-just happened. That is not an audit log. Claude Code's own transcript is the
-record of what the agent did.
+just happened. That is not an audit log. The record of what the agent did is
+its host's own. Claude Code keeps a transcript of each session. OpenCode keeps
+its sessions, and =/sessions= in =opencode= opens one again.
 
 Give the agent your Emacs for work you would do yourself. For text you didn't
 write, use a [[#risky-work-goes-to-a-sandboxed-agent][sandboxed agent]].
+
+** A conversation nobody watches
+With OpenCode alone, the commander's token is a /dispatching/ token. Each
+line the commander sends starts a conversation, or carries on the one it
+started. Workbench runs that conversation on OpenCode's background service,
+with nobody at a terminal. No terminal means no dialog where you could say
+yes, so Workbench holds the agent to a short list.
+
+- *It may read and run =wb=.* On its own, the agent may read files and run
+  =wb= commands. It may also use Workbench's tools, and OpenCode's skills and
+  to-do list. Nothing else is allowed.
+- *Everything else needs your yes on the web page.* That includes
+  emacs-os-mcp's tools, so the agent cannot drive Emacs on its own. By
+  default, Workbench refuses each such request at once. After
+  =wb server answers on=, each request waits on Workbench's web page for
+  your answer instead. Turn that setting on if you use OpenCode alone.
+- *Nobody answering is a no.* A request that nobody answers within ten
+  minutes is declined. The agent then goes on without it and says in its
+  reply what it skipped.
+  =wb server token set emacs-os-commander --unattended fail= makes an
+  unanswered request end the turn instead.
+- *It never pushes.* =git push= and =gh= stay refused, even with the web
+  page answering.
+
+When you type in that conversation in =opencode=, you take it over. From then
+on, OpenCode asks you in that terminal, as in any session of yours.
+Workbench's [[https://github.com/a-schaefers/workbench/blob/main/ARCHITECTURE.md][ARCHITECTURE.md]] has the details, under /Headless threads/,
+/Asks with nobody at a terminal/ and /Live on OpenCode's background service/.
 
 * Who can connect to Emacs
 emacs-os-mcp is the way into your Emacs, and it lets in only your own agents:
@@ -106,8 +139,9 @@ emacs-os-mcp is the way into your Emacs, and it lets in only your own agents:
   random, and a new one is made at each login. It lives in a file of mode 600
   in your runtime directory. Where there is no runtime directory, as on a
   Mac, the file is in =~/.emacs.d=. Claude Code reads the file each time it
-  connects and keeps no copy. =M-x emacs-os-mcp-rotate-token= replaces the
-  token.
+  connects. OpenCode's entry names the file too, and OpenCode reads it
+  itself. Neither entry holds a copy of the token.
+  =M-x emacs-os-mcp-rotate-token= replaces the token.
 - *Not from a web page.* emacs-os-mcp refuses a request that carries an
   Origin header, as a browser's does. It also checks the Host header, so a
   web page cannot reach Emacs through DNS rebinding. These checks run before
@@ -129,6 +163,10 @@ marked =[agent emacs-os-commander]=, and the commander sees only its own
 conversation. Workbench keeps only a hash of an agent token. It accepts the
 token from this machine only, and never lets it into a sandboxed
 conversation.
+
+With OpenCode alone, the commander's token also starts the agent's
+conversation. It still does not speak as you. [[#a-conversation-nobody-watches][A conversation nobody watches]]
+says what that conversation may do.
 
 Workbench's web app, which the commander talks to, listens on =127.0.0.1=
 only. Nothing outside your machine can reach it, unless you set up a tunnel
@@ -385,7 +423,8 @@ Emacs reads the new one.
 
 * What leaves your machine
 - *The agent* sends what it reads to its model's provider, as any coding agent
-  does. For Claude Code, that is Anthropic.
+  does. For Claude Code, that is Anthropic. In OpenCode, it is the provider
+  of the model you picked there.
 - *Subagents* on your own GPU send nothing anywhere. A subagent on an API
   model sends what it reads to that model's provider. You can keep a project
   off API models altogether; see Workbench's [[https://github.com/a-schaefers/workbench#safety-and-privacy][Safety and privacy]].
@@ -435,10 +474,16 @@ Emacs reads the new one.
 | the agent's current answer                    | ~C-c C-c~ in the commander                             |
 | every connection to an Emacs                  | =M-x emacs-os-mcp-mode= off, in each Emacs that serves |
 | a sandboxed Emacs (its home is gone)          | =M-x emacs-os-mcp-profile-stop=                        |
-| the agent                                     | =tmux kill-session -t emacs-os-commander=              |
+| the agent, with Claude Code                   | =tmux kill-session -t emacs-os-commander=              |
+| the agent, with OpenCode alone                | =opencode service stop=                                |
 | Workbench's web app, and every commander line | =wb server off=                                        |
 | a token, for good                             | =wb server token revoke NAME=                          |
 | emacs-os-mcp's token                          | =M-x emacs-os-mcp-rotate-token=                        |
+
+With OpenCode alone, =opencode service stop= stops OpenCode's background
+service and every conversation it runs, yours too. Workbench starts the
+service again at the next line the commander sends. To keep the commander from
+starting the agent, revoke its token or stop the web app.
 
 =M-x emacs-os-mcp-status= shows what is listening. If another Emacs of yours
 still serves, it takes over the front door within a second. So turn the mode
