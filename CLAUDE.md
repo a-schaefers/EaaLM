@@ -79,7 +79,10 @@ Layout:
   and passes shellcheck); `tests/first-start` (a new user's first start, CI
   only); `tests/finish` and `tests/finish.d/`, what an agent must pass to
   finish a job; `tests/hooks/`, the pre-commit hook; `tests/ship`, which
-  sends a branch up as a pull request and waits for its merge.
+  sends a branch up as a pull request and waits for its merge;
+  `tests/doom-evil-diff`, what Doom Emacs changed in its Evil support since
+  `init-evil` last ported from it (docs/contributing.org, "Porting Doom
+  Emacs's Evil work").
 - `.github/workflows/` -- CI: `tests.yml` is everything that is tested,
   `ci.yml` runs it for pull requests, `nightly-emacs-*.yml` every night,
   `report.yml` posts the results in the pull request, and `pages.yml`

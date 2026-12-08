@@ -1,0 +1,142 @@
+#!/bin/sh
+# What changed in Doom Emacs's Evil support since EaaLM last ported from it,
+# for a maintainer who brings it to modules/init-evil.el.
+#
+#   tests/doom-evil-diff [NEW]   NEW: a commit of doomemacs/modules, by
+#                                default its newest
+#
+# It prints, from the commit last ported (`ported', below) to NEW:
+#   1. git diff of editor/evil, and the hunks that say "evil" in Doom's
+#      modules for what EaaLM ships too (Magit, Vertico, Dired, Wanderlust,
+#      Org, Eshell, VC);
+#   2. Doom's pins of Evil's family next to pins.eld's;
+#   3. each ";; Doom: FILE@SHA:LINES" comment here whose lines changed or
+#      went away upstream since its SHA.
+# Once you have ported what you wanted, put NEW in `ported' and commit it
+# with the port.
+#
+# Doom's repositories are cloned (blobs on demand) into ~/.cache/eaalm/, or
+# DOOM_MODULES and DOOM_CORE name clones of your own.  Either way they are
+# fetched first.  It changes nothing in EaaLM.
+
+set -eu
+
+# The commit of doomemacs/modules that init-evil was last brought up to.
+ported=e48c7383038ececb2520316697cd7110c597302f
+
+# Doom's modules for the packages EaaLM ships, whose Evil lines matter.
+shipped='tools/magit completion/vertico emacs/dired email/wanderlust
+lang/org term/eshell emacs/vc'
+
+cd "$(dirname "$0")/.." || exit 1
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/eaalm
+
+# Print the directory of an up-to-date clone of $2, $1 if set.
+clone() {
+    dir=$1 url=$2
+    if [ ! -d "$dir/.git" ]; then
+        mkdir -p "$(dirname "$dir")"
+        git clone -q --filter=blob:none "$url" "$dir" >&2
+    fi
+    git -C "$dir" fetch -q origin HEAD >&2
+    echo "$dir"
+}
+
+modules=$(clone "${DOOM_MODULES:-$cache/doom-modules}" https://github.com/doomemacs/modules)
+core=$(clone "${DOOM_CORE:-$cache/doom-core}" https://github.com/doomemacs/doomemacs)
+new=$(git -C "$modules" rev-parse "${1:-FETCH_HEAD}")
+core_new=$(git -C "$core" rev-parse FETCH_HEAD)
+
+short() { git -C "$modules" rev-parse --short "$1"; }
+
+echo "Doom's modules, ported $(short "$ported") .. now $(short "$new")"
+
+# 1. The diffs.
+echo
+echo "==== editor/evil"
+git -C "$modules" --no-pager diff "$ported" "$new" -- modules/editor/evil
+
+echo
+echo "==== Evil in the modules of what EaaLM ships"
+for module in $shipped; do
+    git -C "$modules" --no-pager diff "$ported" "$new" -- "modules/$module"
+done | awk '
+    /^diff --git/ { file = $0 "\n"; hunk = ""; next }
+    /^(index |--- |\+\+\+ )/ { file = file $0 "\n"; next }
+    /^@@/ { flush(); hunk = $0 "\n"; next }
+    { hunk = hunk $0 "\n" }
+    END { flush() }
+    function flush() {
+        if (hunk ~ /[Ee]vil/) { printf "%s%s", file, hunk; file = "" }
+        hunk = ""
+    }'
+
+# 2. The pins.
+echo
+echo "==== Pins of Evil's family"
+printf '%-32s %-8s %-8s\n' package Doom EaaLM
+{
+    git -C "$modules" grep -h -A6 -E '\(package! (evil|goto-chg)' "$new" -- \
+        'modules/*/*/packages.el' |
+        awk '/\(package! /   { name = $0; sub(/.*\(package! /, "", name)
+                               sub(/[ )].*/, "", name)
+                               if (name !~ /^(evil|goto-chg)/) name = "" }
+             name && /:pin "/ { pin = $0; sub(/.*:pin "/, "", pin)
+                               print name, "doom", substr(pin, 1, 7); name = "" }'
+    awk '/^\((evil|goto-chg)[^ ]* :source/ { name = substr($1, 2) }
+         name && /:ref "/ { ref = $0; sub(/.*:ref "/, "", ref)
+                            print name, "eaalm", substr(ref, 1, 7); name = "" }' pins.eld
+} | sort | awk '
+    { pin[$1, $2] = $3; names[$1] = 1 }
+    END {
+        for (name in names) {
+            d = pin[name, "doom"]; e = pin[name, "eaalm"]
+            state = !d ? "only EaaLM" : !e ? "only Doom" : d == e ? "same" : "differs"
+            printf "%-32s %-8s %-8s %s\n", name, d ? d : "-", e ? e : "-", state
+        }
+    }' | sort
+
+# 3. Our ports.
+echo
+echo "==== Our ports whose lines changed upstream"
+grep -rn --include='*.el' ';; Doom: ' modules contrib lib |
+while IFS= read -r line; do
+    where=${line%%:*}:$(echo "$line" | cut -d: -f2)
+    ref=$(echo "$line" | sed 's/.*;; Doom: *//; s/ .*//')
+    file=${ref%%@*}
+    rest=${ref#*@}
+    sha=${rest%%:*}
+    lines=
+    [ "$rest" = "$sha" ] || lines=${rest#*:}
+    if git -C "$modules" cat-file -e "$sha^{commit}" 2>/dev/null; then
+        repo=$modules head=$new
+    elif git -C "$core" cat-file -e "$sha^{commit}" 2>/dev/null; then
+        repo=$core head=$core_new
+    else
+        echo "$where: $ref: no such commit in Doom"
+        continue
+    fi
+    if ! git -C "$repo" cat-file -e "$head:modules/$file" 2>/dev/null; then
+        echo "$where: $ref: the file is gone"
+        continue
+    fi
+    changed=$(git -C "$repo" --no-pager diff -U0 "$sha" "$head" -- "modules/$file" |
+        awk -v lines="$lines" '
+            BEGIN { n = split(lines, ranges, ",")
+                    for (i = 1; i <= n; i++) {
+                        split(ranges[i], r, "-")
+                        lo[i] = r[1] + 0; hi[i] = (r[2] != "" ? r[2] : r[1]) + 0
+                    } }
+            /^@@/ { split($2, old, ","); start = substr(old[1], 2) + 0
+                    count = (old[2] == "" ? 1 : old[2] + 0)
+                    last = start + count - 1
+                    hit = !n
+                    for (i = 1; i <= n; i++)
+                        if (count ? start <= hi[i] && last >= lo[i] \
+                                  : start >= lo[i] && start < hi[i]) hit = 1 }
+            hit && !/^(diff|index|---|\+\+\+)/ { print }')
+    if [ -n "$changed" ]; then
+        echo "$where: $ref: changed"
+        echo "$changed" | sed 's/^/    /'
+    fi
+done
