@@ -148,6 +148,33 @@ is a secret and shows up nowhere."
 
 ;; Claude Code is optional: without it the agent runs in OpenCode,
 ;; which Workbench needs anyway.
+;; A token made while Claude Code ran the agent opens no conversation in
+;; OpenCode, and the commander's lines would then reach nobody.
+(ert-deftest eaalm-connect-a-claude-code-token-does-not-start-opencode ()
+  "Switching the agent to OpenCode needs a token that dispatches.
+The check says so and how to fix it, and leaves ~/.authinfo alone."
+  (let ((emacs-os-commander-orchestrator-command '("claude"))
+        (emacs-os-commander-token-login "emacs-os-commander")
+        (eaalm-connect-authinfo-file "~/.authinfo")
+        (calls 0))
+    (pcase-dolist (`(,programs ,listed ,status ,says)
+                   '((("wb" "tmux" "opencode") "agent  repos /r" todo "wb server token revoke")
+                     (("wb" "tmux" "opencode") "agent  repos /r  dispatch opencode" ok nil)
+                     (("wb" "tmux" "opencode" "claude") "agent  repos /r" ok nil)))
+      (ert-info ((format "on PATH: %s, listed: %s" programs listed))
+        (cl-letf (((symbol-function 'eaalm-connect--token-saved-p) #'always)
+                  ((symbol-function 'call-process)
+                   (lambda (&rest _)
+                     (setq calls (1+ calls))
+                     (insert "emacs-os-commander-as-user  user (speaks as you)\n"
+                             "emacs-os-commander  " listed "\n")
+                     0)))
+          (eaalm-test-with-programs programs
+            (let ((line (eaalm-connect--check-token)))
+              (should (eq status (car line)))
+              (when says (should (string-search says (cadr line)))))))))
+    (should (> calls 0))))
+
 (ert-deftest eaalm-connect-without-claude-code-the-agent-runs-in-opencode ()
   "OpenCode alone is enough, and its config file is the user's.
 Without Claude Code, connecting adds emacs-os-mcp to OpenCode's config
