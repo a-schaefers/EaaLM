@@ -90,15 +90,26 @@ and its studio come from the other three.
 | [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]     | The startup buffer, where you type to the agent                                                                               | EaaLM installs it    |
 | [[https://github.com/a-schaefers/workbench][Workbench]]              | The studio: the agent runs in Claude Code with Workbench's plugin and hands work to subagents in OpenCode, local or on an API | you install it first |
 
-*What you need.* Emacs 31 or newer, git, a C compiler and =tmux=, plus
-Workbench and OpenCode. The agent runs in Claude Code, which needs a
-Claude subscription or an API key. Paid media APIs are optional.
-[[./quick-start.org#what-you-need][What you need]] has the full list, and [[./quick-start.org][Quick start]] takes you through it
-in order.
+*Is this for you?* It is made for an Emacs user who wants an agent to
+work inside their own Emacs, and who has a model to run it.
 
-*What this repository gives you.* Emacs underneath, keys and all. You
-can write every line yourself; it is the floor of the house, not the
-point of it.
+- *You need* Emacs 31 or newer, git, a C compiler and =tmux=, plus
+  Workbench and OpenCode. The commander starts the agent in Claude Code,
+  which needs a Claude subscription or an API key. Workbench can run the
+  agent in OpenCode instead, with any model, local ones too. Paid media
+  APIs are optional. [[./quick-start.org#what-you-need][What you need]] has the full list, and [[./quick-start.org][Quick start]]
+  takes you through it in order.
+- *It is not* a small, quiet Emacs setup, and not a distribution with
+  hundreds of options to toggle. It is opinionated and made to be read,
+  changed and driven by the agent.
+- *It also suits* Lispers, people who work in many languages, game
+  developers and other creators, and people who run models on their own
+  GPU. Vim users can choose Evil on the first start.
+  [[./documentation.org#who-can-benefit-from-this][Who can benefit from this]] says more.
+
+*What this repository gives you.* This repository is the Emacs itself.
+You can still write every line by hand, but the agent is what it is
+built for. It gives you:
 
 - The same code keys in every language, with a language server or
   without one.
@@ -112,9 +123,10 @@ point of it.
   time, asking before each one.
 - This manual, on ~F1~.
 
-*What the agent adds,* with the other three projects:
+*What the agent adds.* With Workbench, emacs-os-mcp and the commander
+installed, the agent brings:
 
-- *You and the AI, in the same Emacs.* Through
+- *You and the agent, in the same Emacs.* Through
   [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]], the agent
   works your running Emacs the way you do (=M-x=, buffers, the debugger,
   the music player) on the screen you are watching. It is not a chatbot
@@ -131,13 +143,6 @@ point of it.
   on paid APIs, or both. No model is built in, so you can swap one
   whenever a better or cheaper one comes out. See
   [[./documentation.org#models-and-media][Models and media]].
-
-*Who it is for.* People who work with agents and want one that drives
-the Emacs they use. Lispers, polyglots, game developers and other
-creators, and people who run models on their own GPU. Vim users too:
-choose Evil on the first start. It is not for those who want a
-distribution with hundreds of options to toggle.
-[[./documentation.org#who-can-benefit-from-this][Who can benefit from this]] says more.
 
 *What the agent can reach.* The agent works as you, with your
 permissions, on your screen. Riskier jobs, like reading mail or browsing
@@ -160,19 +165,25 @@ here is where to look for what you want.
 
 Beyond the editor, a day here can look like this. You ask how
 rectangles work, and the agent shows you on your own screen, one key at
-a time, saying what each one does as it presses it. A YouTube video
-plays in a buffer through embr, a web browser drawn inside Emacs (the
-Browser module), and a movie plays in mpv (the Media module). Three
+a time, saying what each one does as it presses it. With the Browser
+and Media modules turned on, a YouTube video plays in a buffer through
+embr, a web browser drawn inside Emacs, and a movie plays in mpv. Three
 clips render at once, one on your GPU and two on paid APIs, while the
-agent retouches a still in Workbench's PhotoCraft. Your mail gets
-checked every hour in the background, and only the message that matters
-gets your attention. Emacs has always stood between a person and their
+agent retouches a still in PhotoCraft, one of Workbench's media tools.
+Your mail gets checked every hour in the background, and only the
+message that matters gets your attention. Emacs has always stood between a person and their
 machine; with an agent at the second keyboard, that stops being a figure
 of speech. This is [[https://github.com/emacs-os][emacs-os]].
 
 *Fast.* 0.40 seconds from start to a ready Emacs with its packages
-loaded, on the owner's machine (=M-x boot-time=, once the first start has
-installed the packages). Everything else waits until you use it.
+loaded, on the maintainer's Linux machine (=M-x boot-time=, once the
+first start has installed the packages). Everything else waits until you
+use it.
+
+*Status.* EaaLM is at version 0.99. One person, [[https://github.com/a-schaefers][a-schaefers]], maintains
+it and the three projects it runs with, and uses it every day on Linux.
+CI tests every change on Emacs 31, and runs again every night on
+Emacs's development version.
 
 #+CAPTION: How the human, Emacs, the commander, emacs-os-mcp and the models fit together.
 [[file:../images/flow-chart-architecture.svg]]
