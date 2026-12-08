@@ -14,9 +14,10 @@
   - [[#with-claude-code][With Claude Code]]
   - [[#with-opencode-alone][With OpenCode alone]]
   - [[#talk-to-the-agent][Talk to the agent]]
-  - [[#let-the-commander-answer-for-you][Let the commander answer for you]]
+  - [[#where-you-answer-the-agent][Where you answer the agent]]
 - [[#your-first-request][Your first request]]
 - [[#costs-and-models][Costs and models]]
+- [[#let-the-commander-answer-for-you][Let the commander answer for you]]
 - [[#if-something-fails][If something fails]]
 
 * What you need
@@ -70,7 +71,9 @@ EaaLM is built for the agent to drive, and the agent comes from
      claude plugin install workbench@workbench
    #+END_SRC
 3. Start OpenCode (or Claude Code) in one of your projects, pick the
-   strongest model you have, and type =/workbench=.
+   strongest model you have, and type =/workbench=. This first session
+   only sets up Workbench. The agent you talk to later runs from the
+   commander in Emacs.
 4. Workbench's web app starts with it, at http://localhost:8090. The
    first session also puts the =wb= command in =~/.local/bin=. In a
    terminal, =wb server url= prints the link to open, with the key the web
@@ -130,7 +133,9 @@ keys move between the answers, and ~RET~ picks one:
    no mail program.
 
 Emacs offers to restart if your answers need it. =M-x eaalm-setup= changes an
-answer later.
+answer later. Then Emacs shows the commander, the buffer where you will
+talk to the agent. It waits there until you connect it with
+=M-x eaalm-connect=, as [[#connect-emacs-to-workbench][Connect Emacs to Workbench]] shows.
 
 The look you see in the tour video on the [[./index.org][front page]] uses the Aporetic
 fonts. Install them from your distribution or from [[https://github.com/protesilaos/aporetic][their repository]].
@@ -184,8 +189,13 @@ To keep EaaLM, install it as above, in =~/.emacs.d=. Then delete =~/eaalm=.
 The agent runs in Claude Code when it is installed, and in OpenCode
 otherwise. If you have Claude Code but want the agent in OpenCode, put
 =(setq eaalm-agent-program "opencode")= in [[./first-week.org#the-personal-file][the personal file]] and restart
-Emacs first. Read the path below that matches yours before you type to the
-agent.
+Emacs first. If you have no personal file yet, make one from the template:
+
+#+BEGIN_SRC sh
+  cp ~/.emacs.d/personal-example.el ~/.personal.el
+#+END_SRC
+
+Read the path below that matches yours before you type to the agent.
 
 In Emacs, run =M-x eaalm-connect=. It checks each step of the connection and
 asks before it does a missing one. It writes a report in the
@@ -208,8 +218,8 @@ lines about the [[#let-the-commander-answer-for-you][delegate token]] and [[./fi
 agent listens.
 
 When the agent waits for your permission, the commander shows a
-=tmux attach= command. Run it in a terminal and answer there. The
-[[#let-the-commander-answer-for-you][delegate token]] lets you answer from Emacs instead.
+=tmux attach= command. Run it in a terminal and answer there.
+[[#where-you-answer-the-agent][Where you answer the agent]] shows the other places you can answer.
 
 The first time Claude Code starts in the commander's directory, it asks
 whether you trust that folder. Answer it in the tmux session. The
@@ -231,17 +241,23 @@ tool for good, because it has no "always" answer. Workbench leaves that
 answer to OpenCode's own terminal, which this path doesn't have. A card
 whose text is too long to show in full offers only /Reject/.
 
-The cards need Workbench's /answers/ setting, which is off at first.
-=M-x eaalm-connect= asks, then turns it on with =wb server answers on=.
-While it is off, Workbench refuses every tool request at once, so the
-agent cannot drive Emacs.
+The cards need Workbench's /answers/ setting, which =M-x eaalm-connect=
+turns on. [[#where-you-answer-the-agent][Where you answer the agent]] says what each setting does.
 
 Take these steps before your first request:
 
 1. Check that the agent's model is an API model, as [[#costs-and-models][Costs and models]]
-   explains.
+   explains. The paragraph after these steps says how.
 2. Open Workbench's web page. =wb server url= prints its link, with the key
    the page asks for.
+
+Workbench picks the agent's model in this order. First comes the model that
+=wb route driver= names. Next comes the =model= that OpenCode's
+=~/.config/opencode/opencode.json= gives its =workbench= agent. Last comes
+the file's own =model=. Run =wb route driver= alone to see whether it names
+one, and =opencode models= to list the models you can name. To pick one,
+run =wb route driver PROVIDER/MODEL=. Once the conversation runs, =/model=
+in the commander changes its model too.
 
 Your first line at the commander's prompt then starts the conversation.
 [[./security.org#a-conversation-nobody-watches][A conversation nobody watches]] says what the agent may do without a card.
@@ -268,20 +284,84 @@ unless the agent tells it to skip that check. Git also needs your name and
 email (=git config --global user.name= and =user.email=), because they sign
 the commits.
 
-** Let the commander answer for you
+** Where you answer the agent
+Before the agent uses a tool, it may wait for your yes. What asks, and where
+you answer, depends on the program that runs the agent:
+
+| The agent runs in | What asks before it acts                     | Where you answer                                    | What must be on                                                                           |
+|-------------------+----------------------------------------------+-----------------------------------------------------+-------------------------------------------------------------------------------------------|
+| Claude Code       | Claude Code, in its tmux session             | In tmux, on Workbench's web page, or with ~C-c C-a~ | Nothing for tmux. Answers for the web page. Answers and the delegate token for ~C-c C-a~. |
+| OpenCode alone    | Workbench, with a card for each tool request | On Workbench's web page, or with ~C-c C-a~          | Answers, which =M-x eaalm-connect= turns on. The delegate token for ~C-c C-a~.            |
+
+/Answers/ is a Workbench setting that lets the web page and ~C-c C-a~
+answer. =M-x eaalm-connect= turns it on when the agent runs in OpenCode
+alone. While it is off there, Workbench refuses the agent's tool requests at
+once, so the agent cannot drive Emacs. With Claude Code, run
+=wb server answers on= yourself when you want it.
+
+The /delegate token/ lets the commander speak as you. Only you can make it.
+[[#let-the-commander-answer-for-you][Let the commander answer for you]] shows how, after your first request.
+
+The first answer counts, wherever it comes from. The web page and
+~C-c C-a~ allow a prompt once or reject it. Claude Code's "don't ask
+again" answer is only in its tmux session.
+
+* Your first request
+Try a first request. Bring up the commander with ~C-`~, type this at the
+=λ= prompt and press ~RET~:
+
+#+BEGIN_EXAMPLE
+  Open ~/.emacs.d/init.el and tell me what the boot form does.
+#+END_EXAMPLE
+
+If you are trying EaaLM beside your own configuration, write
+=~/eaalm/init.el= instead.
+
+The agent opens =init.el= in a window of this Emacs, where you watch it
+work. While it works, the commander's header line says what it is doing.
+Its answer then appears in the commander, below your line. If it needs
+your permission first, [[#where-you-answer-the-agent][Where you answer the agent]] says where to give it.
+
+That is the whole loop. You ask in the commander, and the agent works in
+your Emacs. Next, [[./first-week.org][Your first week]] shows you around. It covers the keys
+you use every day, where your own settings go and how EaaLM is put
+together. New to Emacs? Start with the [[./beginners-tutorial.org][Beginners tutorial]].
+
+* Costs and models
+Some of what the agent uses costs money:
+
+- The agent and the subagents need a model. In OpenCode you can buy a plan
+  such as OpenCode Go, or connect an API provider with =/connect= and pay by
+  use. A local model on your own GPU costs nothing more.
+- Claude Code is optional. It needs a Claude subscription or an API key from
+  Anthropic, and both are paid. With it installed, the agent runs in Claude
+  Code and the subagents still run in OpenCode.
+- Services that make pictures, sound and video are optional. They are paid
+  too.
+
+A local model can always run the subagents. Whether it can also run the
+agent depends on where the agent runs:
+
+| Where the agent runs                              | Can it use a local model?                                  |
+|---------------------------------------------------+------------------------------------------------------------|
+| Claude Code                                       | No. In Claude Code, the agent is Claude.                   |
+| OpenCode, when you talk to it in the commander    | No. Workbench starts that conversation on API models only. |
+| OpenCode, when you talk to it in its own terminal | Yes.                                                       |
+
+In the commander, =/model= alone shows the agent's model and lets you pick
+another. =/model NAME= sets it directly. Either way, the change applies from
+the agent's next turn, in Claude Code and in OpenCode.
+
+[[./documentation.org#models-and-media][Models and media]] lists the models and services the agent and the
+subagents can use.
+
+* Let the commander answer for you
 This step is optional with either program. It makes a second token, the
 /delegate token/, which lets the commander speak as you. With it, you
 answer the agent's questions and permission prompts from Emacs with
 ~C-c C-a~. You can also start a new conversation (=/new=) or a sandboxed
 agent (=/sandbox=) from the commander. Everything else works without it.
-
-~C-c C-a~ answers the same prompts as Workbench's web page, so it works only
-while Workbench's answers setting is on. With OpenCode alone, ~C-c C-a~
-answers the cards. With Claude Code, it answers the prompts that wait in the
-tmux session. The first answer counts,
-whether it comes from tmux or from Emacs. On both paths, ~C-c C-a~ allows a
-prompt once or rejects it. Claude Code's "don't ask again" answer is only
-in its tmux session.
+[[#where-you-answer-the-agent][Where you answer the agent]] says what else ~C-c C-a~ needs on each path.
 
 Only you can make this token. Workbench refuses to make it from an agent's
 shell, so neither =M-x eaalm-connect= nor the agent can do it for you.
@@ -312,52 +392,6 @@ the agent's prompts to the commander. With OpenCode alone,
 =M-x eaalm-connect= has already turned it on. [[./documentation.org#commander-setup][Commander setup]] lists
 all the token allows.
 [[./security.org#speaking-as-you-stays-yours][Speaking as you stays yours]] says how it is guarded.
-
-* Your first request
-Try a first request. Bring up the commander with ~C-`~, type this at the
-=λ= prompt and press ~RET~:
-
-#+BEGIN_EXAMPLE
-  Open ~/.emacs.d/init.el and tell me what the boot form does.
-#+END_EXAMPLE
-
-If you are trying EaaLM beside your own configuration, write
-=~/eaalm/init.el= instead.
-
-The agent opens =init.el= in a window of this Emacs, where you watch it
-work. While it works, the commander's header line says what it is doing.
-Its answer then appears in the commander, below your line. If it needs
-your permission first, you answer it as your path says, [[#with-claude-code][With Claude Code]]
-or [[#with-opencode-alone][With OpenCode alone]].
-
-That is the whole loop. You ask in the commander, and the agent works in
-your Emacs. Next, [[./first-week.org][Your first week]] shows you around. It covers the keys
-you use every day, where your own settings go and how EaaLM is put
-together. New to Emacs? Start with the [[./beginners-tutorial.org][Beginners tutorial]].
-
-* Costs and models
-Some of what the agent uses costs money:
-
-- The agent and the subagents need a model. In OpenCode you can buy a plan
-  such as OpenCode Go, or connect an API provider with =/connect= and pay by
-  use. A local model on your own GPU costs nothing more.
-- Claude Code is optional. It needs a Claude subscription or an API key from
-  Anthropic, and both are paid. With it installed, the agent runs in Claude
-  Code and the subagents still run in OpenCode.
-- Services that make pictures, sound and video are optional. They are paid
-  too.
-
-A local model can always run the subagents. Whether it can also run the
-agent depends on where the agent runs:
-
-| Where the agent runs                              | Can it use a local model?                                  |
-|---------------------------------------------------+------------------------------------------------------------|
-| Claude Code                                       | No. In Claude Code, the agent is Claude.                   |
-| OpenCode, when you talk to it in the commander    | No. Workbench starts that conversation on API models only. |
-| OpenCode, when you talk to it in its own terminal | Yes.                                                       |
-
-[[./documentation.org#models-and-media][Models and media]] lists the models and services the agent and the
-subagents can use.
 
 * If something fails
 Three things help when something does not work:
