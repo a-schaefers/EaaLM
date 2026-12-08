@@ -273,7 +273,7 @@ Features:
   before a mail goes out.
 - It asks the mail question (=M-x eaalm-setup=). Your answer turns on that
   mail program's contrib module: [[./contrib-modules.org#mail-with-wanderlust-contrib][Wanderlust]], [[./contrib-modules.org#mail-with-notmuch-contrib][notmuch]] or [[./contrib-modules.org#mail-with-gnus-contrib][Gnus]]. Until
-  you answer, it is Wanderlust.
+  you answer, it is Wanderlust. The answer /None/ turns on no module.
 - rcirc handles IRC, and identifies you to NickServ with the password in
   =~/.authinfo=.
 

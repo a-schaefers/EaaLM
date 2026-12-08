@@ -39,7 +39,9 @@ which turns on a module itself, has answered it."
          (nil        ()               gnus    (init-mail-gnus)       nil)
          (wanderlust ()               gnus    (init-mail-wanderlust) nil)
          (gnus       ()               notmuch (init-mail-gnus)       nil)
-         (nil        (init-mail-gnus) nil     (init-mail-gnus)       nil)))
+         (nil        (init-mail-gnus) nil     (init-mail-gnus)       nil)
+         (nil        ()               none    ()                     nil)
+         (none       ()               nil     ()                     nil)))
     (ert-info ((format "personal file: %s %s, saved: %s" personal modules saved))
       (eaalm-test-with-directory directory
         (let ((eaalm-setup-file (expand-file-name "setup.eld" directory))
@@ -83,6 +85,25 @@ Wanderlust, as it always was."
                                  (mapcan #'eaalm-test--installed
                                          (cons 'init-comms boot-enabled-modules)))
                            t))))))))
+
+(ert-deftest init-comms-none-installs-nothing-for-mail ()
+  "A user who reads mail elsewhere answers None.  Then no mail module
+comes on and no mail package is installed, so Emacs starts without a
+mail program.  The question is not asked again."
+  (eaalm-test-with-directory directory
+    (let ((eaalm-setup-file (expand-file-name "setup.eld" directory))
+          (eaalm-setup-questions nil)
+          (emacs-startup-hook nil)
+          (eaalm-mail-program nil)
+          (boot-enabled-modules nil))
+      (with-temp-file eaalm-setup-file
+        (prin1 '((eaalm-mail-program . none)) (current-buffer)))
+      (eaalm-test-configure 'init-comms 'eaalm-setup)
+      (should (eq 'none eaalm-mail-program))
+      (should-not boot-enabled-modules)
+      (should-not (mapcan #'eaalm-test--installed
+                          (cons 'init-comms boot-enabled-modules)))
+      (should-not (eaalm-setup--unanswered)))))
 
 (defvar mail-header-separator)
 
