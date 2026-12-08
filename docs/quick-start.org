@@ -192,7 +192,10 @@ lines about the [[#let-the-commander-answer-for-you][delegate token]] and [[./fi
 =todo= or =note= until you set those up. The agent works without them.
 
 The agent runs in Claude Code when it is installed, and in OpenCode
-otherwise. Read the path below that matches yours before you type.
+otherwise. If you have Claude Code but want the agent in OpenCode, put
+=(setq eaalm-agent-program "opencode")= in [[./first-week.org#the-personal-file][the personal file]] and restart
+Emacs before you run =M-x eaalm-connect=. Read the path below that matches
+yours before you type.
 
 ** With Claude Code
 =M-x eaalm-connect= starts the agent in a tmux session named

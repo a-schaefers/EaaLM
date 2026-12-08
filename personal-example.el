@@ -129,6 +129,13 @@
 ;;       eaalm-path-append '("/opt/tool/bin")
 ;;       eaalm-env '((GOPATH . "$HOME/go")))
 
+;;;; The agent
+
+;; The program the agent runs in.  Without this line it is Claude Code when
+;; that is installed, and OpenCode otherwise.  Set "opencode" to keep the
+;; agent in OpenCode while Claude Code is installed too.
+;; (setq eaalm-agent-program "opencode")
+
 ;;;; AI completion (M-/)
 
 ;; The models M-/ completes code with, the first one by default; C-u M-/ goes

@@ -521,6 +521,7 @@ comments.
 | =eaalm-channel=                                 | package versions, =stable= or =rolling=; when set, EaaLM does not ask |
 | =eaalm-theme-dark=, =eaalm-theme-light=         | the two themes ~F8~ switches between                               |
 | =eaalm-completion-models=                       | the models ~M-/~ completes code with                               |
+| =eaalm-agent-program=                           | the program the agent runs in, ="claude"= or ="opencode"=          |
 
 ** Passwords in authinfo
 Your passwords and tokens go in =~/.authinfo=, one line per account. Emacs
@@ -1210,8 +1211,11 @@ These are the models and services that the agent and Workbench's subagents
 use. Workbench's README has the details.
 
 - The agent you talk to in the commander runs in Claude Code when it is
-  installed, and in OpenCode otherwise. [[./quick-start.org#what-you-need][What you need]] says which models
-  can run the agent.
+  installed, and in OpenCode otherwise. To keep it in OpenCode while
+  Claude Code is installed, set =eaalm-agent-program= to ="opencode"= in
+  the personal file, and restart Emacs before you first run
+  =M-x eaalm-connect=. [[./quick-start.org#what-you-need][What you need]]
+  says which models can run the agent.
 - Code on your GPU runs on Ollama (the fullest support), llama.cpp's
   llama-server, LM Studio, vLLM or any OpenAI-compatible server, here or on
   your network. A local model needs tool calls and a context window of 32K
