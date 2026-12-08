@@ -133,21 +133,23 @@ Every feature and every key is documented in the manual, =docs/=, in the
 same commit: see [[./conventions.org#writing-documentation][Writing documentation]].
 
 ** Commit messages
-The summary line starts with the module or area it changes, a colon, and
-what the change does, in plain words:
+The summary line names the module or area it changes, then a colon,
+then one short sentence that says what the change does. Keep it under
+about 60 characters.
 
 #+BEGIN_EXAMPLE
-  look: a tab bar of workspaces, as tall as the mode line
-  dap: F9 sets a breakpoint for the debugger in play
-  docs: trust and security -- loopback and a bearer token
+  look: make the tab bar as tall as the mode line
+  dap: set a breakpoint with F9 in any debugger
+  pins: keep a user's own pins out of pins.eld
 #+END_EXAMPLE
 
-- The area: a module without its =init-= (=look=, =dap=, =lsp=), a library
-  (=house-style=), or =docs= for the manual.
-- Then what it does now, not what you did: "F9 sets a breakpoint", not
-  "added breakpoints".
-- If needed, a blank line and paragraphs explaining why, wrapped at 72
-  columns.
+- The area is a module without its =init-= (=look=, =dap=, =lsp=), a
+  library (=house-style=), or =docs= for the manual.
+- The sentence has a verb. Write "pins: keep a user's own pins out of
+  pins.eld", not "pins: EaaLM's in pins.eld, yours in lisp.d, none for
+  forks". A reader should understand it on the first try.
+- If the change needs explaining, leave a blank line and say why in full
+  sentences. Wrap the lines at 72 columns.
 
 Magit's commit buffer (~c c~) helps you keep to it.
 

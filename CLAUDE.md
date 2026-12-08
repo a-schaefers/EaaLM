@@ -623,7 +623,8 @@ Commit messages follow the same rules:
 - The subject is the area, a colon, and one short sentence with a verb
   that says what the change does, under about 60 characters.
   Good: "pins: keep a user's own pins out of pins.eld". Bad: "Pins:
-  EaaLM's in pins.eld, yours in lisp.d, none for forks".
+  EaaLM's in pins.eld, yours in lisp.d, none for forks". The manual's
+  Contributing chapter says the same for contributors.
   Good: "docs: give each page its own share card". Bad: "docs: each page
   shares as itself, with a card from its artwork".
 - The body says why, in full sentences, wrapped at 72 columns.
