@@ -14,6 +14,7 @@
 
 (defvar eaalm-mail-store)
 (defvar outbox-review-directory)
+(defvar eaalm-sandbox-graphical-profiles)
 
 (ert-deftest init-sandbox-your-profiles-win ()
   "The module sets up what needs nothing personal, and no more.
@@ -38,6 +39,19 @@ is, also one called browse."
       (should (eq 'none (plist-get mail :network)))
       (should (equal '(("~/Mail-sandbox/" . "~/Mail/")) (plist-get mail :read-only)))
       (should (equal '(("~/Mail-outbox/" . "~/outbox/")) (plist-get mail :writable))))))
+
+(ert-deftest init-sandbox-a-window-only-where-you-ask-for-one ()
+  "A profile is a terminal unless the personal file names it graphical.
+The graphical window is an X server of its own, so asking for it is the
+user's choice, profile by profile."
+  (let ((emacs-os-mcp-profiles nil)
+        (eaalm-mail-store "~/Mail-sandbox/")
+        (outbox-review-directory "~/Mail-outbox/")
+        (eaalm-sandbox-graphical-profiles '("browse")))
+    (eaalm-test-configure 'init-sandbox 'emacs-os-mcp-profile)
+    (should (eq 'graphical (plist-get (cdr (assoc "browse" emacs-os-mcp-profiles))
+                                      :frame)))
+    (should-not (plist-member (cdr (assoc "mail" emacs-os-mcp-profiles)) :frame))))
 
 (defun eaalm-test--profile-after-init (profile home &optional form)
   "Load PROFILE's init in an Emacs whose home is HOME; return what it left.

@@ -213,6 +213,9 @@
 ;; a terminal window when it starts (C-u M-x emacs-os-mcp-profile-start
 ;; does it once):
 ;; (setq emacs-os-mcp-profile-show-on-start t)
+;; Or give one a graphical window of its own instead of a terminal (Linux
+;; on Wayland; it shares no clipboard with yours):
+;; (setq eaalm-sandbox-graphical-profiles '("browse"))
 
 ;;;; Repositories
 

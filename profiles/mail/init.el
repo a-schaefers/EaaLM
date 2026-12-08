@@ -12,7 +12,8 @@
 ;; The rules of a profile's init (emacs-os-mcp's README, Sandboxed
 ;; Emacsen): it starts no server, since the launcher does that after
 ;; this file; it loads nothing personal, and nothing personal is in it;
-;; it works in a terminal frame.
+;; it works in a terminal frame, and in a graphical one when its entry
+;; asks for one (`:frame graphical').
 ;;
 ;; The agent gets three tools of its own (end of this file): mail_list,
 ;; mail_read and mail_draft, so that it reads and drafts in a few calls
@@ -70,8 +71,9 @@ ever needs a password: if something asks for one, say so and stop.")
               (cons (propertize " SANDBOX mail " 'face 'error)
                     (default-value 'mode-line-format)))
 (menu-bar-mode -1)
-;; The frame is always a terminal here: clicks and the wheel need this.
-(xterm-mouse-mode 1)
+;; In a terminal frame, clicks and the wheel need this.
+(unless (display-graphic-p)
+  (xterm-mouse-mode 1))
 
 ;; Nothing is kept: the home is in memory, and these would only be noise.
 (setq make-backup-files nil
