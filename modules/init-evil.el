@@ -42,10 +42,12 @@
 ;; Emacs keys; C-z switches.  paredit stays on in Lisp buffers and works
 ;; in insert state.
 ;;
-;; Your own leader keys go in lisp.d/, for example:
+;; Your own leader keys go in lisp.d/, in the table the menu is made of
+;; once init is done (the same as M-m's with init-leader), for example:
 ;;
-;;   (evil-define-key 'normal 'global
-;;     (kbd "<leader> o a") #'org-agenda)
+;;   (with-eval-after-load 'leader-keys
+;;     (add-to-list 'leader-keys '("o" "org") t)
+;;     (add-to-list 'leader-keys '("oa" org-agenda) t))
 
 ;;; Code:
 
@@ -117,10 +119,11 @@
             (which-key-add-key-based-replacements (concat "SPC " names) target)
           (evil-define-key* '(normal visual motion) 'global
                             (kbd (concat "<leader> " names)) target)))))
+  ;; After init, so that what contrib modules and lisp.d add is in it.
+  :hook (elpaca-after-init . eaalm-evil-leader-setup)
   :config
   (setq which-key-idle-delay 0.3)
-  (which-key-mode 1)
-  (eaalm-evil-leader-setup))
+  (which-key-mode 1))
 
 (provide 'init-evil)
 ;;; init-evil.el ends here

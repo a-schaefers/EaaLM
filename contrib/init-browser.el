@@ -55,5 +55,13 @@
                            ;; ("*" socks5 "127.0.0.1:9050") ; everything through Tor
                            )))
 
+;; In the menu of keys (SPC in Evil, M-m with init-leader): a b embr.
+(use-package leader-keys
+  :ensure nil
+  :load-path "lib"
+  :defer t
+  :config
+  (add-to-list 'leader-keys '("ab" embr-browse) t))
+
 (provide 'init-browser)
 ;;; init-browser.el ends here

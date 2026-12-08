@@ -18,9 +18,12 @@
 ;;
 ;; With Evil on, this does nothing: SPC is the leader there.
 ;;
-;; Your own keys go in lisp.d/, for example:
+;; Your own keys go in lisp.d/, in the table the menu is made of once
+;; init is done (the same as Evil's SPC), for example:
 ;;
-;;   (keymap-set eaalm-leader-map "o a" #'org-agenda)
+;;   (with-eval-after-load 'leader-keys
+;;     (add-to-list 'leader-keys '("o" "org") t)
+;;     (add-to-list 'leader-keys '("oa" org-agenda) t))
 
 ;;; Code:
 
@@ -32,10 +35,13 @@
   :preface
   (defvar eaalm-leader-map nil
     "Keymap of the menu on M-m.")
-  :config
-  (setq eaalm-leader-map (leader-keys-map))
-  (keymap-set eaalm-leader-map "M-m" #'back-to-indentation)
-  (keymap-global-set "M-m" eaalm-leader-map))
+  (defun eaalm-leader-setup ()
+    "Put the menu of `leader-keys' on M-m.
+After init, so that what contrib modules and lisp.d add is in it."
+    (setq eaalm-leader-map (leader-keys-map))
+    (keymap-set eaalm-leader-map "M-m" #'back-to-indentation)
+    (keymap-global-set "M-m" eaalm-leader-map))
+  :hook (elpaca-after-init . eaalm-leader-setup))
 
 (use-package which-key
   :ensure nil
