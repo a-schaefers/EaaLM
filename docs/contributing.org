@@ -26,6 +26,7 @@ Thanks!
 - [[#contributing-a-module][Contributing a module]]
 - [[#contributing-a-language][Contributing a language]]
 - [[#contributing-a-key-binding][Contributing a key binding]]
+- [[#porting-doom-emacss-evil-work][Porting Doom Emacs's Evil work]]
 - [[#working-with-the-agent][Working with the agent]]
 - [[#reviewing-pull-requests][Reviewing pull requests]]
   - [[#testing-pull-requests-with-magit][Testing pull requests with Magit]]
@@ -219,6 +220,37 @@ Your own keys go in your user file, =lisp.d/user.el= (with
 your fork's modules. A key worth sharing:
 read the [[./conventions.org#key-bindings-conventions][Key bindings conventions]] to find its place, and *always* document
 it here, in the same commit.
+
+* Porting Doom Emacs's Evil work
+[[https://github.com/doomemacs/doomemacs][Doom Emacs]] does Vim keys thoroughly, and its license (MIT) lets EaaLM take
+its ideas and small pieces of its code. A port goes in =init-evil=, written
+as a plain =use-package= form (Doom's own macros do not work here), with a
+comment that says where it came from: the file under Doom's =modules/=, the
+commit read and the lines ported.
+
+#+BEGIN_SRC emacs-lisp
+  ;; Doom: editor/evil/config.el@e48c738:100
+  (setq evil-visual-update-x-selection-p nil)
+#+END_SRC
+
+To see what Doom changed since then, run =tests/doom-evil-diff=. It clones
+Doom's repositories into =~/.cache/eaalm/= the first time (or uses yours,
+named in =DOOM_MODULES= and =DOOM_CORE=), fetches them, and prints:
+
+1. the diff of Doom's =editor/evil= since the commit last ported (=ported=, at
+   the top of the script), and the hunks that touch Evil in Doom's modules
+   for what EaaLM ships too: Magit, Vertico, Dired, Wanderlust, Org, Eshell
+   and VC;
+2. Doom's pins of Evil and its extras next to =pins.eld='s: /same/,
+   /differs/, or only on one side;
+3. every =;; Doom:= comment whose lines changed or went away upstream, with
+   what changed.
+
+Port what is worth it, as for any change: in a commit with its pins and
+its manual (an Evil user's keys are in [[./vim-users.org][Vim users]]), each port's comment
+moved to the new commit. Then set =ported= in the script to that commit, in
+the same pull request. Nothing else in EaaLM needs changing for a port: a
+holy user must never see one (see [[./conventions.org#use-package-forms][Use-package forms]]).
 
 * Working with the agent
 Most changes here are written by the agent, and the

@@ -36,7 +36,7 @@ rm -rf "$out"
 
 if command -v shellcheck >/dev/null; then
     for file in bin/eaalm tests/run tests/checks tests/first-start tests/finish tests/ship \
-                tests/finish.d/* tests/hooks/*; do
+                tests/doom-evil-diff tests/finish.d/* tests/hooks/*; do
         shellcheck -S warning "$file" || complain "$file" "$file fails shellcheck"
     done
 elif [ -n "$CI" ]; then
