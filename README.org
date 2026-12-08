@@ -65,12 +65,12 @@ projects. This repository is the Emacs. The other three bring the agent
 and its studio. emacs-os-mcp and the commander live with EaaLM in the
 [[https://github.com/emacs-os][emacs-os]] organization on GitHub, and Workbench in its author's own.
 
-| Project                | What it gives you                                                                                            | How you get it       |
-|------------------------+--------------------------------------------------------------------------------------------------------------+----------------------|
-| EaaLM, this repository | The Emacs itself, with the same code keys in every language and a tested set of packages                     | you clone it         |
-| [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]           | A server inside Emacs that lets the agent press keys, run commands and see the screen                        | EaaLM installs it    |
-| [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]     | The buffer where you talk to the agent, on ~C-`~ or ~F12~                                                    | EaaLM installs it    |
-| [[https://github.com/a-schaefers/workbench][Workbench]]              | The studio. The agent hands work to subagents, helper agents that run walled off from the rest of your files | you install it first |
+| Project                | What it gives you                                                                                                                                            | How you get it       |
+|------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------|
+| EaaLM, this repository | The Emacs itself, with the same code keys in every language and a tested set of packages                                                                     | you clone it         |
+| [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]           | A server inside Emacs that lets the agent press keys, run commands and see the screen                                                                        | EaaLM installs it    |
+| [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]     | The buffer where you talk to the agent, on ~C-`~ or ~F12~                                                                                                    | EaaLM installs it    |
+| [[https://github.com/a-schaefers/workbench][Workbench]]              | A plugin for OpenCode and Claude Code. The agent plans the work, and subagents write and test it in a copy of your project, walled off from your other files | you install it first |
 
 *What the agent does.* How well it does these things depends on the
 model you give it. The agent suggests models that fit your GPU for its
@@ -84,6 +84,8 @@ subagents.
   Lisp, evaluates it and starts using it, while Emacs runs. Ask for "a
   command that counts the words in the region", for example, and it is
   on =M-x= when the agent answers. There is no restart and no rebuild.
+  With OpenCode alone, you approve each of its steps on Workbench's web
+  page.
 - *A creative studio, with Emacs as the hub.* Through Workbench, the
   agent plans and reviews, and subagents write, test and run the work.
   Code is one output. Images, sprites, 3D, voice, sound, music and video
@@ -92,8 +94,8 @@ subagents.
   No model is built in, so you can swap one whenever a better or cheaper
   one comes out. See [[./docs/documentation.org#models-and-media][Models and media]].
 
-*In the Emacs itself.* This repository gives you an Emacs that works
-with or without the agent:
+*In the Emacs itself.* This repository is the editor half. It works
+even when no language server or model is installed:
 
 - The same keys find a definition, rename and debug in every language.
   A language server helps when one is installed, and nothing needs one.
@@ -116,12 +118,16 @@ machine; with an agent at the second keyboard, that stops being a figure
 of speech. This is [[https://github.com/emacs-os][emacs-os]].
 
 *Is this for you?* It is made for an Emacs user who wants an agent to
-work inside their own Emacs. Lispers, people who work in many languages,
-game developers and people who run models on their own GPU will find a
-lot here too, and Vim users can choose Evil on the first start. It is
-not for you if you want a small, quiet Emacs setup, if your Emacs is
-older than 31, or if you want the agent itself on your own GPU. From the
-commander, the agent needs a paid model. [[./docs/quick-start.org#what-you-need][What you need]] lists everything to
+work inside their own Emacs. Lispers, people who work in many languages
+and game developers will find a lot here too, and Vim users can choose
+Evil on the first start. Subagents can run on your own GPU, but the
+agent you talk to in the commander needs Claude or an API model. It is
+not for you if you want a small, quiet Emacs setup, or if your Emacs is
+older than 31.
+
+Setting it up has several parts. You install OpenCode, Workbench and
+=tmux= (and Claude Code, if you choose it), clone EaaLM, and let
+=M-x eaalm-connect= join them. [[./docs/quick-start.org#what-you-need][What you need]] lists everything to
 install.
 
 *What the agent can reach.* The agent works as you, with your
@@ -139,8 +145,10 @@ use it.
 
 *Status.* EaaLM is at version 0.99. One person, [[https://github.com/a-schaefers][a-schaefers]], maintains
 it and the three projects it runs with, and uses it every day on Linux.
-CI tests every change on Emacs 31, and runs again every night on
-Emacs's development version.
+CI tests every change on Emacs 31 on Linux, and runs again every night on
+Emacs's development version. macOS and Windows (WSL2) are supported, but
+CI does not test them. EaaLM is free software under the GNU GPL,
+version 3.
 
 #+CAPTION: How the human, Emacs, the commander, emacs-os-mcp and the models fit together.
 [[file:images/flow-chart-architecture.svg]]
@@ -149,18 +157,17 @@ The manual is in chapters, in the order to read them. In Emacs, ~F1~ opens
 it; on the web it is at [[https://emacs-os.github.io/EaaLM/][emacs-os.github.io/EaaLM]].
 
 #+ATTR_HTML: :class chapters
-- [[./docs/quick-start.org][Quick start]] -- for the impatient: Workbench, install, connecting the
-  two, your first request.
-- [[./docs/first-week.org][Your first week]] -- finding your way: the everyday keys, the modules,
-  the personal file, your own Lisp, quick how-tos.
-- [[./docs/beginners-tutorial.org][Beginners tutorial]] -- for those new to Emacs or to this configuration:
-  keys, buffers and windows, files, first changes.
-- [[./docs/documentation.org][Documentation]] -- every concept, every package, every key.
-- [[./docs/security.org][Security]] -- what the agent can reach, what keeps it in, and what stays yours.
-- [[./docs/modules.org][Modules]] -- the list of modules and what each one brings.
-- [[./docs/contrib-modules.org][Contrib modules]] -- the optional modules: Org, mail, LaTeX, containers, more languages.
-- [[./docs/modules-tutorial.org][Modules tutorial]] -- how Emacs loads code and how to write a module.
-- [[./docs/conventions.org][Conventions]] -- naming, key bindings, docstrings, writing the manual.
-- [[./docs/contributing.org][Contributing]] -- asking, reporting, sending code.
-- [[./docs/vim-users.org][Vim users]] -- Vim keys with a ~SPC~ leader, in an optional module.
-- [[./docs/thank-you.org][Thank you]] -- to the projects and people EaaLM is made of.
+- [[./docs/quick-start.org][Quick start]] takes you from nothing to your first request.
+- [[./docs/first-week.org][Your first week]] shows the everyday keys, working with the agent, the
+  personal file and your own Lisp.
+- [[./docs/beginners-tutorial.org][Beginners tutorial]] teaches Emacs itself, for those new to it.
+- [[./docs/documentation.org][Documentation]] explains every concept, package and key.
+- [[./docs/security.org][Security]] says what the agent can reach and what stays yours.
+- [[./docs/modules.org][Modules]] lists the modules and what each one brings.
+- [[./docs/contrib-modules.org][Contrib modules]] describes the optional modules, such as Org, mail and
+  more languages.
+- [[./docs/modules-tutorial.org][Modules tutorial]] shows how Emacs loads code and how to write a module.
+- [[./docs/conventions.org][Conventions]] gives the rules for names, keys, docstrings and the manual.
+- [[./docs/contributing.org][Contributing]] says how to ask, report a bug and send code.
+- [[./docs/vim-users.org][Vim users]] covers Vim keys with a ~SPC~ leader, in an optional module.
+- [[./docs/thank-you.org][Thank you]] thanks the projects and people EaaLM is made of.
