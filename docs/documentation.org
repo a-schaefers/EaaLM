@@ -680,19 +680,20 @@ A language's server and debuggers go beside its mode: the core's languages add
 theirs in the =:init= of their own form, so they are known before the mode
 loads. The first four start empty.
 
-| Variable                        | What an entry adds                                      | Defined in        |
-|---------------------------------+---------------------------------------------------------+-------------------|
-| =eglot-autostart-servers=       | a language server, started when it is on PATH           | =eglot-autostart= |
-| =eaalm-linters=                 | a linter, run when it is on PATH                        | =init-lsp=        |
-| =eaalm-code-keys=               | a code key, with and without a server                   | =init-lsp=        |
-| =eaalm-dape-adapters=           | a debug adapter for a language                          | =eaalm-code=      |
-| =eaalm-dape-fetchers=           | how to fetch a missing debug adapter                    | =eaalm-code=      |
-| =eaalm-debug-plain-debuggers=   | a language's own debugger, for when there is no adapter | =eaalm-code=      |
-| =treesit-language-source-alist= | a tree-sitter grammar, installed by Emacs               | Emacs             |
-| =eaalm-setup-questions=         | a setup question (=eaalm-setup-define=)                 | =eaalm-setup=     |
-| =eaalm-defaults=                | a default you may switch off                            | =eaalm-defaults=  |
-| =eaalm-mail-program-modules=    | a mail program and the module it needs                  | =init-comms=      |
-| =leader-keys=                   | an entry of the menu on ~M-m~ (~SPC~ in Evil)           | =leader-keys=     |
+| Variable                           | What an entry adds                                      | Defined in        |
+|------------------------------------+---------------------------------------------------------+-------------------|
+| =eglot-autostart-servers=          | a language server, started when it is on PATH           | =eglot-autostart= |
+| =eaalm-linters=                    | a linter, run when it is on PATH                        | =init-lsp=        |
+| =eaalm-code-keys=                  | a code key, with and without a server                   | =init-lsp=        |
+| =eaalm-dape-adapters=              | a debug adapter for a language                          | =eaalm-code=      |
+| =eaalm-dape-fetchers=              | how to fetch a missing debug adapter                    | =eaalm-code=      |
+| =eaalm-debug-plain-debuggers=      | a language's own debugger, for when there is no adapter | =eaalm-code=      |
+| =eaalm-debug-breakpoint-functions= | ~F9~ in a debugger of the module's own                  | =init-dap=        |
+| =treesit-language-source-alist=    | a tree-sitter grammar, installed by Emacs               | Emacs             |
+| =eaalm-setup-questions=            | a setup question (=eaalm-setup-define=)                 | =eaalm-setup=     |
+| =eaalm-defaults=                   | a default you may switch off                            | =eaalm-defaults=  |
+| =eaalm-mail-program-modules=       | a mail program and the module it needs                  | =init-comms=      |
+| =leader-keys=                      | an entry of the menu on ~M-m~ (~SPC~ in Evil)           | =leader-keys=     |
 
 ** Change EaaLM itself
 =~/.emacs.d= is your clone of EaaLM: commit a change there, and
@@ -1425,7 +1426,7 @@ anyway, Emacs's own is put in place over it the first time it's used.
 | Languages with a tree-sitter mode here                                            |
 |-----------------------------------------------------------------------------------|
 | C, C++, Rust, Go, Python, Lua, JavaScript, TypeScript, TSX, JSON, YAML, HTML, CSS |
-| C#, Java, Clojure, Bash and sh, Dockerfile, Ruby, Elixir, GDScript                |
+| C#, Java, Clojure, Bash and sh, Dockerfile, Ruby, Elixir                          |
 
 Emacs Lisp and Common Lisp use their classic modes, with paredit.
 
@@ -1456,7 +1457,6 @@ and a test types each one again for every change to EaaLM (see [[./contributing.
 | Dockerfile              | instructions at column 0, lines continued with =\= 4 in, a continued =&&= command's arguments 8                                            |
 | Ruby                    | 2 spaces, as RuboCop: blocks, =case=/=in=, =<<~= heredocs, arrays passed as arguments                                                      |
 | Elixir                  | 2 spaces, as mix format: =with= and =for= clauses lined up, pipes, maps, =@type= fields                                                    |
-| GDScript                | tabs, as the Godot editor: ~RET~ a level in after a colon, ~DEL~ a level out; a closing bracket back at its opener's line                  |
 
 Typing =}= (=end= in Lua) re-indents the whole function it closes. =.cl= files
 open in lisp-mode.
@@ -1586,8 +1586,8 @@ ruff and pyflakes only read it and run anywhere; the others run in
 | ~RET~ / click      | on a =file:line:col=, jump to the code (in shells too)                                                         |
 | ~M-g n~ / ~M-g p~  | next / previous error, from any buffer                                                                         |
 
-In GDScript, ~F5~ is gdscript-mode's own: for Godot, compiling is running the
-project.
+In GDScript ([[./contrib-modules.org#godot-contrib][Godot]]), ~F5~ is gdscript-mode's own: for Godot, compiling is
+running the project.
 
 ** Debug
 ~F7~ debugs this buffer's program, in dape when its language has a debug
@@ -1609,14 +1609,14 @@ has to learn a new tool.
 | JS, TS   | js-debug (its release); TS runs on node itself, or tsx, ts-node                 | =node inspect=           |
 | Shell    | bash-debug (Open VSX; bundles bashdb)                                           | =bash -x=                |
 | Lua      | local-lua-debugger (Open VSX), on Lua 5.4 or older                              | none                     |
-| GDScript | the Godot editor's own (~F7~ offers to open the editor)                         | gdscript-mode's debugger |
 | Ruby     | rdbg (=gem install --user-install debug=)                                       | the rdbg console         |
 | C#       | netcoredbg (its release)                                                        | none                     |
 | Java     | jdtls with java-debug (Maven Central; then =M-x eglot-reconnect=)               | jdb (GUD)                |
 | Elixir   | ElixirLS's adapter (its release)                                                | =iex -S mix=             |
 
-C through GDScript were run here; Ruby, C#, Java and Elixir fetch and start
-the same way, untried for want of the runtimes on this machine.
+C through Lua were run here, and GDScript ([[./contrib-modules.org#godot-contrib][Godot]]) too; Ruby, C#, Java and
+Elixir fetch and start the same way, untried for want of the runtimes on this
+machine. A contrib module's languages are in its section.
 
 ~F7~ fills in the command line and lets you edit it, as ~F5~ does: the adapter,
 the program, how to build it first (=make= when there's a Makefile, else
@@ -1627,7 +1627,8 @@ one that fails stays. The next ~F7~ in the project offers the same line again.
 
 ~F9~ sets or clears a breakpoint on this line, for whichever debugger is in
 play: in a GUD session, GUD's (gdb toggles; pdb, jdb and the rest set it,
-~C-u F9~ clears it); in gdscript-mode's own debugger, its own; otherwise dape's,
+~C-u F9~ clears it); in a contrib module's own debugger, its own (gdscript-mode's,
+with [[./contrib-modules.org#godot-contrib][Godot]]); otherwise dape's,
 before or during a session. So it's ~F9~ to mark the line and ~F7~ to debug, in
 every language, with dape or without.
 

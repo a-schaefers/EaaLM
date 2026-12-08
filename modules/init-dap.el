@@ -25,7 +25,6 @@
 ;;               or tsx or ts-node when installed)
 ;;   Shell       bash-debug (fetched; bundles bashdb)            bash -x
 ;;   Lua         local-lua-debugger (fetched)                    none
-;;   GDScript    the Godot editor's own (F7 offers to open it)   gdscript-mode's
 ;;   Ruby        rdbg (fetched: gem install debug)               rdbg console
 ;;   C#          netcoredbg (fetched)                            none
 ;;   Java        jdtls with java-debug (fetched; then restart    jdb
@@ -38,7 +37,9 @@
 ;; the next F7 in the project offers it again.
 ;;
 ;; F9 sets or clears a breakpoint on this line, for the debugger in use:
-;; GUD's in a GUD session, gdscript-mode's in its own, else dape's.
+;; GUD's in a GUD session, a contrib module's in a debugger of its own
+;; (`eaalm-debug-breakpoint-functions': gdscript-mode's, init-godot), else
+;; dape's.
 ;;
 ;; Keys, under GUD's prefix: dape's are C-x C-a and a letter, GUD's
 ;; C-x C-a and a control letter, so both work.  repeat-mode: after
@@ -77,8 +78,6 @@
   (defvar dape--breakpoints)
   (defvar gud-global-map)
   (defvar eglot-autostart-servers)
-  (declare-function gdscript-godot-open-project-in-editor "gdscript-godot" ())
-  (declare-function gdscript-debug-toggle-breakpoint "gdscript-debug" ())
   (declare-function gud-break "gud" (arg))
   (declare-function gud-remove "gud" (arg))
   (defvar gud-comint-buffer)
@@ -254,14 +253,6 @@ Its debugger assigns to loop variables, which Lua 5.5 made constant."
   (defun eaalm-dape-elixir-ls ()
     "Return the fetched ElixirLS debug adapter."
     (expand-file-name "elixir-ls/debug_adapter.sh" dape-adapter-dir))
-  (defun eaalm-dape-godot-running-p ()
-    "Return t if a Godot editor's debug adapter listens on port 6006."
-    (condition-case nil
-        (progn (delete-process
-                (make-network-process :name "godot-probe" :host "127.0.0.1"
-                                      :service 6006 :noquery t))
-               t)
-      (error nil)))
   (defun eaalm-dape-java-debug-register ()
     "Make jdtls load the fetched java-debug, which dape's jdtls config uses.
 A jdtls already running needs a restart (\\[eglot-reconnect])."
@@ -504,15 +495,18 @@ be shown in place of COMMAND, so it is ended first, after asking."
                               (equal (alist-get 'line (cdr entry)) line))))
                      gdb-breakpoints-list)
            t)))
-  (defun eaalm-gdscript-debug-live-p ()
-    "Return t if gdscript-mode's own debugger has a game connected."
-    (and (bound-and-true-p gdscript-server-clients) t))
+  (defvar eaalm-debug-breakpoint-functions nil
+    "Functions \\[eaalm-debug-breakpoint] calls first, with its CLEAR, in turn.
+One that returns non-nil has set or cleared the breakpoint in a debugger
+of its own; when none does, GUD's or dape's is.  A contrib module adds
+its own (init-godot: gdscript-mode's debugger).")
   (defun eaalm-debug-breakpoint (&optional clear)
     "Set or clear a breakpoint on this line, for the debugger in use.
 In a GUD session, GUD's: gdb toggles; pdb, jdb and the rest set it, and
-CLEAR (\\[universal-argument]) clears it.  In gdscript-mode's own
-debugger, its breakpoint.  Otherwise dape's, set before or during a
-session: the next \\[eaalm-debug] uses it."
+CLEAR (\\[universal-argument]) clears it.  In a debugger of a contrib
+module's own, its breakpoint (`eaalm-debug-breakpoint-functions').
+Otherwise dape's, set before or during a session: the next
+\\[eaalm-debug] uses it."
     (interactive "P")
     (cond
      ((eaalm-gud-live-p)
@@ -522,9 +516,8 @@ session: the next \\[eaalm-debug] uses it."
                    (eaalm-gdb-breakpoint-here-p)))
           (gud-remove 1)
         (gud-break 1)))
-     ((and (eaalm-gdscript-debug-live-p)
-           (derived-mode-p 'gdscript-mode 'gdscript-ts-mode))
-      (gdscript-debug-toggle-breakpoint))
+     ((run-hook-with-args-until-success 'eaalm-debug-breakpoint-functions
+                                         clear))
      (t (call-interactively #'dape-breakpoint-toggle))))
   (defun eaalm-debug-plain-start ()
     "Debug this buffer's program in its language's plain debugger."
@@ -610,13 +603,6 @@ rust-gdb, pdb, jdb, node inspect, ..."
           :taskArgs []
           :projectDir dape-command-cwd
           :stopOnEntry nil))
-  ;; Godot's adapter is the editor: usable only while it runs.
-  (when-let* ((config (alist-get 'godot dape-configs)))
-    (setf (alist-get 'godot dape-configs)
-          (plist-put (copy-sequence config) 'ensure
-                     (lambda (_config)
-                       (unless (eaalm-dape-godot-running-p)
-                         (user-error "The Godot editor is not running"))))))
   ;; Fetched copies first, when there are.
   (dolist (pair '((debugpy . eaalm-dape-debugpy-python)
                   (debugpy-module . eaalm-dape-debugpy-python)

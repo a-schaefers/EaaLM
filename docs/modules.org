@@ -177,12 +177,11 @@ Features:
 ** More languages
 [[file:../modules/init-langs.el][modules/init-langs.el]]
 
-GDScript, C#, Java, Clojure, shell, Docker, Ruby and Elixir, each indented as
-its community writes it. More come as [[./contrib-modules.org][contrib modules]]: Terraform, Nix,
-Haskell, OCaml, Zig, Kotlin and others.
+C#, Java, Clojure, shell, Docker, Ruby and Elixir, each indented as its
+community writes it. More come as [[./contrib-modules.org][contrib modules]]: GDScript with [[./contrib-modules.org#godot-contrib][Godot]],
+Terraform, Nix, Haskell, OCaml, Zig, Kotlin and others.
 
 Features:
-- [[https://github.com/godotengine/emacs-gdscript-mode][gdscript-mode]] (tree-sitter), as the Godot editor; ~F5~ runs the project.
 - C# as dotnet format, Java as IntelliJ, Ruby as RuboCop, Elixir as mix
   format, shell with case and getopts done right, Dockerfile continuations.
 - [[https://github.com/clojure-emacs/clojure-ts-mode][clojure-ts-mode]].

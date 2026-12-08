@@ -47,6 +47,7 @@ says which. Or ask the agent to turn one on.
 | [[#scheme-and-racket-contrib][=init-schemes=]]            | Guile and Racket, live (geiser, racket-mode)              |
 | [[#systems-contrib][=init-systems=]]                      | Zig, Nim, assembly and CMake                              |
 | [[#mobile-contrib][=init-mobile=]]                        | Kotlin, Swift and Dart, Flutter                           |
+| [[#godot-contrib][=init-godot=]]                          | GDScript, for the Godot game engine                       |
 | [[#reading-contrib][=init-reading=]]                      | PDFs and EPUB books (pdf-tools, nov)                      |
 | [[#feeds-contrib][=init-feeds=]]                          | blogs and news (elfeed)                                   |
 | [[#media-contrib][=init-media=]]                          | music and video, a Jellyfin library (EMMS, mpv)           |
@@ -82,6 +83,7 @@ says which. Or ask the agent to turn one on.
 - [[#scheme-and-racket-contrib][Scheme and Racket (contrib)]]
 - [[#systems-contrib][Systems (contrib)]]
 - [[#mobile-contrib][Mobile (contrib)]]
+- [[#godot-contrib][Godot (contrib)]]
 - [[#reading-contrib][Reading (contrib)]]
 - [[#feeds-contrib][Feeds (contrib)]]
 - [[#media-contrib][Media (contrib)]]
@@ -862,6 +864,34 @@ Needs: nothing to edit; the grammars of Kotlin and Dart build themselves, with =
 and a C compiler. To run things, =flutter= or =dart=, =swift=, and for Kotlin's tests a
 Gradle project. The language servers: Dart and Swift bring theirs (=dart=,
 =sourcekit-lsp=); for Kotlin install =kotlin-lsp=, or the older =kotlin-language-server=.
+
+* Godot (contrib)
+[[file:../contrib/init-godot.el][contrib/init-godot.el]]
+
+Write GDScript for the [[https://godotengine.org][Godot]] game engine, indented as the Godot editor writes
+it, and run and debug the game from Emacs.
+
+GDScript was in EaaLM's core until it became this module. If you write it,
+add =init-godot= to =boot-enabled-modules=, or =.gd= files open as plain text.
+
+Features:
+- =.gd= files in [[https://github.com/godotengine/emacs-gdscript-mode][gdscript-mode]] (tree-sitter): tabs, as the Godot editor; ~RET~ a
+  level in after a colon, ~DEL~ a level out; a closing bracket back at its
+  opener's line.
+- ~F7~ debugs in the Godot editor's own adapter while the editor runs (~F7~
+  offers to open it), and otherwise in gdscript-mode's debugger.
+
+| Key  | What it does                                                                         |
+|------+--------------------------------------------------------------------------------------|
+| ~F5~ | run the project: gdscript-mode's own key, since for Godot compiling is running       |
+| ~F7~ | debug, as above                                                                      |
+| ~F9~ | a breakpoint: gdscript-mode's while a game is connected to its debugger, else dape's |
+
+~F6~ switches the house style, as everywhere.
+
+Needs: nothing to edit; the grammar builds itself, with =git= and a C compiler.
+=godot= on your PATH, to run and debug.
+Personal: nothing.
 
 * Reading (contrib)
 [[file:../contrib/init-reading.el][contrib/init-reading.el]]
