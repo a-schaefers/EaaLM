@@ -93,7 +93,7 @@ How well the agent does these things depends on the model you give it.
 
 * Why EaaLM, and not only the two packages
 You could add emacs-os-mcp and the commander to your own configuration.
-EaaLM gives you the rest.
+EaaLM gives you the rest. Four things are for the agent:
 
 - The first start installs every package, including emacs-os-mcp and
   the commander. =M-x eaalm-connect= then joins Emacs to Workbench, one
@@ -106,19 +106,21 @@ EaaLM gives you the rest.
 - The manual lists safe ways to change EaaLM, from a setting in your
   personal file to a module of your own. The agent takes the first one
   that does the job, and each one survives an update.
-- The editor works even when no language server or model is installed.
-  The same keys find a definition, rename and debug in every language,
-  and a language server helps when one is there.
-- Emacs builds the tree-sitter grammars itself and pins them, for
-  highlighting and indentation. ~F7~ starts a debugger.
-- Magit, SLIME and Vertico with Consult come set up. Over 30 optional
-  modules add more languages, mail, media and the web.
-- Every package is pinned at a tested commit. =M-x eaalm-update= moves
-  them forward, and back again if something breaks.
+
+The editor itself works even when no language server or model is
+installed. The same keys find a definition, rename and debug in every
+language, and ~F7~ starts a debugger. Emacs builds and pins the
+tree-sitter grammars itself. Magit, SLIME and Vertico with Consult come
+set up, and over 30 optional modules add more languages, mail, media and
+the web. Every package is pinned at a tested commit, and
+=M-x eaalm-update= moves them forward, or back again if something
+breaks.
 
 * A day with EaaLM
-Beyond the editor, a day here can look like this. You ask how
-rectangles work, and the agent shows you on your own screen, one key at
+Beyond the editor, a day here can look like this. You ask for a fix in
+one of your projects. Subagents write and test it in a copy of the
+project while you keep working, and the agent reviews their work before
+it lands. You ask how rectangles work, and the agent shows you on your own screen, one key at
 a time, saying what each one does as it presses it. With the Browser
 and Media modules turned on, a YouTube video plays in a buffer, and a
 movie plays in mpv. Emacs has always stood between a person and their
@@ -136,16 +138,18 @@ Emacs is older than 31.
 * What you need
 You need Emacs 31 or newer, git and a C compiler. Many systems do not
 ship Emacs 31 yet, so you may need to build it. You also need OpenCode
-(an open-source coding agent for the terminal), Workbench and =tmux=.
-Then pick one of two ways to run the agent you talk to. The video shows
-the first.
+(an open-source coding agent for the terminal) and Workbench, and
+=tmux= for Claude Code and the sandboxed agents. Then pick one of two
+ways to run the agent you talk to:
 
-- *With Claude Code* and a Claude subscription or API key, the agent
-  works on its own in Emacs. Other tools, such as a shell command, still
-  ask first. You answer them in its terminal, or from Emacs.
-- *With OpenCode alone* and an API model, you click once on Workbench's
-  web page for each action the agent takes in Emacs. Nothing can work
-  while you are away. [[./docs/quick-start.org][Quick start]] says why.
+- *With Claude Code* and a Claude subscription or API key, you get what
+  the video shows. The agent works in Emacs on its own, and you can
+  leave it to finish a job. Other tools, such as a shell command, still
+  ask first. You answer them in its tmux session, or from Emacs with
+  the delegate token.
+- *With OpenCode alone* and an API model, the agent is supervised. You
+  click once on Workbench's web page for each action it takes in Emacs,
+  so it stops when you step away. [[./docs/quick-start.org][Quick start]] says why.
 
 You clone EaaLM, and =M-x eaalm-connect= joins the parts. Quick start
 takes you through it step by step.
@@ -165,7 +169,8 @@ loaded, on the maintainer's Linux machine (=M-x boot-time=, once the
 first start has installed the packages). Everything else waits until you
 use it.
 
-EaaLM is at version 0.99. One person, [[https://github.com/a-schaefers][a-schaefers]], maintains
+EaaLM has not reached 1.0 yet, and [[https://github.com/emacs-os/EaaLM/releases][Releases]] names the current version.
+One person, [[https://github.com/a-schaefers][a-schaefers]], maintains
 it and the three projects it runs with, and uses it every day on Linux.
 CI tests every change on Emacs 31 on Linux, and runs again every night on
 Emacs's development version. macOS and Windows (WSL2) are supported, but
