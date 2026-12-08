@@ -1,6 +1,6 @@
 #+TITLE: EaaLM
 #+DESCRIPTION: EaaLM (Emacs as a Lisp Machine) is an open-source, AI-native computing environment for humans and artificial intelligence to inhabit together.
-#+STARTUP: overview
+#+STARTUP: showall
 # Written from docs/index.org by M-x eaalm-manual-write-readme: edit that.
 
 *The Lisp machine reborn.*
@@ -26,7 +26,8 @@ EaaLM is an Emacs configuration that you clone into =~/.emacs.d=. It
 connects your Emacs to an AI agent, and the agent works in it beside you.
 It presses keys, runs commands and changes Emacs while it runs, on the
 screen you are watching. You can [[./docs/quick-start.org#try-it-beside-your-own-configuration][try it beside your own configuration]]
-first, without touching it.
+first. Your configuration stays as it is, but connecting the agent
+changes a few files in your home directory.
 
 #+BEGIN_QUOTE
 In 1958, John McCarthy, who had helped give artificial intelligence its
@@ -48,55 +49,59 @@ EaaLM brings the Lisp machine into the age of AI.
 <sub><sub>Style credits: Protesilaos Stavrou (Ef themes, Aporetic, spacious-padding, pulsar), Jonas Bernoulli (moody, minions), Nicolas Rougier (NANO Emacs), nerd-icons, org-modern.</sub></sub></p>
 #+END_HTML
 
-*Four projects, one Emacs.* You talk to /the agent/ in a buffer of
+* Four projects, one Emacs
+You talk to /the agent/ in a buffer of
 Emacs. It hands larger jobs to /subagents/, helper agents that each work
 on one piece. Four projects make this work. This repository is the
 Emacs, and the other three bring the agent and its tools:
 
-| Project                | What it gives you                                                                                                                                            | How you get it       |
-|------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------|
-| EaaLM, this repository | The Emacs the agent drives, and =M-x eaalm-connect=, which joins it to the other three                                                                       | you clone it         |
-| [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]           | A server inside Emacs that lets the agent press keys, run commands and see the screen                                                                        | EaaLM installs it    |
-| [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]     | The buffer where you talk to the agent, on ~C-`~ or ~F12~                                                                                                    | EaaLM installs it    |
-| [[https://github.com/a-schaefers/workbench][Workbench]]              | A plugin for OpenCode and Claude Code. The agent plans the work, and subagents write and test it in a copy of your project, walled off from your other files | you install it first |
+| Project                | What it gives you                                                                                                                                                  | How you get it       |
+|------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------|
+| EaaLM, this repository | The Emacs the agent drives, and =M-x eaalm-connect=, which joins it to the other three                                                                             | you clone it         |
+| [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]           | A server inside Emacs that lets the agent press keys, run commands and see the screen                                                                              | EaaLM installs it    |
+| [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]     | The buffer where you talk to the agent, on ~C-`~ or ~F12~                                                                                                          | EaaLM installs it    |
+| [[https://github.com/a-schaefers/workbench][Workbench]]              | A plugin for OpenCode and Claude Code. The agent plans the work, and subagents write and test it in a copy of your project, which is the only place they can write | you install it first |
 
 #+CAPTION: How the human, Emacs, the commander, emacs-os-mcp and the models fit together.
 [[file:images/flow-chart-architecture.svg]]
 
-*What the agent does.*
+* What the agent does
+The agent does not edit text from a side panel or a chat window. It
+drives Emacs itself, the way you do.
 
 - *You and the agent, in the same Emacs.* The agent works your running
   Emacs the way you do (=M-x=, buffers, the debugger, the music player),
-  on the screen you are watching. It is not a chatbot in a sidebar. It
-  is a second pair of hands at the keyboard.
+  on the screen you are watching. It is a second pair of hands at the
+  keyboard.
 - *A self-driving Emacs.* Ask for a feature, and the agent writes the
   Lisp, evaluates it and starts using it, while Emacs runs. Ask for "a
   command that copies the current function's name and file:line for a
   bug report", for example, and it is on =M-x= when the agent answers.
   There is no restart and no rebuild. Ask it to keep the command, and it
   saves it for the next start too.
-- *A creative studio, with Emacs as the hub.* Workbench is the studio.
-  The agent plans and reviews, and subagents write, test and run the
-  work. Code is one output. Images, sprites, 3D, voice, sound, music and
+- *A creative studio, with Emacs as the hub.* This part comes from
+  Workbench. The agent plans and reviews, and subagents write, test and
+  run the work. Code is one output. Images, sprites, 3D, voice, sound, music and
   video are others, made with the tools and paid services you add to
   Workbench.
-- *Local or API.* The agent you talk to needs Claude or a paid API
-  model. Subagents can run on your own GPU, on paid APIs, or both. No
+- *Local or API.* When you talk to the agent in the commander, it needs
+  Claude or a paid API model. Subagents can run on your own GPU, on paid APIs, or both. No
   model is built in, so you can swap one whenever a better or cheaper
   one comes out. See [[./docs/documentation.org#models-and-media][Models and media]].
 
 How well the agent does these things depends on the model you give it.
 
-*Why EaaLM, and not only the two packages.* You could add emacs-os-mcp
-and the commander to your own configuration. EaaLM gives you the rest:
+* Why EaaLM, and not only the two packages
+You could add emacs-os-mcp and the commander to your own configuration.
+EaaLM gives you the rest.
 
-- The first start installs every package, the agent's two among them.
-  =M-x eaalm-connect= then joins Emacs to Workbench, one step at a time,
-  and asks before each one.
-- =M-x eaalm-doctor= checks the agent's parts along with the editor's,
-  and says what is missing in a line each.
-- Sandboxed copies of Emacs, an optional module, take the agents that
-  read your mail or browse the web. You review their mail drafts on a
+- The first start installs every package, including emacs-os-mcp and
+  the commander. =M-x eaalm-connect= then joins Emacs to Workbench, one
+  step at a time, and asks before each one.
+- =M-x eaalm-doctor= checks the agent's parts along with the editor's.
+  It says what is missing in a line each.
+- An optional module runs the agents that read your mail or browse the
+  web in sandboxed copies of Emacs. You review their mail drafts on a
   screen of your own before anything is sent.
 - The manual lists safe ways to change EaaLM, from a setting in your
   personal file to a module of your own. The agent takes the first one
@@ -104,14 +109,14 @@ and the commander to your own configuration. EaaLM gives you the rest:
 - The editor works even when no language server or model is installed.
   The same keys find a definition, rename and debug in every language,
   and a language server helps when one is there.
-- Tree-sitter highlighting and indentation, with grammars pinned and
-  built by Emacs itself, and a debugger on ~F7~.
-- Magit, SLIME for Common Lisp, and Vertico with Consult for finding
-  anything, with over 30 optional modules for more languages, mail,
-  media and the web.
-- Every package pinned at a tested commit, with =M-x eaalm-update= to
-  move forward and back.
+- Emacs builds the tree-sitter grammars itself and pins them, for
+  highlighting and indentation. ~F7~ starts a debugger.
+- Magit, SLIME and Vertico with Consult come set up. Over 30 optional
+  modules add more languages, mail, media and the web.
+- Every package is pinned at a tested commit. =M-x eaalm-update= moves
+  them forward, and back again if something breaks.
 
+* A day with EaaLM
 Beyond the editor, a day here can look like this. You ask how
 rectangles work, and the agent shows you on your own screen, one key at
 a time, saying what each one does as it presses it. With the Browser
@@ -120,30 +125,33 @@ movie plays in mpv. Emacs has always stood between a person and their
 machine; with an agent at the second keyboard, that stops being a figure
 of speech. This is [[https://github.com/emacs-os][emacs-os]].
 
-*Is this for you?* It is made for an Emacs user who wants an agent to
+* Is this for you?
+It is made for an Emacs user who wants an agent to
 work inside their own Emacs. Lispers get SLIME and a Lisp that the agent
 changes while it runs. Game developers get a Godot module and
 Workbench's media tools. Vim users can choose Evil on the first start.
 It is not for you if you want a small, quiet Emacs setup, or if your
 Emacs is older than 31.
 
-*What you need.* You need Emacs 31 or newer, OpenCode (an open-source
-coding agent for the terminal), Workbench and =tmux=. Then pick one of
-two ways to run the agent you talk to. The video shows the first.
+* What you need
+You need Emacs 31 or newer, git and a C compiler. Many systems do not
+ship Emacs 31 yet, so you may need to build it. You also need OpenCode
+(an open-source coding agent for the terminal), Workbench and =tmux=.
+Then pick one of two ways to run the agent you talk to. The video shows
+the first.
 
 - *With Claude Code* and a Claude subscription or API key, the agent
   works on its own in Emacs. Other tools, such as a shell command, still
-  ask first. You answer in its terminal, or from Emacs once you make the
-  delegate token.
+  ask first. You answer them in its terminal, or from Emacs.
 - *With OpenCode alone* and an API model, you click once on Workbench's
-  web page for each action the agent takes in Emacs. An action nobody
-  answers within ten minutes is declined, so the agent cannot work while
-  you are away.
+  web page for each action the agent takes in Emacs. Nothing can work
+  while you are away. [[./docs/quick-start.org][Quick start]] says why.
 
-You clone EaaLM, and =M-x eaalm-connect= joins the parts. [[./docs/quick-start.org][Quick start]]
+You clone EaaLM, and =M-x eaalm-connect= joins the parts. Quick start
 takes you through it step by step.
 
-*What the agent can reach.* The agent works as you, with your
+* What the agent can reach
+The agent works as you, with your
 permissions, on your screen. emacs-os-mcp gives it full control of your
 Emacs on purpose, so that it can do anything you can. Riskier jobs,
 like reading mail or browsing the web, can go to sandboxed agents that
@@ -151,18 +159,20 @@ see only what they need.
 [[./docs/security.org][Security]] says what each part can reach, and what nothing protects
 against.
 
-*Fast.* 0.40 seconds from start to a ready Emacs with its packages
+* Fast and tested
+EaaLM takes 0.40 seconds from start to a ready Emacs with its packages
 loaded, on the maintainer's Linux machine (=M-x boot-time=, once the
 first start has installed the packages). Everything else waits until you
 use it.
 
-*Status.* EaaLM is at version 0.99. One person, [[https://github.com/a-schaefers][a-schaefers]], maintains
+EaaLM is at version 0.99. One person, [[https://github.com/a-schaefers][a-schaefers]], maintains
 it and the three projects it runs with, and uses it every day on Linux.
 CI tests every change on Emacs 31 on Linux, and runs again every night on
 Emacs's development version. macOS and Windows (WSL2) are supported, but
 CI does not test them. EaaLM is free software under the GNU GPL,
 version 3.
 
+* The manual
 The manual is in chapters, in the order to read them. In Emacs, ~F1~ opens
 it; on the web it is at [[https://emacs-os.github.io/EaaLM/][emacs-os.github.io/EaaLM]].
 
