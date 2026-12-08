@@ -175,7 +175,7 @@ Features:
 [[file:../modules/init-langs.el][modules/init-langs.el]]
 
 GDScript, C#, Java, Clojure, shell, Docker, Ruby and Elixir, each indented as
-its community writes it. More come as [[./contrib-modules.org][contrib modules]]: Terraform with DevOps,
+its community writes it. More come as [[./contrib-modules.org][contrib modules]]: Terraform, Nix,
 Haskell, OCaml, Zig, Kotlin and others.
 
 Features:
@@ -330,7 +330,10 @@ your PATH. A contrib module's programs matter only when you turn it on.
 | =direnv=                                 | a project's environment                               | [[./contrib-modules.org#direnv-contrib][Direnv]]                 |
 | =docker= or =podman=, =kubectl=          | containers, Kubernetes                                | [[./contrib-modules.org#containers-contrib][Containers]]             |
 | =sqlite3=, =psql=, =mysql=               | your databases                                        | [[./contrib-modules.org#databases-contrib][Databases]]              |
-| =terraform-ls=, =tofu-ls= and others     | DevOps languages                                      | [[./contrib-modules.org#devops-contrib][DevOps]]                 |
+| =terraform-ls= or =tofu-ls=              | Terraform                                             | [[./contrib-modules.org#terraform-contrib][Terraform]]              |
+| =nixd= or =nil=                          | Nix                                                   | [[./contrib-modules.org#nix-contrib][Nix]]                    |
+| =ansible-language-server=, =ansible-doc= | Ansible                                               | [[./contrib-modules.org#ansible-contrib][Ansible]]                |
+| =systemd-lsp=, =just-lsp=                | systemd units and justfiles                           | [[./contrib-modules.org#sysadmin-contrib][Sysadmin]]               |
 | =jupytext=, =R=, =julia=                 | notebooks, R and Julia                                | [[./contrib-modules.org#notebooks-r-and-julia-contrib][Notebooks, R and Julia]] |
 | =ghc=, =ocaml=, =elm=, =gleam=           | functional languages                                  | [[./contrib-modules.org#functional-languages-contrib][Functional languages]]   |
 | =guile= or =racket=                      | Scheme and Racket                                     | [[./contrib-modules.org#scheme-and-racket-contrib][Scheme and Racket]]      |

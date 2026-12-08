@@ -40,6 +40,14 @@ A module whose required module did not load is skipped, with a warning.
 A module's file may also name them in its header, on a line such as
 \";; Requires: init-comms\".")
 
+(defvar boot-module-groups
+  '((init-devops init-terraform init-nix init-ansible init-sysadmin))
+  "Names that stand for several contrib modules: (NAME MODULE...).
+NAME in `boot-enabled-modules' enables each of its MODULES there, in
+order, and each loads and is logged in `boot-log' on its own.  A group
+is a name and nothing more: it has no file, no code and no settings.
+init-devops is one: it was one module before it was split.")
+
 (defvar boot-personal-file "~/.personal.el"
   "File of personal settings, loaded before the modules when it exists.
 It holds what is yours rather than the config's: your name, accounts,
@@ -82,8 +90,9 @@ Its forms are the user's own: `boot-disabled-packages' leaves them alone.")
 (defvar boot-enabled-modules nil
   "Optional and contrib modules to load, a list of symbols.
 They are those of `boot-optional-modules' and the files in
-`boot-contrib-directory'.  Set it in `boot-personal-file', for example
-to (init-leader init-org).")
+`boot-contrib-directory'; a name of `boot-module-groups' stands for its
+modules.  Set it in `boot-personal-file', for example to
+\(init-leader init-org).")
 
 (defvar boot-skipped nil
   "Modules of the manifest that `boot' did not load, in order.")
@@ -324,10 +333,21 @@ Do it after updating the configuration, to take what is new."
 Each module's queued Elpaca forms run before the next module loads."
   `(progn ,@(mapcar (lambda (m) `(boot--load ',m)) modules)))
 
+(defun boot--enabled-modules ()
+  "Return `boot-enabled-modules' with each group named in it expanded.
+A name of `boot-module-groups' is replaced by its modules; a module
+named twice is kept where it comes first."
+  (delete-dups
+   (mapcan (lambda (module)
+             (copy-sequence (or (alist-get module boot-module-groups)
+                                (list module))))
+           boot-enabled-modules)))
+
 (defun boot-contrib ()
   "Load the contrib modules in `boot-enabled-modules', in that order.
-Say so when a name there is no module at all: it may be misspelled."
-  (dolist (module boot-enabled-modules)
+A group name there stands for its modules (`boot-module-groups').  Say
+so when a name is no module at all: it may be misspelled."
+  (dolist (module (boot--enabled-modules))
     (cond ((boot--contrib-p module)
            (boot--load module))
           ((not (file-exists-p (concat (boot--file module) ".el")))

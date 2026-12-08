@@ -388,7 +388,8 @@ package is configured is knowing its concern.
    it may use =:ensure t=; modules before it (=init-defaults=) use built-ins and =lib/= only.
 5. =boot-contrib= loads the contrib modules named in =boot-enabled-modules=, in
    the order they are named there, from =contrib/= or one of
-   =boot-contrib-directories=; a name that is no module gets a warning. A
+   =boot-contrib-directories=; a name of =boot-module-groups= stands for its
+   modules, and a name that is no module gets a warning. A
    module that needs another that did not load (its =;; Requires:= line, or
    =boot-module-requires=) is skipped with a warning.
 6. =boot-lisp= creates =lisp.d/user.el= from =user-defaults.el= if it is
@@ -460,8 +461,9 @@ Each takes effect at the next start.
 |----------------------------+------------------------------------------------------------------------------------|
 | =boot-disabled-modules=    | modules of the manifest to skip, e.g. =(init-comms init-lisp)=                     |
 | =boot-disabled-packages=   | packages whose =use-package= forms do nothing: nothing configured, bound or loaded |
-| =boot-enabled-modules=     | optional modules to load, of =boot-optional-modules= or =contrib/=: =(init-org)=  |
+| =boot-enabled-modules=     | optional modules to load, of =boot-optional-modules= or =contrib/=: =(init-org)=   |
 | =boot-contrib-directories= | more directories of modules, yours or a third party's: =("~/my-modules/")=         |
+| =boot-module-groups=       | names that stand for several contrib modules: =init-devops= is four                |
 
 [[./quick-start.org#modules-at-a-glance][Modules at a glance]] has an example. A disabled package is named as in its =use-package= form, and
 it is not installed: a form that would install it does nothing at all,

@@ -22,6 +22,7 @@
 (defvar boot-disabled-packages)
 (defvar boot-contrib-directories)
 (defvar boot-module-requires)
+(defvar boot-module-groups)
 (defvar boot--lisp-d-flag)
 
 ;; Its definitions only: the rest of init.el starts the configuration.
@@ -41,6 +42,7 @@ It is in a temporary directory, with modules/ and lisp.d/ in it."
           (boot-contrib-directory (expand-file-name "contrib/" root))
           (boot-contrib-directories nil)
           (boot-module-requires nil)
+          (boot-module-groups nil)
           (boot-lisp-directory (expand-file-name "lisp.d/" root))
           (boot-user-file (expand-file-name "user.el" boot-lisp-directory))
           (boot-user-template (expand-file-name "user-defaults.el" root))
@@ -104,6 +106,31 @@ module that does not work."
       (should (equal '(c3 c1) (reverse eaalm-test-trace)))
       (should (length= warned 1))
       (should (string-search "eaalm-t-typo" (car warned))))))
+
+(ert-deftest eaalm-init-a-group-is-a-name-for-its-modules ()
+  "A module that was split keeps its name: in `boot-enabled-modules' it
+enables every part, and each loads and is logged on its own, as if
+named one by one.  A part named alone loads alone."
+  (eaalm-test--with-config
+      '(("contrib/eaalm-t-tf.el" . "(push 'tf eaalm-test-trace) (provide 'eaalm-t-tf)")
+        ("contrib/eaalm-t-nix.el" . "(push 'nix eaalm-test-trace) (provide 'eaalm-t-nix)")
+        ("contrib/eaalm-t-just.el" . "(push 'just eaalm-test-trace) (provide 'eaalm-t-just)"))
+    (let ((boot-module-groups '((eaalm-t-ops eaalm-t-tf eaalm-t-nix eaalm-t-just)))
+          (warned nil))
+      (cl-letf (((symbol-function 'display-warning)
+                 (lambda (type text &rest _)
+                   (when (eq type 'boot) (push text warned)))))
+        (let ((boot-enabled-modules '(eaalm-t-nix)))
+          (boot-contrib))
+        (should (equal '(nix) eaalm-test-trace))
+        (setq features (delq 'eaalm-t-nix features)
+              eaalm-test-trace nil
+              boot-log nil)
+        (let ((boot-enabled-modules '(eaalm-t-just eaalm-t-ops)))
+          (boot-contrib)))
+      (should (equal '(just tf nix) (reverse eaalm-test-trace)))
+      (should (equal '(eaalm-t-just eaalm-t-tf eaalm-t-nix) (mapcar #'car boot-log)))
+      (should-not warned))))
 
 (ert-deftest eaalm-init-a-module-without-what-it-needs-is-skipped ()
   "A module that calls into one the user turned off would fail at its
