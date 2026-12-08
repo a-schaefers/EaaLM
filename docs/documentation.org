@@ -1166,7 +1166,7 @@ of the first four:
 =M-x eaalm-connect= does all of this for you. These are the steps by hand.
 Steps 2 and 4 depend on the program that runs the agent.
 
-1. Start Workbench's chat: =wb server on=.
+1. Start Workbench's web app with =wb server on=.
 2. Let the agent into Emacs. With Claude Code,
    =M-x emacs-os-mcp-claude-code-setup= copies the command that sets up
    Claude Code's entry. Run it in a terminal. With OpenCode alone,
@@ -1179,9 +1179,9 @@ Steps 2 and 4 depend on the program that runs the agent.
    Workbench's web page can answer the agent's tool requests. Your first
    line at the prompt starts the conversation.
 
-Each line you type goes over Workbench's chat API (=wb server on=). It
-carries the agent token =emacs-os-commander=, which the commander reads
-from =~/.authinfo=. The token works only in the directory where the
+Each line you type goes to the web app's [[https://github.com/a-schaefers/workbench/blob/main/docs/chat-api.md][chat API]]. It carries the
+agent token =emacs-os-commander=, which the commander reads from
+=~/.authinfo=. The token works only in the directory where the
 agent's session works. That is the commander package's own directory,
 which the commander's banner shows. With Elpaca, it is
 =~/.emacs.d/elpaca/sources/emacs-os-commander=. This command makes the
@@ -1197,10 +1197,24 @@ token and saves it in one go, without showing it:
 
 With OpenCode alone, the commander needs a /dispatching/ token instead. A
 dispatching token is an agent token that may also start the agent's
-conversation when no session is running. So you can talk to the agent with
-no terminal open. Each line you send with it starts a conversation in that
-directory, or carries on the one it started. This command makes a
-dispatching token and saves it in the same way:
+conversation when no session is running. Each line you send with it starts
+a conversation in that directory, or carries on the one it started. So you
+can talk to the agent with no terminal open.
+
+OpenCode's background service runs that conversation. The service is
+OpenCode's own server process, and it runs conversations with no terminal
+open. In =opencode=, =/sessions= shows the conversation. You can also type
+in it there. That takes the conversation over, and OpenCode then asks its
+usual questions in that terminal. Until then, you approve its tool requests
+on Workbench's web page, as [[./quick-start.org#with-opencode-alone][With OpenCode alone]] explains.
+
+Workbench picks that conversation's model in this order. First comes the
+model that =wb route driver= names. Next comes the =model= that OpenCode's
+=~/.config/opencode/opencode.json= gives its =workbench= agent. Last comes
+the file's own =model=. Run =wb route driver= alone to see whether it names
+one.
+
+To make a dispatching token and save it in the same way, run this command:
 
 #+BEGIN_SRC sh
   dir=~/.emacs.d/elpaca/sources/emacs-os-commander   # the directory in the banner
@@ -1213,13 +1227,6 @@ dispatching token and saves it in the same way:
 
 Without =--no-boot=, the command also makes Workbench's web app start when
 the machine boots.
-
-OpenCode's background service runs that conversation. The service is
-OpenCode's own server process, and it runs conversations with no terminal
-open. In =opencode=, =/sessions= shows the conversation. You can also type
-in it there. That takes the conversation over, and OpenCode then asks its
-usual questions in that terminal. Until then, you approve its tool requests
-on Workbench's web page, as [[./quick-start.org#with-opencode-alone][With OpenCode alone]] explains.
 
 A few commands speak as you, so they need a second token, the delegate
 token. Workbench treats what the commander sends with it as your own
