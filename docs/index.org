@@ -47,11 +47,13 @@ It presses keys, runs commands and changes Emacs while it runs, on the
 screen you are watching. You can [[./quick-start.org#try-it-beside-your-own-configuration][try it beside your own configuration]]
 first, without touching it.
 
-You need Emacs 31 or newer, Workbench and OpenCode, and a model for the
-agent. That can be an OpenCode plan, an API key or a model on your own
-GPU. Claude Code is optional. With OpenCode alone, the agent asks you on
-Workbench's web page before each action in Emacs, for now. [[./quick-start.org][Quick start]] covers
-the rest, step by step.
+You need Emacs 31 or newer, OpenCode (an open-source coding agent for
+the terminal) and Workbench (a plugin that turns it into a studio). The
+agent you talk to needs a paid model. With Claude Code and a Claude
+subscription, it works on its own, as in the video. With OpenCode alone
+and an API model, it asks for your yes on Workbench's web page before
+each action in Emacs. Subagents can run on your own GPU either way.
+[[./quick-start.org][Quick start]] covers the rest, step by step.
 
 #+BEGIN_QUOTE
 In 1958, John McCarthy, who had helped give artificial intelligence its
@@ -86,19 +88,21 @@ EaaLM brings the Lisp machine into the age of AI.
 #+END_HTML
 #+END_COMMENT
 
-*What you get, and from where.* EaaLM is the center of [[https://github.com/emacs-os][emacs-os]], a family
-of four projects. This repository is the Emacs. The other three bring
-the agent and its studio.
+*What you get, and from where.* EaaLM is the center of a family of four
+projects. This repository is the Emacs. The other three bring the agent
+and its studio. emacs-os-mcp and the commander live with EaaLM in the
+[[https://github.com/emacs-os][emacs-os]] organization on GitHub, and Workbench in its author's own.
 
-| Project                | What it gives you                                                                        | How you get it       |
-|------------------------+------------------------------------------------------------------------------------------+----------------------|
-| EaaLM, this repository | The Emacs itself, with the same code keys in every language and a tested set of packages | you clone it         |
-| [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]           | The agent's hands. The agent presses keys, runs commands and sees the screen             | EaaLM installs it    |
-| [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]     | The buffer where you talk to the agent, on ~C-`~ or ~F12~                                | EaaLM installs it    |
-| [[https://github.com/a-schaefers/workbench][Workbench]]              | The studio. The agent hands work to subagents, which run in a sandbox                    | you install it first |
+| Project                | What it gives you                                                                                                          | How you get it       |
+|------------------------+----------------------------------------------------------------------------------------------------------------------------+----------------------|
+| EaaLM, this repository | The Emacs itself, with the same code keys in every language and a tested set of packages                                   | you clone it         |
+| [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]           | The agent's hands, an MCP server, which is how agents use tools. The agent presses keys, runs commands and sees the screen | EaaLM installs it    |
+| [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]     | The buffer where you talk to the agent, on ~C-`~ or ~F12~                                                                  | EaaLM installs it    |
+| [[https://github.com/a-schaefers/workbench][Workbench]]              | The studio. The agent hands work to subagents, helper agents that run walled off from the rest of your files               | you install it first |
 
 *What the agent does.* How well it does these things depends on the
-model you give it. Workbench's agent suggests models that fit your GPU.
+model you give it. The agent suggests models that fit your GPU for its
+subagents.
 
 - *You and the agent, in the same Emacs.* The agent works your running
   Emacs the way you do (=M-x=, buffers, the debugger, the music player),
@@ -127,8 +131,10 @@ of speech. This is [[https://github.com/emacs-os][emacs-os]].
 work inside their own Emacs. Lispers, people who work in many languages,
 game developers and people who run models on their own GPU will find a
 lot here too, and Vim users can choose Evil on the first start. It is
-not a small, quiet Emacs setup, and not a distribution with hundreds of
-options to toggle. [[./quick-start.org#what-you-need][What you need]] lists everything to install.
+not for you if you want a small, quiet Emacs setup, if your Emacs is
+older than 31, or if you want the agent itself on your own GPU: from the
+commander it needs a paid model. [[./quick-start.org#what-you-need][What you need]] lists everything to
+install.
 
 *What the agent can reach.* The agent works as you, with your
 permissions, on your screen. emacs-os-mcp gives it full control of your
