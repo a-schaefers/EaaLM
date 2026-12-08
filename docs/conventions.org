@@ -1,4 +1,5 @@
 #+TITLE: Conventions
+#+DESCRIPTION: How EaaLM's code and manual are written: the GNU coding standards, naming, key bindings, docstrings, comments and the documentation.
 #+STARTUP: overview
 
 All code here follows the [[https://www.gnu.org/prep/standards/][GNU Coding Standards]] and Emacs Lisp's [[https://www.gnu.org/software/emacs/manual/html_node/elisp/Tips.html][Tips and
@@ -185,5 +186,9 @@ the same commit.
 - *The website* is =docs/publish.el= and =docs/site.css=: build it with
   =emacs -Q --batch -l docs/publish.el= and open =_site/index.html=. A link to
   a heading that is not there fails the build, in CI too.
+- *A page's* =#+DESCRIPTION:= is what a link to it shows when it is shared,
+  under its title, beside its card: one or two plain sentences on what the
+  page holds. The card, =cards/PAGE.jpg=, is drawn from the page's artwork
+  (=eaalm-site-pages=) with ImageMagick, in the site's colors and type.
 - *Style:* plain words, short sentences, the present tense. Say what a thing
   does, then why. Write for someone who has never seen it.

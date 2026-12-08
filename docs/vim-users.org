@@ -1,4 +1,5 @@
 #+TITLE: Vim users
+#+DESCRIPTION: EaaLM with Vim keys: turn on Evil, what it brings, the leader key on SPC, and how it compares with Spacemacs and Doom.
 #+STARTUP: overview
 
 #+ATTR_HTML: :align right :width 320

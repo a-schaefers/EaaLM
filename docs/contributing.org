@@ -1,4 +1,5 @@
 #+TITLE: Contributing
+#+DESCRIPTION: How to ask, report and contribute to EaaLM: code, modules, languages and keys, working with the agent, reviews and the tests.
 #+STARTUP: overview
 
 EaaLM is open source, made to be read, forked and borrowed from, and

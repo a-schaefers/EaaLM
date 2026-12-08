@@ -1,4 +1,5 @@
 #+TITLE: Modules
+#+DESCRIPTION: What each of EaaLM's modules sets up: the look, completion, review, programming, mail and chat, the AI, and the optional Evil and leader keys.
 #+STARTUP: overview
 
 #+ATTR_HTML: :align left :width 320
@@ -304,43 +305,44 @@ Every program outside Emacs that EaaLM uses, and what for. Only the first five
 are needed; the rest make something work, or work better, when they are on
 your PATH. A contrib module's programs matter only when you turn it on.
 
-| Program                                    | What for                                                    | Where                     |
-|--------------------------------------------+-------------------------------------------------------------+---------------------------|
-| Emacs 31 or newer                          | everything                                                  | [[./quick-start.org#install][Install]]                   |
-| =git=, a C compiler                        | Elpaca builds the packages; tree-sitter grammars            | [[./quick-start.org#install][Install]]                   |
-| the Claude Code CLI (=claude=)             | the agent                                                   | [[./quick-start.org#what-you-need][What you need]]             |
-| Workbench (=wb=)                           | the agent's plugin, its subagents, sandboxed agents         | [[./quick-start.org#workbench-first][Workbench first]]           |
-| =tmux=                                     | keeps the agent running; a sandboxed Emacs's terminal       | [[./quick-start.org#what-you-need][What you need]]             |
-| ripgrep (=rg=)                             | file finding, project search                                | [[./quick-start.org#install][Install]]                   |
-| Universal Ctags (=ctags=)                  | definitions without a language server                       | [[./quick-start.org#install][Install]]                   |
-| =man-pages=                                | ~C-c C-d m~ in C and C++                                    | [[./quick-start.org#install][Install]]                   |
-| language servers, linters                  | exact definitions, completion, diagnostics                  | [[#core][Core]]                      |
-| debug adapters, or gdb, pdb and the like   | ~F7~                                                        | [[#core][Core]]                      |
-| =sbcl=                                     | Common Lisp through SLIME                                    | [[#core][Core]]                      |
-| =mpv=                                      | music and video                                             | [[./contrib-modules.org#media-contrib][Media]]               |
-| =mbsync= (isync) or =mpop=, =notmuch=     | your mail on disk, by IMAP or by POP                        | [[./documentation.org#your-mail-on-disk][Your mail on disk]]         |
-| embr's browser (its own setup)             | =M-x embr-browse=                                           | [[./contrib-modules.org#browser-contrib][Browser]]             |
-| a language's own program                   | running Org's code blocks                                   | [[./contrib-modules.org#org-contrib][Org]]                       |
-| Enchant, a dictionary, =pkg-config=        | spelling                                                    | [[./contrib-modules.org#spelling-contrib][Spelling]]                  |
-| =pandoc=, a TeX distribution               | Markdown to other formats, PDF                              | [[./contrib-modules.org#markdown-contrib][Markdown]]                  |
-| a TeX distribution, Ghostscript (=gs=)     | LaTeX, its PDF and pictures                                 | [[./contrib-modules.org#latex-contrib][LaTeX]]                     |
-| ripgrep (=rg=)                             | the project search of Actions                               | [[./contrib-modules.org#actions-contrib][Actions]]                   |
-| your languages' formatters, =diff=         | format on save                                              | [[./contrib-modules.org#format-on-save-contrib][Format on save]]            |
-| =direnv=                                   | a project's environment                                     | [[./contrib-modules.org#direnv-contrib][Direnv]]                    |
-| =docker= or =podman=, =kubectl=            | containers, Kubernetes                                      | [[./contrib-modules.org#containers-contrib][Containers]]                |
-| =sqlite3=, =psql=, =mysql=                 | your databases                                              | [[./contrib-modules.org#databases-contrib][Databases]]                 |
-| =terraform-ls=, =tofu-ls= and others       | DevOps languages                                            | [[./contrib-modules.org#devops-contrib][DevOps]]                    |
-| =jupytext=, =R=, =julia=                   | notebooks, R and Julia                                      | [[./contrib-modules.org#notebooks-r-and-julia-contrib][Notebooks, R and Julia]]    |
-| =ghc=, =ocaml=, =elm=, =gleam=             | functional languages                                        | [[./contrib-modules.org#functional-languages-contrib][Functional languages]]      |
-| =guile= or =racket=                        | Scheme and Racket                                           | [[./contrib-modules.org#scheme-and-racket-contrib][Scheme and Racket]]         |
-| =zig=, =nim=, =nasm=, =cmake=, =gdb=       | systems languages                                           | [[./contrib-modules.org#systems-contrib][Systems]]                   |
-| =flutter=, =dart=, =swift=                 | mobile languages                                            | [[./contrib-modules.org#mobile-contrib][Mobile]]                    |
-| =mutool= or =gs=, =pdftotext=, =unzip=     | PDF and EPUB                                                | [[./contrib-modules.org#reading-contrib][Reading]]                   |
-| =curl=                                     | feeds                                                       | [[./contrib-modules.org#feeds-contrib][Feeds]]                     |
-| =gpg=, =pass=                              | passwords                                                   | [[./contrib-modules.org#passwords-contrib][Passwords]]                 |
-| =bwrap= (bubblewrap), =tmux=, Linux        | sandboxed Emacsen                                           | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                   |
-| =sandbox-exec=, =tmux=, macOS              | the mail sandbox on a Mac                                   | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                   |
-| =pasta= (passt)                            | the web in the browse sandbox                               | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                   |
-| =Xwayland=                                 | a sandboxed Emacs in a window of its own                    | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                   |
-| =osascript=, macOS                         | the new-mail notice on a Mac                                | [[./documentation.org#your-mail-on-disk][Your mail on disk]]       |
-| =python3=                                  | emacs-os-mcp's check and its socket bridge                  | [[./documentation.org#the-mcp-server][The MCP server]]            |
+| Program                                  | What for                                              | Where                  |
+|------------------------------------------+-------------------------------------------------------+------------------------|
+| Emacs 31 or newer                        | everything                                            | [[./quick-start.org#install][Install]]                |
+| =git=, a C compiler                      | Elpaca builds the packages; tree-sitter grammars      | [[./quick-start.org#install][Install]]                |
+| the Claude Code CLI (=claude=)           | the agent                                             | [[./quick-start.org#what-you-need][What you need]]          |
+| Workbench (=wb=)                         | the agent's plugin, its subagents, sandboxed agents   | [[./quick-start.org#workbench-first][Workbench first]]        |
+| =tmux=                                   | keeps the agent running; a sandboxed Emacs's terminal | [[./quick-start.org#what-you-need][What you need]]          |
+| ripgrep (=rg=)                           | file finding, project search                          | [[./quick-start.org#install][Install]]                |
+| Universal Ctags (=ctags=)                | definitions without a language server                 | [[./quick-start.org#install][Install]]                |
+| =man-pages=                              | ~C-c C-d m~ in C and C++                              | [[./quick-start.org#install][Install]]                |
+| language servers, linters                | exact definitions, completion, diagnostics            | [[#core][Core]]                   |
+| debug adapters, or gdb, pdb and the like | ~F7~                                                  | [[#core][Core]]                   |
+| =sbcl=                                   | Common Lisp through SLIME                             | [[#core][Core]]                   |
+| =mpv=                                    | music and video                                       | [[./contrib-modules.org#media-contrib][Media]]                  |
+| =mbsync= (isync) or =mpop=, =notmuch=    | your mail on disk, by IMAP or by POP                  | [[./documentation.org#your-mail-on-disk][Your mail on disk]]      |
+| embr's browser (its own setup)           | =M-x embr-browse=                                     | [[./contrib-modules.org#browser-contrib][Browser]]                |
+| a language's own program                 | running Org's code blocks                             | [[./contrib-modules.org#org-contrib][Org]]                    |
+| Enchant, a dictionary, =pkg-config=      | spelling                                              | [[./contrib-modules.org#spelling-contrib][Spelling]]               |
+| =pandoc=, a TeX distribution             | Markdown to other formats, PDF                        | [[./contrib-modules.org#markdown-contrib][Markdown]]               |
+| a TeX distribution, Ghostscript (=gs=)   | LaTeX, its PDF and pictures                           | [[./contrib-modules.org#latex-contrib][LaTeX]]                  |
+| ripgrep (=rg=)                           | the project search of Actions                         | [[./contrib-modules.org#actions-contrib][Actions]]                |
+| your languages' formatters, =diff=       | format on save                                        | [[./contrib-modules.org#format-on-save-contrib][Format on save]]         |
+| =direnv=                                 | a project's environment                               | [[./contrib-modules.org#direnv-contrib][Direnv]]                 |
+| =docker= or =podman=, =kubectl=          | containers, Kubernetes                                | [[./contrib-modules.org#containers-contrib][Containers]]             |
+| =sqlite3=, =psql=, =mysql=               | your databases                                        | [[./contrib-modules.org#databases-contrib][Databases]]              |
+| =terraform-ls=, =tofu-ls= and others     | DevOps languages                                      | [[./contrib-modules.org#devops-contrib][DevOps]]                 |
+| =jupytext=, =R=, =julia=                 | notebooks, R and Julia                                | [[./contrib-modules.org#notebooks-r-and-julia-contrib][Notebooks, R and Julia]] |
+| =ghc=, =ocaml=, =elm=, =gleam=           | functional languages                                  | [[./contrib-modules.org#functional-languages-contrib][Functional languages]]   |
+| =guile= or =racket=                      | Scheme and Racket                                     | [[./contrib-modules.org#scheme-and-racket-contrib][Scheme and Racket]]      |
+| =zig=, =nim=, =nasm=, =cmake=, =gdb=     | systems languages                                     | [[./contrib-modules.org#systems-contrib][Systems]]                |
+| =flutter=, =dart=, =swift=               | mobile languages                                      | [[./contrib-modules.org#mobile-contrib][Mobile]]                 |
+| =mutool= or =gs=, =pdftotext=, =unzip=   | PDF and EPUB                                          | [[./contrib-modules.org#reading-contrib][Reading]]                |
+| =curl=                                   | feeds                                                 | [[./contrib-modules.org#feeds-contrib][Feeds]]                  |
+| =gpg=, =pass=                            | passwords                                             | [[./contrib-modules.org#passwords-contrib][Passwords]]              |
+| =bwrap= (bubblewrap), =tmux=, Linux      | sandboxed Emacsen                                     | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                |
+| =sandbox-exec=, =tmux=, macOS            | the mail sandbox on a Mac                             | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                |
+| =pasta= (passt)                          | the web in the browse sandbox                         | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                |
+| =Xwayland=                               | a sandboxed Emacs in a window of its own              | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                |
+| =osascript=, macOS                       | the new-mail notice on a Mac                          | [[./documentation.org#your-mail-on-disk][Your mail on disk]]      |
+| =python3=                                | emacs-os-mcp's check and its socket bridge            | [[./documentation.org#the-mcp-server][The MCP server]]         |
+| ImageMagick, P052 (fonts-urw-base35)     | the website's cards, when you build it yourself       | [[./conventions.org#writing-documentation][Writing documentation]]  |

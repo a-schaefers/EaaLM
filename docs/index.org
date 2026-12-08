@@ -1,4 +1,5 @@
 #+TITLE: EaaLM
+#+DESCRIPTION: EaaLM (Emacs as a Lisp Machine) is an open-source, AI-native computing environment for humans and artificial intelligence to inhabit together.
 #+STARTUP: overview
 #+OPTIONS: title:nil toc:nil
 

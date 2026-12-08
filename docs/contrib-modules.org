@@ -1,4 +1,5 @@
 #+TITLE: Contrib modules
+#+DESCRIPTION: Optional modules for what not everyone does: Org and notes, mail, LaTeX, containers, databases, more languages. Each is off until you name it.
 #+STARTUP: overview
 
 Optional modules for what not everyone does: Org and notes, mail, LaTeX,
