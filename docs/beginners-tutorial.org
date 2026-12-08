@@ -27,236 +27,337 @@
   - [[#troubleshooting-and-further-info][Troubleshooting and further info]]
 
 * Why EaaLM
-Because you can learn Emacs by asking it. An agent lives in this Emacs with
-you, one key away (~C-`~): tell it what you want and it does it on your
-screen, or shows you how, one key at a time. Around it you get a clean frame, legible themes, a tab
-bar of workspaces, a command palette and the same code keys in every
-language, plus mail, IRC, music, video and the web. Everything you learn
-here is plain Emacs, so it works in any Emacs. The [[./documentation.org][Documentation]] has
-the details.
+You can learn Emacs by asking it. EaaLM gives you an agent: an AI helper
+that lives in Emacs with you. Press ~C-`~ and tell it what you want. It does
+the job on your screen, or it shows you how, one key at a time.
+
+EaaLM also sets Emacs up for everyday work. You get readable color themes,
+tabs, a searchable list of every command and the same code keys in every
+programming language. Mail, chat, music, video and the web are there too.
+
+Everything you learn here is plain Emacs, so it works in any Emacs. The
+[[./documentation.org][Documentation]] has the details.
 
 * Installation and setup
-Follow the [[./quick-start.org][Quick start]] from [[./quick-start.org#what-you-need][What you need]] to
-[[./quick-start.org#connect-emacs-to-workbench][Connect Emacs to Workbench]], then come back here.
+Install EaaLM before you start. Follow the [[./quick-start.org][Quick start]] from
+[[./quick-start.org#what-you-need][What you need]] to [[./quick-start.org#connect-emacs-to-workbench][Connect Emacs to Workbench]]. Then come back here.
 
 * Getting started
 ** Key binding notation
-Emacs writes keys in a short notation, and so does this manual:
+A /key binding/ is a key, or a few keys, that runs a command. Emacs writes
+keys in a short form, and so does this manual:
 
-- ~C-~ means hold ~Ctrl~: ~C-x~ is ~Ctrl~ and ~x~ together.
-- ~M-~ (for "meta") means hold ~Alt~: ~M-x~ is ~Alt~ and ~x~ together. (Or press
-  and release ~Esc~ first.)
-- ~S-~ means hold ~Shift~, ~s-~ (lower case) the ~Super~ key.
-- ~RET~ is ~Return~ (~Enter~), ~SPC~ the space bar, ~TAB~ the tab key, ~DEL~
-  the backspace key, ~ESC~ the escape key.
+| You see | You press                                                   |
+|---------+-------------------------------------------------------------|
+| ~C-x~   | hold ~Ctrl~ and press ~x~                                   |
+| ~M-x~   | hold ~Alt~ and press ~x~ (or press ~Esc~, let go, then ~x~) |
+| ~S-x~   | hold ~Shift~ and press ~x~                                  |
+| ~s-x~   | hold the ~Super~ key (often the Windows key) and press ~x~  |
+| ~RET~   | the ~Return~ key, also called ~Enter~                       |
+| ~SPC~   | the space bar                                               |
+| ~TAB~   | the tab key                                                 |
+| ~DEL~   | the backspace key                                           |
+| ~ESC~   | the escape key                                              |
 
-Keys separated by a space are pressed one after the other: ~C-x C-f~ means
-"~Ctrl~ and ~x~ together, then ~Ctrl~ and ~f~ together"; ~C-c p f~ means "~Ctrl~
-and ~c~ together, then ~p~, then ~f~". A key that starts a longer sequence, like
-~C-x~ or ~C-c p~, is a /prefix/.
+The /M/ stands for "meta", an old name for the ~Alt~ key.
 
-~C-g~ cancels whatever you are in the middle of: a half-typed key, a prompt,
-a running command. When in doubt, ~C-g~.
+A space between keys means "one after the other". ~C-x C-f~ means: hold
+~Ctrl~ and press ~x~, then hold ~Ctrl~ and press ~f~. ~C-c p f~ means: hold
+~Ctrl~ and press ~c~, let go, then press ~p~, then ~f~.
+
+A key that starts a longer sequence is a /prefix/. ~C-x~ and ~C-c p~ are
+prefixes.
+
+~C-g~ cancels what you are doing. It stops a half-typed key, a question or a
+running command. When in doubt, press ~C-g~.
 
 ** Talk to the agent
-If you learn one key today, make it ~C-`~: hold ~Ctrl~ and press the backtick,
-the key above ~Tab~ on a US keyboard. The emacs-os commander drops down over
-your work. Type what you want in plain words at the =λ= prompt, press ~RET~,
-and the agent does it in this Emacs while you watch. ~C-`~ again slides it
-away.
+If you learn one key today, make it ~C-`~. Hold ~Ctrl~ and press the backtick.
+On a US keyboard, the backtick is the key above ~Tab~.
+
+A panel drops down over your work. It is the /emacs-os commander/, where you
+talk to the agent. Type what you want in plain words after the =λ= sign, then
+press ~RET~. The agent does it in this Emacs while you watch. Press ~C-`~
+again to slide the panel away.
 
 Try it now:
 
 1. Press ~C-`~.
 2. Type =show me how to split a window, step by step= and press ~RET~.
-3. Watch the agent do it and explain each key.
+3. Watch the agent do it. It explains each key as it goes.
 4. Press ~C-`~ to go back to what you were doing.
 
-~F12~ opens the same commander in a window of its own, for a longer
-conversation beside your work. Use whichever suits the moment; it is one
-conversation.
+~F12~ opens the same commander in a window of its own. That suits a longer
+conversation beside your work. Both keys show the same conversation, so use
+whichever you like.
 
-Ask for anything: "open my mail", "play some jazz", "find where this project
-reads its config". ~C-c C-c~ in the commander interrupts the agent.
-[[./documentation.org#the-emacs-os-commander][The emacs-os commander]] has every key and command.
+You can ask for anything: "open my mail", "play some jazz", "find where this
+project reads its config". To stop the agent in the middle of a job, press
+~C-c C-c~ in the commander. [[./documentation.org#the-emacs-os-commander][The emacs-os commander]] lists every key and
+command.
 
 ** Emacs keys, no modes
-Some editors (Vim, and Spacemacs or Doom by default) edit /modally/: one mode
-to move, another to type. Emacs, and EaaLM, do not: you always
-type text, and commands live on chords with ~Ctrl~ and ~Alt~. Nothing to switch,
-nothing to forget you are in. (If your fingers know Vim, answer Evil when
-EaaLM asks about your keys: see [[./vim-users.org][Vim users]]. This tutorial teaches the Emacs
-keys.)
+Some editors, like Vim, have /modes/. You press a key to switch to a mode
+for moving around, and another to switch to a mode for typing. Emacs has no
+such modes. When you type, text appears. Commands live on keys you press
+with ~Ctrl~ or ~Alt~ held down. There is nothing to switch and nothing to
+forget.
 
-The keys you need on day one:
+Do your fingers already know Vim? Then answer /Evil/ when EaaLM asks which
+keys you want, and read [[./vim-users.org][Vim users]]. This tutorial teaches the Emacs keys.
 
-| Key           | What it does                                  |
-|---------------+-----------------------------------------------|
-| ~C-x C-f~     | open a file (or create it)                    |
-| ~C-x C-s~     | save                                          |
-| ~C-x b~       | switch to another buffer                      |
-| ~C-x k~       | close (kill) a buffer                         |
-| ~C-/~         | undo (~C-?~ redo)                             |
-| ~C-SPC~       | start selecting; move to extend the selection |
-| ~C-w~ / ~M-w~ | cut / copy the selection                      |
-| ~C-y~         | paste                                         |
-| ~C-s~         | search this buffer                            |
-| ~M-x~         | run any command by name                       |
-| ~C-g~         | cancel                                        |
-| ~C-x C-c~     | quit Emacs                                    |
+These are the keys you need on your first day:
 
-Typing replaces the selection, and brackets and quotes close themselves, as
-in other editors.
+| Key       | What it does                                         |
+|-----------+------------------------------------------------------|
+| ~C-x C-f~ | open a file, or create a new one                     |
+| ~C-x C-s~ | save the file                                        |
+| ~C-x b~   | switch to another buffer                             |
+| ~C-x k~   | close a buffer (Emacs calls it "kill")               |
+| ~C-/~     | undo                                                 |
+| ~C-?~     | redo                                                 |
+| ~C-SPC~   | start selecting text; move the cursor to select more |
+| ~C-w~     | cut the selected text                                |
+| ~M-w~     | copy the selected text                               |
+| ~C-y~     | paste                                                |
+| ~C-s~     | search in this buffer                                |
+| ~M-x~     | run any command by its name                          |
+| ~C-g~     | cancel                                               |
+| ~C-x C-c~ | quit Emacs                                           |
+
+A /buffer/ is the text you are working on, such as an open file. The next
+sections explain buffers in more detail.
+
+Some things work as in other editors. When you type over selected text, the
+typing replaces it. When you type an opening bracket or quote, Emacs adds
+the closing one.
 
 ** Start the Emacs tutorial
-Press ~C-h t~: Emacs's own tutorial opens in a buffer and teaches you moving,
-editing, searching, files, buffers and windows, by doing. It takes half an
-hour, and everything in it works here unchanged.
+Emacs comes with its own tutorial. Press ~C-h t~ to open it. You learn by
+doing: moving around, editing, searching, files, buffers and windows. It
+takes about half an hour. Everything in it works in EaaLM just as written.
 
 ** M-x runs any command
-Every Emacs command has a name, and ~M-x~ runs it by name. Press ~M-x~: a
-palette opens in the middle of the frame. Type a few letters of what you
-want, in any order (~buf kill~ finds =kill-buffer=), move with the arrows or
-~C-n~ / ~C-p~, and press ~RET~. Beside each command the palette shows its key, if
-it has one, and the first line of its documentation, so ~M-x~ is also how you
+Every Emacs command has a name. ~M-x~ lets you run a command by its name.
+
+Press ~M-x~. A box opens in the middle of the screen, with a list of
+commands. Type a few letters of what you want. The words can come in any
+order: =buf kill= finds =kill-buffer=. Move through the list with the arrow
+keys, or with ~C-n~ and ~C-p~. Press ~RET~ to run the command.
+
+Next to each command, the list shows its key, if it has one. It also shows
+the first line of the command's description. So ~M-x~ is also a good way to
 learn the keys.
 
 ** Buffers, windows and frames
-Emacs is older than the words most programs use for these, so its names
-differ:
+Emacs is older than the words most programs use today. So it uses its own
+names for a few things:
 
-- A /frame/ is what your desktop calls a window: Emacs's window on screen.
-- A /window/ is a pane inside a frame. A frame starts with one window and can
-  be split into several.
-- A /buffer/ is what a window shows: a file, a shell, a mail, a help page. A
-  buffer stays open when no window shows it.
+- A /frame/ is what your desktop calls a window. It is the whole Emacs
+  window on your screen.
+- A /window/ is one part of a frame. A frame starts with one window. You can
+  split it into several.
+- A /buffer/ is what a window shows. It can be a file, a shell, an email or
+  a help page. A buffer stays open even when no window shows it.
 
-Try it. Press ~C-x 3~: the window splits in two, side by side, both showing
-this buffer. ~C-x o~ moves to
-the other window. There, ~C-x b~ switches it to another buffer: type
-=*scratch*= or pick one from the list. ~C-x 0~ closes the window you are in (the
-buffer stays open); ~C-x 1~ closes all the others. ~C-x 2~ splits one above the
-other.
+Try it:
 
-~C-x C-b~ lists all buffers, and ~C-x k~ kills one. Every key is in
-[[./documentation.org#window-manipulation][Window manipulation]] and [[./documentation.org#buffers-and-files][Buffers and files]].
+1. Press ~C-x 3~. The window splits in two, side by side. Both halves show
+   this buffer.
+2. Press ~C-x o~ to move to the other window.
+3. Press ~C-x b~ to show another buffer there. Type =*scratch*=, or pick one
+   from the list, and press ~RET~.
+4. Press ~C-x 0~ to close the window you are in. The buffer stays open.
+
+Two more keys: ~C-x 2~ splits a window into a top half and a bottom half.
+~C-x 1~ closes every window except the one you are in.
+
+~C-x C-b~ lists all your buffers, and ~C-x k~ closes one. You find every key
+in [[./documentation.org#window-manipulation][Window manipulation]] and [[./documentation.org#buffers-and-files][Buffers and files]].
 
 ** Tabs
-The bar at the top of the frame holds /tabs/, one per workspace: each tab
-keeps its own windows and buffers, and is named after its project. ~C-x t 2~
-opens a new one, ~C-x t 0~ closes it, ~C-<next>~ and ~C-<prior>~ (~Ctrl~ and
-~PageDown~ / ~PageUp~) go to the next and previous tab, as in a browser. With
-the mouse: ~+~ opens a tab, ~x~ closes one. See [[./documentation.org#tabs-and-workspaces][Tabs and workspaces]].
+The bar at the top of the frame holds /tabs/, as in a web browser. Each tab
+keeps its own windows and buffers. A tab takes the name of the project you
+work on in it. A /project/ is a folder of files that belong together, such
+as a git repository.
+
+| Key         | What it does           |
+|-------------+------------------------|
+| ~C-x t 2~   | open a new tab         |
+| ~C-x t 0~   | close this tab         |
+| ~C-<next>~  | go to the next tab     |
+| ~C-<prior>~ | go to the previous tab |
+
+~<next>~ is the ~Page Down~ key, and ~<prior>~ is ~Page Up~. You can also
+use the mouse: click ~+~ to open a tab, and click ~x~ on a tab to close it.
+See [[./documentation.org#tabs-and-workspaces][Tabs and workspaces]] for more.
 
 ** Accessing files
-| Key        | What it does                                            |
-|------------+---------------------------------------------------------|
-| ~C-x C-f~  | open a file by its path; ~TAB~ completes                |
-| ~C-c p f~  | open a file of this project, by a few letters of its name |
-| ~C-c f f~  | the same, or of this directory outside a project        |
-| ~C-x C-s~  | save                                                    |
-| ~C-x C-w~  | save as                                                 |
-| ~C-x d~    | browse a directory (dired)                              |
+| Key       | What it does                                                    |
+|-----------+-----------------------------------------------------------------|
+| ~C-x C-f~ | open a file by its path; ~TAB~ completes the name               |
+| ~C-c p f~ | open a file of this project by typing a few letters of its name |
+| ~C-c f f~ | the same, and it also works in a folder outside a project       |
+| ~C-x C-s~ | save                                                            |
+| ~C-x C-w~ | save under a new name                                           |
+| ~C-x d~   | look through a folder (Emacs calls this Dired)                  |
 
-In the file prompt, ~DEL~ deletes a whole directory at a time, and ~M-DEL~ a
-word. Recently opened files: ~M-x eaalm-recentf-vertico~, or ~M-x recentf-open~.
+When Emacs asks for a file name, ~DEL~ deletes a whole folder name at a
+time. ~M-DEL~ deletes one word.
+
+To open a file you used recently, run =M-x eaalm-recentf-vertico=, or
+=M-x recentf-open=.
 
 * Configuring
 ** Adding languages and features: modules
-EaaLM is a handful of /modules/, one file each in
-=~/.emacs.d/modules/=, listed in =init.el=. ~C-c i~ opens =init.el=, and
-~C-x d~ =~/.emacs.d/modules/= ~RET~ lists the modules' files. Each module starts with a
-commentary that says what it does and lists its keys.
+EaaLM is made of /modules/. A module is one file of settings for one job,
+such as the look or the code keys. The modules are in =~/.emacs.d/modules/=,
+and =init.el= lists them.
 
-Most languages need nothing: open a file, and its tree-sitter mode,
-indentation and keys are there. If its language server is installed, it is
-used. See [[./documentation.org#language-servers-and-linters][Language servers and linters]].
+- Press ~C-c i~ to open =init.el=.
+- Press ~C-x d~, type =~/.emacs.d/modules/= and press ~RET~ to see the
+  module files.
 
-To add a package, write a =use-package= form in your user file
-(=M-x boot-user-file-edit=, see [[./quick-start.org#your-own-lisp-lispd][Your own Lisp: lisp.d]]) or in the module for
-its concern, and restart Emacs, or press ~M-x boot-reload~ and pick the file.
-To turn a module or a package off, list it in =~/.personal.el= (see
-[[./documentation.org#what-loads][What loads]]). The
-[[./modules-tutorial.org][Modules tutorial]] explains it step by step.
+Each module starts with a comment that says what it does and lists its
+keys.
+
+Most programming languages need nothing from you. Open a file, and its
+colors, indentation and keys are ready. If you have installed a /language
+server/ for it, EaaLM uses it. A language server is a program that
+understands your code. See [[./documentation.org#language-servers-and-linters][Language servers and linters]].
+
+A /package/ is an add-on for Emacs. To add one, write a =use-package= form
+for it in your user file. The /user file/ is =lisp.d/user.el=, your own
+place for Emacs Lisp. =M-x boot-user-file-edit= opens it, and
+[[./quick-start.org#your-own-lisp-lispd][Your own Lisp: lisp.d]] explains it. Then restart Emacs. Or run
+=M-x boot-reload= and pick the file, which loads it again without a
+restart.
+
+To turn a module or a package off, name it in your personal file,
+=~/.personal.el=. [[./documentation.org#what-loads][What loads]] shows how. The [[./modules-tutorial.org][Modules tutorial]] explains
+modules step by step.
 
 ** Changing the color theme
-~F8~ switches between a dark theme (=ef-dream=) and its light sibling
-(=ef-reverie=). ~M-x ef-themes-select~ tries any of the Ef themes; to make one
-the default, set =eaalm-theme-dark= (or =eaalm-theme-light=) in =~/.personal.el=:
+A /theme/ sets the colors of Emacs. Press ~F8~ to switch between a dark
+theme, =ef-dream=, and a light one, =ef-reverie=.
+
+To try other themes, run =M-x ef-themes-select=. To keep one, set
+=eaalm-theme-dark= (or =eaalm-theme-light=) in =~/.personal.el=, like this:
 
 #+BEGIN_SRC emacs-lisp
   (setq eaalm-theme-dark 'ef-night)
 #+END_SRC
 
 ** Your name, mail and chat
-Copy =~/.emacs.d/personal-example.el= to =~/.personal.el= and fill in your
-name, your IRC nick and your Jellyfin server. Passwords go in =~/.authinfo=,
-never in a configuration file; a line per account:
+Your /personal file/, =~/.personal.el=, holds the settings that are yours
+alone. To start one, copy =~/.emacs.d/personal-example.el= to
+=~/.personal.el=. Then fill in your name, your chat (IRC) nickname and your
+Jellyfin server.
+
+Passwords never go in a settings file. They go in =~/.authinfo=, one line
+for each account:
 
 #+BEGIN_EXAMPLE
   machine irc.libera.chat login NICK port 6697 password PASSWORD
 #+END_EXAMPLE
 
-See [[./documentation.org#the-personal-file-in-depth][The personal file in depth]].
+[[./documentation.org#the-personal-file-in-depth][The personal file in depth]] has the rest.
 
 ** Quitting
-~C-x C-c~ quits Emacs; it asks before it throws away unsaved changes. ~F1~
-brings you back to this manual next time.
+Press ~C-x C-c~ to quit Emacs. If you have unsaved changes, it asks you
+first. Next time, press ~F1~ to come back to this manual.
 
 * Additional features, tips and troubleshooting
 ** Org mode
-Org mode is Emacs's outliner, notebook, planner and document format, all in
-plain text; this manual is written in it. Try it: make a copy of this file
-somewhere outside =~/.emacs.d= (~C-x C-w~ in an editable copy) and press:
+Org mode is a way to write notes, outlines, plans and documents in plain
+text. This manual is written in it.
 
-- ~TAB~ on a heading to open and close it; ~S-TAB~ to cycle the whole file.
-- ~M-<up>~ / ~M-<down>~ to move a heading with everything under it.
-- ~M-<left>~ / ~M-<right>~ to promote or demote it.
-- ~C-c C-t~ to mark it TODO, then DONE.
-- ~C-c C-o~ or ~RET~ (on a link) to follow a link.
+To try it, save a copy of this page outside =~/.emacs.d=. Press ~C-x C-w~ in
+this page and give the copy a new name, such as =~/org-test.org=. Emacs now
+shows the copy, which you can change. Try these keys in it:
 
-~C-h i~ then =Org Mode= is its manual. Headings, lists, tables and code blocks
-are drawn cleanly (org-modern), in a proportional font, with tables and code
-kept in the monospaced one.
+| Key                           | What it does                             |
+|-------------------------------+------------------------------------------|
+| ~TAB~                         | open or close the heading you are on     |
+| ~S-TAB~                       | open or close every heading at once      |
+| ~M-<up>~ / ~M-<down>~         | move a heading, with everything under it |
+| ~M-<left>~ / ~M-<right>~      | make a heading a level higher or lower   |
+| ~C-c C-t~                     | mark a heading TODO, then DONE           |
+| ~C-c C-o~, or ~RET~ on a link | follow a link                            |
+
+Org's own manual opens with ~C-h i~: pick =Org Mode= in the list. EaaLM
+draws headings, lists, tables and code neatly (the org-modern package). Text
+is in a proportional font, and tables and code stay in a fixed-width font.
 
 ** Version control, the intelligent way
-Git keeps every version of your work, and Magit is the best way to use it.
-Open a file in a git repository and press ~C-x g~ (or ~M-x magit~): the status
-buffer lists what changed. On a file, ~s~ stages it, ~TAB~ shows its diff, ~e~
-compares it side by side (ediff). ~c c~ starts a commit: write the message,
-then ~C-c C-c~ commits (~C-c C-k~ cancels). ~P p~ pushes, ~F p~ pulls, ~l l~ shows
-the log, ~?~ lists every key. Not in a repository yet? ~M-x magit-init~.
+/Git/ keeps every version of your work, so you can always go back. Magit is
+the way to use git in Emacs.
 
-The thin bars in the left margin show what you changed since the last
-commit, as you type: added, changed or deleted.
+Open a file in a git repository and press ~C-x g~. Magit's status buffer
+opens. It lists what you changed. Then use these keys:
+
+| Key       | What it does                                                |
+|-----------+-------------------------------------------------------------|
+| ~s~       | /stage/ the file at the cursor: pick it for the next commit |
+| ~TAB~     | show the changes in the file                                |
+| ~e~       | compare the old and the new file side by side               |
+| ~c c~     | start a /commit/, a saved version with a message            |
+| ~C-c C-c~ | finish the commit, after you have written its message       |
+| ~C-c C-k~ | cancel the commit                                           |
+| ~P p~     | /push/: send your commits to the server                     |
+| ~F p~     | /pull/: get the new commits from the server                 |
+| ~l l~     | show the list of past commits                               |
+| ~?~       | show every key                                              |
+
+Is your folder not a git repository yet? Run =M-x magit-init= to make it
+one.
+
+While you type, thin bars in the left margin mark your changes since the
+last commit. They show what you added, changed or deleted.
 
 ** The Emacs server
-Emacs starts a server, and =$EDITOR= is =emacsclient=, so =git commit= in a shell
-inside Emacs, or any program that opens an editor, opens the file in this
-Emacs. Finish with ~C-x #~. From a terminal outside Emacs:
+EaaLM starts the Emacs server. The /server/ lets other programs open files
+in the Emacs you already have running.
+
+Many programs open an editor when they need text from you. =git commit= is
+one. EaaLM sets =$EDITOR= to =emacsclient=, so these programs open the file
+in this Emacs. When you are done with the file, press ~C-x #~.
+
+You can also use =emacsclient= yourself, from a terminal outside Emacs:
 
 #+BEGIN_SRC sh
-  emacsclient -c FILE     # in a new frame
-  emacsclient -t FILE     # in the terminal
+  emacsclient -c FILE     # open FILE in a new Emacs frame
+  emacsclient -t FILE     # open FILE inside the terminal
 #+END_SRC
 
 ** Swap Caps Lock and Ctrl
-Emacs keys lean on ~Ctrl~. Put it where Caps Lock is, the easiest key for the
-little finger to reach. On X11:
+Emacs keys use ~Ctrl~ a lot. You can turn your Caps Lock key into a second
+~Ctrl~. Caps Lock is the easiest key for your little finger to reach.
+
+On X11, run this in a terminal:
 
 #+BEGIN_SRC sh
   setxkbmap -option ctrl:nocaps
 #+END_SRC
 
-GNOME and KDE have the same option in their keyboard settings (/Caps Lock
-behavior/), and on Wayland compositors it is the =ctrl:nocaps= XKB option in
-their configuration.
+GNOME and KDE have the same option in their keyboard settings. Look for
+/Caps Lock behavior/. On other Wayland desktops, set the =ctrl:nocaps=
+keyboard (XKB) option in their configuration.
 
 ** Troubleshooting and further info
-~C-h m~ shows the keys of the buffer you are in, ~C-h k~ what a key does.
-Stuck? Press ~C-`~ and ask the agent: it reads this manual, =boot-log= and your buffers
-too. Something failed at startup? Evaluate =boot-log= (~M-:~ =boot-log= ~RET~) and
-see [[./documentation.org#troubleshoot][Troubleshoot]]. The rest of this manual, starting with the
-[[./documentation.org][Documentation]], has every key and every package. The Emacs manual is on
-~C-h r~, and the Emacs community answers questions on the =#emacs= IRC
-channel on Libera (~M-x irc~) and on the help-gnu-emacs mailing list.
+Emacs can tell you about itself:
+
+- ~C-h m~ shows the keys of the buffer you are in.
+- ~C-h k~ and then a key tells you what that key does.
+- ~C-h r~ opens the Emacs manual.
+
+Stuck? Press ~C-`~ and ask the agent. It can read this manual, your buffers
+and =boot-log=, the list of what loaded when Emacs started.
+
+Did something fail when Emacs started? Press ~M-:~, type =boot-log= and
+press ~RET~ to see that list. Then read [[./documentation.org#troubleshoot][Troubleshoot]].
+
+The rest of this manual has every key and every package. Start with the
+[[./documentation.org][Documentation]]. You can also ask the Emacs community. People answer
+questions in the =#emacs= chat channel on Libera (=M-x irc= opens Emacs's chat program)
+and on the help-gnu-emacs mailing list.
