@@ -62,6 +62,8 @@ Features:
 - The setup questions (=lib/eaalm-setup.el=), asked in the completion box
   after the first start; =M-x eaalm-setup= changes an answer. The one here is
   [[./documentation.org#holy-or-evil][Holy or evil]].
+- =M-x eaalm-doctor= (=lib/eaalm-doctor.el=): what is missing or wrong, a
+  line each, with what to do ([[./documentation.org#the-doctor][The doctor]]).
 - Keys: ~F1~ this manual (a [[./documentation.org#defaults-you-may-switch-off][default you may switch off]]), ~C-c i~ =init.el=.
 
 ** Elpaca
@@ -295,6 +297,7 @@ Small local libraries in =lib/=, code rather than configuration, loaded with
 | =eaalm-setup.el=       | the setup questions, asked in a box after the first start         |
 | =eaalm-channel.el=     | the stable and rolling channels, =M-x eaalm-update=, the pins     |
 | =eaalm-connect.el=     | =M-x eaalm-connect=: joins Emacs to Workbench                     |
+| =eaalm-doctor.el=      | =M-x eaalm-doctor= and =bin/eaalm=: what is missing or wrong      |
 | =eaalm-defaults.el=    | the defaults you may switch off, =M-x eaalm-defaults=              |
 | =eaalm-code.el=        | what the language setups share: tree-sitter indent rules and more  |
 | =eaalm-manual.el=      | ~F1~: this manual in Emacs, its links, =M-x eaalm-manual-search=   |

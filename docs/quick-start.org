@@ -24,6 +24,7 @@
   - [[#module-and-package-discovery][Module and package discovery]]
   - [[#key-bindings-discovery][Key bindings discovery]]
   - [[#describe-functions][Describe functions]]
+  - [[#when-something-is-wrong][When something is wrong]]
 - [[#how-tos][How-tos]]
 
 * What you need
@@ -287,6 +288,8 @@ next start.
 - =~/.emacs.d/profiles/= -- the inits of the sandboxed Emacsen ([[./contrib-modules.org#sandbox-contrib][Sandbox]]).
 - =~/.emacs.d/lib/= -- small local libraries the modules load.
 - =~/.emacs.d/pins.eld= -- the package versions of the stable channel.
+- =~/.emacs.d/bin/eaalm= -- the doctor and the facts for a bug report, from a
+  shell.
 - =~/.emacs.d/elpaca/= -- installed packages (ignored by git).
 - =~/.emacs.d/eaalm-setup.eld= -- your answers to the setup questions
   (ignored by git).
@@ -366,6 +369,11 @@ Emacs describes itself. Learn three keys first: ~C-h k~ describes a key,
 ~C-h f~ a function and ~C-h v~ a variable. Each help buffer links to the
 source. The rest are in [[./documentation.org#getting-help][Getting help]].
 
+** When something is wrong
+=M-x eaalm-doctor= checks your EaaLM and says, a line each, what is missing
+or wrong and what to do. When Emacs does not start, =~/.emacs.d/bin/eaalm
+doctor= says the same in a shell. See [[./documentation.org#the-doctor][The doctor]].
+
 * How-tos
 Quick answers, each a link into the [[./documentation.org][Documentation]]:
 
@@ -388,4 +396,4 @@ Quick answers, each a link into the [[./documentation.org][Documentation]]:
   [[./documentation.org#the-knobs][The knobs]].
 - Set your name, mail and IRC: [[./documentation.org#the-personal-file-in-depth][The personal file in depth]].
 - Put a program on Emacs's PATH: [[./documentation.org#environment-variables-and-path][Environment variables and PATH]].
-- Something did not load: [[./documentation.org#troubleshoot][Troubleshoot]].
+- Something did not load, or is missing: =M-x eaalm-doctor= ([[./documentation.org#troubleshoot][Troubleshoot]]).

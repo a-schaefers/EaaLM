@@ -55,7 +55,10 @@ Layout:
   `mail-fetch.el` (`M-x mail-fetch` and `mail-fetch-mode`: mbsync or mpop,
   then notmuch new, outside every sandbox),
   `eaalm-connect.el` (`M-x eaalm-connect`: joins this Emacs to Workbench,
-  each missing step done after asking), `eaalm-defaults.el` (the named
+  each missing step done after asking; each step a check and a fix),
+  `eaalm-doctor.el` (`M-x eaalm-doctor`: what is missing or wrong, a
+  line each, from EaaLM's own checks and eaalm-connect's; and what
+  `bin/eaalm` runs in batch), `eaalm-defaults.el` (the named
   defaults a user may switch off, `eaalm-disabled-defaults`, or on,
   `eaalm-enabled-defaults`),
   `eaalm-manual.el` (F1: the manual in Emacs, its links, writing
@@ -64,6 +67,12 @@ Layout:
   from here, never from another module), `eaalm-setup.el` (the questions
   of the first start, in the completion box), `eaalm-channel.el` (the stable
   and rolling channels, `M-x eaalm-update`, the pins).
+- `bin/eaalm` -- EaaLM from a shell, POSIX sh: `doctor` (exit 0 ok, 1
+  notes, 2 todos) and `info` (facts for a bug report, nothing personal).
+  It runs `emacs --batch` with init.el's definitions and the personal
+  file only, never the whole configuration. A program the doctor checks
+  is a row of `eaalm-doctor-programs`, which a test keeps equal to the
+  manual's "Programs it uses".
 - `tests/` -- the ERT tests, `eaalm-test-NAME.el` for `NAME.el` (a module, a
   library, `init.el`), with `eaalm-helper.el`, which they share, and
   `tests/run`, which runs them; `tests/checks` (everything parses, compiles
@@ -221,7 +230,8 @@ loads when it is named in `boot-enabled-modules`.
 - Before every commit, bring the manual (`docs/`) up to date in the same commit:
   any change to a key, command, module, package, requirement, file layout
   or behavior the manual describes.  A program outside Emacs that EaaLM
-  starts using gets a row in "Programs it uses", the one list of them all. Check the table of contents and the
+  starts using gets a row in "Programs it uses", the one list of them all,
+  and the same row in `eaalm-doctor-programs` (a test compares them). Check the table of contents and the
   links too (see "The manual" below). A commit that leaves the manual
   wrong is not finished.
 - Finish every job with `tests/finish`, committing or not, and report a job

@@ -78,6 +78,15 @@ set in ~/.personal.el is never asked about.")
   :commands (eaalm-manual eaalm-manual-search eaalm-manual-write-readme)
   :hook (org-mode . eaalm-manual-setup))
 
+;; M-x eaalm-doctor: what is missing or wrong, a line each, with what to
+;; do; it changes nothing.  bin/eaalm doctor runs it from a shell, and
+;; the agent reads `eaalm-doctor-lines'.  Loaded on first use.
+(use-package eaalm-doctor
+  :ensure nil
+  :load-path "lib"
+  :commands eaalm-doctor
+  :autoload eaalm-doctor-lines)
+
 ;; Built-in settings better-defaults doesn't cover, and the global keys.
 (use-package emacs
   :ensure nil
