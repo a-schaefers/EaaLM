@@ -4101,8 +4101,8 @@ says where the mail and the outbox are (below).
 
 The agent there gets three tools of its own, so that it works in a few calls:
 =mail_list= (a folder's messages, newest first, narrowed by a notmuch query),
-=mail_read= (one message: its headers, its text, HTML as text, and the names of
-its attachments) and =mail_draft= (a draft to the outbox, the same file ~C-c C-c~
+=mail_read= (one message: its headers, the start of its text, 4000 characters
+unless it asks for more, HTML as text, and the names of its attachments) and =mail_draft= (a draft to the outbox, the same file ~C-c C-c~
 writes). It is told to use them, and that there is no shell to fall back on.
 
 A profile's init is in =profiles/NAME/=: it starts no server, loads nothing
