@@ -105,7 +105,6 @@
   - [[#paredit-keys-in-other-languages][Paredit keys in other languages]]
 - [[#mail-and-chat][Mail and chat]]
   - [[#your-mail-on-disk][Your mail on disk]]
-  - [[#mail-with-wanderlust][Mail with Wanderlust]]
   - [[#irc-with-rcirc][IRC with rcirc]]
 - [[#media-and-the-web][Media and the web]]
   - [[#music-with-emms][Music with EMMS]]
@@ -548,7 +547,7 @@ commander's token to =~/.authinfo= (=eaalm-connect-authinfo-file=): move that
 line into the encrypted file yourself.
 
 ** Mail account
-Wanderlust loads =~/.wl= at =M-x wl=. The =~/.wl= for [[#your-mail-on-disk][your mail on disk]] and one for
+[[./contrib-modules.org#mail-with-wanderlust-contrib][Wanderlust]] loads =~/.wl= at =M-x wl=. The =~/.wl= for [[#your-mail-on-disk][your mail on disk]] and one for
 an IMAP account are in the commentary of =personal-example.el=.
 
 ** Trusted content
@@ -1871,7 +1870,7 @@ its search prefix (~M-s o~ occur, ...) gives way there too.
 Your mail is kept on your own disk, in one place, the mail store: a folder for
 each mailbox (=INBOX=, =Drafts=, =Sent=, =Trash=), as Maildir. A program
 fetches it and keeps it in step with your server, [[https://notmuchmail.org][notmuch]] indexes it, and
-every mail program here reads it: Wanderlust, [[./contrib-modules.org#mail-with-notmuch-contrib][notmuch]] and [[./contrib-modules.org#mail-with-gnus-contrib][Gnus]]. A
+every mail program here reads it: [[./contrib-modules.org#mail-with-wanderlust-contrib][Wanderlust]], [[./contrib-modules.org#mail-with-notmuch-contrib][notmuch]] and [[./contrib-modules.org#mail-with-gnus-contrib][Gnus]]. A
 [[./contrib-modules.org#sandbox-contrib][sandboxed agent]] reads it as well, and cannot change it.
 
 =M-x mail-fetch= fetches now, without making you wait: mbsync, then
@@ -1913,9 +1912,10 @@ as read there. Drafts and Sent stay on your disk.
 #+END_SRC
 
 Which mail program you use is a setup question: =M-x eaalm-setup=, then /Mail/.
-/notmuch/ and /Gnus/ turn on their contrib modules, with a restart;
-=eaalm-mail-program= in the personal file answers it for good. Each mail
-program takes its folders from the store: Wanderlust's inbox,
+Each answer turns on its contrib module, [[./contrib-modules.org#mail-with-wanderlust-contrib][Wanderlust]], [[./contrib-modules.org#mail-with-notmuch-contrib][notmuch]] or [[./contrib-modules.org#mail-with-gnus-contrib][Gnus]],
+and only that one is installed; until you answer, it is Wanderlust. A change
+takes a restart. =eaalm-mail-program= in the personal file answers it for
+good. Each mail program takes its folders from the store: Wanderlust's inbox,
 drafts, sent mail and trash, notmuch's drafts and sent mail, and a Gnus group
 for each folder. A folder you name yourself, in the personal file or =~/.wl=,
 wins.
@@ -1944,32 +1944,6 @@ in =send-mail-function=, or =message-server-alist= for one server per address.
 
 Needs: =mbsync= (the isync package) or =mpop=, and =notmuch=. Without a store,
 Wanderlust and Gnus read your mail on the server.
-
-** Mail with Wanderlust
-=M-x wl= opens Wanderlust, with your account from =~/.wl= and its passwords from
-=~/.authinfo=. With [[#your-mail-on-disk][your mail on disk]], its folders are the store's, and =~/.wl=
-says only who you are and how you send.
-
-~C-c m~ or =M-x wl= opens it. A folder opens on its list of messages, the newest
-on top: unread ones in bold, flagged ones marked =F=, the time for today's mail,
-the day for this year's. A message shows
-who sent it, to whom, when and its subject, then the text. HTML mail is shown
-as it was laid out, in your theme's colors, and never fetches an image from
-the sender, which would tell them you read it. What you send carries no
-=User-Agent= line, and its copy in Sent counts as read everywhere.
-
-| Key (summary)  | What it does                                       |
-|----------------+----------------------------------------------------|
-| ~RET~ / ~SPC~  | open the message; ~SPC~ pages, then the next one   |
-| ~n~ / ~p~      | next / previous message                            |
-| ~w~            | write a new message                                |
-| ~f~            | forward                                            |
-| ~s~            | look for changes in the folder                     |
-
-With [[#your-mail-on-disk][the keys every mail program shares]]. =mailto:= links write a mail in
-Wanderlust too, unless you chose another mail program; its address book, which
-~C-c C-a~ opens in Wanderlust elsewhere, is =M-x wl-addrmgr=. ~C-h m~ in any
-Wanderlust buffer lists its keys.
 
 ** IRC with rcirc
 =M-x irc= connects to the servers in =rcirc-server-alist= (from =~/.personal.el=);
