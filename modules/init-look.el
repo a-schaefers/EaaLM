@@ -15,6 +15,11 @@
 ;;
 ;; Icons need their font once; it is fetched on first use when missing
 ;; (M-x nerd-icons-install-fonts does it by hand).
+;;
+;; What can wait loads once Emacs has been idle for a second after the
+;; start (`:defer 1'), not on the way to the first frame: smooth
+;; scrolling, pulsar, the clock, which-func, marginalia and the icons.
+;; Until then the tab bar has no icons and no clock.
 
 ;;; Code:
 
@@ -133,7 +138,7 @@ Nothing of the old theme is left to mix with the new one."
 ;; Smooth, pixel-precise scrolling with momentum, PageUp/PageDown too.
 (use-package pixel-scroll
   :ensure nil
-  :demand t
+  :defer 1
   :custom
   (pixel-scroll-precision-use-momentum t)
   (pixel-scroll-precision-interpolate-page t)
@@ -144,7 +149,7 @@ Nothing of the old theme is left to mix with the new one."
 ;; switches and whatever the AI does over MCP, so it is easy to follow.
 (use-package pulsar
   :ensure t
-  :demand t
+  :defer 1
   :custom
   (pulsar-pulse-on-window-change t)
   :hook ((next-error xref-after-jump xref-after-return consult-after-jump
@@ -238,20 +243,23 @@ Nothing of the old theme is left to mix with the new one."
     (with-current-buffer (window-buffer (or (minibuffer-selected-window)
                                             (selected-window)))
       (let ((project (eaalm-tab-bar--project-name)))
-        (concat (cond ((not (fboundp 'nerd-icons-icon-for-buffer)) "")
+        ;; No icon until nerd-icons has loaded, a second after the start:
+        ;; the tab bar would load it on the way to the first frame.
+        (concat (cond ((not (featurep 'nerd-icons)) "")
                       (project (concat (nerd-icons-octicon "nf-oct-repo") " "))
                       (t (concat (nerd-icons-icon-for-buffer) " ")))
                 (or project (buffer-name))))))
   (defun eaalm-tab-bar-buttons ()
-    "Draw the close and new tab buttons as icons, once icons can load."
-    (when (require 'nerd-icons nil t)
+    "Draw the close and new tab buttons as icons, once nerd-icons is loaded."
+    (when (featurep 'nerd-icons)
       (setq tab-bar-close-button
             (propertize (concat " " (nerd-icons-codicon "nf-cod-close"
                                                          :height 0.6)
                                 " ")
                         'close-tab t :help "Close tab")
             tab-bar-new-button
-            (concat "  " (nerd-icons-codicon "nf-cod-add" :height 0.9) "  "))))
+            (concat "  " (nerd-icons-codicon "nf-cod-add" :height 0.9) "  "))
+      (force-mode-line-update t)))
   (defun eaalm-tab-bar-format-add-tab ()
     "Return the new tab button, on the bar, as tall as the tabs."
     (when tab-bar-new-button
@@ -296,7 +304,6 @@ as it is drawn."
          :foreground ,(face-foreground 'shadow nil t)))
      t name)
     name)
-  :hook (elpaca-after-init . eaalm-tab-bar-buttons)
   :config
   ;; Some modes track the mouse; moving it over the bar would then
   ;; complain that <tab-bar> <mouse-movement> is undefined.
@@ -307,7 +314,7 @@ as it is drawn."
 ;; The clock at the right of the tab bar.
 (use-package time
   :ensure nil
-  :demand t
+  :defer 1
   :custom
   (display-time-format "%a %e %b  %H:%M")
   (display-time-default-load-average nil)
@@ -339,7 +346,7 @@ as it is drawn."
 ;; which-func, which updates when Emacs is idle, never per keystroke.
 (use-package which-func
   :ensure nil
-  :demand t
+  :defer 1
   :custom
   (which-func-display 'none)         ; shown in the breadcrumbs instead
   :preface
@@ -377,7 +384,9 @@ Computed once per file name, not at each redisplay."
               (propertize (file-name-nondirectory file) 'face 'bold))))
   (defun eaalm-breadcrumbs ()
     "Return the header line: the file's breadcrumbs and its function."
-    (let ((function (format-mode-line which-func-current)))
+    (let ((function (if (boundp 'which-func-current) ; not loaded yet
+                        (format-mode-line which-func-current)
+                      "")))
       (concat " " (eaalm-breadcrumbs-path)
               (unless (string-empty-p function)
                 (concat (propertize " \u203a " 'face 'shadow)
@@ -398,12 +407,14 @@ Computed once per file name, not at each redisplay."
 
 (use-package nerd-icons
   :ensure t
-  :defer t
+  :defer 1
   :config
   ;; Fetch the icon font the first time icons are wanted without it.
   (when (and (display-graphic-p)
              (not (find-font (font-spec :name nerd-icons-font-family))))
-    (nerd-icons-install-fonts t)))
+    (nerd-icons-install-fonts t))
+  (when (fboundp 'eaalm-tab-bar-buttons)
+    (eaalm-tab-bar-buttons)))
 
 ;; Icons in dired.
 (use-package nerd-icons-dired
@@ -416,14 +427,14 @@ Computed once per file name, not at each redisplay."
 ;; size and date, a buffer's mode.  With icons, as in dired.
 (use-package marginalia
   :ensure t
-  :demand t
+  :defer 1
   :config
   (marginalia-mode 1))
 
 (use-package nerd-icons-completion
   :ensure t
   :after marginalia
-  :demand t                         ; :hook alone would defer it forever
+  :demand t                         ; with marginalia; :hook alone, never
   ;; marginalia-mode is already on when this loads: turn icons on here,
   ;; and let the hook follow marginalia-mode from then on.
   :hook (marginalia-mode . nerd-icons-completion-marginalia-setup)
