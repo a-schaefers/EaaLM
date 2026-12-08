@@ -145,6 +145,19 @@ the web, can go to sandboxed agents that see only what they need.
 [[./security.org][Security]] says what each part can reach, and what nothing protects
 against.
 
+*Where each feature lives.* Each project does one part of the job, so
+here is where to look for what you want.
+
+| You want to                                  | Where it is                                                                                |
+|----------------------------------------------+--------------------------------------------------------------------------------------------|
+| talk to the agent from Emacs                 | the commander, on ~C-`~ or ~F12~                                                           |
+| change the agent's model or effort as you go | the commander's =/model= and =/effort=; Workbench carries them out                         |
+| run the agent in Claude Code or in OpenCode  | Workbench. OpenCode runs any provider's model, local ones too                              |
+| choose which model does which kind of work   | Workbench's roles                                                                          |
+| let the agent drive your Emacs               | emacs-os-mcp. It gives the agent full control on purpose                                   |
+| limit what an agent can do                   | a sandbox. Workbench's subagents run in one; mail and the web can run in a sandbox profile |
+| code keys, a debugger, languages and updates | EaaLM                                                                                      |
+
 Beyond the editor, a day here can look like this. You ask how
 rectangles work, and the agent shows you on your own screen, one key at
 a time, saying what each one does as it presses it. A YouTube video
