@@ -105,7 +105,8 @@ Return non-nil when there is one."
 
 (defun eaalm-manual-follow-link ()
   "Follow the link at point if it is one of the manual's.
-That is [[#anchor]] within a page, or [[./page.org#anchor]] to another.
+That is [[#anchor]] within a page, or [[./page.org#anchor]] or
+[[./page.org]] to another, which opens in the same window, read-only.
 For `org-open-at-point-functions': return non-nil when it followed one."
   (let ((link (org-element-lineage (org-element-context) '(link) t)))
     (when link
@@ -116,10 +117,14 @@ For `org-open-at-point-functions': return non-nil when it followed one."
           (or (eaalm-manual--goto path)
               (user-error "No heading %s here" path)))
          ((and (equal type "file")
-               (string-match "\\`\\(.*\\.org\\)#\\(.+\\)\\'" path))
-          (eaalm-manual-visit (expand-file-name (match-string 1 path))
-                              (match-string 2 path))
-          t))))))
+               (string-match "\\`\\(.*\\.org\\)\\(?:#\\(.+\\)\\)?\\'" path))
+          (let ((page (expand-file-name (match-string 1 path)))
+                (anchor (match-string 2 path)))
+            (when (eaalm-manual-page-p page)
+              (eaalm-manual-visit page anchor)
+              (unless anchor
+                (goto-char (point-min)))  ; its top, as on GitHub
+              t))))))))
 
 (defun eaalm-manual-setup ()
   "Make RET follow links in a page of the manual, the manual's way.
