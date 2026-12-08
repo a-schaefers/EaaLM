@@ -323,7 +323,7 @@ Each is logged in `boot-log' as lisp.d/NAME and can be reloaded with
 
 (defun boot-user-file-diff ()
   "Compare `boot-user-file' with `boot-user-template' in ediff.
-Do it after updating the configuration, to take what is new."
+Do it after updating EaaLM, to take what is new."
   (interactive)
   (boot--user-file-ensure)
   (ediff-files boot-user-file boot-user-template))

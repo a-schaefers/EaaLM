@@ -1,11 +1,11 @@
 # CLAUDE.md
 
-Guidance for AI assistants working in this Emacs configuration. The
-repository is public.
+Guidance for AI assistants working on EaaLM. The repository is public.
 
 ## What this is
 
-An Emacs 31 configuration: Emacs as a Lisp machine. The AI writes the
+EaaLM is an AI-native computing environment built out of Emacs 31:
+Emacs as a Lisp machine. The AI writes the
 code, the owner reviews it in Magit, and the AI drives the running Emacs over
 MCP (emacs-os-mcp). The manual's first page, `docs/index.org`, states the
 philosophy; read it.
@@ -627,7 +627,11 @@ places, and must work in all three: on GitHub, on the website
 ### What EaaLM is (keep to it)
 
 - The name is EaaLM (Emacs as a Lisp Machine). Say "EaaLM", not "this
-  configuration" or "this distro".
+  configuration" or "this distro". Never call EaaLM an Emacs
+  configuration, a config or a starter kit, anywhere a reader sees it:
+  that undersells it as a gimmick. It is an AI-native computing
+  environment built out of GNU Emacs. "Your configuration" for the
+  reader's own Emacs setup is fine.
 - The brand: "The Lisp machine reborn." The category: an open-source,
   AI-native computing environment. The difference: humans and an AI
   sharing one living, programmable system.
