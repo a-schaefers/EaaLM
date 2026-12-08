@@ -208,6 +208,12 @@ loads when it is named in `boot-enabled-modules`.
   module off skips this one with a warning (`boot-module-requires`).
   Shared code goes in `lib/` instead, as `lib/eaalm-code.el` holds the
   language helpers.
+- A module for a language or a file format names its files on header
+  lines above the Commentary, one regexp each: `;; Handles: \.tf\'`.
+  When a user opens such a file while the module is off, the echo area
+  names the module once (`boot-contrib-hint`, the `contrib-hints`
+  default). Leave the header out for files the core already opens in a
+  mode.
 - Two modules may want the same package; `eaalm-elpaca-enqueue-once`
   (`init-elpaca`) makes that work in either order.
 - A language prefers a tree-sitter mode when it is maintained and indents

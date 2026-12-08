@@ -15,6 +15,9 @@ Restart Emacs and they are there; the first start installs their packages.
 =init-devops= is still a name you can use: it turns on =init-terraform=,
 =init-nix=, =init-ansible= and =init-sysadmin=, which were one module once
 (=boot-module-groups=).
+When you open a file that an off module handles, the echo area names that
+module. For example, a =.tf= file names =init-terraform=. Each module is
+named once in a session, and the =contrib-hints= default switches this off.
 A module is a file of plain =use-package= forms in =contrib/=, like the
 manifest's modules: read it to see what it sets, and change what you like in
 [[./quick-start.org#your-own-lisp-lispd][lisp.d]]. They install nothing outside Emacs. A program a module uses (pass,
