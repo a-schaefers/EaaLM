@@ -56,7 +56,7 @@
     ("cc" compile) ("cd" eaalm-debug) ("cb" eaalm-debug-breakpoint)
     ("a" "apps")
     ("aa" emacs-os-commander-toggle) ("am" menu-bar-read-mail) ("ai" rcirc)
-    ("aw" eww) ("ab" embr-browse) ("as" jellyfin-browse-songs)
+    ("aw" eww)
     ("h" "help")
     ("hh" eaalm-readme) ("hf" describe-function) ("hv" describe-variable)
     ("hk" describe-key)

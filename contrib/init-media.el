@@ -62,5 +62,13 @@
   :config
   (setq elcava-style 'spectrum))
 
+;; In the menu of keys (SPC in Evil, M-m with init-leader): a songs.
+(use-package leader-keys
+  :ensure nil
+  :load-path "lib"
+  :defer t
+  :config
+  (add-to-list 'leader-keys '("as" jellyfin-browse-songs) t))
+
 (provide 'init-media)
 ;;; init-media.el ends here

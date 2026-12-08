@@ -1435,10 +1435,13 @@ in place of ~SPC~. Only ~M-m~ opens a menu. ~C-x~, ~C-c~ and the other prefixes
 stay quiet, however long you pause. ~M-m~ itself, to the first non-blank
 character of the line, moves to ~M-m M-m~ (and ~C-a~ goes there too).
 
-Your own keys go in [[#your-own-lisp-lispd][lisp.d]]:
+Your own keys go in [[#your-own-lisp-lispd][lisp.d]], in the table the menu is made of once Emacs has
+started (a name for a prefix, a command for a key):
 
 #+BEGIN_SRC emacs-lisp
-  (keymap-set eaalm-leader-map "o a" #'org-agenda)
+  (with-eval-after-load 'leader-keys
+    (add-to-list 'leader-keys '("o" "org") t)
+    (add-to-list 'leader-keys '("oa" org-agenda) t))
 #+END_SRC
 
 *** The code keys
@@ -5197,15 +5200,16 @@ each prefix as you type. ~SPC SPC~ is ~M-x~.
 | ~SPC g~   | git      | ~g~ Magit, ~b~ blame                                                       |
 | ~SPC t~   | terminal | ~t~ eat here, ~s~ a shell here                                             |
 | ~SPC c~   | code     | ~c~ compile (~F5~), ~d~ debug (~F7~), ~b~ breakpoint (~F9~)                |
-| ~SPC a~   | apps     | ~a~ the commander, ~m~ mail, ~i~ IRC, ~w~ eww, ~b~ the embr browser, ~s~ songs |
+| ~SPC a~   | apps     | ~a~ the commander, ~m~ mail, ~i~ IRC, ~w~ eww; ~b~ embr and ~s~ songs with their contrib modules |
 | ~SPC h~   | help     | ~h~ this manual (~F1~), ~f~ function, ~v~ variable, ~k~ key                |
 | ~SPC e~   | Emacs    | ~u~ your user file, ~d~ diff it with the template, ~p~ your personal file, ~r~ reload a module |
 | ~SPC q~   | quit     | ~q~ quit Emacs                                                             |
 
 The table lives in =leader-keys= in =lib/leader-keys.el=, shared with
-[[#a-menu-of-keys-on-m-m][the menu on M-m]]. A command whose module or package you turned off is not in
-the menu. Add your own leader keys from =lisp.d/= with =evil-define-key= on
-~<leader>~.
+[[#a-menu-of-keys-on-m-m][the menu on M-m]], and the menu is made of it once Emacs has started, so a
+contrib module adds its own entries. A command whose module or package you
+turned off is not in the menu. Add your own the same way, from =lisp.d/=, as
+in [[#a-menu-of-keys-on-m-m][A menu of keys on M-m]].
 
 ** Spacemacs and Doom
 We love [[https://www.spacemacs.org][Spacemacs]] and [[https://github.com/doomemacs/doomemacs][Doom Emacs]]. They did the ~SPC~ leader first, and
