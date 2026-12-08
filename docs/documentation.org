@@ -1426,7 +1426,7 @@ anyway, Emacs's own is put in place over it the first time it's used.
 | Languages with a tree-sitter mode here                                            |
 |-----------------------------------------------------------------------------------|
 | C, C++, Rust, Go, Python, Lua, JavaScript, TypeScript, TSX, JSON, YAML, HTML, CSS |
-| C#, Java, Clojure, Bash and sh, Dockerfile, Ruby, Elixir                          |
+| C#, Java, Clojure, Bash and sh, Ruby, Elixir                                      |
 
 Emacs Lisp and Common Lisp use their classic modes, with paredit.
 
@@ -1454,7 +1454,6 @@ and a test types each one again for every change to EaaLM (see [[./contributing.
 | Java                    | 4 spaces, as IntelliJ: arguments and method chains continued 8 in, lambdas, 2-D arrays                                                     |
 | Clojure                 | cljfmt's style, clojure-ts-mode's own                                                                                                      |
 | Shell (bash and sh)     | 4 spaces: case patterns a level in, their bodies two, getopts =:)=, ={ }= groups                                                           |
-| Dockerfile              | instructions at column 0, lines continued with =\= 4 in, a continued =&&= command's arguments 8                                            |
 | Ruby                    | 2 spaces, as RuboCop: blocks, =case=/=in=, =<<~= heredocs, arrays passed as arguments                                                      |
 | Elixir                  | 2 spaces, as mix format: =with= and =for= clauses lined up, pipes, maps, =@type= fields                                                    |
 
@@ -1531,7 +1530,7 @@ keys fall back, so nothing is lost but precision.
 | Python       | basedpyright, pyright, pylsp, jedi-language-server, ruff                      |
 | Shell        | bash-language-server, which runs shellcheck                                   |
 | JS, TS       | typescript-language-server                                                    |
-| and the rest | Lua, HTML, CSS, JSON, YAML, Java, C#, Ruby, Elixir, Clojure, Docker            |
+| and the rest | Lua, HTML, CSS, JSON, YAML, Java, C#, Ruby, Elixir, Clojure                    |
 
 A server is handed the whole project, and many run what it holds:
 rust-analyzer runs a crate's build scripts and macros, others load its

@@ -35,7 +35,7 @@ says which. Or ask the agent to turn one on.
 | [[#format-on-save-contrib][=init-format=]]                | the formatter runs when you save (apheleia)               |
 | [[#direnv-contrib][=init-direnv=]]                        | a project's =.envrc= in its own buffers (envrc)           |
 | [[#forge-contrib][=init-forge=]]                          | issues and pull requests in Magit                         |
-| [[#containers-contrib][=init-containers=]]                | Docker, Podman and Kubernetes as lists                    |
+| [[#containers-contrib][=init-containers=]]                | Docker, Podman and Kubernetes as lists; Dockerfiles       |
 | [[#http-contrib][=init-http=]]                            | requests to a web API from an Org file (verb)             |
 | [[#databases-contrib][=init-database=]]                   | SQL in a file, sent to a database a statement at a time   |
 | [[#terraform-contrib][=init-terraform=]]                  | Terraform, OpenTofu, Packer and the other HCL files       |
@@ -511,7 +511,13 @@ Features:
   apply, scale, logs and port forwarding.
 - The files in a container open as any others do (TRAMP, built in). Copies that
   Emacs saves as you type go to a directory only you can read, not to =/tmp=.
-- Dockerfiles and YAML are in EaaLM without this module.
+- Dockerfiles: instructions at column 0, lines continued with =\= 4 in, a
+  continued =&&= command's arguments 8, as they are written by hand, and
+  =docker-langserver= when it is on your PATH, in [[./documentation.org#trusted-content][trusted content]].
+  Without this module, which had them in the core before, Emacs still opens
+  a Dockerfile in its own =dockerfile-ts-mode=, with that mode's indentation
+  and no language server.
+- YAML, Compose's files among them, is in EaaLM without this module.
 
 | Command                  | What it does                                        |
 |--------------------------+-----------------------------------------------------|
@@ -528,7 +534,8 @@ by name: ~C-x C-f~ =/docker:NAME:/etc/hosts=, or =/podman:NAME:/...=.
 =M-x docker= runs where the buffer is. From a file on another machine, or in a
 container, it asks Docker there.
 
-Needs: =docker= or =podman=, and =kubectl= for Kubernetes. Check that =docker ps=
+Needs: =docker= or =podman=, and =kubectl= for Kubernetes; =docker-langserver=
+for Dockerfiles, if you want it. Check that =docker ps=
 or =kubectl get pods= works in a shell; Emacs has the same rights. Compose with
 Podman also needs =podman-compose= or =docker-compose=.
 

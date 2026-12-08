@@ -23,7 +23,11 @@
 ;;
 ;;   (setq docker-command "podman")
 ;;
-;; Dockerfiles and YAML files are in the core (init-langs, init-web).
+;; Dockerfiles: Emacs opens them in its dockerfile-ts-mode; this module
+;; indents them as they are written by hand (continued lines 4 in, a
+;; continued && command's arguments 8) and starts docker-langserver when
+;; it is on PATH.  YAML, Compose's files among them, is the core's
+;; (init-web).
 
 ;;; Code:
 
@@ -51,6 +55,52 @@
             '((:name "Network ID" :template "{{ json .ID }}")
               (:name "Name" :template "{{ json .Name }}")
               (:name "Driver" :template "{{ json .Driver }}"))))))
+
+;; Dockerfile: instructions at column 0, lines continued with \ one level
+;; in, the arguments of a continued && command (a package list) two.  It
+;; follows from the lines alone, which also places lines of an
+;; instruction still being typed, where the parse is an error.
+(use-package dockerfile-ts-mode
+  :ensure nil
+  :defer t
+  :init
+  ;; Its language server (init-lsp), known from the start,
+  ;; before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((dockerfile-ts-mode dockerfile-mode)
+                 ("docker-langserver" "--stdio"))
+               t)
+  :preface
+  (defvar eaalm-dockerfile-indent-offset 4
+    "Columns a continued Dockerfile line is indented.")
+  (defun eaalm-dockerfile-continued-line-p ()
+    "Return t if the line before this one ends with a backslash."
+    (save-excursion
+      (and (= 0 (forward-line -1))
+           (progn (end-of-line) (eq (char-before) ?\\)))))
+  (defun eaalm-dockerfile-column (_node _parent bol)
+    "Return the column of the Dockerfile line at BOL.
+An OFFSET for `treesit-simple-indent-rules', from `column-0'."
+    (save-excursion
+      (goto-char bol)
+      (if (not (eaalm-dockerfile-continued-line-p))
+          0
+        (let ((operator (looking-at-p "\\(?:&&\\|||\\||\\)")))
+          (forward-line -1)
+          (back-to-indentation)
+          (let ((previous (current-indentation))
+                (first (not (eaalm-dockerfile-continued-line-p)))
+                (previous-operator (looking-at-p "\\(?:&&\\|||\\)")))
+            (while (eaalm-dockerfile-continued-line-p) (forward-line -1))
+            (let ((base (current-indentation)))
+              (cond ((or operator first) (+ base eaalm-dockerfile-indent-offset))
+                    (previous-operator (+ previous eaalm-dockerfile-indent-offset))
+                    (t previous))))))))
+  (defun eaalm-dockerfile-ts-style ()
+    "Indent a Dockerfile as it is written by hand, in this buffer."
+    (eaalm-treesit-prepend-indent-rules
+     'dockerfile '((catch-all column-0 eaalm-dockerfile-column))))
+  :hook (dockerfile-ts-mode . eaalm-dockerfile-ts-style))
 
 (use-package kubed
   :ensure t
