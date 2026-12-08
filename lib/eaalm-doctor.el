@@ -197,7 +197,7 @@ loaded.")
   (if eaalm-doctor--offline
       (and (boot-wanted-p module)
            (or (not (boot--contrib-p module))
-               (memq module boot-enabled-modules))
+               (memq module (boot--enabled-modules)))
            t)
     (and (fboundp 'boot-loaded-p) (boot-loaded-p module))))
 
@@ -413,6 +413,7 @@ not in SOURCES is a local clone, which you edit: it is left out."
                                           module (mapconcat #'symbol-name missing ", ")))))
    (cl-loop for module in boot-enabled-modules
             unless (or (memq module boot-optional-modules)
+                       (assq module boot-module-groups)
                        (file-exists-p (concat (boot--file module) ".el")))
             collect (list 'todo (format "boot-enabled-modules names %s, which is no module: misspelled?"
                                         module)))))

@@ -71,6 +71,21 @@ rows, in its order, so a program added to one is added to the other."
                  (mapcar (lambda (row) (list (car row) (cadr row)))
                          eaalm-doctor-programs))))
 
+(ert-deftest eaalm-doctor-takes-a-group-name-for-its-modules ()
+  "A group name such as init-devops is no misspelling, and the modules
+it stands for count as on when the doctor checks without Emacs running."
+  (let ((boot-enabled-modules '(init-devops init-no-such-module))
+        (boot-module-groups '((init-devops init-terraform init-nix)))
+        (boot-log nil)
+        (boot-skipped nil)
+        (eaalm-doctor--offline t))
+    (let ((texts (mapcar #'cadr (eaalm-doctor--boot-lines))))
+      (should-not (seq-some (lambda (text) (string-search "init-devops" text))
+                            texts))
+      (should (seq-some (lambda (text) (string-search "init-no-such-module" text))
+                        texts)))
+    (should (eaalm-doctor--module-on-p 'init-terraform))))
+
 (ert-deftest eaalm-doctor-a-todo-is-exit-2-a-note-exit-1 ()
   "A program EaaLM needs is a todo; another, a note; one for a module
 that is off, nothing.  One your login shell finds says where it is.
