@@ -33,7 +33,9 @@ the job on your screen, or it shows you how, one key at a time.
 
 EaaLM also sets Emacs up for everyday work. You get readable color themes,
 tabs, a searchable list of every command and the same code keys in every
-programming language. Mail, chat, music, video and the web are there too.
+programming language. Mail and chat are there too. Music, video and a full
+web browser come from two contrib modules, =init-media= and =init-browser=.
+They are off until you turn them on, as [[./contrib-modules.org][Contrib modules]] explains.
 
 Everything you learn here is plain Emacs, so it works in any Emacs. The
 [[./documentation.org][Documentation]] has the details.
@@ -92,9 +94,10 @@ conversation beside your work. Both keys show the same conversation, so use
 whichever you like.
 
 You can ask for anything: "open my mail", "play some jazz", "find where this
-project reads its config". To stop the agent in the middle of a job, press
-~C-c C-c~ in the commander. [[./documentation.org#the-emacs-os-commander][The emacs-os commander]] lists every key and
-command.
+project reads its config". Music needs the =init-media= contrib module. To
+stop the agent in the middle of a job, press ~C-c C-c~ in the commander.
+[[./documentation.org#the-emacs-os-commander][The emacs-os commander]] lists every key and command. [[./first-week.org#working-with-the-agent][Working with the
+agent]] says more about what to ask.
 
 ** Emacs keys, no modes
 Some editors, like Vim, have /modes/. You press a key to switch to a mode

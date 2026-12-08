@@ -45,15 +45,14 @@ Some of this costs money:
 - Services that make pictures, sound and video are optional. They are paid
   too.
 
-A local model can always run the subagents. Whether it can run the agent
-depends on where the agent runs:
+A local model can always run the subagents. Whether it can also run the
+agent depends on where the agent runs:
 
-- In Claude Code, the agent is Claude.
-- When you talk to the agent in the commander and it runs in OpenCode, it
-  needs an API model. Workbench starts no such conversation on a local
-  model.
-- When you talk to the agent in OpenCode's own terminal, it may run on a
-  local model.
+| Where the agent runs                              | Can it use a local model?                                  |
+|---------------------------------------------------+------------------------------------------------------------|
+| Claude Code                                       | No. In Claude Code, the agent is Claude.                   |
+| OpenCode, when you talk to it in the commander    | No. Workbench starts that conversation on API models only. |
+| OpenCode, when you talk to it in its own terminal | Yes.                                                       |
 
 Workbench's README lists the rest it needs, such as Git and Python, in [[https://github.com/a-schaefers/workbench#what-you-need][What
 you need]].
@@ -61,7 +60,8 @@ you need]].
 You will meet these names in the manual:
 
 - /Workbench/ is a plugin that turns a coding CLI into a studio.
-- /The agent/ is the one you talk to. Workbench calls it the lead agent.
+- /The agent/ is the one you talk to. Workbench calls it the orchestrator
+  agent.
 - /Subagents/ do the work the agent hands out.
 - /emacs-os-mcp/ is a server inside Emacs. It lets the agent press keys, run
   commands and see the screen, so it acts as the agent's hands. MCP, the
@@ -79,7 +79,13 @@ EaaLM is built for the agent to drive, and the agent comes from
 [[https://github.com/a-schaefers/workbench][Workbench]]. So set up Workbench before Emacs:
 
 1. Install OpenCode and the Workbench plugin, as Workbench's README says.
-   Add Claude Code too if you want the agent to run there.
+   If you want the agent to run in Claude Code, install Claude Code too.
+   Then add the plugin there as well, as the README's
+   [[https://github.com/a-schaefers/workbench#claude-code-workbench-cli-only][Claude Code Workbench]] shows:
+   #+BEGIN_SRC sh
+     claude plugin marketplace add a-schaefers/workbench
+     claude plugin install workbench@workbench
+   #+END_SRC
 2. Start OpenCode (or Claude Code) in one of your projects, pick the
    strongest model you have, and type =/workbench=.
 3. Workbench's web app starts with it, at http://localhost:8090. The
@@ -88,8 +94,8 @@ EaaLM is built for the agent to drive, and the agent comes from
    app asks for. If =wb= is not found, add =~/.local/bin= to your PATH.
 4. Talk to the agent, in the CLI or in the web app. Tell it how you work and
    what hardware you have. It sets up the models with you. It can use API
-   models only, or let your GPU do part of the work. A fully local setup
-   works only in OpenCode's own terminal, as [[#what-you-need][What you need]] explains.
+   models only, or let your GPU do part of the work. [[#what-you-need][What you need]] says
+   where the agent itself can use a local model.
 
 Workbench works when the web app opens and the agent answers you there. You
 don't need to tune anything yet. The agent keeps adjusting the setup as it
@@ -149,9 +155,15 @@ most difference:
 | =man-pages=                          | ~C-c C-d m~ in C and C++                                |
 | a language server for your languages | exact definitions, references, renames, completion      |
 | =sbcl=                               | Common Lisp through SLIME                               |
-| =mpv=                                | music and video                                         |
+| =mpv=                                | music and video, with the =init-media= contrib module   |
 
-[[./modules.org#programs-it-uses][Programs it uses]] lists every program EaaLM uses, and what for.
+[[./modules.org#programs-it-uses][Programs it uses]] lists every program EaaLM uses, and what for. Music,
+video and the embr browser come from two contrib modules, =init-media= and
+=init-browser=. They are off until you turn them on, as
+[[./contrib-modules.org][Contrib modules]] explains.
+
+A language server starts only in directories you trust, because it may run
+the project's code. [[./first-week.org#tell-eaalm-where-your-code-is][Tell EaaLM where your code is]] shows how to name them.
 
 ** Try it beside your own configuration
 You can try EaaLM without moving your own configuration. Clone it into
@@ -201,6 +213,13 @@ agent listens.
 When the agent waits for your permission, the commander shows a
 =tmux attach= command. Run it in a terminal and answer there. The
 [[#let-the-commander-answer-for-you][delegate token]] lets you answer from Emacs instead.
+
+The first time Claude Code starts in the commander's directory, it asks
+whether you trust that folder. Answer it in the tmux session. The
+commander's own settings already allow the =emacs= tools, so a first
+request usually needs no yes. Other tools, such as a shell command, ask
+each time. To allow one for good, pick the prompt's "don't ask again"
+answer, or add the tool with =/permissions= in Claude Code.
 
 ** With OpenCode alone
 With OpenCode alone, nothing runs in tmux. OpenCode's background service runs
