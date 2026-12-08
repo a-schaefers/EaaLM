@@ -41,12 +41,12 @@ environment for humans and artificial intelligence to inhabit together.
 [[file:../images/promo/eaalm-2.jpg]]
 #+END_COMMENT
 
-EaaLM is an Emacs configuration that you clone into =~/.emacs.d=. It
-connects your Emacs to an AI agent, and the agent works in it beside you.
-It presses keys, runs commands and changes Emacs while it runs, on the
-screen you are watching. You can [[./quick-start.org#try-it-beside-your-own-configuration][try it beside your own configuration]]
-first. Your configuration stays as it is, but connecting the agent
-changes a few files in your home directory.
+EaaLM builds that environment out of GNU Emacs. It joins Emacs to an AI
+agent, and the agent works in it beside you. It presses keys, runs
+commands and changes Emacs while it runs, on the screen you are watching.
+You can [[./quick-start.org#try-it-beside-your-own-configuration][try it beside the Emacs you use now]] first. Your own setup
+stays as it is, but connecting the agent changes a few files in your
+home directory.
 
 #+BEGIN_QUOTE
 In 1958, John McCarthy, who had helped give artificial intelligence its
