@@ -139,9 +139,15 @@
 (evil-matchit :source "EaaLM pins" :directory "evil-matchit"
  :recipe (:ref "9b5218f3ec7f3387ecbc975384e99626b7583688"
   :package "evil-matchit" :fetcher github :repo "redguardtoo/evil-matchit" :files ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo" "doc/dir" "doc/*.info" "doc/*.texi" "doc/*.texinfo" "lisp/*.el" "docs/dir" "docs/*.info" "docs/*.texi" "docs/*.texinfo" (:exclude ".dir-locals.el" "test.el" "tests.el" "*-test.el" "*-tests.el" "LICENSE" "README*" "*-pkg.el")) :id evil-matchit :type git :protocol https :inherit t))
+(evil-org :source "EaaLM pins" :directory "evil-org-mode"
+ :recipe (:ref "ad6608f6ef77f761ae1b95991887e1711f5ff003"
+  :package "evil-org" :fetcher github :repo "Somelauw/evil-org-mode" :files ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo" "doc/dir" "doc/*.info" "doc/*.texi" "doc/*.texinfo" "lisp/*.el" "docs/dir" "docs/*.info" "docs/*.texi" "docs/*.texinfo" (:exclude ".dir-locals.el" "test.el" "tests.el" "*-test.el" "*-tests.el" "LICENSE" "README*" "*-pkg.el")) :id evil-org :type git :protocol https :inherit t))
 (evil-surround :source "EaaLM pins" :directory "evil-surround"
  :recipe (:ref "e6548372e8359ee55e67d73ca418314086011f1a"
   :package "evil-surround" :repo "emacs-evil/evil-surround" :fetcher github :old-names (surround) :files ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo" "doc/dir" "doc/*.info" "doc/*.texi" "doc/*.texinfo" "lisp/*.el" "docs/dir" "docs/*.info" "docs/*.texi" "docs/*.texinfo" (:exclude ".dir-locals.el" "test.el" "tests.el" "*-test.el" "*-tests.el" "LICENSE" "README*" "*-pkg.el")) :id evil-surround :type git :protocol https :inherit t))
+(evil-terminal-cursor-changer :source "EaaLM pins" :directory "evil-terminal-cursor-changer"
+ :recipe (:ref "5557d7e5c011962a06663924a26ca36af1ad5f84"
+  :package "evil-terminal-cursor-changer" :fetcher github :repo "7696122/evil-terminal-cursor-changer" :files ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo" "doc/dir" "doc/*.info" "doc/*.texi" "doc/*.texinfo" "lisp/*.el" "docs/dir" "docs/*.info" "docs/*.texi" "docs/*.texinfo" (:exclude ".dir-locals.el" "test.el" "tests.el" "*-test.el" "*-tests.el" "LICENSE" "README*" "*-pkg.el")) :id evil-terminal-cursor-changer :type git :protocol https :inherit t))
 (f :source "EaaLM pins" :directory "f"
  :recipe (:ref "931b6d0667fe03e7bf1c6c282d6d8d7006143c52"
   :package "f" :fetcher github :repo "rejeep/f.el" :files ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo" "doc/dir" "doc/*.info" "doc/*.texi" "doc/*.texinfo" "lisp/*.el" "docs/dir" "docs/*.info" "docs/*.texi" "docs/*.texinfo" (:exclude ".dir-locals.el" "test.el" "tests.el" "*-test.el" "*-tests.el" "LICENSE" "README*" "*-pkg.el")) :id f :type git :protocol https :inherit t))
