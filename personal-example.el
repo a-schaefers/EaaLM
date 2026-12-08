@@ -59,6 +59,10 @@
 ;; in the order they should load.  (init-evil is turned on by the keys below.)
 ;; (setq boot-enabled-modules '(init-leader init-org init-format))
 
+;; More directories of modules (init-NAME.el each), yours or a third
+;; party's, searched after contrib/; theirs load when named above.
+;; (setq boot-contrib-directories '("~/my-modules/"))
+
 ;; EaaLM's defaults of taste to switch off, keeping their packages; M-x
 ;; eaalm-defaults lists them (consult-search, structural-keys,
 ;; electric-pair, trailing-whitespace, tab-bar-clock, f1-manual,

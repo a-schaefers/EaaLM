@@ -1,4 +1,5 @@
 ;;; init-mail-notmuch.el --- Mail with notmuch -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Requires: init-comms
 
 ;;; Commentary:
 ;;

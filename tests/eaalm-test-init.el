@@ -20,6 +20,9 @@
 (defvar boot-disabled-modules)
 (defvar boot-enabled-modules)
 (defvar boot-disabled-packages)
+(defvar boot-contrib-directories)
+(defvar boot-module-requires)
+(defvar boot--lisp-d-flag)
 
 ;; Its definitions only: the rest of init.el starts the configuration.
 (dolist (form (eaalm-test-read "init.el"))
@@ -36,6 +39,8 @@ It is in a temporary directory, with modules/ and lisp.d/ in it."
   `(let* ((root (file-name-as-directory (make-temp-file "eaalm" t)))
           (boot-modules-directory (expand-file-name "modules/" root))
           (boot-contrib-directory (expand-file-name "contrib/" root))
+          (boot-contrib-directories nil)
+          (boot-module-requires nil)
           (boot-lisp-directory (expand-file-name "lisp.d/" root))
           (boot-user-file (expand-file-name "user.el" boot-lisp-directory))
           (boot-user-template (expand-file-name "user-defaults.el" root))
@@ -100,9 +105,42 @@ module that does not work."
       (should (length= warned 1))
       (should (string-search "eaalm-t-typo" (car warned))))))
 
+(ert-deftest eaalm-init-a-module-without-what-it-needs-is-skipped ()
+  "A module that calls into one the user turned off would fail at its
+first use, far from the cause; skipped at start, it says why.  It names
+what it needs in its header, or `boot-module-requires' does.  A module
+of the user's own directory loads like contrib."
+  (eaalm-test--with-config
+      '(("modules/eaalm-t-core.el" . "(provide 'eaalm-t-core)")
+        ("contrib/eaalm-t-mail.el" . ";; Requires: eaalm-t-core
+(push 'mail eaalm-test-trace) (provide 'eaalm-t-mail)")
+        ("contrib/eaalm-t-news.el" . "(push 'news eaalm-test-trace) (provide 'eaalm-t-news)")
+        ("mine/eaalm-t-mine.el" . "(push 'mine eaalm-test-trace) (provide 'eaalm-t-mine)"))
+    (let ((boot-contrib-directories (list (expand-file-name "mine/" root)))
+          (boot-module-requires '((eaalm-t-news eaalm-t-core)))
+          (boot-enabled-modules '(eaalm-t-mail eaalm-t-news eaalm-t-mine))
+          (boot-disabled-modules '(eaalm-t-core))
+          (warned nil))
+      (cl-letf (((symbol-function 'display-warning)
+                 (lambda (type text &rest _)
+                   (when (eq type 'boot) (push text warned)))))
+        (boot eaalm-t-core)
+        (boot-contrib))
+      (should (equal '(mine) eaalm-test-trace))
+      (should (equal '(eaalm-t-core eaalm-t-mail eaalm-t-news) boot-skipped))
+      (should (length= warned 2))
+      (should (string-search "needs eaalm-t-core" (car warned)))
+      ;; With the module it needs on, both load.
+      (setq eaalm-test-trace nil boot-skipped nil boot-log nil boot-disabled-modules nil
+            boot-enabled-modules '(eaalm-t-mail eaalm-t-news))
+      (boot eaalm-t-core)
+      (boot-contrib)
+      (should (equal '(news mail) eaalm-test-trace)))))
+
 (ert-deftest eaalm-init-a-disabled-package-does-nothing ()
   "Not even its `:init', which runs whether or not the package loads.
-A form with an `:if' of its own has decided for itself."
+A form with an `:if' of its own has decided for itself, and so has the
+user's own form in lisp.d: that is how a package is replaced."
   (let ((use-package-defaults use-package-defaults)
         (boot-disabled-packages '(eaalm-t-off eaalm-t-own))
         (eaalm-test-trace nil))
@@ -115,7 +153,13 @@ A form with an `:if' of its own has decided for itself."
              (use-package eaalm-t-own :defer t :if t
                :init (push 'own eaalm-test-trace)))
           t)
-    (should (equal '(own on) eaalm-test-trace))))
+    (should (equal '(own on) eaalm-test-trace))
+    ;; In lisp.d a form of the same name is the user's replacement.
+    (let ((boot--lisp-d-flag t))
+      (eval '(use-package eaalm-t-off :defer t
+               :init (push 'mine eaalm-test-trace))
+            t))
+    (should (equal '(mine own on) eaalm-test-trace))))
 
 (ert-deftest eaalm-init-the-user-file-is-written-once ()
   "It starts as a copy of the template and is the user's from then on."

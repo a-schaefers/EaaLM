@@ -16,6 +16,8 @@
 
 ;; The modules ask it whether a default is on (lib/, on the load path).
 (require 'eaalm-defaults)
+;; The helpers the language modules share (init-code loads it).
+(require 'eaalm-code)
 
 (defconst eaalm-test-root
   (file-name-directory

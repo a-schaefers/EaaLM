@@ -28,6 +28,18 @@
   "Directory holding the contrib modules, init-NAME.el each.
 None of them loads unless it is in `boot-enabled-modules'.")
 
+(defvar boot-contrib-directories nil
+  "More directories of modules that load as contrib modules do.
+Yours, or a third party's: an init-NAME.el in one of them loads when
+NAME is in `boot-enabled-modules'.  `boot-contrib-directory' is searched
+first, then these in order.  Set it in `boot-personal-file'.")
+
+(defvar boot-module-requires nil
+  "Modules that need others to work, an alist of (MODULE REQUIRED...).
+A module whose required module did not load is skipped, with a warning.
+A module's file may also name them in its header, on a line such as
+\";; Requires: init-comms\".")
+
 (defvar boot-personal-file "~/.personal.el"
   "File of personal settings, loaded before the modules when it exists.
 It holds what is yours rather than the config's: your name, accounts,
@@ -55,7 +67,13 @@ Set it in `boot-personal-file', for example to (init-comms init-lisp).")
 Set it in `boot-personal-file'.  A form for a package in this list is
 skipped as if it had `:if' nil: nothing is configured, bound or loaded.
 A form that would install it does nothing at all, so it is not
-installed unless a package you use needs it.")
+installed unless a package you use needs it.  This applies to the
+modules' forms only: yours in `boot-lisp-directory' run, so one of them
+may replace the package.")
+
+(defvar boot--lisp-d-flag nil
+  "Non-nil while `boot-lisp-directory' loads.
+Its forms are the user's own: `boot-disabled-packages' leaves them alone.")
 
 (defvar boot-optional-modules '(init-evil init-leader)
   "Modules of the manifest that load only when asked for.
@@ -82,7 +100,7 @@ Each element is (MODULE SECONDS ERROR); ERROR is nil when MODULE loaded.")
   "Return the file name, without extension, of MODULE.
 The module `personal' is `boot-personal-file'; a module named
 lisp.d/NAME is NAME.el in `boot-lisp-directory'; the others are in
-`boot-modules-directory' or `boot-contrib-directory'."
+`boot-modules-directory' or a contrib directory (`boot--contrib-file')."
   (let ((name (symbol-name module)))
     (cond ((eq module 'personal)
            (file-name-sans-extension (expand-file-name boot-personal-file)))
@@ -90,15 +108,26 @@ lisp.d/NAME is NAME.el in `boot-lisp-directory'; the others are in
            (expand-file-name (substring name (length "lisp.d/"))
                              boot-lisp-directory))
           ((boot--contrib-p module)
-           (expand-file-name name boot-contrib-directory))
+           (boot--contrib-file module))
           (t (expand-file-name name boot-modules-directory)))))
+
+(defun boot--contrib-file (module)
+  "Return the file name, without extension, of contrib MODULE, or nil.
+It is looked for in `boot-contrib-directory', then in each of
+`boot-contrib-directories'."
+  (let ((name (symbol-name module)))
+    (seq-some (lambda (directory)
+                (let ((file (expand-file-name name directory)))
+                  (and (file-exists-p (concat file ".el")) file)))
+              (cons boot-contrib-directory boot-contrib-directories))))
 
 (defun boot--contrib-p (module)
   "Return t if MODULE is a contrib module.
 A module of the same name in `boot-modules-directory' comes first."
   (let ((file (concat (symbol-name module) ".el")))
     (and (not (file-exists-p (expand-file-name file boot-modules-directory)))
-         (file-exists-p (expand-file-name file boot-contrib-directory)))))
+         (boot--contrib-file module)
+         t)))
 
 (defun boot--after-load-functions ()
   "Return every function waiting in `after-load-alist'."
@@ -189,12 +218,37 @@ A module in `boot-disabled-modules' is not wanted, nor one in
   (let ((entry (assq module boot-log)))
     (and entry (null (nth 2 entry)))))
 
+(defun boot--requires (module)
+  "Return the modules MODULE needs, from `boot-module-requires' and its file.
+The file names them on a header line \";; Requires: MODULE...\"."
+  (let ((file (concat (boot--file module) ".el")))
+    (append (alist-get module boot-module-requires)
+            (when (file-readable-p file)
+              (with-temp-buffer
+                (insert-file-contents file nil 0 4000)
+                (when (re-search-forward "^;; Requires: \\(.*\\)$" nil t)
+                  (mapcar #'intern (split-string (match-string 1)))))))))
+
 (defun boot--load (module)
   "Load MODULE, recording it in `boot-log', unless it is not wanted.
-A module that is not wanted (see `boot-wanted-p') goes to `boot-skipped'."
-  (if (boot-wanted-p module)
-      (boot--record module (lambda () (require module (boot--file module))))
-    (setq boot-skipped (append boot-skipped (list module)))))
+A module that is not wanted (see `boot-wanted-p'), or that needs one
+that did not load (see `boot-module-requires'), goes to `boot-skipped'."
+  (let ((missing (and (boot-wanted-p module)
+                      (seq-remove #'boot-loaded-p (boot--requires module)))))
+    (when missing
+      (display-warning
+       'boot (format "Module %s is skipped: it needs %s, which did not load"
+                     module (mapconcat #'symbol-name missing ", "))))
+    (if (and (boot-wanted-p module) (not missing))
+        (boot--record module (lambda () (require module (boot--file module))))
+      (setq boot-skipped (append boot-skipped (list module))))))
+
+(defun boot-package-disabled-p (name)
+  "Return t if the `use-package' form for NAME being read is to do nothing.
+That is when NAME is in `boot-disabled-packages' and the form is a
+module's: the user's own forms, in `boot-lisp-directory', always run."
+  (and (memq name boot-disabled-packages)
+       (not boot--lisp-d-flag)))
 
 (defun boot--package-wanted (name _args)
   "Return the `:if' that skips NAME's form when NAME is disabled.
@@ -202,8 +256,10 @@ For `use-package-defaults': see `boot-disabled-packages'."
   `(not (memq ',name boot-disabled-packages)))
 
 (defun boot--no-if-p (_name args)
-  "Return t if the `use-package' keyword list ARGS has no `:if'."
-  (not (plist-member args :if)))
+  "Return t if a module's `use-package' keyword list ARGS has no `:if'.
+A form of `boot-lisp-directory' gets none: it is the user's own."
+  (and (not boot--lisp-d-flag)
+       (not (plist-member args :if))))
 
 (defun boot-disable-packages ()
   "Make `use-package' honor `boot-disabled-packages'.
@@ -246,7 +302,9 @@ Each is logged in `boot-log' as lisp.d/NAME and can be reloaded with
   (dolist (file (directory-files boot-lisp-directory nil "\\`[^.].*\\.el\\'"))
     (let ((module (intern (concat "lisp.d/" (file-name-sans-extension file)))))
       (boot--record module
-                    (lambda () (load (boot--file module) nil t))))))
+                    (lambda ()
+                      (let ((boot--lisp-d-flag t))
+                        (load (boot--file module) nil t)))))))
 
 (defun boot-user-file-edit ()
   "Visit `boot-user-file', creating it from the template when missing."
@@ -274,7 +332,7 @@ Say so when a name there is no module at all: it may be misspelled."
            (boot--load module))
           ((not (file-exists-p (concat (boot--file module) ".el")))
            (display-warning
-            'boot (format "No module %s in contrib/ (`boot-enabled-modules')"
+            'boot (format "No module %s in contrib/ or `boot-contrib-directories' (`boot-enabled-modules')"
                           module))))))
 
 (defun boot-reload (module)
@@ -307,7 +365,8 @@ running Emacs:
          (old (boot--unbind (boot--defvars (concat file ".el")))))
     (boot--forget module)
     (unwind-protect
-        (boot--track module (lambda () (load file nil nil nil t)))
+        (let ((boot--lisp-d-flag (string-prefix-p "lisp.d/" (symbol-name module))))
+          (boot--track module (lambda () (load file nil nil nil t))))
       ;; A failed load must not leave a variable void.
       (dolist (cell old)
         (unless (default-boundp (car cell))

@@ -49,7 +49,9 @@ Layout:
   `eaalm-connect.el` (`M-x eaalm-connect`: joins this Emacs to Workbench,
   each missing step done after asking), `eaalm-defaults.el` (the named
   defaults a user may switch off, `eaalm-disabled-defaults`),
-  `eaalm-setup.el` (the questions of
+  `eaalm-code.el` (the helpers the language setups share, tree-sitter
+  indent rules among them; a module uses them from here, never from
+  another module), `eaalm-setup.el` (the questions of
   the first start, in the completion box), `eaalm-channel.el` (the stable
   and rolling channels, `M-x eaalm-update`, the pins).
 - `tests/` -- the ERT tests, `eaalm-test-NAME.el` for `NAME.el` (a module, a
@@ -81,9 +83,11 @@ What loads is the user's call, in `~/.personal.el`: `boot-disabled-modules`
 skips modules of the manifest, `boot-disabled-packages` turns `use-package`
 forms off by name (a default `:if` that `boot-disable-packages` adds to
 `use-package-defaults`; a form that `:ensure`s it expands to nothing, so
-it is not installed, `eaalm-elpaca-skip-disabled` in `init-elpaca`), and
+it is not installed, `eaalm-elpaca-skip-disabled` in `init-elpaca`; the
+modules' forms only, never lisp.d's, `boot-package-disabled-p`), and
 `boot-enabled-modules` turns on the modules in `boot-optional-modules`
-(`init-evil`, `init-leader`). `boot-skipped` lists what did not load; `boot-loaded-p`
+(`init-evil`, `init-leader`) and contrib's, or those of a directory in
+`boot-contrib-directories`. `boot-skipped` lists what did not load; `boot-loaded-p`
 asks whether a module did.
 
 The user has the last word: every `.el` file in `lisp.d/`
@@ -160,6 +164,11 @@ loads when it is named in `boot-enabled-modules`.
   :defer t :config (add-to-list ...))` for `eaalm-dape-adapters`,
   `eaalm-debug-plain-debuggers`, `eglot-autostart-servers`, `eaalm-linters`
   and the like. Its packages are `:ensure t` with their pins in `pins.eld`.
+- A function it calls from a core module makes that module a requirement:
+  name it on a header line, `;; Requires: init-comms`, so turning the core
+  module off skips this one with a warning (`boot-module-requires`).
+  Shared code goes in `lib/` instead, as `lib/eaalm-code.el` holds the
+  language helpers.
 - Two modules may want the same package; `eaalm-elpaca-enqueue-once`
   (`init-elpaca`) makes that work in either order.
 - A language prefers a tree-sitter mode when it is maintained and indents
