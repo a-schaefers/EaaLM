@@ -30,290 +30,331 @@
 - [[#programs-it-uses][Programs it uses]]
 
 * Description
-This is an overview of the modules, in the order =init.el= loads them, and
-of the libraries in =lib/=. For writing modules see the [[./modules-tutorial.org][Modules tutorial]].
+This page describes each of EaaLM's core modules, in the order =init.el=
+loads them, and the libraries in =lib/=. Every core module loads unless you
+turn it off. The optional ones are Evil and Leader below, and the
+[[./contrib-modules.org][contrib modules]]. To write a module of your own, see the
+[[./modules-tutorial.org][Modules tutorial]].
 
-A module here is deliberately simple: a file of plain =use-package= forms,
-every package deferred unless it must load at startup, nothing but Emacs and
-=use-package= to understand. No layer system, no package lists, no init
-functions to name: a module is portable. Copy one into any Emacs
-configuration that uses =use-package= (with Elpaca, or with =package.el= by
-changing =:ensure=), and it works there.
+A module is a file of plain =use-package= forms. Each package waits until it
+is needed, unless it must load at startup. To read a module, you only need to
+know Emacs and =use-package=. There is no layer system, no package list and
+no init function to name. So a module is portable. Copy one into any Emacs
+configuration that uses =use-package= and it works there, with Elpaca or with
+=package.el= (change =:ensure= for that).
 
 * Core
 ** Defaults
 [[file:../modules/init-defaults.el][modules/init-defaults.el]]
 
-technomancy's better-defaults first, then the built-in settings it doesn't
-cover, the global keys and the server. Loads before Elpaca, so built-ins and
-=lib/= only, and so every module after it can override it.
+=init-defaults= gives Emacs better everyday settings, the global keys and the
+Emacs server. It starts with technomancy's better-defaults, then adds the
+built-in settings that better-defaults leaves out. It loads before Elpaca, so
+it uses only what is built in and =lib/=. Every module after it can override
+it.
 
 Features:
-- better-defaults (vendored): no menu, tool or scroll bars; unique buffer
-  names; =save-place-mode=; =savehist-mode=; backups in one directory; ibuffer
-  on ~C-x C-b~; ~M-z~ zaps up to a character.
-- ~y~ / ~n~ answers; recursive minibuffers; the prompt can't be edited.
-- Files reload when changed on disk (the agent's edits show at once); recent
-  files remembered; typing replaces the selection; brackets close
-  themselves; URLs clickable everywhere.
-- Strict TLS; passwords remembered for the session; symlinks into git
-  followed without asking; files keep their final newline or its absence.
-- The Emacs server, on its own socket when another Emacs has the usual one.
-- The setup questions (=lib/eaalm-setup.el=), asked in the completion box
-  after the first start; =M-x eaalm-setup= changes an answer. The one here is
-  [[./documentation.org#holy-or-evil][Holy or evil]].
-- =M-x eaalm-doctor= (=lib/eaalm-doctor.el=): what is missing or wrong, a
-  line each, with what to do ([[./documentation.org#the-doctor][The doctor]]).
-- Keys: ~F1~ this manual (a [[./documentation.org#defaults-you-may-switch-off][default you may switch off]]), ~C-c i~ =init.el=.
+- better-defaults, copied into =lib/=, turns off the menu, tool and scroll
+  bars. It gives buffers unique names, turns on =save-place-mode= and
+  =savehist-mode=, and keeps backups in one directory. It puts ibuffer on
+  ~C-x C-b~, and ~M-z~ zaps up to a character.
+- You answer questions with ~y~ or ~n~. Minibuffers can be recursive, and you
+  can't edit the prompt by mistake.
+- Files reload when they change on disk, so the agent's edits show at once.
+  Emacs remembers recent files. Typing replaces the selection, brackets
+  close themselves, and URLs are clickable everywhere.
+- TLS is strict, and passwords are remembered for the session. Emacs
+  follows symlinks into git without asking. A file keeps its final newline,
+  or its lack of one.
+- The Emacs server starts. When another Emacs has the usual socket, this
+  one gets a socket of its own.
+- The setup questions (=lib/eaalm-setup.el=) are asked in the completion box
+  after the first start. =M-x eaalm-setup= changes an answer. The question
+  this module asks is [[./documentation.org#holy-or-evil][Holy or evil]].
+- =M-x eaalm-doctor= (=lib/eaalm-doctor.el=) lists what is missing or wrong,
+  one line each, with what to do. See [[./documentation.org#the-doctor][The doctor]].
+- When you open a file that a contrib module handles while that module is
+  off, the echo area names the module. See [[./documentation.org#what-loads][What loads]].
+- ~F1~ opens this manual, and ~C-c i~ opens =init.el=. ~F1~ is a
+  [[./documentation.org#defaults-you-may-switch-off][default you may switch off]].
 
 ** Elpaca
 [[file:../modules/init-elpaca.el][modules/init-elpaca.el]]
 
-The package manager, [[https://github.com/progfolio/elpaca][Elpaca]], with its =use-package= support: every module
-after this one can use =:ensure=.
+=init-elpaca= sets up the package manager, [[https://github.com/progfolio/elpaca][Elpaca]], with its =use-package=
+support. Every module after this one can use =:ensure=.
 
 Features:
-- The stable and rolling channels, their setup question, and =M-x eaalm-update=
-  (=lib/eaalm-channel.el=). See [[./documentation.org#stable-or-rolling][Stable or rolling]].
-- Elpaca's installer, verbatim from its README; replaced whole on upgrade.
-- =:ensure t= installs through Elpaca, =:ensure (:host github :repo ...)=
-  from any git repository.
-- =elpaca-wait= at the end of init, deliberately, so startup never races
+- It holds the stable and rolling channels, their setup question and
+  =M-x eaalm-update= (=lib/eaalm-channel.el=). See
+  [[./documentation.org#stable-or-rolling][Stable or rolling]].
+- Elpaca's installer is copied word for word from its README. An upgrade
+  replaces it whole.
+- =:ensure t= installs a package through Elpaca.
+  =:ensure (:host github :repo ...)= installs one from any git repository.
+- =elpaca-wait= runs at the end of init on purpose, so startup never races
   against installation.
 
 ** Environment
 [[file:../modules/init-env.el][modules/init-env.el]]
 
-Environment variables and PATH, through =lib/env-manager.el=.
+=init-env= sets environment variables and PATH for Emacs and the programs it
+starts, through =lib/env-manager.el=.
 
 Features:
-- =EDITOR= and =VISUAL= are =emacsclient=, =PAGER= is =cat=.
-- =~/bin=, =~/.local/bin=, =~/.cargo/bin= and =~/go/bin= on PATH, for Emacs and
-  for the programs it starts; Homebrew's directories too on macOS.
-- Yours are added from the personal file. See [[./documentation.org#environment-variables-and-path][Environment variables and PATH]].
+- =EDITOR= and =VISUAL= are =emacsclient=, and =PAGER= is =cat=.
+- =~/bin=, =~/.local/bin=, =~/.cargo/bin= and =~/go/bin= are on PATH. On
+  macOS, Homebrew's directories are too.
+- Your own variables and directories come from the personal file. See
+  [[./documentation.org#environment-variables-and-path][Environment variables and PATH]].
 
 * Look
 [[file:../modules/init-look.el][modules/init-look.el]]
 
-How Emacs looks, in one place: NANO Emacs's layout ideas, Protesilaos
-Stavrou's colors and type.
+=init-look= sets how Emacs looks, all in one place. The layout ideas come from
+NANO Emacs, and the colors and type come from Protesilaos Stavrou.
 
 Features:
-- Frame and type: [[https://github.com/protesilaos/aporetic][Aporetic]] fonts, proportional for prose; Noto Color Emoji;
-  a bar cursor and a little air between lines (=lib/themeit.el=).
-- Colors: [[https://github.com/protesilaos/ef-themes][ef-themes]], =ef-dream= and =ef-reverie= on ~F8~; tree-sitter's
-  highlighting at its fullest.
-- Room to breathe: [[https://github.com/protesilaos/spacious-padding][spacious-padding]].
-- Motion: =pixel-scroll-precision-mode=; [[https://github.com/protesilaos/pulsar][pulsar]] flashes the line after
-  jumps.
-- Review in the buffer: [[https://github.com/dgutov/diff-hl][diff-hl]] in the fringe and in dired.
-- A tab bar of workspaces, named after their projects, with a clock and
-  the global status on its right.
-- Mode line: [[https://github.com/tarsius/moody][moody]] and [[https://github.com/tarsius/minions][minions]]. Header line: breadcrumbs and the current
-  function (which-func).
-- Icons: [[https://github.com/rainstormstudio/nerd-icons.el][nerd-icons]], in dired and completion too.
-- Completion's look: [[https://github.com/minad/marginalia][marginalia]] notes and a floating palette
-  ([[https://github.com/tumashu/vertico-posframe][vertico-posframe]]).
-- Org: [[https://github.com/minad/org-modern][org-modern]], and [[https://github.com/snosov1/toc-org][toc-org]] for this manual's table of contents.
-- What can wait (smooth scrolling, pulsar, the clock, which-func, marginalia
-  and the icons) loads a second after the frame is up, not on the way to it.
+- The fonts are [[https://github.com/protesilaos/aporetic][Aporetic]], proportional for prose, with Noto Color Emoji.
+  The cursor is a bar, and lines have a little air between them
+  (=lib/themeit.el=).
+- The colors are [[https://github.com/protesilaos/ef-themes][ef-themes]]. ~F8~ switches between =ef-dream= and
+  =ef-reverie=. Tree-sitter highlights as much as it can.
+- [[https://github.com/protesilaos/spacious-padding][spacious-padding]] gives the text room to breathe.
+- Scrolling is smooth (=pixel-scroll-precision-mode=), and [[https://github.com/protesilaos/pulsar][pulsar]] flashes
+  the line after a jump.
+- [[https://github.com/dgutov/diff-hl][diff-hl]] marks changed lines in the fringe and in Dired.
+- A tab bar shows your workspaces, named after their projects. Its right
+  side shows a clock and the global status.
+- The mode line uses [[https://github.com/tarsius/moody][moody]] and [[https://github.com/tarsius/minions][minions]]. The header line shows breadcrumbs
+  and the current function (which-func).
+- [[https://github.com/rainstormstudio/nerd-icons.el][nerd-icons]] adds icons, in Dired and in completion too.
+- Completion gets notes from [[https://github.com/minad/marginalia][marginalia]], and a box that floats over the
+  frame ([[https://github.com/tumashu/vertico-posframe][vertico-posframe]]).
+- Org gets [[https://github.com/minad/org-modern][org-modern]], and [[https://github.com/snosov1/toc-org][toc-org]] keeps this manual's tables of
+  contents.
+- What can wait loads a second after the frame is up, not on the way to it.
+  That is smooth scrolling, pulsar, the clock, which-func, marginalia and
+  the icons.
 
 * Completion
 [[file:../modules/init-completion.el][modules/init-completion.el]]
 
-The minibuffer: one completion system for every prompt.
+=init-completion= gives every prompt in the minibuffer the same completion
+system.
 
 Features:
-- [[https://github.com/minad/vertico][vertico]] for the list, with directory-aware ~DEL~ and ~RET~ in file prompts.
-- [[https://github.com/oantolin/orderless][orderless]] matching: words in any order, literal, regexp or fuzzy.
-- [[https://github.com/minad/consult][consult]]: ~C-s~ searches the buffer with previews, ~C-c f f~ finds files with
-  ripgrep.
+- [[https://github.com/minad/vertico][vertico]] shows the list. In file prompts, ~DEL~ after a slash deletes the
+  whole directory name, and ~RET~ enters a directory.
+- [[https://github.com/oantolin/orderless][orderless]] matches words in any order, literally, as a regexp or
+  fuzzily.
+- [[https://github.com/minad/consult][consult]] adds searches. ~C-s~ searches the buffer with previews, and
+  ~C-c f f~ finds files with ripgrep.
 
 * Review
 [[file:../modules/init-review.el][modules/init-review.el]]
 
-Reviewing and moving around: Magit for version control and review,
-project.el for the repositories, a shell where you are.
+=init-review= sets up Magit for version control and review, project.el for
+your repositories, and a shell or terminal where you are.
 
 Features:
-- [[https://magit.vc][Magit]], knowing every repository in =eaalm-projects=.
-- project.el, on ~C-x p~ and ~C-c p~, plus ~C-c p s g~ for live project search.
-- ediff side by side.
-- =M-x eaalm-terminal=: a terminal in this directory (eat); with ~C-u~, a
-  shell there (=lib/better-shell-lite.el=).
+- [[https://magit.vc][Magit]] knows every repository in =eaalm-projects=.
+- project.el is on ~C-x p~ and ~C-c p~. ~C-c p s g~ searches the project as
+  you type.
+- ediff shows changes side by side.
+- =M-x eaalm-terminal= opens a terminal in this directory (eat). With ~C-u~,
+  it opens a shell there instead (=lib/better-shell-lite.el=).
 
 * Programming
 ** Code in any language
 [[file:../modules/init-code.el][modules/init-code.el]]
 
-Working on code, with or without a language server.
+=init-code= sets up work on code in every language, with or without a
+language server.
 
 Features:
-- Tree-sitter, built in, for every language that has a mode: grammars
-  installed by Emacs itself, pinned, into =~/.emacs.d/tree-sitter=.
-- Indentation in each language's own style, the house style: C (kernel),
-  C++, Rust, Go, Python, Lua. Off by default; =eaalm-enabled-defaults= or ~F6~
-  turns it on (=lib/house-style.el=).
-- Paredit's keys over the tree-sitter grammar in every language.
-- ~F5~ compiles or runs, with errors linked into the code.
-- Tags (=etags-regen-mode=, Universal Ctags when installed) and ripgrep for
-  definitions and references without a server.
-- Each language's manual on ~C-c C-d m~: man pages, pydoc, go doc, rustdoc,
-  Lua's reference.
-- GUD for gdb, rust-gdb and pdb.
-- Code saved clean: no trailing whitespace outside strings; scripts made
-  executable.
+- Tree-sitter is built in, and every language that has a mode uses it.
+  Emacs installs the pinned grammars itself, into =~/.emacs.d/tree-sitter=.
+- The house style indents C (in the kernel's style), C++, Rust, Python and
+  Lua as each language's community writes them. It is off by default.
+  Turn it on with ~F6~, or with =eaalm-enabled-defaults= (=lib/house-style.el=).
+- Paredit's keys work over the tree-sitter grammar in every language.
+- ~F5~ compiles or runs, and links each error to its place in the code.
+- Tags and ripgrep find definitions and references without a server. The
+  tags come from =etags-regen-mode=, with Universal Ctags when it is
+  installed.
+- ~C-c C-d m~ opens each language's manual. That is man pages, pydoc,
+  go doc, rustdoc or Lua's reference.
+- GUD drives gdb, rust-gdb and pdb.
+- Code is saved clean, with no trailing whitespace outside strings. Scripts
+  are made executable.
 
 ** Web languages
 [[file:../modules/init-web.el][modules/init-web.el]]
 
-JSON, YAML, JavaScript, TypeScript, HTML and CSS, indented as Prettier writes
-them.
+=init-web= indents JSON, YAML, JavaScript, TypeScript, HTML and CSS as
+Prettier writes them.
 
 Features:
-- 2 spaces, as Prettier, proven by typing.
-- Lines typed inside an opener not yet closed placed by bracket depth.
-- YAML: ~RET~ goes a level in after a key that opens a block, ~DEL~ back a
-  level.
+- They use 2 spaces, as Prettier does. Typing tests prove it.
+- A line you type inside a bracket that is not yet closed is placed by
+  bracket depth.
+- In YAML, ~RET~ goes a level in after a key that opens a block, and ~DEL~
+  goes back a level.
 
 ** More languages
 [[file:../modules/init-langs.el][modules/init-langs.el]]
 
-C#, Java, Clojure, shell, Ruby and Elixir, each indented as its community
-writes it. More come as [[./contrib-modules.org][contrib modules]]: GDScript with [[./contrib-modules.org#godot-contrib][Godot]], Dockerfiles with
-[[./contrib-modules.org#containers-contrib][Containers]], Terraform, Nix, Haskell, OCaml, Zig, Kotlin and others.
+=init-langs= indents C#, Java, Clojure, shell, Ruby and Elixir as each
+language's community writes it. More languages come as
+[[./contrib-modules.org][contrib modules]]. GDScript comes with [[./contrib-modules.org#godot-contrib][Godot]], and Dockerfiles with
+[[./contrib-modules.org#containers-contrib][Containers]]. Terraform, Nix, Haskell, OCaml, Zig, Kotlin and others have
+modules too.
 
 Features:
-- C# as dotnet format, Java as IntelliJ, Ruby as RuboCop, Elixir as mix
-  format, shell with case and getopts done right.
-- [[https://github.com/clojure-emacs/clojure-ts-mode][clojure-ts-mode]].
+- C# follows dotnet format, Java follows IntelliJ, Ruby follows RuboCop and
+  Elixir follows mix format. Shell gets case and getopts right.
+- Clojure uses [[https://github.com/clojure-emacs/clojure-ts-mode][clojure-ts-mode]].
 
 ** Servers and linters
 [[file:../modules/init-lsp.el][modules/init-lsp.el]]
 
-Language servers and linters when installed, the same keys without.
+=init-lsp= uses language servers and linters when they are installed. The
+same keys work without them.
 
 Features:
-- Eglot, started when a server is on PATH and the file is in
-  =trusted-content= (=lib/eglot-autostart.el=). Each language names its
-  servers beside its mode.
-- The code keys (=eaalm-code-keys=): each one asks the server and falls back to
-  tags, ripgrep, the manual, query-replace or indentation.
-- Flymake with the server's diagnostics or a linter's, [[https://github.com/emacs-sideline/sideline][sideline]] to show
-  them on their line, [[https://github.com/mak-kirkland/flymake-clippy][flymake-clippy]] for Rust.
-- [[https://github.com/minad/corfu][corfu]] completion and [[https://github.com/casouri/eldoc-box][eldoc-box]] docs, only where a server runs.
+- Eglot starts when a server is on PATH and the file is in =trusted-content=
+  (=lib/eglot-autostart.el=). Each language names its servers next to its
+  mode, in the module that sets up that language.
+- The code keys (=eaalm-code-keys=) ask the server first. Without a server,
+  they fall back to tags, ripgrep, the manual, query-replace or
+  indentation.
+- Flymake shows the diagnostics of the server or a linter, and [[https://github.com/emacs-sideline/sideline][sideline]]
+  shows them on their line. [[https://github.com/mak-kirkland/flymake-clippy][flymake-clippy]] adds Clippy's for Rust.
+- [[https://github.com/minad/corfu][corfu]] completion and [[https://github.com/casouri/eldoc-box][eldoc-box]] documentation appear only where a
+  server runs.
 
 ** Debuggers
 [[file:../modules/init-dap.el][modules/init-dap.el]]
 
-~F7~ and ~F9~ in every language: debug adapters when installed, plain
-debuggers without.
+=init-dap= puts debugging on ~F7~ and ~F9~ in every language. It uses a debug
+adapter when one is installed, and the language's plain debugger otherwise.
 
 Features:
-- [[https://github.com/svaante/dape][dape]], with an adapter per language (=eaalm-dape-adapters=), fetched on
-  demand (=eaalm-dape-fetchers=) into =~/.emacs.d/debug-adapters=. Each
-  language adds its lines beside its mode.
-- The plain debuggers for ~C-u F7~ and without an adapter
-  (=eaalm-debug-plain-debuggers=): gdb, rust-gdb, pdb, jdb, =node inspect=,
-  =bash -x=, rdbg, =iex -S mix=.
-- ~F9~ for whichever debugger is in play; =repeat-mode= for stepping.
+- [[https://github.com/svaante/dape][dape]] runs the debug adapters, one or more for each language
+  (=eaalm-dape-adapters=). ~F7~ can fetch a missing adapter when you need
+  it (=eaalm-dape-fetchers=), into =~/.emacs.d/debug-adapters=. Each
+  language adds its lines next to its mode.
+- ~C-u F7~ always uses the plain debugger, and so does ~F7~ without an
+  adapter (=eaalm-debug-plain-debuggers=). The plain debuggers are gdb,
+  rust-gdb, pdb, jdb, =node inspect=, =bash -x=, rdbg and =iex -S mix=.
+- ~F9~ sets a breakpoint in whichever debugger is in use. =repeat-mode= lets
+  you step with single keys.
 
 ** Lisp and paredit
 [[file:../modules/init-lisp.el][modules/init-lisp.el]]
 
-Common Lisp through SLIME and structural editing with paredit. (crux moved
-to [[#the-user-file][The user file]].)
+=init-lisp= sets up Common Lisp through SLIME, and structural editing with
+paredit. crux moved to [[#the-user-file][The user file]].
 
 Features:
-- [[https://github.com/slime/slime][SLIME]] with sbcl; its indentation even without a running Lisp.
-- [[https://paredit.org][paredit]] in Emacs Lisp, IELM, ~M-:~ and Common Lisp.
-- ~C-c C-d d~ in Emacs Lisp: describe the symbol at point.
+- [[https://github.com/slime/slime][SLIME]] runs sbcl. Its indentation works even without a running Lisp.
+- [[https://paredit.org][paredit]] is on in Emacs Lisp, IELM, ~M-:~ and Common Lisp.
+- In Emacs Lisp, ~C-c C-d d~ describes the symbol at point.
 
 * Communication
 [[file:../modules/init-comms.el][modules/init-comms.el]]
 
-Mail and IRC.
+=init-comms= sets up mail and IRC.
 
 Features:
-- What every mail program shares: [[./documentation.org#your-mail-on-disk][your mail on disk]] and its fetch, the
-  unread count in the tab bar, ~C-c m~, and the questions before a mail goes out.
-- The mail question (=M-x eaalm-setup=), which turns on the mail program's
-  contrib module: [[./contrib-modules.org#mail-with-wanderlust-contrib][Wanderlust]] (until you answer), [[./contrib-modules.org#mail-with-notmuch-contrib][notmuch]] or [[./contrib-modules.org#mail-with-gnus-contrib][Gnus]].
-- rcirc for IRC, NickServ identification from =~/.authinfo=.
+- It holds what every mail program shares. That is [[./documentation.org#your-mail-on-disk][your mail on disk]] and
+  fetching it, the unread count in the tab bar, ~C-c m~, and the questions
+  before a mail goes out.
+- It asks the mail question (=M-x eaalm-setup=). Your answer turns on that
+  mail program's contrib module: [[./contrib-modules.org#mail-with-wanderlust-contrib][Wanderlust]], [[./contrib-modules.org#mail-with-notmuch-contrib][notmuch]] or [[./contrib-modules.org#mail-with-gnus-contrib][Gnus]]. Until
+  you answer, it is Wanderlust.
+- rcirc handles IRC, and identifies you to NickServ with the password in
+  =~/.authinfo=.
 
 * AI
 [[file:../modules/init-ai.el][modules/init-ai.el]]
 
-What lets the agent work in this Emacs, and AI completion for when you type.
+=init-ai= lets the agent work in this Emacs, and gives you AI completion as
+you type.
 
 Features:
-- [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]: the MCP server that lets Claude Code and OpenCode drive this
-  Emacs.
-- [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]: the startup buffer, a REPL to the Workbench
-  agent, on ~F12~ and ~C-`~.
-- =eaalm-connect= (=lib/eaalm-connect.el=): =M-x eaalm-connect= joins this
-  Emacs to Workbench in one command.
-- [[https://github.com/milanglacier/minuet-ai.el][minuet]]: AI completion at point on ~M-/~, remote, local or offline.
+- [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]] is the MCP server that lets Claude Code and OpenCode drive
+  this Emacs. See [[./documentation.org#the-mcp-server][The MCP server]].
+- The emacs-os commander ([[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]) is the startup buffer, a REPL
+  where you talk to the Workbench agent. It is on ~F12~ and ~C-`~.
+- =M-x eaalm-connect= (=lib/eaalm-connect.el=) joins this Emacs to Workbench
+  in one command.
+- [[https://github.com/milanglacier/minuet-ai.el][minuet]] offers AI completion at point on ~M-/~, from a remote, local or
+  offline model.
 
 * Evil (optional)
 [[file:../modules/init-evil.el][modules/init-evil.el]]
 
-Vim keys, for those who come from Vim, Spacemacs or Doom. Optional: it loads
-when you answer Evil (see [[./documentation.org#holy-or-evil][Holy or evil]]). [[./vim-users.org][Vim users]] lists its packages and keys.
+=init-evil= gives you Vim keys, for those who come from Vim, Spacemacs or
+Doom. It is optional, and loads when you answer Evil to the keys question
+(see [[./documentation.org#holy-or-evil][Holy or evil]]). [[./vim-users.org][Vim users]] lists its packages and keys.
 
 * Leader (optional)
 [[file:../modules/init-leader.el][modules/init-leader.el]]
 
-The menu on ~M-m~, drawn by the built-in which-key. Optional: see
-[[./documentation.org#a-menu-of-keys-on-m-m][A menu of keys on M-m]].
+=init-leader= puts a menu of keys on ~M-m~, drawn by the built-in which-key.
+It is optional. [[./documentation.org#a-menu-of-keys-on-m-m][A menu of keys on M-m]] says how to turn it on.
 
 * The user file
 [[file:../user-defaults.el][user-defaults.el]], copied to =lisp.d/user.el= on the first start
 
-Not a module: the template of your user file, which loads after every module
-(see [[./quick-start.org#your-own-lisp-lispd][Your own Lisp: lisp.d]]). It holds EaaLM's choices of taste
-that you may not share.
+The user file holds EaaLM's choices of taste that you may not share. It is
+not a module. =user-defaults.el= is its template, and your copy loads after
+every module (see [[./quick-start.org#your-own-lisp-lispd][Your own Lisp: lisp.d]]).
 
 Features:
-- [[https://github.com/bbatsov/crux][crux]]: a smarter ~C-g~, ~C-a~ to the first
-  non-blank character, ~C-o~ to open an indented line below, ~C-c d~ and
-  ~C-c D~ to duplicate, ~C-c k~ to kill the whole line. It is not
-  loaded when the Evil module is.
-- The look: every knob with the value in use, commented, and the pair of
-  themes on ~F8~. See [[./documentation.org#the-knobs][The knobs]].
-- Commented examples: your own keys, a package of your own, a module's package
-  changed after the fact.
+- [[https://github.com/bbatsov/crux][crux]] gives you a smarter ~C-g~, ~C-a~ to the first non-blank character and
+  ~C-o~ to open an indented line below. ~C-c d~ and ~C-c D~ duplicate, and
+  ~C-c k~ kills the whole line. crux is not loaded when the Evil module is.
+- The look section lists every knob with the value in use, commented out,
+  and the pair of themes on ~F8~. See [[./documentation.org#the-knobs][The knobs]].
+- Commented examples show your own keys, a package of your own, and a
+  change to a module's package after it loads.
 
 * Libraries
-Small local libraries in =lib/=, code rather than configuration, loaded with
-=:load-path "lib"=. Each keeps its own prefix.
+The libraries in =lib/= are small and local. They hold code rather than
+configuration, and the modules load them with =:load-path "lib"=. Each one
+keeps its own name prefix.
 
-| Library                | What it does                                                      |
-|------------------------+-------------------------------------------------------------------|
-| =better-defaults.el=   | technomancy's better-defaults, vendored                           |
-| =themeit.el=           | font, theme, frame and UI settings from a few variables           |
-| =env-manager.el=       | environment variables and PATH (=eaalm-env=, =eaalm-path-insert=) |
-| =better-shell-lite.el= | a shell in the current directory, reusing an idle one             |
-| =house-style.el=       | ~F6~: the house indentation style or Emacs's defaults             |
-| =eglot-autostart.el=   | starts Eglot when a language server is on PATH                    |
-| =leader-keys.el=       | the keys of the leader, ~SPC~ in Evil and ~M-m~ in Holy           |
-| =eaalm-setup.el=       | the setup questions, asked in a box after the first start         |
-| =eaalm-channel.el=     | the stable and rolling channels, =M-x eaalm-update=, the pins     |
-| =eaalm-connect.el=     | =M-x eaalm-connect=: joins Emacs to Workbench                     |
-| =eaalm-doctor.el=      | =M-x eaalm-doctor= and =bin/eaalm=: what is missing or wrong      |
-| =eaalm-defaults.el=    | the defaults you may switch off, =M-x eaalm-defaults=              |
-| =eaalm-code.el=        | what the language setups share: indent rules, the debugger tables  |
-| =eaalm-manual.el=      | ~F1~: this manual in Emacs, its links, =M-x eaalm-manual-search=   |
-| =outbox-review.el=     | =M-x outbox-review=: read an agent's mail drafts, send on your yes |
-| =mail-fetch.el=        | =M-x mail-fetch=: fetch mail with mbsync or mpop, now or on a timer |
+| Library                | What it does                                                                   |
+|------------------------+--------------------------------------------------------------------------------|
+| =better-defaults.el=   | technomancy's better-defaults, copied in                                       |
+| =themeit.el=           | Sets the font, theme, frame and UI from a few variables                        |
+| =env-manager.el=       | Sets environment variables and PATH (=eaalm-env=, =eaalm-path-insert=)         |
+| =better-shell-lite.el= | Opens a shell in the current directory, reusing an idle one                    |
+| =house-style.el=       | Switches between the house style and Emacs's indentation on ~F6~               |
+| =eglot-autostart.el=   | Starts Eglot when a language server is on PATH                                 |
+| =leader-keys.el=       | Holds the leader's keys, ~SPC~ with Evil and ~M-m~ otherwise                   |
+| =eaalm-setup.el=       | Asks the setup questions in a box after the first start                        |
+| =eaalm-channel.el=     | Runs the stable and rolling channels, =M-x eaalm-update= and the pins          |
+| =eaalm-connect.el=     | Joins Emacs to Workbench (=M-x eaalm-connect=)                                 |
+| =eaalm-doctor.el=      | Says what is missing or wrong (=M-x eaalm-doctor= and =bin/eaalm=)             |
+| =eaalm-defaults.el=    | Lists the defaults you may switch off (=M-x eaalm-defaults=)                   |
+| =eaalm-code.el=        | Holds what the language setups share: indent rules, server and debugger tables |
+| =eaalm-manual.el=      | Shows this manual on ~F1~, with its links and =M-x eaalm-manual-search=        |
+| =outbox-review.el=     | Shows an agent's mail drafts and sends each on your yes (=M-x outbox-review=)  |
+| =mail-fetch.el=        | Fetches mail with mbsync or mpop, now or on a timer (=M-x mail-fetch=)         |
 
-=themeit=, =env-manager= and =better-defaults= are configuration libraries: they
-act when loaded. The others change nothing until called.
+=themeit=, =env-manager= and =better-defaults= are configuration libraries,
+which act as soon as they load. The others change nothing until something
+calls them.
 
 * Programs it uses
-Every program outside Emacs that EaaLM uses, and what for. Only the first five
-are needed; the rest make something work, or work better, when they are on
-your PATH. A contrib module's programs matter only when you turn it on.
+This table lists every program outside Emacs that EaaLM uses, and what for.
+Only the first five are required. The rest make something work, or work
+better, when they are on your PATH. A contrib module's programs matter only
+when you turn that module on.
 
 | Program                                  | What for                                              | Where                  |
 |------------------------------------------+-------------------------------------------------------+------------------------|
@@ -325,9 +366,9 @@ your PATH. A contrib module's programs matter only when you turn it on.
 | ripgrep (=rg=)                           | file finding, project search                          | [[./quick-start.org#install][Install]]                |
 | Universal Ctags (=ctags=)                | definitions without a language server                 | [[./quick-start.org#install][Install]]                |
 | =man-pages=                              | ~C-c C-d m~ in C and C++                              | [[./quick-start.org#install][Install]]                |
-| language servers, linters                | exact definitions, completion, diagnostics            | [[#core][Core]]                   |
-| debug adapters, or gdb, pdb and the like | ~F7~                                                  | [[#core][Core]]                   |
-| =sbcl=                                   | Common Lisp through SLIME                             | [[#core][Core]]                   |
+| language servers, linters                | exact definitions, completion, diagnostics            | [[#servers-and-linters][Servers and linters]]    |
+| debug adapters, or gdb, pdb and the like | ~F7~                                                  | [[#debuggers][Debuggers]]              |
+| =sbcl=                                   | Common Lisp through SLIME                             | [[#lisp-and-paredit][Lisp and paredit]]       |
 | =mpv=                                    | music and video                                       | [[./contrib-modules.org#media-contrib][Media]]                  |
 | =mbsync= (isync) or =mpop=, =notmuch=    | your mail on disk, by IMAP or by POP                  | [[./documentation.org#your-mail-on-disk][Your mail on disk]]      |
 | embr's browser (its own setup)           | =M-x embr-browse=                                     | [[./contrib-modules.org#browser-contrib][Browser]]                |
