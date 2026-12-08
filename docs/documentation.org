@@ -163,8 +163,9 @@ Beyond the pillars:
 - Every model in its place: a strong model runs the agent, which plans and reviews, while
   cheaper or local subagents do the bulk, and minuet completes code at
   point on ~M-/~ with the model you choose, a service's or one on your own GPU.
-- Each language indents as its formatter or community writes it (kernel C,
-  rustfmt, gofmt, black, Prettier, dotnet format, RuboCop, mix format), and ~F6~ switches to Emacs's defaults and back. See [[#indentation][Indentation]].
+- Each language can indent as its formatter or community writes it (kernel C,
+  rustfmt, gofmt, black, Prettier, dotnet format, RuboCop, mix format), the
+  way the agent writes it: off by default, on with one line or ~F6~. See [[#indentation][Indentation]].
 - For Lisp, SLIME and paredit: the REPL is the IDE, a live image no
   language server can give.
 - A debugger in every language: dape over the Debug Adapter Protocol, the
@@ -502,8 +503,19 @@ stays and keeps the rest of its setup:
 | =paredit-lisp=        | Paredit in Emacs Lisp, Common Lisp, IELM and ~M-:~                    |
 | =browse-in-eww=       | links open in eww (with the [[./contrib-modules.org#browser-contrib][Browser]] module)                           |
 
-=M-x eaalm-defaults= lists them with whether each is on. A name that is no
-default gets a warning when Emacs starts.
+A few defaults work the other way: they are off until you name them in
+=eaalm-enabled-defaults=, also at the next start:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-enabled-defaults '(house-style))
+#+END_SRC
+
+| Name          | What it does                                                                      |
+|---------------+-----------------------------------------------------------------------------------|
+| =house-style= | every language indents as the agent writes it ([[#the-house-style][The house style]]; ~F6~ switches it) |
+
+=M-x eaalm-defaults= lists them all with whether each is on. A name in either
+list that is no default gets a warning when Emacs starts.
 
 ** The variables
 Every one is optional; =personal-example.el= has them all, commented.
@@ -808,11 +820,24 @@ subagents, get your attention on the desktop and collaborate with you, on
 its own or with you at the keyboard.
 
 ** The house style
-Each language indents as its formatter or community writes it. Those rules
-are the /house style/: a mode hook function named =eaalm-MODE-style= and the
-indentation options set in =:custom=. ~F6~ turns the house style off for every
-language at once, back to Emacs's own defaults, and on again (=lib/house-style.el=
-finds the functions and options by those names). See [[#indentation][Indentation]].
+The house style is off by default: Emacs starts with its own indentation in
+every language. Turned on, each language indents the way the agent writes it,
+as its formatter or community does (kernel C, rustfmt, gofmt, black,
+Prettier), so when you edit the agent's code by hand the editor does not
+fight you over tabs, spaces and where a line goes.
+
+To have it from the start, name it in [[./quick-start.org#the-personal-file][the personal file]] and restart:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-enabled-defaults '(house-style))
+#+END_SRC
+
+~F6~ switches it on or off for this session, in every language at once and in
+the buffers already open. It is one of the [[#defaults-you-may-switch-off][defaults you may switch off]] (or on).
+
+Each language's rules are a mode hook function named =eaalm-MODE-style= and
+the indentation options set in =:custom= (=lib/house-style.el= finds them by
+those names). See [[#indentation][Indentation]] for the styles.
 
 * Environment variables and PATH
 A program that works in your terminal but not in Emacs is usually a PATH
@@ -1394,7 +1419,9 @@ anyway, Emacs's own is put in place over it the first time it's used.
 Emacs Lisp and Common Lisp use their classic modes, with paredit.
 
 ** Indentation
-Each language indents as its formatter or community writes it. The rules
+With [[#the-house-style][the house style]] on, each language indents as its formatter or
+community writes it; it is off by default, and Emacs's own indentation is in
+use until you turn it on. The rules
 were checked by retyping demo files in that style in Emacs and comparing the
 copy with the original. A short sample of most languages is in =tests/typed/=,
 and a test types each one again for every change to EaaLM (see [[./contributing.org#testing][Testing]]).
@@ -1423,8 +1450,8 @@ and a test types each one again for every change to EaaLM (see [[./contributing.
 Typing =}= (=end= in Lua) re-indents the whole function it closes. =.cl= files
 open in lisp-mode.
 
-~F6~ switches every language to Emacs's own defaults for its tree-sitter mode,
-and back. Open buffers switch at once and their text is left alone
+~F6~ switches every language between the house style and Emacs's own defaults
+for its tree-sitter mode. Open buffers switch at once and their text is left alone
 (~C-x h TAB~ reindents one). Only the indentation settings change in them: a buffer
 keeps its language server, its minor modes, a =compile-command= of its own,
 and whatever the project's =.dir-locals.el= set.
@@ -1439,8 +1466,9 @@ anyway. The answers:
   editor that indents its own way makes a diff out of every line you touch.
 - The formatter is still the authority. Where a rule here disagrees with
   =cargo fmt= or =gofmt=, the rule is the bug.
-- ~F6~ drops to Emacs's defaults for the session, and =:disabled= on a
-  language's =use-package= form drops it for good.
+- It is off unless you turn it on (=eaalm-enabled-defaults=), ~F6~ switches it
+  for the session, and =:disabled= on a language's =use-package= form drops
+  one language's rules for good.
 
 ** Documentation at point
 The same key in every language: ~C-c C-d d~ (or ~C-c C-d C-d~, SLIME's key) shows

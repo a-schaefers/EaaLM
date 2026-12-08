@@ -207,7 +207,8 @@ repository:
   (setq boot-disabled-modules '(init-comms init-lisp)    ; skip whole concerns
         boot-disabled-packages '(minuet spacious-padding) ; skip single packages
         boot-enabled-modules '(init-leader)               ; turn on optional modules
-        eaalm-disabled-defaults '(consult-search))        ; switch off one default
+        eaalm-disabled-defaults '(consult-search)         ; switch off one default
+        eaalm-enabled-defaults '(house-style))            ; indent as the agent writes
 #+END_SRC
 
 Two optional modules are part of the manifest: =init-leader=, [[./documentation.org#a-menu-of-keys-on-m-m][a menu of keys on
@@ -322,7 +323,7 @@ The first two reach the agent:
 | ~F12~     | show or hide the emacs-os commander in a window                      |
 | ~F1~      | this manual, read-only; ~F1~ again puts back the buffer you were in  |
 | ~F5~      | compile or run: edit the command, it is remembered                   |
-| ~F6~      | indentation: the house style or Emacs's defaults                     |
+| ~F6~      | indentation: Emacs's defaults (at start) or the house style          |
 | ~F7~      | debug this program (~C-u F7~: the plain debugger)                    |
 | ~F8~      | theme: dark or light                                                 |
 | ~F9~      | set or clear a breakpoint on this line                               |

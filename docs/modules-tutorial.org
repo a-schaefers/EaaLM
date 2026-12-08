@@ -314,8 +314,16 @@ A module loads it with:
   (use-package house-style
     :load-path "lib"
     :ensure nil
-    :bind ("<f6>" . house-style-toggle))
+    :commands house-style-start-off
+    :bind ("<f6>" . house-style-toggle)
+    :init
+    (unless (eaalm-default-p 'house-style)
+      (house-style-start-off)))
 #+END_SRC
+
+The library only offers =house-style-start-off=; the module decides to call it,
+because the house style is a named default that is off unless the user turns
+it on.
 
 * The loading process here
 1. =early-init.el= turns package.el off.
@@ -350,7 +358,8 @@ concern.
 1. *Highlighting and indentation* (=init-code=): Emacs's =lua-ts-mode=, built in.
    Its grammar installs itself on the first file. The house style is a mode
    hook function named =eaalm-lua-ts-style= plus the indent option in =:custom=,
-   so ~F6~ finds both:
+   so ~F6~ finds both. Write them as always: the house style is off by default,
+   and =lib/house-style.el= keeps them off until the user turns it on:
 
    #+BEGIN_SRC emacs-lisp
      (use-package lua-ts-mode

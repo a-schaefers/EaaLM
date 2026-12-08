@@ -69,6 +69,11 @@
 ;; paredit-lisp):
 ;; (setq eaalm-disabled-defaults '(consult-search))
 
+;; EaaLM's defaults that are off until you switch them on; M-x
+;; eaalm-defaults lists them too (house-style: every language indents as
+;; the agent writes it; F6 switches it for the session):
+;; (setq eaalm-enabled-defaults '(house-style))
+
 ;; The keys: `holy' (Emacs's, with crux's additions) or `evil' (Vim's with a
 ;; SPC leader, without crux; see modules/init-evil.el).  Without this line
 ;; EaaLM asks once, and M-x eaalm-setup changes the answer.

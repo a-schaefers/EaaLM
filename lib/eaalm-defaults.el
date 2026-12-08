@@ -30,6 +30,11 @@
 ;;
 ;;   (setq eaalm-disabled-defaults '(consult-search electric-pair))
 ;;
+;; A few are off unless the personal file switches them on (an entry
+;; marked `off'), such as the house style of indentation:
+;;
+;;   (setq eaalm-enabled-defaults '(house-style))
+;;
 ;; M-x eaalm-defaults lists them, each with what it does and whether it
 ;; is on.  Switching one off leaves its package configured and the keys
 ;; it would take at Emacs's own.
@@ -57,40 +62,67 @@
     (f1-manual
      "F1 opens EaaLM's manual (Emacs's help stays on C-h)")
     (paredit-lisp
-     "Paredit in Emacs Lisp, Common Lisp, IELM and M-:"))
-  "EaaLM's named defaults: (NAME DESCRIPTION) for each.
-Each is on unless NAME is in `eaalm-disabled-defaults'.")
+     "Paredit in Emacs Lisp, Common Lisp, IELM and M-:")
+    (house-style
+     "Indentation as the agent writes it, in every language (F6 switches it)"
+     off))
+  "EaaLM's named defaults: (NAME DESCRIPTION) or (NAME DESCRIPTION off).
+Each is on unless NAME is in `eaalm-disabled-defaults'; one marked
+`off' is off unless NAME is in `eaalm-enabled-defaults'.")
 
 (defvar eaalm-disabled-defaults nil
   "The names of the defaults in `eaalm-defaults' to switch off.
 For the personal file.  A change takes effect at the next start.")
 
+(defvar eaalm-enabled-defaults nil
+  "The names of the defaults in `eaalm-defaults' marked `off' to switch on.
+For the personal file.  A change takes effect at the next start.")
+
+(defun eaalm-defaults--opt-in-p (entry)
+  "Return t if ENTRY, of `eaalm-defaults', is off unless switched on."
+  (eq (nth 2 entry) 'off))
+
 (defun eaalm-default-p (name)
   "Return t if the default NAME is on.
 Signal an error if NAME is not in `eaalm-defaults'."
-  (unless (assq name eaalm-defaults)
-    (error "No such default: %s" name))
-  (not (memq name eaalm-disabled-defaults)))
+  (let ((entry (or (assq name eaalm-defaults)
+                   (error "No such default: %s" name))))
+    (if (eaalm-defaults--opt-in-p entry)
+        (and (memq name eaalm-enabled-defaults) t)
+      (not (memq name eaalm-disabled-defaults)))))
+
+(defun eaalm-defaults--warn-unknown (list names)
+  "Warn about NAMES, the value of the variable LIST, that are no default."
+  (when-let* ((unknown (seq-remove (lambda (name) (assq name eaalm-defaults))
+                                   names)))
+    (display-warning 'eaalm-defaults
+                     (format "No such default in %s: %s (M-x eaalm-defaults lists them)"
+                             list (mapconcat #'symbol-name unknown ", ")))))
 
 (defun eaalm-defaults-check ()
-  "Warn about names in `eaalm-disabled-defaults' that are no default.
+  "Warn about names in the personal file's lists that are no default.
+Those are `eaalm-disabled-defaults' and `eaalm-enabled-defaults'.
 For `emacs-startup-hook'."
-  (when-let* ((unknown (seq-remove (lambda (name) (assq name eaalm-defaults))
-                                   eaalm-disabled-defaults)))
-    (display-warning 'eaalm-defaults
-                     (format "No such default in eaalm-disabled-defaults: %s (M-x eaalm-defaults lists them)"
-                             (mapconcat #'symbol-name unknown ", ")))))
+  (eaalm-defaults--warn-unknown 'eaalm-disabled-defaults
+                                eaalm-disabled-defaults)
+  (eaalm-defaults--warn-unknown 'eaalm-enabled-defaults
+                                eaalm-enabled-defaults))
 
 (defun eaalm-defaults ()
   "Show EaaLM's named defaults, each with whether it is on."
   (interactive)
   (with-help-window "*EaaLM defaults*"
     (princ "EaaLM's defaults.  To switch one off, add its name to\n")
-    (princ "`eaalm-disabled-defaults' in your personal file, then restart.\n\n")
+    (princ "`eaalm-disabled-defaults' in your personal file.  Those marked\n")
+    (princ "\"(off by default)\" are off until you add the name to\n")
+    (princ "`eaalm-enabled-defaults' instead.  Then restart.\n\n")
     (dolist (entry eaalm-defaults)
-      (princ (format "%-4s %-20s %s\n"
-                     (if (memq (car entry) eaalm-disabled-defaults) "off" "on")
-                     (car entry) (cadr entry))))))
+      (princ (format "%-4s %-20s %s%s\n"
+                     (if (eaalm-default-p (car entry)) "on" "off")
+                     (car entry) (cadr entry)
+                     (if (eaalm-defaults--opt-in-p entry)
+                         " (off by default)"
+                       ""))))))
 
 (provide 'eaalm-defaults)
 ;;; eaalm-defaults.el ends here

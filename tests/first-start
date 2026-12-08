@@ -54,7 +54,9 @@ if [ "$1" = contrib ]; then
     modules=$(cd contrib && printf '%s ' *.el | sed 's/\.el / /g')
     # On the stable channel, as most users: the packages that CI kept from
     # the last run then move to the pins of this one, as theirs do.
-    echo "(setq boot-enabled-modules '($modules) eaalm-channel 'stable)" > "$HOME/.personal.el"
+    # The house style on, which the samples of tests/typed/contrib/ are in.
+    echo "(setq boot-enabled-modules '($modules) eaalm-channel 'stable
+                eaalm-enabled-defaults '(house-style))" > "$HOME/.personal.el"
     start contrib
 else
     start holy

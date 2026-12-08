@@ -147,8 +147,9 @@ Working on code, with or without a language server.
 Features:
 - Tree-sitter, built in, for every language that has a mode: grammars
   installed by Emacs itself, pinned, into =~/.emacs.d/tree-sitter=.
-- Indentation in each language's own style: C (kernel), C++, Rust, Go,
-  Python, Lua; ~F6~ switches to Emacs's defaults (=lib/house-style.el=).
+- Indentation in each language's own style, the house style: C (kernel),
+  C++, Rust, Go, Python, Lua. Off by default; =eaalm-enabled-defaults= or ~F6~
+  turns it on (=lib/house-style.el=).
 - Paredit's keys over the tree-sitter grammar in every language.
 - ~F5~ compiles or runs, with errors linked into the code.
 - Tags (=etags-regen-mode=, Universal Ctags when installed) and ripgrep for

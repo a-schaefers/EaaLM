@@ -16,6 +16,8 @@
 
 ;; The modules ask it whether a default is on (lib/, on the load path).
 (require 'eaalm-defaults)
+;; The typing tests type in the house style, which a user switches on.
+(setq eaalm-enabled-defaults '(house-style))
 ;; The helpers the language modules share (init-code loads it).
 (require 'eaalm-code)
 
