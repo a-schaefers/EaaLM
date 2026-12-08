@@ -15,8 +15,6 @@
   - [[#with-opencode-alone][With OpenCode alone]]
   - [[#talk-to-the-agent][Talk to the agent]]
   - [[#let-the-commander-answer-for-you][Let the commander answer for you]]
-  - [[#what-eaalm-connect-changes][What eaalm-connect changes]]
-  - [[#undo][Undo]]
 - [[#your-first-request][Your first request]]
 
 * What you need
@@ -121,7 +119,8 @@ Move your own configuration out of the way, then clone EaaLM:
 #+END_SRC
 
 To try EaaLM before you move anything, see [[#try-it-beside-your-own-configuration][Try it beside your own
-configuration]].
+configuration]]. To go back to your own configuration later, see
+[[./documentation.org#remove-eaalm][Remove EaaLM]].
 
 The first start takes a few minutes. Elpaca clones and builds every package,
 and writes its log in =*elpaca-log*=. Later starts take well under a second.
@@ -145,22 +144,10 @@ Emacs offers to restart if your answers need it. =M-x eaalm-setup= changes an
 answer later.
 
 EaaLM never requires language servers, linters, debug adapters, ripgrep or
-Universal Ctags. It uses them when they are installed, and these make the
-most difference:
-
-| Program                              | What it brings                                          |
-|--------------------------------------+---------------------------------------------------------|
-| =ripgrep= (=rg=)                     | file finding (~C-c f f~), project search (~C-c p s g~)  |
-| Universal Ctags (=ctags=)            | definitions in more languages without a language server |
-| =man-pages=                          | ~C-c C-d m~ in C and C++                                |
-| a language server for your languages | exact definitions, references, renames, completion      |
-| =sbcl=                               | Common Lisp through SLIME                               |
-| =mpv=                                | music and video, with the =init-media= contrib module   |
-
-[[./modules.org#programs-it-uses][Programs it uses]] lists every program EaaLM uses, and what for. Music,
-video and the embr browser come from two contrib modules, =init-media= and
-=init-browser=. They are off until you turn them on, as
-[[./contrib-modules.org][Contrib modules]] explains.
+Universal Ctags. It uses each of them when it is installed. ripgrep,
+Universal Ctags, =man-pages= and a language server for each of your
+languages make the most difference. [[./modules.org#programs-it-uses][Programs it uses]] lists every program
+EaaLM uses, and what for.
 
 A language server starts only in directories you trust, because it may run
 the project's code. [[./first-week.org#tell-eaalm-where-your-code-is][Tell EaaLM where your code is]] shows how to name them.
@@ -192,6 +179,8 @@ To keep EaaLM, install it as above, in =~/.emacs.d=. Then delete =~/eaalm=.
 In Emacs, run =M-x eaalm-connect=. It checks each step of the connection and
 asks before it does a missing one. It writes a report in the
 =*eaalm-connect*= buffer, and then it opens the commander.
+[[./documentation.org#what-eaalm-connect-changes][What eaalm-connect changes]] lists what it changes on your system. To do
+the setup steps yourself instead, see [[./documentation.org#commander-setup][Commander setup]].
 
 Running it again is safe. It is also the first thing to run when the agent's
 tools stop answering.
@@ -259,8 +248,7 @@ commander to you from any buffer, and they are the ones to remember:
   like the console in Quake. Press it again and it slides away.
 - ~F12~ opens it in a window beside your work. Press ~F12~ again to hide it.
 
-The agent keeps working while the commander is hidden. To do the setup steps
-yourself instead, see [[./documentation.org#commander-setup][Commander setup]].
+The agent keeps working while the commander is hidden.
 
 ** Let the commander answer for you
 This step is optional with either program. It makes a second token, the
@@ -284,55 +272,6 @@ without showing it:
 Then run =wb server answers on=. It lets Workbench pass the agent's prompts
 to the commander. [[./documentation.org#commander-setup][Commander setup]] lists all the token allows.
 [[./security.org#speaking-as-you-stays-yours][Speaking as you stays yours]] says how it is guarded.
-
-** What eaalm-connect changes
-=M-x eaalm-connect= changes these things on your system, and asks before each
-of the first three:
-
-- It starts Workbench's web app with =wb server on=, if it is not running.
-- It adds emacs-os-mcp to the agent's MCP servers, under the name =emacs=.
-  Claude Code keeps the entry in =~/.claude.json=. Without Claude Code, the
-  entry goes in OpenCode's =~/.config/opencode/opencode.json=, and the old
-  file stays beside it as =opencode.json~=. The entry holds no copy of
-  emacs-os-mcp's token: it reads the token file each time it connects.
-- It makes the commander's agent token with =wb server token add=. When the
-  agent runs in OpenCode, the token also starts its conversation. It adds the
-  token to =~/.authinfo= and never shows it. A new =~/.authinfo= is readable
-  by you alone.
-- It starts the agent in a tmux session named =emacs-os-commander=, when
-  the agent runs in Claude Code.
-
-[[#undo][Undo]] says how to take each of them back.
-
-** Undo
-To go back to your own configuration, quit Emacs and put your old directory
-back:
-
-#+BEGIN_SRC sh
-  mv ~/.emacs.d ~/.emacs.d.eaalm   # keep EaaLM aside, or delete it
-  mv ~/.emacs.d.bak ~/.emacs.d
-#+END_SRC
-
-If you only [[#try-it-beside-your-own-configuration][tried it beside your own configuration]], delete =~/eaalm= instead.
-
-EaaLM keeps almost everything in its own directory: packages, grammars, your
-setup answers and lisp.d. A few things live outside it. Remove them too if you
-want no trace left:
-
-| What                                       | How to remove it                                                                  |
-|--------------------------------------------+-----------------------------------------------------------------------------------|
-| your personal file, if you made one        | delete =~/.personal.el=                                                           |
-| the commander's tokens, in =~/.authinfo=   | delete the lines with =login emacs-os-commander= and =emacs-os-commander-as-user= |
-| the agent token, in Workbench              | =wb server token revoke emacs-os-commander=                                       |
-| the delegate token, if you made one        | =wb server token revoke emacs-os-commander-as-user=                               |
-| Claude Code's entry for emacs-os-mcp       | =claude mcp remove --scope user emacs=                                            |
-| OpenCode's entry for emacs-os-mcp          | delete =emacs= under =mcp= and =servers= in =~/.config/opencode/opencode.json=    |
-| the agent's tmux session, with Claude Code | =tmux kill-session -t emacs-os-commander=                                         |
-| Workbench's web app                        | =wb server off=                                                                   |
-
-emacs-os-mcp's token lives in =/run/user/UID/emacs-os-mcp/=, which is emptied
-when you log out. On a Mac it is inside the Emacs directory. Claude Code,
-OpenCode and Workbench have their own steps to uninstall them.
 
 * Your first request
 Try a first request. Bring up the commander with ~C-`~, type this at the
