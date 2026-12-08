@@ -58,7 +58,9 @@ you need]].
 
 You will meet these names in the manual:
 
-- /Workbench/ is a plugin that turns a coding CLI into a studio.
+- /Workbench/ is a plugin that turns a coding CLI into a studio. The studio
+  is what the plugin adds: planning, subagents and tools that make
+  pictures, sound and video.
 - /The agent/ is the one you talk to. Workbench calls it the orchestrator
   agent.
 - /Subagents/ do the work the agent hands out.
@@ -220,12 +222,13 @@ each time. To allow one for good, pick the prompt's "don't ask again"
 answer, or add the tool with =/permissions= in Claude Code.
 
 ** With OpenCode alone
-With OpenCode alone, nothing runs in tmux. Workbench has OpenCode's
-background service run the agent's conversation instead. That service is
-OpenCode's own server process, and it runs conversations with no terminal
-open. Since nobody sits at a terminal, the agent may only read files and
-run =wb= on its own. Every other tool waits for your yes, and that includes
-the tools that drive Emacs. So take these steps before your first request:
+With OpenCode alone, you approve the agent's actions on Workbench's web
+page. Each time the agent wants a tool, a card shows up there. The card says
+which tool the agent wants and what it would do with it. You press /Allow
+once/ or /Reject/. Expect one card per action the agent takes in Emacs. A
+card nobody answers within ten minutes is declined.
+
+Take these steps before your first request:
 
 1. Check that the agent's model is an API model, as [[#what-you-need][What you need]]
    explains.
@@ -234,18 +237,13 @@ the tools that drive Emacs. So take these steps before your first request:
 3. Open Workbench's web page. =wb server url= prints its link, with the key
    the page asks for.
 
-=M-x eaalm-connect= has already made the commander's token. So your first
-line at the commander's prompt starts the conversation. In =opencode=,
-=/sessions= shows that conversation.
+Your first line at the commander's prompt then starts the conversation.
 
-Each tool request then shows up as a card on Workbench's web page. The card
-says which tool the agent wants and what it would do with it. You press
-/Allow once/ or /Reject/. Expect one card per action the agent takes in
-Emacs. A card nobody answers within ten minutes is declined.
-
-You can also type in that conversation in =opencode=. That takes the
-conversation over, and OpenCode then asks its usual questions in that
-terminal.
+The cards are needed because no terminal is open. OpenCode's background
+service runs the conversation, so nobody is there to answer OpenCode's own
+questions. On its own, the agent may only read files and run =wb=. Every
+other tool waits for your yes, and that includes the tools that drive
+Emacs. [[./documentation.org#commander-setup][Commander setup]] says more about that conversation.
 
 ** Talk to the agent
 Type what you want at the commander's =λ= prompt. Two keys bring the
@@ -256,6 +254,18 @@ commander to you from any buffer, and they are the ones to remember:
 - ~F12~ opens it in a window beside your work. Press ~F12~ again to hide it.
 
 The agent keeps working while the commander is hidden.
+
+The agent's session runs in the commander package's own directory, not in
+your projects. It still reaches your files, and it opens them in this Emacs
+where you can watch. For coding work, it hands each step to a subagent. The
+subagent works in a copy of the project, on a branch of its own.
+
+For that, the project must be a git repository. It should also have a
+=CLAUDE.md= or =AGENTS.md= file, which tells the subagents what the project
+is and how to build and test it. Without one, Workbench refuses the work
+unless the agent tells it to skip that check. Git also needs your name and
+email (=git config --global user.name= and =user.email=), because they sign
+the commits.
 
 ** Let the commander answer for you
 This step is optional with either program. It makes a second token, the
@@ -278,8 +288,8 @@ The easiest way is Workbench's web page. =wb server url= prints its link:
      machine localhost port 8090 login emacs-os-commander-as-user password TOKEN
    #+END_EXAMPLE
 
-Or run this in your own terminal instead. It makes the token and saves it in
-=~/.authinfo= without showing it:
+If you prefer a terminal, run this in your own. It makes the token and
+saves it in =~/.authinfo= without showing it:
 
 #+BEGIN_SRC sh
   t=$(wb server token add emacs-os-commander-as-user --as-user | grep -o 'wbu-[A-Za-z0-9_-]*' | head -1) \

@@ -215,9 +215,10 @@ and on macOS it is Seatbelt. Both are built into the operating system.
   - =~/.emacs.d=, with its backups and emacs-os-mcp's token.
   - Workbench's own state and tokens.
   - everything you name with =wb hide=.
-- *They never hold your keys.* Workbench's keyhole, a part of Workbench
-  outside the sandbox, swaps in your API keys and your Claude subscription
-  token for them.
+- *They never hold your keys.* A subagent sends its requests to the model
+  through Workbench's /keyhole/. The keyhole is a small relay that runs
+  outside the sandbox. It adds your API key or your Claude subscription
+  token to each request and passes it on to the provider.
 - *They can't drive your Emacs.* Workbench refuses them the emacs-os-mcp
   ports.
 - *They can't push.* Git is read-only for them. Their commands come from an

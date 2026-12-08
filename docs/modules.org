@@ -39,9 +39,7 @@ turn it off. The optional ones are Evil and Leader below, and the
 A module is a file of plain =use-package= forms. Each package waits until it
 is needed, unless it must load at startup. To read a module, you only need to
 know Emacs and =use-package=. There is no layer system, no package list and
-no init function to name. So a module is portable. Copy one into any Emacs
-configuration that uses =use-package= and it works there, with Elpaca or with
-=package.el= (change =:ensure= for that).
+no init function to name.
 
 * Core
 ** Defaults
@@ -314,9 +312,10 @@ not a module. =user-defaults.el= is its template, and your copy loads after
 every module (see [[./first-week.org#your-own-lisp-lispd][Your own Lisp: lisp.d]]).
 
 Features:
-- [[https://github.com/bbatsov/crux][crux]] gives you a smarter ~C-g~, ~C-a~ to the first non-blank character and
-  ~C-o~ to open an indented line below. ~C-c d~ and ~C-c D~ duplicate, and
-  ~C-c k~ kills the whole line. crux is not loaded when the Evil module is.
+- [[https://github.com/bbatsov/crux][crux]] gives you a ~C-g~ that also closes the minibuffer from another
+  window, ~C-a~ to the first non-blank character and ~C-o~ to open an
+  indented line below. ~C-c d~ and ~C-c D~ duplicate, and ~C-c k~ kills the
+  whole line. crux is not loaded when the Evil module is.
 - The look section lists every knob with the value in use, commented out,
   and the pair of themes on ~F8~. See [[./documentation.org#the-knobs][The knobs]].
 - Commented examples show your own keys, a package of your own, and a
