@@ -56,7 +56,8 @@ Layout:
   then notmuch new, outside every sandbox),
   `eaalm-connect.el` (`M-x eaalm-connect`: joins this Emacs to Workbench,
   each missing step done after asking), `eaalm-defaults.el` (the named
-  defaults a user may switch off, `eaalm-disabled-defaults`),
+  defaults a user may switch off, `eaalm-disabled-defaults`, or on,
+  `eaalm-enabled-defaults`),
   `eaalm-manual.el` (F1: the manual in Emacs, its links, writing
   `README.org` from the index), `eaalm-code.el` (the helpers the language
   setups share, tree-sitter indent rules among them; a module uses them
@@ -150,13 +151,20 @@ A choice of taste that a module makes for everyone (a key that replaces
 one of Emacs's own, a behavior many dislike) is a named default: an entry
 in `eaalm-defaults` (`lib/eaalm-defaults.el`) and an
 `(eaalm-default-p 'NAME)` around just that choice, so a user switches it
-off in `eaalm-disabled-defaults` and keeps the package. Taste that only
-the owner has goes in his own lisp.d, never in the repository.
+off in `eaalm-disabled-defaults` and keeps the package. An entry marked
+`off` is opt-in: off unless the user names it in `eaalm-enabled-defaults`
+(the house style is one). Taste that only the owner has goes in his own
+lisp.d, never in the repository.
 
 A language's house indentation style is a mode hook function named
 `eaalm-MODE-style` plus indent options set in `:custom` (names containing
 "indent"). Keep to that: `house-style` finds them by those names, so F6
-can switch every language to Emacs's defaults and back.
+can switch every language to Emacs's defaults and back. The house style
+is off unless the user enables it (`house-style` in
+`eaalm-enabled-defaults`; `init-code` calls `house-style-start-off`
+otherwise), but a language still gets its `eaalm-MODE-style` and indent
+options exactly as before, and the typing tests type in the house style
+(`tests/eaalm-helper.el` turns it on).
 
 `boot` loads the modules in manifest order. A module that fails is logged and
 skipped, so the rest still boots. `boot-log` holds (MODULE SECONDS ERROR) for

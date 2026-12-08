@@ -32,8 +32,17 @@
 ;; - Off: the house style functions leave every mode hook, the options
 ;;   go back to their standard values, and buffers in the affected modes
 ;;   are changed to match, so they indent as Emacs does out of the box.
-;;   Files that load later get the standard values too.
+;;   What loads later stays off too.
 ;; - On: everything is put back the way it was.
+;;
+;; A configuration that starts with the style off calls
+;; `house-style-start-off' while it starts; \\[house-style-toggle] then
+;; turns it on.
+;;
+;; Off costs little while it lasts: a mode hook loses the style's
+;; functions as its mode runs, not before, and after each file that
+;; loads only the options set through `use-package' are looked at.
+;; An option the user gave a value of their own keeps it.
 ;;
 ;; An open buffer is changed, not started over: its major mode does not
 ;; run again.  A fresh buffer of the mode is made before the switch and
@@ -83,6 +92,9 @@ Only options set through `use-package' (its custom theme) count."
 (defvar house-style--variables nil
   "Alist of (VARIABLE . VALUE): house values while the style is off.")
 
+(defvar house-style--switched-flag nil
+  "Non-nil means the style was switched off or on in this session.")
+
 ;;;; Finding the house style
 
 (defun house-style--function-p (function)
@@ -116,41 +128,101 @@ variable itself, SYMBOL or the one SYMBOL is an alias of."
          (default-boundp variable)
          variable)))
 
+(defun house-style--house-value (variable)
+  "Return (VALUE), the value `use-package' gives option VARIABLE, or nil.
+Nil too when the expression `use-package' holds for it signals an error."
+  (when-let* ((setting (assq 'use-package (get variable 'theme-value))))
+    (condition-case nil
+        (list (eval (cadr setting) t))
+      (error nil))))
+
 (defun house-style--set (variable value)
   "Set the default value of option VARIABLE to VALUE, as Custom would."
   (funcall (or (get variable 'custom-set) #'set-default) variable value))
 
 ;;;; Off and on
 
-(defun house-style--strip-hooks ()
-  "Take the house style functions off the mode hooks; remember them.
+(defun house-style--strip-hook (hook)
+  "Take the house style functions off HOOK, a mode hook; remember them.
 Each entry of `house-style--hooks' is (HOOK ORIGINAL . FUNCTIONS):
 HOOK's value before the first strip, and the functions taken off."
-  (dolist (hook (house-style--mode-hooks))
-    (let ((ours (seq-filter #'house-style--function-p (default-value hook))))
-      (when ours
-        (let ((entry (or (assq hook house-style--hooks)
-                         (car (push (list hook (default-value hook))
-                                    house-style--hooks)))))
-          (dolist (function ours)
-            (remove-hook hook function))
-          (setcdr (cdr entry) (append (cddr entry) ours)))))))
+  (when-let* ((ours (seq-filter #'house-style--function-p
+                                (default-value hook))))
+    (let ((entry (or (assq hook house-style--hooks)
+                     (car (push (list hook (default-value hook))
+                                house-style--hooks)))))
+      (dolist (function ours)
+        (remove-hook hook function)
+        (unless (memq function (cddr entry))
+          (setcdr (cdr entry) (append (cddr entry) (list function))))))))
+
+(defun house-style--strip-mode-hooks ()
+  "Take the house style off the hooks the major mode is about to run.
+For `change-major-mode-after-body-hook' while the style is off: it runs
+before the mode hooks, so a mode loaded or configured after the switch
+starts without the style too."
+  (dolist (mode (derived-mode-all-parents major-mode))
+    (when-let* ((hook (intern-soft (format "%s-hook" mode)))
+                ((default-boundp hook))
+                ((consp (default-value hook))))
+      (house-style--strip-hook hook))))
+
+(defvar house-style--candidates nil
+  "The last result of `house-style--candidates', with what it came from.
+A list (SETTINGS REGEXP . VARIABLES).")
+
+(defun house-style--candidates ()
+  "Return the variables `use-package' set whose names are an option's.
+They are found in the settings of its custom theme, which is quicker
+than all symbols, and kept until a setting is added there or
+`house-style-variable-regexp' changes."
+  (let ((settings (get 'use-package 'theme-settings)))
+    (unless (and (eq settings (car house-style--candidates))
+                 (equal house-style-variable-regexp
+                        (cadr house-style--candidates)))
+      (setq house-style--candidates
+            (cons settings
+                  (cons house-style-variable-regexp
+                        (delete-dups
+                         (seq-keep
+                          (lambda (setting)
+                            (and (eq (car setting) 'theme-value)
+                                 (string-match-p house-style-variable-regexp
+                                                 (symbol-name (nth 1 setting)))
+                                 (nth 1 setting)))
+                          settings))))))
+    (cddr house-style--candidates)))
 
 (defun house-style--standard-variables ()
-  "Give the house style options their standard values; remember them."
-  (mapatoms
-   (lambda (symbol)
-     (when-let* ((variable (house-style--option symbol))
-                 ((not (assq variable house-style--variables))))
-       (push (cons variable (default-value variable)) house-style--variables)
-       (house-style--set variable
-                         (eval (car (get variable 'standard-value)) t))))))
+  "Give the house style options their standard values; remember theirs.
+Only an option whose value is the one `use-package' gives it: a value
+the user set since is theirs."
+  (dolist (symbol (house-style--candidates))
+    (when-let* ((variable (house-style--option symbol))
+                (house (house-style--house-value variable))
+                (standard
+                 (list (eval (car (get variable 'standard-value)) t)))
+                ((equal (default-value variable) (car house)))
+                ((not (equal standard house))))
+      (setf (alist-get variable house-style--variables) (car house))
+      (house-style--set variable (car standard)))))
 
 (defun house-style--after-load (_file)
-  "Keep the style off for what a file just loaded defined.
+  "Keep the style off for the options a file just loaded or set.
 For `after-load-functions' while the house style is off."
-  (house-style--strip-hooks)
   (house-style--standard-variables))
+
+(defun house-style--keep-off (flag)
+  "Keep the style off for what comes later when FLAG is non-nil.
+When FLAG is nil, stop: the style is on again."
+  (if flag
+      (progn
+        (add-hook 'change-major-mode-after-body-hook
+                  #'house-style--strip-mode-hooks)
+        (add-hook 'after-load-functions #'house-style--after-load))
+    (remove-hook 'change-major-mode-after-body-hook
+                 #'house-style--strip-mode-hooks)
+    (remove-hook 'after-load-functions #'house-style--after-load)))
 
 (defun house-style--restore-hook (hook original functions)
   "Put FUNCTIONS back on HOOK, whose value was ORIGINAL.
@@ -309,14 +381,12 @@ their other state stays, and their text is not changed."
                                        (buffer-local-value 'major-mode buffer))
                                      buffers)))
          (old (house-style--fresh modes)))
+    (house-style--keep-off turning-off)
     (if turning-off
-        (progn
-          (house-style--strip-hooks)
-          (house-style--standard-variables)
-          (add-hook 'after-load-functions #'house-style--after-load))
-      (remove-hook 'after-load-functions #'house-style--after-load)
+        (house-style--standard-variables)
       (house-style--restore))
-    (setq house-style-is-off turning-off)
+    (setq house-style-is-off turning-off
+          house-style--switched-flag t)
     (let ((new (house-style--fresh modes)))
       (dolist (buffer buffers)
         (with-current-buffer buffer
@@ -325,6 +395,19 @@ their other state stays, and their text is not changed."
     (message "Indentation: %s (%d buffers)"
              (if turning-off "Emacs defaults" "house style")
              (length buffers))))
+
+;;;###autoload
+(defun house-style-start-off ()
+  "Start with the house style off, as \\[house-style-toggle] leaves it.
+For a configuration's start, so the key turns the style on.  No buffer
+is changed: this is meant to run before any is in a styled mode.  Do
+nothing once the style was switched in this session, so evaluating
+the configuration again keeps what the user chose."
+  (unless house-style--switched-flag
+    (house-style--keep-off t)
+    (house-style--standard-variables)
+    (setq house-style-is-off t
+          house-style--switched-flag t)))
 
 (provide 'house-style)
 ;;; house-style.el ends here

@@ -883,17 +883,23 @@ the lines after it as broken code, which it indents at column 0.  For
   :bind (:map lua-ts-mode-map
          ("C-c C-d m" . eaalm-lua-doc-at-point)))
 
-;; F6 switches every language between the house style above (what Claude
-;; writes) and Emacs's own defaults for its tree-sitter mode, and back.
-;; The house style is the eaalm-*-style functions on the mode hooks plus the
-;; indent options set in `:custom'; open buffers take the switch at once,
-;; their text untouched (C-x h TAB reindents).
+;; F6 switches every language between the house style above (indentation
+;; as the agent writes it) and Emacs's own defaults for its tree-sitter
+;; mode, and back.  The house style is the eaalm-*-style functions on the
+;; mode hooks plus the indent options set in `:custom'; open buffers take
+;; the switch at once, their text untouched (C-x h TAB reindents).  Emacs
+;; starts with its own defaults unless the personal file switches the
+;; house style on: (setq eaalm-enabled-defaults '(house-style)).
 (use-package house-style
   :load-path "lib"
   :ensure nil
+  :commands house-style-start-off
   :bind ("<f6>" . house-style-toggle)
   :custom
-  (house-style-functions '(eaalm-indent-defuns-on-close)))
+  (house-style-functions '(eaalm-indent-defuns-on-close))
+  :init
+  (unless (eaalm-default-p 'house-style)
+    (house-style-start-off)))
 
 (provide 'init-code)
 ;;; init-code.el ends here

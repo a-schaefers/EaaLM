@@ -39,7 +39,8 @@ conventions, it says so below.
 - File and directory variables say =file=, =file-name= or =directory=, never
   =path=, which means a search path (=eaalm-treesit-grammar-directory=).
 - A language's house style is =eaalm-MODE-style=, and its indent options have
-  "indent" in their names, so ~F6~ finds them.
+  "indent" in their names, so ~F6~ finds them. The house style is off unless
+  the user turns it on; a language gets both all the same.
 - No =*earmuffs*=.
 
 ** Code style
