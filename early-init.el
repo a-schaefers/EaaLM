@@ -37,6 +37,16 @@ For `emacs-startup-hook'."
 
 (add-hook 'emacs-startup-hook #'eaalm-startup--collect-garbage-later)
 
+(defvar eaalm-startup-gc-backstop-seconds 5
+  "Seconds after which garbage collection comes back, idle or not.
+A first start installs every package inside `after-init-hook', before
+Emacs is ever idle; this timer runs while Elpaca waits for its builds,
+so memory does not grow for the whole install.  A normal start is over
+long before it fires.")
+
+(run-with-timer eaalm-startup-gc-backstop-seconds nil
+                #'eaalm-startup--collect-garbage)
+
 ;;;; File name handlers
 
 ;; Each `load' and `require' matches every directory of `load-path'
