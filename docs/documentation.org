@@ -2176,6 +2176,13 @@ Which mail program you use is a setup question. To change it, run
 you answer, it is Wanderlust. A change takes a restart. Set
 =eaalm-mail-program= in the personal file to answer it for good.
 
+Answer /None/ if you read your mail outside Emacs. Then EaaLM installs no
+mail program. The rest of this section still works, because it is built
+into Emacs or EaaLM and runs only when you ask. ~C-x m~ writes a mail with
+Emacs's own message mode, and Emacs still asks its questions before the
+mail goes out. The store, the fetch and a [[./contrib-modules.org#sandbox-contrib][sandboxed agent's]] drafts keep
+working too. ~C-c m~ opens Rmail, Emacs's own mail reader.
+
 Each mail program takes its folders from the store. Wanderlust takes its
 inbox, drafts, sent mail and trash from there. notmuch takes its drafts
 and sent mail, and Gnus makes a group for each folder. A folder you name

@@ -9,8 +9,9 @@
 ;; Your mail is kept on your disk, in one store: a program fetches it
 ;; (mbsync for IMAP, mpop for POP), notmuch indexes it, and any mail
 ;; program here reads it, Wanderlust, notmuch or Gnus.  Each of them is a
-;; contrib module, which the setup question below turns on.  A sandboxed agent
-;; reads it too, but cannot change it (contrib init-sandbox).
+;; contrib module, which the setup question below turns on.  The answer
+;; None turns on no module, so nothing is installed for mail.  A sandboxed
+;; agent reads the store too, but cannot change it (contrib init-sandbox).
 ;;
 ;;   C-c m                 your mail, in the mail program you chose
 ;;   M-x mail-fetch        fetch now
@@ -183,15 +184,20 @@ but there is none.  Send it anyway? ")))
 
 ;; The mail program, a setup question.  Each is a contrib module, which
 ;; the answer turns on, as the keys question turns on init-evil; no answer
-;; yet is Wanderlust.  Contrib modules load after this one.
+;; yet is Wanderlust.  Contrib modules load after this one.  None turns on
+;; no module.  It keeps the rest of this file, which installs nothing and
+;; starts nothing by itself: M-x compose-mail, outbox-review and the
+;; sandbox's mail profile still need the store, the fetch and the checks
+;; before sending.
 (use-package eaalm-setup
   :ensure nil
   :load-path "lib"
   :preface
   (defvar eaalm-mail-program nil
-    "The mail program: `wanderlust', `notmuch' or `gnus'.
-nil means not chosen yet, which is Wanderlust; \\[eaalm-setup] asks.  A
-value set in ~/.personal.el is never asked about.")
+    "The mail program: `wanderlust', `notmuch', `gnus' or `none'.
+`none' means no mail program: nothing is installed for mail.  nil means
+not chosen yet, which is Wanderlust; \\[eaalm-setup] asks.  A value set
+in ~/.personal.el is never asked about.")
   (defvar eaalm-mail-program-modules
     '((notmuch . init-mail-notmuch)
       (gnus . init-mail-gnus)
@@ -204,13 +210,16 @@ No answer yet is Wanderlust's."
     (alist-get (or eaalm-mail-program 'wanderlust) eaalm-mail-program-modules))
   (defun eaalm-mail-program-restart ()
     "Return what a restart will do for the mail program just chosen, or nil."
-    (when-let* ((module (eaalm-mail-program-module)))
-      (unless (boot-loaded-p module)
-        (format "%s comes on when Emacs starts."
-                (pcase eaalm-mail-program
-                  ('gnus "Gnus")
-                  ('notmuch "notmuch")
-                  (_ "Wanderlust"))))))
+    (if-let* ((module (eaalm-mail-program-module)))
+        (unless (boot-loaded-p module)
+          (format "%s comes on when Emacs starts."
+                  (pcase eaalm-mail-program
+                    ('gnus "Gnus")
+                    ('notmuch "notmuch")
+                    (_ "Wanderlust"))))
+      (when (seq-some (lambda (entry) (boot-loaded-p (cdr entry)))
+                      eaalm-mail-program-modules)
+        "Emacs starts without a mail program.")))
   :config
   ;; A personal file that turns on one of the modules has answered already.
   (unless eaalm-mail-program
@@ -227,7 +236,9 @@ No answer yet is Wanderlust's."
               (notmuch "notmuch"
                        "Search and tags instead of folders; needs notmuch.")
               (gnus "Gnus"
-                    "Part of Emacs; reads mail and newsgroups alike."))
+                    "Part of Emacs; reads mail and newsgroups alike.")
+              (none "None"
+                    "Installs no mail program, if you read your mail elsewhere."))
    :restart #'eaalm-mail-program-restart)
   (when-let* ((module (eaalm-mail-program-module)))
     (add-to-list 'boot-enabled-modules module t)))

@@ -129,6 +129,8 @@ keys move between the answers, and ~RET~ picks one:
    See [[./documentation.org#stable-or-rolling][Stable or rolling]].
 3. Your mail program. /Wanderlust/ has folders, /notmuch/ has search and
    tags, and /Gnus/ is built into Emacs. Each one reads [[./documentation.org#your-mail-on-disk][your mail on disk]].
+   If you read your mail outside Emacs, pick /None/. Then EaaLM installs
+   no mail program.
 
 Emacs offers to restart if your answers need it. =M-x eaalm-setup= changes an
 answer later.

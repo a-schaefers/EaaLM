@@ -101,7 +101,8 @@
 ;; or ~/.mpoprc (POP), and ~/.notmuch-config; the password in ~/.authinfo.
 ;; With the second line, it is fetched every five minutes from the start.
 ;; The mail program is a setup question (M-x eaalm-setup); to answer it
-;; here: (setq eaalm-mail-program 'wanderlust) ; or 'notmuch, 'gnus
+;; here: (setq eaalm-mail-program 'wanderlust) ; or 'notmuch, 'gnus, 'none
+;; With 'none, no mail program is installed; the store still works.
 ;; (setq eaalm-mail-store "~/Mail"
 ;;       eaalm-mail-fetch-flag t
 ;;       mail-fetch-interval 300
