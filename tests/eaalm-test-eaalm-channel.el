@@ -154,4 +154,29 @@ The branch is as old as the clone, so it must not take foo back."
     (should-error (eaalm-test--pin nil))
     (should (equal old (eaalm-channel--ref (car (eaalm-channel--pins)))))))
 
+(defvar elpaca-sources-directory)
+(defvar elpaca-builds-directory)
+
+(ert-deftest eaalm-channel-prune-takes-only-what-nothing-uses ()
+  "A module turned off leaves its packages behind; only those go.
+What is queued stays, and so do Elpaca itself and a local clone's link,
+whose target is the user's working copy."
+  (eaalm-test-with-directory directory
+    (let ((elpaca-sources-directory (expand-file-name "sources/" directory))
+          (elpaca-builds-directory (expand-file-name "builds/" directory)))
+      (dolist (dir '("sources/used" "sources/left" "sources/elpaca"
+                     "builds/used" "builds/left" "builds/elpaca" "clone"))
+        (make-directory (expand-file-name dir directory) t))
+      (make-symbolic-link (expand-file-name "clone" directory)
+                          (expand-file-name "builds/linked" directory))
+      (cl-letf (((symbol-function 'elpaca--queued)
+                 (lambda (&optional _) '((used . e))))
+                ((symbol-function 'elpaca<-source-dir)
+                 (lambda (_) (expand-file-name "sources/used" directory)))
+                ((symbol-function 'elpaca<-build-dir)
+                 (lambda (_) (expand-file-name "builds/used/" directory))))
+        (should (equal (list (expand-file-name "sources/left" directory)
+                             (expand-file-name "builds/left" directory))
+                       (eaalm-prune--unused)))))))
+
 ;;; eaalm-test-eaalm-channel.el ends here

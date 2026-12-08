@@ -54,7 +54,8 @@ Set it in `boot-personal-file', for example to (init-comms init-lisp).")
   "Packages whose `use-package' forms do nothing, a list of symbols.
 Set it in `boot-personal-file'.  A form for a package in this list is
 skipped as if it had `:if' nil: nothing is configured, bound or loaded.
-Elpaca still installs a package that the form `:ensure's.")
+A form that would install it does nothing at all, so it is not
+installed unless a package you use needs it.")
 
 (defvar boot-optional-modules '(init-evil init-leader)
   "Modules of the manifest that load only when asked for.

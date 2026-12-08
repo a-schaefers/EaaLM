@@ -39,4 +39,20 @@ module: \\[eaalm-pins-installed]."
     (should (memq 'magit packages))
     (should-not (seq-difference packages pins))))
 
+(defvar boot-disabled-packages)
+
+(ert-deftest init-elpaca-a-disabled-package-is-not-installed ()
+  "A package the user turned off is not downloaded.
+Its form would do nothing, so it expands to nothing and Elpaca never
+queues it.  A form that only configures (no `:ensure') is left to its
+`:if', so a user's own form for a package keeps working."
+  (eval (seq-find (lambda (form) (equal (cadr form) 'eaalm-elpaca-skip-disabled))
+                  (eaalm-test-read (eaalm-test-module-file 'init-elpaca)))
+        t)
+  (let ((boot-disabled-packages '(evil))
+        (handler (lambda (name &rest _) (list 'installed name))))
+    (should-not (eaalm-elpaca-skip-disabled handler 'evil :ensure t nil nil))
+    (should (eaalm-elpaca-skip-disabled handler 'evil :ensure nil nil nil))
+    (should (eaalm-elpaca-skip-disabled handler 'magit :ensure t nil nil))))
+
 ;;; eaalm-test-init-elpaca.el ends here

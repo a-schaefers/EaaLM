@@ -83,6 +83,18 @@ Return the queued package, as `elpaca--enqueue' says it does."
       (funcall enqueue order queue)))
 (advice-add 'elpaca--enqueue :around #'eaalm-elpaca-enqueue-once)
 
+;; A package in `boot-disabled-packages' is not installed: a form that
+;; would install it expands to nothing, so Elpaca never hears of it.  One
+;; that a package you use needs is still installed, as its dependency.
+(defun eaalm-elpaca-skip-disabled (handler name keyword ensure rest state)
+  "Call HANDLER on NAME's `:ensure', unless that installs a disabled package.
+For a NAME in `boot-disabled-packages' whose form installs it (ENSURE is
+non-nil), the form expands to nothing.  KEYWORD, REST and STATE are
+passed on, as `use-package' handlers take them."
+  (unless (and ensure (memq name boot-disabled-packages))
+    (funcall handler name keyword ensure rest state)))
+(advice-add 'elpaca-use-package--handler :around #'eaalm-elpaca-skip-disabled)
+
 ;; Let use-package's :ensure go through Elpaca.
 (elpaca elpaca-use-package
   (elpaca-use-package-mode))
