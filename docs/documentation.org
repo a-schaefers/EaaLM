@@ -6,11 +6,19 @@
 [[file:../images/promo/eaalm-4.jpg]]
 
 This chapter is the reference. It explains every concept, package and key
-of EaaLM, and how to change any of it. The [[./index.org][front page]] says what EaaLM is,
+of EaaLM, and how to change any of it. It starts with the concepts, the
+ideas the rest of the chapter builds on. The [[./index.org][front page]] says what EaaLM is,
 what it gives you and who it is for. If EaaLM does not do what that page says, that is a
 bug, and you are welcome to report it (see [[./contributing.org][Contributing]]).
 
 * Table of Contents                                       :TOC_4_gh:noexport:
+- [[#concepts][Concepts]]
+  - [[#holy-or-evil][Holy or evil]]
+  - [[#a-menu-of-keys-on-m-m][A menu of keys on M-m]]
+  - [[#the-code-keys][The code keys]]
+  - [[#optional-layers][Optional layers]]
+  - [[#language-servers-used-and-never-needed][Language servers, used and never needed]]
+  - [[#the-house-style][The house style]]
 - [[#update-and-rollback][Update and rollback]]
   - [[#stable-or-rolling][Stable or rolling]]
   - [[#update-eaalm][Update EaaLM]]
@@ -40,13 +48,6 @@ bug, and you are welcome to report it (see [[./contributing.org][Contributing]])
   - [[#your-own-modules][Your own modules]]
   - [[#what-a-module-may-add-to][What a module may add to]]
   - [[#change-eaalm-itself][Change EaaLM itself]]
-- [[#concepts][Concepts]]
-  - [[#holy-or-evil][Holy or evil]]
-  - [[#a-menu-of-keys-on-m-m][A menu of keys on M-m]]
-  - [[#the-code-keys][The code keys]]
-  - [[#optional-layers][Optional layers]]
-  - [[#language-servers-used-and-never-needed][Language servers, used and never needed]]
-  - [[#the-house-style][The house style]]
 - [[#environment-variables-and-path][Environment variables and PATH]]
 - [[#binding-keys][Binding keys]]
 - [[#gui-elements][GUI elements]]
@@ -119,6 +120,137 @@ bug, and you are welcome to report it (see [[./contributing.org][Contributing]])
   - [[#language-servers][Language servers]]
   - [[#the-agents-tools][The agent's tools]]
   - [[#minimal-bug-reports][Minimal bug reports]]
+
+* Concepts
+** Holy or evil
+After the first start, EaaLM asks you once which keys you want:
+
+| Answer | What you get                                                                                    |
+|--------+-------------------------------------------------------------------------------------------------|
+| Holy   | Emacs's own keys. The user file adds a few of crux's, such as a smarter ~C-g~, ~C-a~ and ~C-o~. |
+| Evil   | Vim's keys almost everywhere, a ~SPC~ leader, and the rest of the Evil module.                  |
+
+On /Holy/ there is no modal editing. There is no leader key either, unless
+you turn on [[#a-menu-of-keys-on-m-m][the menu on M-m]]. The keys are Emacs's own, and the ones each
+package's manual gives. EaaLM adds a few in the places Emacs keeps for the
+user: ~C-c~ and a letter, and ~F5~ to ~F9~. So learning EaaLM is learning
+Emacs, and everything you learn here works in any Emacs. crux's keys are
+in your user file, for you to keep or delete. See [[./modules.org#the-user-file][The user file]].
+
+/Evil/ turns on the optional module =init-evil= and leaves crux out. It
+keeps the function keys, ~C-c l~, ~C-`~ and ~M-/~. See [[./vim-users.org][Vim users]].
+
+To switch, run =M-x eaalm-setup= and pick /Keys/. The switch takes a
+restart. The agent does the same from Lisp, with
+=(eaalm-setup-answer 'eaalm-keys 'evil)=. You can also decide in
+=~/.personal.el=, and then EaaLM never asks:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-keys 'holy)   ; or 'evil
+#+END_SRC
+
+** A menu of keys on M-m
+/Holy/ can have a leader key too: a key that opens a menu of commands.
+Press ~M-m~, and a menu opens at the bottom of the frame. ~f~ is for files,
+~g~ for git, and ~a~ for mail, IRC and the web. Press one, and its own menu
+opens. You have nothing to memorize, and once you know a key you can type
+it without looking. To turn the menu on, add this to =~/.personal.el= and
+restart:
+
+#+BEGIN_SRC emacs-lisp
+  (setq boot-enabled-modules '(init-leader))
+#+END_SRC
+
+It is the same menu Evil has on ~SPC~. [[./vim-users.org#the-leader-key][The leader key]] has the table. Read
+~M-m~ where it says ~SPC~. Only ~M-m~ opens a menu. ~C-x~, ~C-c~ and the other
+prefixes stay quiet, however long you pause. Emacs's own ~M-m~ goes to the
+first non-blank character of the line. It moves to ~M-m M-m~, and ~C-a~ goes
+there too.
+
+Your own keys go in [[./first-week.org#your-own-lisp-lispd][lisp.d]]. Add them to the table the menu is made from,
+once Emacs has started. An entry names a prefix, or binds a key to a
+command:
+
+#+BEGIN_SRC emacs-lisp
+  (with-eval-after-load 'leader-keys
+    (add-to-list 'leader-keys '("o" "org") t)
+    (add-to-list 'leader-keys '("oa" org-agenda) t))
+#+END_SRC
+
+** The code keys
+Every programming buffer has the same keys, whatever the language. Where
+SLIME has a key for a job, the code keys are SLIME's. Elsewhere they are
+Emacs's own.
+
+Each key asks the language server when one runs and the server can do the
+job. When it cannot, the key falls back to something that works anywhere.
+~M-.~ uses tags, ~M-?~ searches with ripgrep, and ~C-c C-d d~ opens the
+language's manual. [[#language-servers-and-linters][Language servers and linters]] has the table of every
+code key, with and without a server.
+
+** Optional layers
+Language servers, linters and debug adapters are optional layers on top of
+the code keys. EaaLM uses each one when it is installed, and never needs
+it:
+
+- *A language server* starts when one for the file's language is on
+  Emacs's PATH, and the file is in [[#trusted-content][=trusted-content=]]. PATH is the list
+  of directories where Emacs looks for programs.
+- *A linter* runs when it is on PATH. A linter that runs project code runs
+  only in =trusted-content=.
+- *A debug adapter*, the program that connects Emacs to a debugger, is
+  used when it is installed. When it is missing, ~F7~
+  offers to fetch it, and otherwise runs the language's plain debugger.
+
+You configure nothing per project. A tool you install while Emacs runs
+serves the next file you open.
+
+** Language servers, used and never needed
+Language servers, linters and dape's debug adapters help whoever writes
+the code:
+
+- When you write it, a server gives you completion as you type,
+  diagnostics, code actions, exact references and renames, and the docs at
+  point.
+- When the agent writes it, it drives this Emacs over MCP and uses the
+  same keys. So it gets the same tools that understand the code:
+  references that know scope, the type at point, and a rename that changes
+  the symbol but leaves strings that spell it alone.
+
+A model writes plausible code fast. A linter or a type checker catches
+what is plausible but wrong, as it is typed, before anyone reads a line.
+
+The project's own checks stay the project's. Its compiler, build, tests
+and static analysis run in its build, in CI, from ~F5~ and in the agent's
+loop. The editor's server and linters only give a faster first look.
+
+You don't set up a server for each language, project and machine. A
+server starts by itself when it is installed, and the keys fall back when
+it is missing or broken. When something does break, ask the agent to fix
+it.
+
+** The house style
+The house style is off by default, so Emacs starts with its own
+indentation in every language. When you turn it on, each language indents
+the way the agent writes it. That is the way its formatter or community
+does it (kernel C, rustfmt, gofmt, black, Prettier). So when you edit the
+agent's code by hand, the editor does not fight you over tabs, spaces and
+where a line goes.
+
+To have it from the start, name it in [[./first-week.org#the-personal-file][the personal file]] and restart:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-enabled-defaults '(house-style))
+#+END_SRC
+
+~F6~ switches it on or off for this session. It switches every language at
+once, in the buffers already open too. It is one of the
+[[#defaults-you-may-switch-off][defaults you may switch off]] (or on).
+
+Each language's rules are a mode hook function named =eaalm-MODE-style=,
+and the indentation options its form sets in =:custom=.
+=lib/house-style.el= finds them by those names. See [[#indentation][Indentation]] for the
+styles.
 
 * Update and rollback
 ** Stable or rolling
@@ -714,137 +846,6 @@ Your user file is yours from its first copy on. So a change to
 =user-defaults.el= does not reach it. =M-x boot-user-file-diff= shows what
 is new there.
 
-* Concepts
-** Holy or evil
-After the first start, EaaLM asks you once which keys you want:
-
-| Answer | What you get                                                                                    |
-|--------+-------------------------------------------------------------------------------------------------|
-| Holy   | Emacs's own keys. The user file adds a few of crux's, such as a smarter ~C-g~, ~C-a~ and ~C-o~. |
-| Evil   | Vim's keys almost everywhere, a ~SPC~ leader, and the rest of the Evil module.                  |
-
-On /Holy/ there is no modal editing. There is no leader key either, unless
-you turn on [[#a-menu-of-keys-on-m-m][the menu on M-m]]. The keys are Emacs's own, and the ones each
-package's manual gives. EaaLM adds a few in the places Emacs keeps for the
-user: ~C-c~ and a letter, and ~F5~ to ~F9~. So learning EaaLM is learning
-Emacs, and everything you learn here works in any Emacs. crux's keys are
-in your user file, for you to keep or delete. See [[./modules.org#the-user-file][The user file]].
-
-/Evil/ turns on the optional module =init-evil= and leaves crux out. It
-keeps the function keys, ~C-c l~, ~C-`~ and ~M-/~. See [[./vim-users.org][Vim users]].
-
-To switch, run =M-x eaalm-setup= and pick /Keys/. The switch takes a
-restart. The agent does the same from Lisp, with
-=(eaalm-setup-answer 'eaalm-keys 'evil)=. You can also decide in
-=~/.personal.el=, and then EaaLM never asks:
-
-#+BEGIN_SRC emacs-lisp
-  (setq eaalm-keys 'holy)   ; or 'evil
-#+END_SRC
-
-** A menu of keys on M-m
-/Holy/ can have a leader key too: a key that opens a menu of commands.
-Press ~M-m~, and a menu opens at the bottom of the frame. ~f~ is for files,
-~g~ for git, and ~a~ for mail, IRC and the web. Press one, and its own menu
-opens. You have nothing to memorize, and once you know a key you can type
-it without looking. To turn the menu on, add this to =~/.personal.el= and
-restart:
-
-#+BEGIN_SRC emacs-lisp
-  (setq boot-enabled-modules '(init-leader))
-#+END_SRC
-
-It is the same menu Evil has on ~SPC~. [[./vim-users.org#the-leader-key][The leader key]] has the table. Read
-~M-m~ where it says ~SPC~. Only ~M-m~ opens a menu. ~C-x~, ~C-c~ and the other
-prefixes stay quiet, however long you pause. Emacs's own ~M-m~ goes to the
-first non-blank character of the line. It moves to ~M-m M-m~, and ~C-a~ goes
-there too.
-
-Your own keys go in [[./first-week.org#your-own-lisp-lispd][lisp.d]]. Add them to the table the menu is made from,
-once Emacs has started. An entry names a prefix, or binds a key to a
-command:
-
-#+BEGIN_SRC emacs-lisp
-  (with-eval-after-load 'leader-keys
-    (add-to-list 'leader-keys '("o" "org") t)
-    (add-to-list 'leader-keys '("oa" org-agenda) t))
-#+END_SRC
-
-** The code keys
-Every programming buffer has the same keys, whatever the language. Where
-SLIME has a key for a job, the code keys are SLIME's. Elsewhere they are
-Emacs's own.
-
-Each key asks the language server when one runs and the server can do the
-job. When it cannot, the key falls back to something that works anywhere.
-~M-.~ uses tags, ~M-?~ searches with ripgrep, and ~C-c C-d d~ opens the
-language's manual. [[#language-servers-and-linters][Language servers and linters]] has the table of every
-code key, with and without a server.
-
-** Optional layers
-Language servers, linters and debug adapters are optional layers on top of
-the code keys. EaaLM uses each one when it is installed, and never needs
-it:
-
-- *A language server* starts when one for the file's language is on
-  Emacs's PATH, and the file is in [[#trusted-content][=trusted-content=]]. PATH is the list
-  of directories where Emacs looks for programs.
-- *A linter* runs when it is on PATH. A linter that runs project code runs
-  only in =trusted-content=.
-- *A debug adapter*, the program that connects Emacs to a debugger, is
-  used when it is installed. When it is missing, ~F7~
-  offers to fetch it, and otherwise runs the language's plain debugger.
-
-You configure nothing per project. A tool you install while Emacs runs
-serves the next file you open.
-
-** Language servers, used and never needed
-Language servers, linters and dape's debug adapters help whoever writes
-the code:
-
-- When you write it, a server gives you completion as you type,
-  diagnostics, code actions, exact references and renames, and the docs at
-  point.
-- When the agent writes it, it drives this Emacs over MCP and uses the
-  same keys. So it gets the same tools that understand the code:
-  references that know scope, the type at point, and a rename that changes
-  the symbol but leaves strings that spell it alone.
-
-A model writes plausible code fast. A linter or a type checker catches
-what is plausible but wrong, as it is typed, before anyone reads a line.
-
-The project's own checks stay the project's. Its compiler, build, tests
-and static analysis run in its build, in CI, from ~F5~ and in the agent's
-loop. The editor's server and linters only give a faster first look.
-
-You don't set up a server for each language, project and machine. A
-server starts by itself when it is installed, and the keys fall back when
-it is missing or broken. When something does break, ask the agent to fix
-it.
-
-** The house style
-The house style is off by default, so Emacs starts with its own
-indentation in every language. When you turn it on, each language indents
-the way the agent writes it. That is the way its formatter or community
-does it (kernel C, rustfmt, gofmt, black, Prettier). So when you edit the
-agent's code by hand, the editor does not fight you over tabs, spaces and
-where a line goes.
-
-To have it from the start, name it in [[./first-week.org#the-personal-file][the personal file]] and restart:
-
-#+BEGIN_SRC emacs-lisp
-  (setq eaalm-enabled-defaults '(house-style))
-#+END_SRC
-
-~F6~ switches it on or off for this session. It switches every language at
-once, in the buffers already open too. It is one of the
-[[#defaults-you-may-switch-off][defaults you may switch off]] (or on).
-
-Each language's rules are a mode hook function named =eaalm-MODE-style=,
-and the indentation options its form sets in =:custom=.
-=lib/house-style.el= finds them by those names. See [[#indentation][Indentation]] for the
-styles.
-
 * Environment variables and PATH
 PATH is the list of directories where programs are looked for. When a
 program works in your terminal but not in Emacs, PATH is usually the
@@ -1068,7 +1069,8 @@ emacs-os commander. Elsewhere it shows Emacs's own startup screen.
 Where Workbench is installed, Emacs starts in the emacs-os commander, the
 buffer =*emacs-os commander*=. It is a chat buffer, built on comint like
 =M-x shell=. Behind it, the agent answers by driving this Emacs over
-emacs-os-mcp. The agent is an OpenCode or Claude Code session in [[https://github.com/a-schaefers/workbench][Workbench]] mode.
+emacs-os-mcp. The agent is a Claude Code or OpenCode session with
+[[https://github.com/a-schaefers/workbench][Workbench]] on, like a session where you typed =/workbench=.
 
 From any other buffer, ~C-`~ drops the commander down from the top of the
 frame, and ~F12~ shows it in a window.
