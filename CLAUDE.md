@@ -194,6 +194,28 @@ manifest and in `boot-optional-modules`.
 
 ## Contrib modules
 
+### What is core (MANDATORY)
+
+Core is what every user wants. Core is also what Emacs has built in, when
+it costs nothing to install or to load. Everything else goes in contrib.
+
+- A language mode or a tool that comes from a third-party package goes in
+  contrib. Emacs's own modes may stay in the core.
+- A language's server and debugger lines live with the language. They go
+  in the `:init` of its mode's `use-package` form, never in a central
+  table in `init-lsp` or `init-dap`. The tables start empty.
+- A contrib module is one tool or one language family. When a module
+  grows a second subject, split it.
+- A group is a name in `boot-module-groups`, and nothing more. It lets
+  one name, such as `init-devops`, turn on several modules. It is not a
+  layer: each module in it stays a plain module that loads, is logged and
+  can be enabled on its own.
+- Moving something out of the core breaks it for the users who had it.
+  Say in the manual and in the pull request what they must add to
+  `boot-enabled-modules`.
+
+### How a contrib module works
+
 What only some users want goes in `contrib/init-NAME.el`, not in the
 manifest: Org, mail, LaTeX, containers, more languages. No layer system and
 no wrapper around `use-package`: a contrib module is a plain module that

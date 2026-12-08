@@ -203,6 +203,12 @@ A choice every new user should make can be a setup question: an
 =eaalm-setup-define= in the module it is about. =modules/init-defaults.el= has
 one to copy, and the function's docstring lists the parts. Keep them few.
 
+The core is what every user wants, and what Emacs has built in when it
+costs nothing to install or to load. A language mode or a tool from a
+third-party package goes in =contrib/=. A contrib module covers one tool or
+one language family. To turn on several modules with one name, add a group
+to =boot-module-groups=, as =init-devops= is.
+
 A module must earn its place: built-ins first, and a third-party package
 only when no built-in does the job, or does it much worse. A module that
 only installs a package with no configuration is better as a form in your
