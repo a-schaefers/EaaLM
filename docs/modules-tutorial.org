@@ -318,7 +318,8 @@ A module loads it with:
 #+END_SRC
 
 * The loading process here
-1. =early-init.el= turns package.el off.
+1. =early-init.el= turns package.el off, and garbage collection and TRAMP
+   until the start is over.
 2. =init.el= loads =~/.personal.el=, then each module of the manifest with
    =require=, recording its time and any error in =boot-log=. Modules that
    =~/.personal.el= disables, or optional ones it does not enable, are

@@ -12,7 +12,9 @@ philosophy; read it.
 
 Layout:
 
-- `early-init.el` -- turns off package.el for Elpaca; must stay separate.
+- `early-init.el` -- turns off package.el for Elpaca, and garbage
+  collection and TRAMP's file name handlers while init runs (both come
+  back after); must stay separate.
 - `init.el` -- the `boot` macro, `boot-reload`, the module manifest, and
   the switches for what loads (below).
 - `modules/` -- the configuration, one file per concern
