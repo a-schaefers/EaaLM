@@ -1,4 +1,4 @@
-;;; init-langs.el --- C#, Java, Clojure, shell, Docker, Ruby, Elixir -*- lexical-binding: t; no-byte-compile: t; -*-
+;;; init-langs.el --- C#, Java, Clojure, shell, Ruby, Elixir -*- lexical-binding: t; no-byte-compile: t; -*-
 
 ;;; Commentary:
 ;;
@@ -7,7 +7,7 @@
 ;; by key in Emacs, block by block, until identical to the original.
 ;; Tree-sitter and grammar installation come from init-code; one mode is
 ;; a package (Clojure), the rest are built in.  GDScript is a contrib
-;; module, init-godot.
+;; module, init-godot, and Dockerfiles are init-containers'.
 
 ;;; Code:
 
@@ -303,52 +303,6 @@ under a finished statement lines up with it.  For
     (add-hook 'smie-indent-functions #'eaalm-sh-indent-by-lines-above nil t)
     (add-hook 'smie-indent-functions #'eaalm-sh-indent-after-case-pattern nil t))
   :hook ((sh-base-mode . eaalm-sh-style)))
-
-;; Dockerfile: instructions at column 0, lines continued with \ one level
-;; in, the arguments of a continued && command (a package list) two.  It
-;; follows from the lines alone, which also places lines of an
-;; instruction still being typed, where the parse is an error.
-(use-package dockerfile-ts-mode
-  :ensure nil
-  :defer t
-  :init
-  ;; Its language server (init-lsp), known from the start,
-  ;; before the mode loads.
-  (add-to-list 'eglot-autostart-servers
-               '((dockerfile-ts-mode dockerfile-mode)
-                 ("docker-langserver" "--stdio"))
-               t)
-  :preface
-  (defvar eaalm-dockerfile-indent-offset 4
-    "Columns a continued Dockerfile line is indented.")
-  (defun eaalm-dockerfile-continued-line-p ()
-    "Return t if the line before this one ends with a backslash."
-    (save-excursion
-      (and (= 0 (forward-line -1))
-           (progn (end-of-line) (eq (char-before) ?\\)))))
-  (defun eaalm-dockerfile-column (_node _parent bol)
-    "Return the column of the Dockerfile line at BOL.
-An OFFSET for `treesit-simple-indent-rules', from `column-0'."
-    (save-excursion
-      (goto-char bol)
-      (if (not (eaalm-dockerfile-continued-line-p))
-          0
-        (let ((operator (looking-at-p "\\(?:&&\\|||\\||\\)")))
-          (forward-line -1)
-          (back-to-indentation)
-          (let ((previous (current-indentation))
-                (first (not (eaalm-dockerfile-continued-line-p)))
-                (previous-operator (looking-at-p "\\(?:&&\\|||\\)")))
-            (while (eaalm-dockerfile-continued-line-p) (forward-line -1))
-            (let ((base (current-indentation)))
-              (cond ((or operator first) (+ base eaalm-dockerfile-indent-offset))
-                    (previous-operator (+ previous eaalm-dockerfile-indent-offset))
-                    (t previous))))))))
-  (defun eaalm-dockerfile-ts-style ()
-    "Indent a Dockerfile as it is written by hand, in this buffer."
-    (eaalm-treesit-prepend-indent-rules
-     'dockerfile '((catch-all column-0 eaalm-dockerfile-column))))
-  :hook (dockerfile-ts-mode . eaalm-dockerfile-ts-style))
 
 ;; Ruby: 2 spaces, as RuboCop: the elements of an array passed as an
 ;; argument one level in from the call's line, not lined up past its (.

@@ -9,12 +9,12 @@
 (require 'eaalm-helper)
 (eaalm-test-configure 'init-code 'prog-mode 'treesit)
 (eaalm-test-configure 'init-langs 'csharp-mode 'java-ts-mode 'sh-script
-                      'dockerfile-ts-mode 'ruby-ts-mode 'elixir-ts-mode)
+                      'ruby-ts-mode 'elixir-ts-mode)
 
 (ert-deftest init-langs-typing-gives-what-the-community-writes ()
   "dotnet format, IntelliJ, RuboCop and mix format, as it is typed."
   (should-not (delq nil (mapcar #'eaalm-test-typing-differs
-                                '("Cart.cs" "Cart.java" "deploy.sh" "Dockerfile"
+                                '("Cart.cs" "Cart.java" "deploy.sh"
                                   "cart.rb" "cart.ex")))))
 
 (ert-deftest init-langs-a-ruby-string-keeps-its-indentation ()

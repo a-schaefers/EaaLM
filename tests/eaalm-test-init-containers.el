@@ -1,8 +1,10 @@
-;;; eaalm-test-init-containers.el --- Docker or Podman  -*- lexical-binding: t; -*-
+;;; eaalm-test-init-containers.el --- Docker or Podman, and Dockerfiles typed  -*- lexical-binding: t; -*-
 
 ;;; Code:
 
 (require 'eaalm-helper)
+(eaalm-test-configure 'init-code 'prog-mode 'treesit)
+(eaalm-test-configure 'init-containers 'dockerfile-ts-mode)
 
 (defvar docker-command)
 
@@ -32,5 +34,11 @@ in a container follow the program."
                  (eaalm-test-containers-with '("podman" "nerdctl") "nerdctl")))
   (should (equal '(nil nil) (eaalm-test-containers-with '("docker" "podman"))))
   (should (equal '(nil nil) (eaalm-test-containers-with '()))))
+
+(ert-deftest init-containers-a-dockerfile-typed-is-one-written-by-hand ()
+  "Continued lines 4 in, a continued && command's arguments 8, and the
+lines of an instruction still being typed placed by the lines above.
+The mode is Emacs's own; the style is this module's."
+  (should-not (eaalm-test-typing-differs "Dockerfile")))
 
 ;;; eaalm-test-init-containers.el ends here
