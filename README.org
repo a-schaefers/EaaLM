@@ -4078,18 +4078,25 @@ of its own, in a sandbox, and what it wants to send waits for your yes.
 *A sandboxed Emacs for browsing.* =M-x emacs-os-mcp-profile-start=, then
 =browse=, starts an Emacs that has the web and nothing of yours: an empty home
 kept in memory, none of your files, no way to this machine's own ports or your
-network at home. It opens in a terminal window of its own, marked =SANDBOX
-browse=, where the mouse works as in a window, and a sandboxed agent drives it (=/sandbox browse= in the [[#commander-keys][commander]],
-with a Workbench that offers sandbox profiles). It leaks only what you tell
-it. [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]'s README says what the sandbox holds, under Sandboxed Emacsen.
+network at home. It runs with no window: a sandboxed agent drives it, and you
+talk to that agent from your own Emacs (=/sandbox browse= in the
+[[#commander-keys][commander]], with a Workbench that offers sandbox profiles). To watch it,
+=M-x emacs-os-mcp-profile-peek= shows its screen as text in a buffer of
+yours, and =M-x emacs-os-mcp-profile-show= opens it in a terminal window,
+marked =SANDBOX browse=, where the mouse works as in a window. It leaks only
+what you tell it. [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]'s README says what the sandbox holds, under Sandboxed Emacsen.
 
-| Command                            | What it does                                 |
-|------------------------------------+----------------------------------------------|
-| =M-x emacs-os-mcp-profile-start=   | start a profile, in a terminal window        |
-| =M-x emacs-os-mcp-profile-show=    | open its window again                        |
-| =M-x emacs-os-mcp-profile-stop=    | stop it; its home is gone                    |
-| =M-x emacs-os-mcp-profile-restart= | a clean one, after anything that looked wrong |
-| =M-x emacs-os-mcp-profile-status=  | which profiles are up                        |
+| Command                            | What it does                                                  |
+|------------------------------------+---------------------------------------------------------------|
+| =M-x emacs-os-mcp-profile-start=   | start a profile, with no window (~C-u~: in a terminal window) |
+| =M-x emacs-os-mcp-profile-peek=    | its screen as text, in a read-only buffer of yours            |
+| =M-x emacs-os-mcp-profile-show=    | open it in a terminal window                                  |
+| =M-x emacs-os-mcp-profile-stop=    | stop it; its home is gone                                     |
+| =M-x emacs-os-mcp-profile-restart= | a clean one, after anything that looked wrong                 |
+| =M-x emacs-os-mcp-profile-status=  | which profiles are up                                         |
+
+To have every profile open its terminal window when it starts, set
+=emacs-os-mcp-profile-show-on-start= in the personal file.
 
 *A sandboxed Emacs for mail.* The =mail= profile is the other way round: it
 holds your mail and has no network at all. It reads, with notmuch, a copy of
@@ -4113,6 +4120,12 @@ file, and win over these.
 *The mail you did not write.* An agent that has read your mail leaves what it
 wants sent as drafts in a directory, the outbox. =M-x outbox-review= shows them
 one at a time, and nothing goes out before you said yes to it.
+
+When drafts wait, the tab bar says so, =Drafts 2=, beside the unread mail; a
+click opens the review, and the commander's answer from a sandboxed agent ends
+with the same count and a button. The count only counts files: no name and no
+word of a draft is shown. With =eaalm-mail-notify-flag= set, a desktop notice
+says when more drafts wait.
 
 Features of the review:
 - Recipients first, one a line, To, Cc and Bcc alike. An address you never sent
@@ -4166,8 +4179,8 @@ Nothing to review.
 another name, so the mail profile's home holds links to your store and your
 outbox, and the sandbox's rules are on the real folders: the store read-only,
 the outbox writable. The home is a real directory on disk, emptied at each
-start and removed at stop. A profile opens in Terminal.app
-(=emacs-os-mcp-profile-terminal= names another terminal). The mail profile is
+start and removed at stop. A profile's terminal window, when you ask for one,
+is Terminal.app (=emacs-os-mcp-profile-terminal= names another terminal). The mail profile is
 tested on a Mac with Homebrew's =emacs=. What is not yet proven on a Mac
 refuses to start and says why, rather than run with a weaker sandbox: browse
 is refused there for now, because Seatbelt alone cannot keep it off your home
