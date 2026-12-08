@@ -139,7 +139,7 @@ Features:
 
 ~q~ leaves the agenda and puts your windows back.
 
-With Evil, Org files have Vim keys too, from evil-org: see [[./vim-users.org#what-it-brings][What it brings]].
+With Evil, Org files have Vim keys too, from evil-org: see [[./vim-users.org#evil-and-its-extras][Evil and its extras]].
 
 A code block asks before it runs, unless its file is in =trusted-content=
 (see [[./documentation.org#trusted-content][Trusted content]]). Exporting a file asks everywhere. Org reads a
