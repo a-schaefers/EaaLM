@@ -1,4 +1,5 @@
 #+TITLE: Beginners tutorial
+#+DESCRIPTION: New to Emacs? Keys, buffers and windows, files, and your first changes to EaaLM, one step at a time.
 #+STARTUP: overview
 
 * Table of Contents                                       :TOC_4_gh:noexport:

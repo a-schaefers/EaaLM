@@ -1,4 +1,5 @@
 #+TITLE: Modules tutorial
+#+DESCRIPTION: How EaaLM loads, what a module and a library are made of, and how to write your own, with a language as the case study.
 #+STARTUP: overview
 
 * Table of Contents                                       :TOC_4_gh:noexport:

@@ -1,4 +1,5 @@
 #+TITLE: Documentation
+#+DESCRIPTION: Every concept, package and key of EaaLM: the agent and the commander, code, Lisp, mail, media, and how to change any of it.
 #+STARTUP: overview
 
 #+ATTR_HTML: :align right :width 320
