@@ -24,13 +24,13 @@
 EaaLM is Emacs with an agent at its center. You need the agent's programs as
 well as Emacs:
 
-| What                                    | Why                                                                          |
-|-----------------------------------------+------------------------------------------------------------------------------|
-| [[https://github.com/a-schaefers/workbench][Workbench]]                               | gives the agent its subagents and sandboxed agents                           |
-| OpenCode 2.3 or newer                   | runs the agent and Workbench's subagents                                     |
-| =tmux=                                  | runs Claude Code's agent in the background, and each sandboxed agent's Emacs |
-| Emacs 31 or newer, git and a C compiler | run EaaLM itself                                                             |
-| Claude Code (=claude=), optional        | runs the agent instead of OpenCode, when installed                           |
+| What                                        | Why                                                                          |
+|---------------------------------------------+------------------------------------------------------------------------------|
+| [[https://github.com/a-schaefers/workbench][Workbench]]                                   | gives the agent its subagents and sandboxed agents                           |
+| OpenCode 2.3 or newer                       | runs the agent and Workbench's subagents                                     |
+| Emacs 31 or newer, git and a C compiler     | run EaaLM itself                                                             |
+| Claude Code (=claude=), optional            | runs the agent instead of OpenCode, when installed                           |
+| =tmux=, for Claude Code or sandboxed agents | runs Claude Code's agent in the background, and each sandboxed agent's Emacs |
 
 EaaLM runs on Linux, macOS and Windows. On Windows, install everything inside
 WSL2, Emacs too. EaaLM is a Linux program there.

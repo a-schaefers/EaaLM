@@ -233,6 +233,26 @@ what to add."
                                    (insert-file-contents eaalm-connect-opencode-config-file)
                                    (buffer-string)))))))))
 
+;; The commander starts Claude Code in a tmux session.  OpenCode's
+;; background service runs the agent with no terminal, so nothing runs
+;; in tmux on that path.
+(ert-deftest eaalm-connect-needs-tmux-only-for-claude-code ()
+  "With OpenCode alone, a machine without tmux connects.
+When the agent runs in Claude Code, a missing tmux stops the
+connection, since the agent's session could not start."
+  (let ((emacs-os-commander-orchestrator-command '("claude")))
+    (pcase-dolist (`(,programs ,agent ,status ,says)
+                   '((("wb" "opencode") nil ok "runs in OpenCode")
+                     (("wb" "opencode" "claude") "opencode" ok "runs in OpenCode")
+                     (("wb" "opencode" "claude") nil todo "Not on PATH: tmux")
+                     (("wb" "tmux" "opencode" "claude") nil ok "runs in Claude Code")))
+      (ert-info ((format "on PATH: %s, eaalm-agent-program: %s" programs agent))
+        (let ((eaalm-agent-program agent))
+          (eaalm-test-with-programs programs
+            (let ((line (eaalm-connect--check-programs)))
+              (should (eq status (car line)))
+              (should (string-search says (cadr line))))))))))
+
 ;; In OpenCode's background service nobody sits at a terminal, so the
 ;; agent's tool requests need an answer from Workbench's web page.  With
 ;; answers off, Workbench refuses them, and the agent cannot drive Emacs.

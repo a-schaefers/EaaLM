@@ -363,10 +363,12 @@ calls them.
 
 * Programs it uses
 This table lists every program outside Emacs that EaaLM uses, and what for.
-EaaLM requires Emacs, git, a C compiler, OpenCode, Workbench and =tmux=.
-Every other row is optional, Claude Code included. Those programs make
-something work, or work better, when they are on your PATH. A contrib module's programs matter only
-when you turn that module on.
+EaaLM requires Emacs, git, a C compiler, OpenCode and Workbench. When the
+agent runs in Claude Code, it needs =tmux= too. Every other row is
+optional, Claude Code included. Those programs make something work, or
+work better, when they are on your PATH. A contrib module's programs
+matter only when you turn that module on. The sandbox module, for
+example, needs =tmux= as well.
 
 | Program                                  | What for                                              | Where                  |
 |------------------------------------------+-------------------------------------------------------+------------------------|
@@ -375,7 +377,7 @@ when you turn that module on.
 | OpenCode (=opencode=)                    | Workbench's subagents; the agent, without Claude Code | [[./quick-start.org#what-you-need][What you need]]          |
 | the Claude Code CLI (=claude=)           | the agent, when it is installed                       | [[./quick-start.org#what-you-need][What you need]]          |
 | Workbench (=wb=)                         | the agent's plugin, its subagents, sandboxed agents   | [[./quick-start.org#workbench-first][Workbench first]]        |
-| =tmux=                                   | keeps the agent running; a sandboxed Emacs's terminal | [[./quick-start.org#what-you-need][What you need]]          |
+| =tmux=                                   | keeps the agent running, when it runs in Claude Code  | [[./quick-start.org#what-you-need][What you need]]          |
 | ripgrep (=rg=)                           | file finding, project search                          | [[./quick-start.org#install][Install]]                |
 | Universal Ctags (=ctags=)                | definitions without a language server                 | [[./quick-start.org#install][Install]]                |
 | =man-pages=                              | ~C-c C-d m~ in C and C++                              | [[./quick-start.org#install][Install]]                |
