@@ -118,6 +118,14 @@ file template's, those pinned): a user's own from lisp.d go to their
 untracked `lisp.d/pins.eld` (`M-x eaalm-pins-mine`), and
 `eaalm-unpinned-packages` and forks get no pin.
 
+When a user asks for a change to their EaaLM, take the first step of
+README.org's "Changing EaaLM" that does it: a switch in `~/.personal.el`,
+a `use-package` form with `:ensure nil` in lisp.d, a replaced package
+(disabled, then their own form in lisp.d), their own pins, their own
+module directory, and only last a commit in their clone. Each step
+survives `eaalm-update`; the chapter says how. A module plugs into the
+lists in its "What a module may add to": a new one of those gets a row.
+
 A choice every new user should make is a setup question: an
 `eaalm-setup-define` in the module it is about, with a variable that
 `~/.personal.el` may set instead. Keep them few. There are three:
