@@ -63,7 +63,7 @@ box: your mail, the web, a stranger's code. What comes out of the box waits
 for you.
 
 * The agent runs as you
-The agent you talk to in the commander is Claude Code or OpenCode, and it runs
+The agent you talk to in the commander is Claude Code by default, and it runs
 as you. Through emacs-os-mcp it has total control of your Emacs, and so of
 your account. It can open any file you can and run any program you can. Lisp
 it evaluates can read any file you can, too. Workbench sandboxes the

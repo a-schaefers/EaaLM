@@ -68,9 +68,10 @@ EaaLM is built for the agent to drive, and the agent comes from
    README says. Workbench runs in the OpenCode CLI too, but the commander
    starts Claude Code.
 2. Start Claude Code in one of your projects and type =/workbench=.
-3. In a terminal, run =wb server on=. It starts Workbench's web app at
-   http://localhost:8090. =wb server url= prints the link to open, with the
-   key the web app asks for.
+3. Workbench's web app starts with it, at http://localhost:8090. The
+   first session also puts the =wb= command in =~/.local/bin=. In a
+   terminal, =wb server url= prints the link to open, with the key the web
+   app asks for. If =wb= is not found, add =~/.local/bin= to your PATH.
 4. Talk to the agent, in the CLI or in the web app. Tell it how you work and
    what hardware you have. It sets up the rest with you: API models only, a
    mix where your GPU does part of the work, or fully local.
