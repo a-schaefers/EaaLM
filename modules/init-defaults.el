@@ -22,6 +22,15 @@
   (ido-mode -1)
   (add-to-list 'backup-directory-alist '("\\`/dev/shm/" . nil)))
 
+;; EaaLM's defaults that you may switch off one by one, in the personal
+;; file: (setq eaalm-disabled-defaults '(electric-pair)).  M-x
+;; eaalm-defaults lists them.  The modules ask with `eaalm-default-p'.
+(use-package eaalm-defaults
+  :ensure nil
+  :load-path "lib"
+  :demand t
+  :hook (emacs-startup . eaalm-defaults-check))
+
 ;; The setup questions, asked in the completion box once Emacs is up and
 ;; saved in eaalm-setup.eld.  M-x eaalm-setup changes an answer.  A new
 ;; question is an `eaalm-setup-define' in the module it is about.
@@ -146,7 +155,10 @@ For `find-file-hook'.  Its backup is `eaalm-backup-enable-p''s matter."
   (recentf-mode 1)                         ; for eaalm-recentf-vertico (init-completion)
   (delete-selection-mode 1)                ; typing replaces the selection
   (global-goto-address-mode 1)             ; URLs are clickable everywhere
-  (electric-pair-mode 1)                   ; close brackets (paredit's own in Lisp)
+  (when (eaalm-default-p 'electric-pair)
+    (electric-pair-mode 1))                ; close brackets (paredit's own in Lisp)
+  (when (eaalm-default-p 'f1-manual)
+    (keymap-global-set "<f1>" #'eaalm-readme)) ; help stays on C-h
   ;; $EDITOR is emacsclient (see init-env), so serve it.  The first Emacs
   ;; takes the usual socket; another gets its own, and points emacsclient in
   ;; its own shells at it, so files open in the Emacs you are in.  An
@@ -159,8 +171,7 @@ For `find-file-hook'.  Its backup is `eaalm-backup-enable-p''s matter."
       (setq server-name (format "server-%d" (emacs-pid))))
     (server-start))
   (setenv "EMACS_SOCKET_NAME" (expand-file-name server-name server-socket-dir))
-  :bind (("<f1>"      . eaalm-readme)        ; help stays on C-h
-         ("C-c i"     . eaalm-edit-init-file)
+  :bind (("C-c i"     . eaalm-edit-init-file)
          ;; windows: C-x 1/2/3/0 on one key
          ("C-1"       . delete-other-windows)
          ("C-2"       . split-window-below)

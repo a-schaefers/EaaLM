@@ -58,6 +58,12 @@
 ;; in the order they should load.  (init-evil is turned on by the keys below.)
 ;; (setq boot-enabled-modules '(init-leader init-org init-format))
 
+;; EaaLM's defaults of taste to switch off, keeping their packages; M-x
+;; eaalm-defaults lists them (consult-search, structural-keys,
+;; electric-pair, trailing-whitespace, tab-bar-clock, f1-manual,
+;; paredit-lisp):
+;; (setq eaalm-disabled-defaults '(consult-search))
+
 ;; The keys: `holy' (Emacs's, with crux's additions) or `evil' (Vim's with a
 ;; SPC leader, without crux; see modules/init-evil.el).  Without this line
 ;; EaaLM asks once, and M-x eaalm-setup changes the answer.

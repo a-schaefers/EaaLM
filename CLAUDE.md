@@ -47,7 +47,9 @@ Layout:
   `mail-fetch.el` (`M-x mail-fetch` and `mail-fetch-mode`: mbsync or mpop,
   then notmuch new, outside every sandbox),
   `eaalm-connect.el` (`M-x eaalm-connect`: joins this Emacs to Workbench,
-  each missing step done after asking), `eaalm-setup.el` (the questions of
+  each missing step done after asking), `eaalm-defaults.el` (the named
+  defaults a user may switch off, `eaalm-disabled-defaults`),
+  `eaalm-setup.el` (the questions of
   the first start, in the completion box), `eaalm-channel.el` (the stable
   and rolling channels, `M-x eaalm-update`, the pins).
 - `tests/` -- the ERT tests, `eaalm-test-NAME.el` for `NAME.el` (a module, a
@@ -115,6 +117,13 @@ A choice every new user should make is a setup question: an
 `init-elpaca`) and `eaalm-mail-program` (`wanderlust`, or `notmuch` and
 `gnus`, which add their contrib module; in `init-comms`). The owner is on
 holy, stable and Wanderlust: try anything else in a throwaway Emacs.
+
+A choice of taste that a module makes for everyone (a key that replaces
+one of Emacs's own, a behavior many dislike) is a named default: an entry
+in `eaalm-defaults` (`lib/eaalm-defaults.el`) and an
+`(eaalm-default-p 'NAME)` around just that choice, so a user switches it
+off in `eaalm-disabled-defaults` and keeps the package. Taste that only
+the owner has goes in his own lisp.d, never in the repository.
 
 A language's house indentation style is a mode hook function named
 `eaalm-MODE-style` plus indent options set in `:custom` (names containing

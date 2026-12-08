@@ -167,6 +167,7 @@ The chapters, in the order to read them:
   - [[#the-personal-file-in-depth][The personal file in depth]]
     - [[#what-goes-where][What goes where]]
     - [[#what-loads][What loads]]
+    - [[#defaults-you-may-switch-off][Defaults you may switch off]]
     - [[#the-variables][The variables]]
     - [[#passwords-in-authinfo][Passwords in authinfo]]
     - [[#mail-account][Mail account]]
@@ -555,7 +556,8 @@ repository:
 #+BEGIN_SRC emacs-lisp
   (setq boot-disabled-modules '(init-comms init-media)   ; skip whole concerns
         boot-disabled-packages '(minuet spacious-padding) ; skip single packages
-        boot-enabled-modules '(init-leader))              ; turn on optional modules
+        boot-enabled-modules '(init-leader)               ; turn on optional modules
+        eaalm-disabled-defaults '(consult-search))        ; switch off one default
 #+END_SRC
 
 Two optional modules are part of the manifest: =init-leader=, [[#a-menu-of-keys-on-m-m][a menu of keys on
@@ -1301,6 +1303,28 @@ Each takes effect at the next start.
 [[#modules-at-a-glance][Modules at a glance]] has an example. A disabled package is named as in its =use-package= form; Elpaca still
 installs one that the form =:ensure='s. A form that has its own =:if= is left
 alone. Skipped modules are listed in =boot-skipped=, not =boot-log=.
+
+*** Defaults you may switch off
+Some of EaaLM's choices are taste. Each has a name, and naming it in
+=eaalm-disabled-defaults= switches it off at the next start, while its package
+stays and keeps the rest of its setup:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-disabled-defaults '(consult-search electric-pair))
+#+END_SRC
+
+| Name                  | What it does                                                          |
+|-----------------------+-----------------------------------------------------------------------|
+| =consult-search=      | ~C-s~ and ~C-r~ search with =consult-line= (isearch stays on ~C-M-s~) |
+| =structural-keys=     | Paredit's keys in tree-sitter code: ~M-s~ splice, ~M-r~ raise, ~M-(~  |
+| =electric-pair=       | a bracket or quote you type gets its closing one                      |
+| =trailing-whitespace= | saving code deletes spaces at line ends                               |
+| =tab-bar-clock=       | the date and time at the right of the tab bar                         |
+| =f1-manual=           | ~F1~ opens this manual (Emacs's help stays on ~C-h~)                  |
+| =paredit-lisp=        | Paredit in Emacs Lisp, Common Lisp, IELM and ~M-:~                    |
+
+=M-x eaalm-defaults= lists them with whether each is on. A name that is no
+default gets a warning when Emacs starts.
 
 *** The variables
 Every one is optional; =personal-example.el= has them all, commented.
@@ -3063,6 +3087,7 @@ Small local libraries in =lib/=, code rather than configuration, loaded with
 | =eaalm-setup.el=       | the setup questions, asked in a box after the first start         |
 | =eaalm-channel.el=     | the stable and rolling channels, =M-x eaalm-update=, the pins     |
 | =eaalm-connect.el=     | =M-x eaalm-connect=: joins Emacs to Workbench                     |
+| =eaalm-defaults.el=    | the defaults you may switch off, =M-x eaalm-defaults=              |
 | =outbox-review.el=     | =M-x outbox-review=: read an agent's mail drafts, send on your yes |
 | =mail-fetch.el=        | =M-x mail-fetch=: fetch mail with mbsync or mpop, now or on a timer |
 

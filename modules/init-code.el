@@ -77,7 +77,8 @@ they are.  For `before-save-hook'."
     "Delete trailing whitespace whenever this buffer is saved.
 For `prog-mode-hook'; with `delete-trailing-lines' it also drops blank
 lines at the end of the file.  Whitespace inside a string stays."
-    (add-hook 'before-save-hook #'eaalm-delete-trailing-whitespace nil t))
+    (when (eaalm-default-p 'trailing-whitespace)
+      (add-hook 'before-save-hook #'eaalm-delete-trailing-whitespace nil t)))
   ;; For C-c C-d m (below): the name at point, and a command's output.
   (defun eaalm-dotted-name-at-point ()
     "Return the dotted name at point, like os.path.join, or nil."
@@ -499,7 +500,8 @@ only when Emacs knows the grammar's source; new buffers then use it."
   (defun eaalm-treesit-paredit-keys-maybe ()
     "Turn on `eaalm-treesit-paredit-keys-mode' if lists follow tree-sitter.
 For `prog-mode-hook'."
-    (when (eq forward-list-function #'treesit-forward-list)
+    (when (and (eq forward-list-function #'treesit-forward-list)
+               (eaalm-default-p 'structural-keys))
       (eaalm-treesit-paredit-keys-mode 1)))
   :custom
   (treesit-auto-install-grammar 'always)
