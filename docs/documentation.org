@@ -1,0 +1,2105 @@
+#+TITLE: Documentation
+#+STARTUP: overview
+
+#+ATTR_HTML: :align right :width 320
+[[file:../images/promo/eaalm-4.jpg]]
+
+* Table of Contents                                       :TOC_4_gh:noexport:
+- [[#core-pillars][Core pillars]]
+  - [[#ai-native-and-self-driving][AI-native and self-driving]]
+  - [[#one-living-emacs-shared][One living Emacs, shared]]
+  - [[#the-same-keys-everywhere][The same keys everywhere]]
+  - [[#built-to-last][Built to last]]
+- [[#highlighted-features][Highlighted features]]
+- [[#who-can-benefit-from-this][Who can benefit from this]]
+- [[#update-and-rollback][Update and rollback]]
+  - [[#stable-or-rolling][Stable or rolling]]
+  - [[#update-eaalm][Update EaaLM]]
+  - [[#update-packages][Update packages]]
+  - [[#roll-back][Roll back]]
+- [[#how-the-modules-fit-together][How the modules fit together]]
+  - [[#purpose][Purpose]]
+  - [[#structure][Structure]]
+  - [[#the-boot-sequence][The boot sequence]]
+  - [[#the-boot-log][The boot log]]
+  - [[#reloading-a-module][Reloading a module]]
+- [[#the-personal-file-in-depth][The personal file in depth]]
+  - [[#what-goes-where][What goes where]]
+  - [[#what-loads][What loads]]
+  - [[#defaults-you-may-switch-off][Defaults you may switch off]]
+  - [[#the-variables][The variables]]
+  - [[#passwords-in-authinfo][Passwords in authinfo]]
+  - [[#mail-account][Mail account]]
+  - [[#trusted-content][Trusted content]]
+  - [[#local-clones][Local clones]]
+- [[#changing-eaalm][Changing EaaLM]]
+  - [[#switches][Switches]]
+  - [[#add-to-a-package][Add to a package]]
+  - [[#replace-a-package][Replace a package]]
+  - [[#your-own-pins][Your own pins]]
+  - [[#your-own-modules][Your own modules]]
+  - [[#what-a-module-may-add-to][What a module may add to]]
+  - [[#change-eaalm-itself][Change EaaLM itself]]
+- [[#concepts][Concepts]]
+  - [[#holy-or-evil][Holy or evil]]
+  - [[#a-menu-of-keys-on-m-m][A menu of keys on M-m]]
+  - [[#the-code-keys][The code keys]]
+  - [[#optional-layers][Optional layers]]
+  - [[#language-servers-used-and-never-needed][Language servers, used and never needed]]
+  - [[#the-house-style][The house style]]
+- [[#environment-variables-and-path][Environment variables and PATH]]
+- [[#binding-keys][Binding keys]]
+- [[#gui-elements][GUI elements]]
+  - [[#the-knobs][The knobs]]
+  - [[#color-themes][Color themes]]
+  - [[#font][Font]]
+  - [[#frame][Frame]]
+  - [[#tabs-and-workspaces][Tabs and workspaces]]
+  - [[#mode-line][Mode line]]
+  - [[#header-line][Header line]]
+  - [[#gutter][Gutter]]
+  - [[#motion][Motion]]
+  - [[#command-palette][Command palette]]
+  - [[#icons-and-emoji][Icons and emoji]]
+  - [[#org-documents][Org documents]]
+- [[#the-emacs-os-commander][The emacs-os commander]]
+  - [[#commander-keys][Commander keys]]
+  - [[#commander-setup][Commander setup]]
+  - [[#models-and-media][Models and media]]
+  - [[#the-mcp-server][The MCP server]]
+- [[#trust-and-security][Trust and security]]
+- [[#commands][Commands]]
+  - [[#completion-in-prompts][Completion in prompts]]
+  - [[#discovering][Discovering]]
+    - [[#key-bindings][Key bindings]]
+    - [[#getting-help][Getting help]]
+    - [[#profiling][Profiling]]
+  - [[#navigating][Navigating]]
+    - [[#point-and-scrolling][Point and scrolling]]
+    - [[#window-manipulation][Window manipulation]]
+    - [[#buffers-and-files][Buffers and files]]
+    - [[#bookmarks][Bookmarks]]
+  - [[#searching][Searching]]
+    - [[#replacing][Replacing]]
+  - [[#editing][Editing]]
+    - [[#keyboard-macros][Keyboard macros]]
+    - [[#rectangles-and-registers][Rectangles and registers]]
+  - [[#comparing][Comparing]]
+  - [[#managing-projects][Managing projects]]
+  - [[#shells][Shells]]
+- [[#code][Code]]
+  - [[#tree-sitter-grammars][Tree-sitter grammars]]
+  - [[#indentation][Indentation]]
+  - [[#documentation-at-point][Documentation at point]]
+  - [[#definitions][Definitions]]
+  - [[#language-servers-and-linters][Language servers and linters]]
+  - [[#compile-or-run][Compile or run]]
+  - [[#debug][Debug]]
+  - [[#review-with-magit][Review with Magit]]
+  - [[#completion-as-you-type][Completion as you type]]
+- [[#lisp][Lisp]]
+  - [[#slime][SLIME]]
+  - [[#emacs-lisp][Emacs Lisp]]
+  - [[#paredit][Paredit]]
+  - [[#paredit-keys-in-other-languages][Paredit keys in other languages]]
+- [[#mail-and-chat][Mail and chat]]
+  - [[#your-mail-on-disk][Your mail on disk]]
+  - [[#mail-with-wanderlust][Mail with Wanderlust]]
+  - [[#irc-with-rcirc][IRC with rcirc]]
+- [[#media-and-the-web][Media and the web]]
+  - [[#music-with-emms][Music with EMMS]]
+  - [[#jellyfin][Jellyfin]]
+  - [[#the-web][The web]]
+- [[#emacs-server][Emacs server]]
+- [[#troubleshoot][Troubleshoot]]
+  - [[#loading-fails][Loading fails]]
+  - [[#packages][Packages]]
+  - [[#tree-sitter][Tree-sitter]]
+  - [[#language-servers][Language servers]]
+  - [[#the-agents-tools][The agent's tools]]
+  - [[#minimal-bug-reports][Minimal bug reports]]
+
+* Core pillars
+Four pillars: AI-native and self-driving, one living Emacs shared with the
+agent, the same keys everywhere, and built to last. If something here
+breaks one of them, it is a bug: open an issue (see [[./contributing.org][Contributing]]).
+
+** AI-native and self-driving
+The agent is the first user EaaLM is built for. It writes code, makes
+media, runs your errands in Emacs and extends Emacs itself, on its own for
+as long as you let it. Follow along when you like: changed lines show in
+the gutter as they change, files reload when the agent edits them on disk,
+and Magit's status buffer is one key away. Take the wheel when you like:
+Eglot with any language server on PATH, completion as you type,
+diagnostics on their line, code actions, docs at point, a debugger on
+~F7~ and compile on ~F5~.
+
+** One living Emacs, shared
+The agent drives this Emacs over MCP ([[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]): it sees what you see, opens
+the files, runs the commands and steps the debugger while you watch. When it
+needs to see more, we build an MCP tool rather than install a package. Where that
+trust starts and stops: [[#trust-and-security][Trust and security]].
+
+** The same keys everywhere
+~C-c C-d d~ shows the docs, ~F5~ compiles or runs, ~F7~ debugs and ~F9~ sets a
+breakpoint, ~M-.~ jumps to the definition, ~C-c l r~ renames, and paredit's keys
+walk the tree-sitter grammar, in C, Rust, Go, Python, Lua and Lisp alike.
+Where a language server or a debug adapter is installed the keys use it;
+where none is they still work, from tags, ripgrep, the language's manual and
+its plain debugger.
+
+** Built to last
+One module per concern, everything =use-package= and deferred, built-ins
+first. A module that fails is logged and skipped while the rest boots;
+=M-x boot-reload= reloads one in the running Emacs. Nothing personal in the
+repository, so a clone is yours.
+
+* Highlighted features
+Beyond the pillars:
+
+- A creative studio, not only a coding tool: through Workbench the agent
+  makes images, sprites, 3D, voice, sound, music and video, on your GPU or
+  over an API. See [[#models-and-media][Models and media]].
+- Every model in its place: a strong model runs the agent, which plans and reviews, while
+  cheaper or local subagents do the bulk, and minuet completes code at
+  point on ~M-/~ with the model you choose, a service's or one on your own GPU.
+- Each language indents as its formatter or community writes it (kernel C,
+  rustfmt, gofmt, black, Prettier, dotnet format, RuboCop, mix format), and ~F6~ switches to Emacs's defaults and back. See [[#indentation][Indentation]].
+- For Lisp, SLIME and paredit: the REPL is the IDE, a live image no
+  language server can give.
+- A debugger in every language: dape over the Debug Adapter Protocol, the
+  adapter fetched on the first ~F7~ if you say yes, and the plain gdb, pdb or
+  jdb otherwise. See [[#debug][Debug]].
+- Built-ins first: project.el, tab-bar, tree-sitter, Eglot, Flymake, GUD,
+  eww, rcirc. A package has to earn its place, be ten years of muscle memory
+  (paredit, and crux in the user file), or make Emacs a pleasure to live in.
+- Holy or evil: Emacs keys, or Vim keys with a ~SPC~ leader. EaaLM asks on the
+  first start. See [[#holy-or-evil][Holy or evil]].
+- What loads is yours to decide in =~/.personal.el=, and your own Lisp in
+  =lisp.d/= loads last, so you always have the last word. See
+  [[./quick-start.org#your-own-lisp-lispd][Your own Lisp: lisp.d]].
+- The Ef themes in dark or light on ~F8~, a tab bar of workspaces,
+  breadcrumbs in the header line, a floating command palette, icons and
+  smooth scrolling. See [[#gui-elements][GUI elements]].
+- Packages load when first used, so Emacs is ready in well under a
+  second.
+- Clone it and it's yours: passwords live in =~/.authinfo=, accounts in each
+  package's own file, the rest in =~/.personal.el=.
+- Mail, IRC, music, video and the web, all within the agent's reach.
+
+* Who can benefit from this
+- People who work with agents: one that drives the same Emacs you use, on
+  its own if you let it, while you watch, steer or take over.
+- Local inference tinkerers: put your GPU to work beside, or instead of,
+  paid APIs, and let Workbench learn which model suits which job.
+- Creators and game developers: art, sprites, sound, music and video made
+  from the same prompt that writes the code.
+- Lispers, for whom a live image is the IDE: SLIME and paredit for Common
+  Lisp, and Emacs Lisp all the way down.
+- Linux and open-source people who want to own their computing: GPL code
+  you can read, and models you choose.
+- Emacs users who want their Emacs to drive itself, on a framework small
+  enough to read in an afternoon: the =boot= loader, its manifest and a
+  few switches, with no layer system.
+- Newcomers, who can learn the real Emacs keys by asking the agent to show
+  them.
+- Polyglots who want the same keys in a dozen languages, and a debugger in
+  all of them.
+- Vim users, who answer Evil on the first start and keep their keys (see
+  [[./vim-users.org][Vim users]]).
+
+It is not for those who want a curated distribution with hundreds of
+options to toggle: EaaLM is opinionated, made to be read, forked and
+driven.
+
+* Update and rollback
+** Stable or rolling
+EaaLM asks once, after the first start, how your packages are updated:
+
+| Channel | Where package versions come from                                          |
+|---------+---------------------------------------------------------------------------|
+| Stable  | =pins.eld=, in the repository: one exact commit for each package          |
+| Rolling | the newest of each package when you install or update it, through Elpaca  |
+
+On stable, everyone who has the same EaaLM has the same packages, and they
+change only when you update EaaLM. On rolling they are yours to manage, and
+=pins.eld= is ignored.
+
+=M-x eaalm-setup=, then /Packages/, asks again whenever you change your mind.
+The packages move when Emacs restarts, which it offers to do. From Lisp, which is also how the agent can
+do it, it is =(eaalm-setup-answer 'eaalm-channel 'rolling)=.
+
+A new install has about 100 MB of package sources: git fetches each package's
+files for the commit in use, not for its whole history. An install from before
+EaaLM did that has about 300 MB. To shrink it, delete =~/.emacs.d/elpaca= and
+restart, which installs everything again.
+
+You can also decide it in =~/.personal.el=, and then you are never asked:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-channel 'stable)   ; or 'rolling
+#+END_SRC
+
+The pins are EaaLM's: a package you add yourself in =lisp.d= is never written
+to =pins.eld=, so your checkout stays EaaLM's and updates go through. Your own
+packages are at their newest until you pin them: =M-x eaalm-pins-mine= writes
+the commits you have to =lisp.d/pins.eld=, which stable reads with EaaLM's,
+yours winning. Run it again after updating them. Some packages are never
+pinned:
+
+- those you build from [[#local-clones][Local clones]];
+- a fork: a recipe of yours that names another repository than the pin;
+- those you name in =eaalm-unpinned-packages= in =~/.personal.el=, to follow
+  upstream on stable: =(setq eaalm-unpinned-packages '(magit))=.
+
+When an update stops pinning a package you still have, it says so: pin it
+with =M-x eaalm-pins-mine= if your =lisp.d= uses it, or delete it with
+=M-x eaalm-prune=.
+
+** Update EaaLM
+Run =M-x eaalm-update=, or ask the agent to run it. It pulls the repository,
+then does what the update needs: it reloads the modules that changed, or
+offers a restart when packages or libraries did.
+
+From a terminal it is a pull and a restart. The packages follow on stable:
+when Emacs starts and finds new pins, it moves the packages that changed and
+builds them before it loads them.
+
+#+BEGIN_SRC sh
+  cd ~/.emacs.d && git pull --rebase
+#+END_SRC
+
+Commits of your own are kept, on top of the new ones. If a pull conflicts
+with them, or you have uncommitted changes, =M-x eaalm-update= says so and
+leaves everything as it was. Without a network, or when you edited a
+package's files, that package stays as it is and the next start tries again.
+
+** Update packages
+On stable, =M-x eaalm-update= is all there is to do. On rolling, these are
+yours. Elpaca keeps a git clone of every package in
+=~/.emacs.d/elpaca/sources/= and builds it into =~/.emacs.d/elpaca/builds/=.
+
+| Command                     | What it does                                           |
+|-----------------------------+--------------------------------------------------------|
+| =M-x elpaca-manager=        | every package, installed or not; act on them with keys |
+| =M-x elpaca-fetch-all=      | fetch upstream changes, without applying them          |
+| =M-x elpaca-merge-all=      | apply the fetched changes and rebuild                  |
+| =M-x elpaca-update-all=     | fetch and merge, all at once                           |
+| =M-x elpaca-update=         | the same for one package                               |
+| =M-x eaalm-prune=           | delete the packages nothing uses any more              |
+| =M-x elpaca-rebuild=        | rebuild one package from its source                    |
+| =M-x elpaca-log=            | what Elpaca did, and any errors                        |
+| =M-x elpaca-info=           | a package's recipe, source, dependencies and status    |
+| =M-x elpaca-delete=         | remove a package                                       |
+| =M-x elpaca-try=            | try a package for this session only                    |
+
+Restart Emacs after an update.
+
+** Roll back
+On stable, go back to an EaaLM that worked and restart: the packages go back
+with it.
+
+#+BEGIN_SRC sh
+  cd ~/.emacs.d
+  git log --oneline          # find the commit
+  git checkout COMMIT        # later, git checkout master returns
+#+END_SRC
+
+On rolling, a package's source is a git clone: check out the commit before in
+=~/.emacs.d/elpaca/sources/PACKAGE/= (=git log=, =git checkout COMMIT=), then
+=M-x elpaca-rebuild= and restart.
+
+A change of your own that broke something: ~C-x g~, then ~l l~ for the log,
+and revert the commit (~V V~ on it).
+
+* How the modules fit together
+This section is an overview; the [[./modules-tutorial.org][Modules tutorial]] explains how to write
+modules, and [[./modules.org][Modules]] lists them.
+
+** Purpose
+A module gathers the packages of one concern and the glue that makes them
+work together: =init-lsp= brings Eglot, Flymake, corfu, eldoc-box and
+sideline, and makes the code keys ask a language server where one runs.
+Turning a concern off is one name in =boot-disabled-modules=; finding where a
+package is configured is knowing its concern.
+
+** Structure
+#+BEGIN_EXAMPLE
+  ~/.emacs.d/
+    |-- early-init.el        turns off package.el for Elpaca, raises the GC threshold
+    |-- init.el              the boot macro, boot-reload and the module manifest
+    |-- personal-example.el  the template for ~/.personal.el
+    |-- user-defaults.el     the template for lisp.d/user.el
+    |-- pins.eld             the package versions of the stable channel
+    |-- modules/
+    |     |-- init-defaults.el
+    |     |-- init-elpaca.el
+    |     |-- ...            one file per concern, use-package forms only
+    |     |-- init-ai.el
+    |     |-- init-evil.el   optional: Vim keys, off unless enabled
+    |     `-- init-leader.el optional: a menu of keys on M-m
+    |-- contrib/             optional modules, each off until you name it
+    |     |-- init-actions.el
+    |     |-- ...
+    |     `-- init-systems.el
+    |-- lib/
+    |     |-- better-defaults.el
+    |     |-- ...            small local libraries: code, not configuration
+    |     `-- eglot-autostart.el
+    |-- docs/                the manual, a page per chapter, and the website's build
+    |-- images/              the artwork and the diagram the manual shows
+    |-- tests/               the tests, and what runs them
+    `-- lisp.d/              yours, untracked: loaded last
+          `-- user.el        your user file, copied from user-defaults.el
+#+END_EXAMPLE
+
+| File or directory     | What it holds                                                          |
+|-----------------------+------------------------------------------------------------------------|
+| =early-init.el=       | what must happen before init: package.el off (Elpaca replaces it)      |
+| =init.el=             | the =boot= macro, =boot-reload=, the manifest; no configuration        |
+| =modules/init-NAME.el= | one concern's =use-package= forms; provides =init-NAME=               |
+| =contrib/init-NAME.el= | the same, optional: loads only when named in =boot-enabled-modules=  |
+| =lib/NAME.el=         | a library the modules load with =:load-path "lib"=, with its own prefix |
+| =personal-example.el= | the template for =~/.personal.el=, every personal setting documented  |
+| =user-defaults.el=    | the template for =lisp.d/user.el=: crux and commented examples        |
+| =pins.eld=            | a commit for every package: the stable channel, an Elpaca lock file   |
+| =docs/=               | the manual: =index.org= and a page per chapter, made into the website |
+| =tests/=              | the ERT tests, and what an agent must pass to finish a job            |
+| =.github/workflows/=  | what GitHub runs: the tests, every night too, and the website         |
+| =lisp.d/=             | yours, untracked: every =.el= in it loads after the modules           |
+
+** The boot sequence
+1. =early-init.el= turns off package.el and raises the garbage collection
+   threshold.
+2. =init.el= defines =boot= and =boot-reload=, then loads =~/.personal.el=
+   (=boot-personal=), logged as =personal=. =boot-disable-packages= then makes
+   =use-package= skip the forms of =boot-disabled-packages=.
+3. =boot= loads each module of the manifest, in order. A module in
+   =boot-disabled-modules=, or an optional one (=boot-optional-modules=:
+   =init-evil=, =init-leader=) missing from =boot-enabled-modules=, is not loaded and goes to
+   =boot-skipped=. After each module it runs what that module queued in Elpaca
+   (=boot--settle=), so a module's packages are configured before the next
+   module loads.
+4. =init-defaults= reads your answer about the keys, and Evil adds =init-evil=
+   to =boot-enabled-modules=. =init-elpaca= reads the one about the packages:
+   on stable, when the pins changed since the last start, it moves those
+   packages. Then it loads Elpaca, installing it the first time. Modules after
+   it may use =:ensure t=; modules before it (=init-defaults=) use built-ins and =lib/= only.
+5. =boot-contrib= loads the contrib modules named in =boot-enabled-modules=, in
+   the order they are named there, from =contrib/= or one of
+   =boot-contrib-directories=; a name that is no module gets a warning. A
+   module that needs another that did not load (its =;; Requires:= line, or
+   =boot-module-requires=) is skipped with a warning.
+6. =boot-lisp= creates =lisp.d/user.el= from =user-defaults.el= if it is
+   missing, then loads every =.el= file of =lisp.d/= in alphabetical order,
+   each logged as =lisp.d/NAME=. =boot-disabled-packages= does not apply
+   there: those forms are yours.
+7. At the end of init, =elpaca-wait= blocks until every package is installed
+   and loaded. This is deliberate: it fixed real startup races.
+8. Hooks on =elpaca-after-init-hook= then run: the diff gutter, the MCP server,
+   the tab bar's icons.
+9. Once Emacs has been idle for a second, =eaalm-setup= asks the questions
+   you have not answered yet.
+
+** The boot log
+=boot-log= holds one entry per module, =(MODULE SECONDS ERROR)=, in the order
+they loaded; =ERROR= is =nil= when it loaded. A module that signals an error is
+shown as a warning, logged, and skipped; the next one loads as if nothing
+happened.
+
+#+BEGIN_SRC emacs-lisp
+  boot-log
+  ;; => ((personal 0.001 nil) (init-defaults 0.02 nil) (init-elpaca 0.1 nil) ...
+  ;;     (init-ai 0.05 nil) (lisp.d/user 0.01 nil))
+  boot-skipped
+  ;; => (init-evil init-leader)
+#+END_SRC
+
+The files of =lisp.d/= come last, as =lisp.d/NAME=. Modules not loaded on
+purpose (disabled, or optional and not enabled) are not in =boot-log=: they
+are in =boot-skipped=. ~M-:~ =boot-log= ~RET~ shows it; it is the first thing
+to look at when something is missing.
+
+** Reloading a module
+=M-x boot-reload= asks for a module (or =personal=, or a =lisp.d/NAME= file)
+and evaluates its file
+again in the running Emacs. Exactly what that does:
+
+- The file is loaded, so its top-level forms run again, in order.
+- A top-level =defvar= with a value is reset to it, as ~C-M-x~ does. A =defvar=
+  inside another form, and a =defcustom=, keep their current values.
+- Each =use-package= form with =:ensure= is queued in Elpaca, =:init= included,
+  and =boot-reload= waits for it, so everything has run when it returns.
+- =:init=, =:bind=, =:hook= and =:custom= apply again at once.
+- =:config= runs again at once when its package is loaded. When it is not
+  loaded yet, the new =:config= replaces the old one and runs once, when the
+  package loads.
+- Only the module's forms run; the packages' own code is not reloaded.
+- Reloading adds and changes, it never removes: a key binding, hook or mode
+  deleted from the module stays in effect until Emacs restarts.
+
+~C-h f boot-reload~ is the authoritative description.
+
+* The personal file in depth
+** What goes where
+[[./quick-start.org#the-personal-file][The personal file]] lists the files. The rules behind them:
+
+=~/.personal.el= (the variable =boot-personal-file=) loads before the modules
+and before Elpaca: it sets variables and hooks, and never uses =use-package=
+with =:ensure=. The modules never set its variables, not even with =:custom=,
+so what you set there wins. What you change after the modules (keys, a
+module's settings, packages of your own) goes in =lisp.d/= instead (see
+[[./quick-start.org#your-own-lisp-lispd][Your own Lisp: lisp.d]]).
+
+** What loads
+These lists, set in =~/.personal.el= and read by =boot=, decide what loads.
+Each takes effect at the next start.
+
+| Variable                   | What it does                                                                       |
+|----------------------------+------------------------------------------------------------------------------------|
+| =boot-disabled-modules=    | modules of the manifest to skip, e.g. =(init-comms init-lisp)=                     |
+| =boot-disabled-packages=   | packages whose =use-package= forms do nothing: nothing configured, bound or loaded |
+| =boot-enabled-modules=     | optional modules to load, of =boot-optional-modules= or =contrib/=: =(init-org)=  |
+| =boot-contrib-directories= | more directories of modules, yours or a third party's: =("~/my-modules/")=         |
+
+[[./quick-start.org#modules-at-a-glance][Modules at a glance]] has an example. A disabled package is named as in its =use-package= form, and
+it is not installed: a form that would install it does nothing at all,
+unless a package you use needs it. A form that only configures it and has its
+own =:if= is left alone, and so is every form of yours in =lisp.d=: disable a
+package, then write your own form for it there, and yours replaces EaaLM's.
+Skipped modules are listed in =boot-skipped=, not =boot-log=.
+
+A module in =boot-contrib-directories= is an =init-NAME.el= that provides
+=init-NAME=, like a contrib module, and loads when you name it in
+=boot-enabled-modules=. A module that needs another says so on a line of its
+header, =;; Requires: init-comms=, and is skipped with a warning when that one
+did not load (or name them in =boot-module-requires=, an alist).
+
+What you turn off stays on the disk until you prune it: =M-x eaalm-prune=
+lists the packages nothing uses any more (those of a module or package you
+turned off) and deletes them after asking. Turning one on again installs it
+again.
+
+** Defaults you may switch off
+Some of EaaLM's choices are taste. Each has a name, and naming it in
+=eaalm-disabled-defaults= switches it off at the next start, while its package
+stays and keeps the rest of its setup:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-disabled-defaults '(consult-search electric-pair))
+#+END_SRC
+
+| Name                  | What it does                                                          |
+|-----------------------+-----------------------------------------------------------------------|
+| =consult-search=      | ~C-s~ and ~C-r~ search with =consult-line= (isearch stays on ~C-M-s~) |
+| =structural-keys=     | Paredit's keys in tree-sitter code: ~M-s~ splice, ~M-r~ raise, ~M-(~  |
+| =electric-pair=       | a bracket or quote you type gets its closing one                      |
+| =trailing-whitespace= | saving code deletes spaces at line ends                               |
+| =tab-bar-clock=       | the date and time at the right of the tab bar                         |
+| =f1-manual=           | ~F1~ opens this manual (Emacs's help stays on ~C-h~)                  |
+| =paredit-lisp=        | Paredit in Emacs Lisp, Common Lisp, IELM and ~M-:~                    |
+| =browse-in-eww=       | links open in eww (with the [[./contrib-modules.org#browser-contrib][Browser]] module)                           |
+
+=M-x eaalm-defaults= lists them with whether each is on. A name that is no
+default gets a warning when Emacs starts.
+
+** The variables
+Every one is optional; =personal-example.el= has them all, commented.
+
+| Variable                                        | What it sets                                                       |
+|-------------------------------------------------+--------------------------------------------------------------------|
+| =user-full-name=, =user-mail-address=           | who you are, for mail and commits                                  |
+| =rcirc-default-nick=, =rcirc-server-alist=, ... | IRC: nick, names, servers and channels                             |
+| =jellyfin-server-url=                           | your Jellyfin server (init-media)                                  |
+| =embr-passwd-encrypt-to=                        | the GPG key for embr's password vault (init-browser)               |
+| =eaalm-projects=                                | where your repositories live (=~/repos=), for Magit and project.el |
+| =trusted-content=                               | directories whose code may run to be checked or served             |
+| =my/local-clones=, =my/local-clones-directory=  | packages to build from your own checkouts                          |
+| =eaalm-keys=                                    | the keys, =holy= or =evil=; set, it is not asked                   |
+| =eaalm-channel=                                 | package versions, =stable= or =rolling=; set, it is not asked      |
+| =eaalm-theme-dark=, =eaalm-theme-light=         | the two themes ~F8~ switches between                               |
+| =eaalm-completion-models=                       | the models ~M-/~ completes code with                               |
+
+** Passwords in authinfo
+One line per account, in =~/.authinfo= (or =~/.authinfo.gpg=, encrypted, which
+auth-source reads the same way):
+
+#+BEGIN_EXAMPLE
+  machine IMAP-HOST login USERNAME port 993 password PASSWORD
+  machine SMTP-HOST login USERNAME port 587 password PASSWORD
+  machine irc.libera.chat login NICK port 6697 password PASSWORD
+  machine JELLYFIN-HOST login USERNAME password PASSWORD
+  machine api.example.com login apikey password KEY
+  machine localhost port 8090 login emacs-os-commander password wba-...
+#+END_EXAMPLE
+
+Keep it readable by you alone: =chmod 600 ~/.authinfo=.
+
+=~/.authinfo.gpg= is the choice when other programs on your machine, an agent
+in a sandbox among them, should not be able to read your passwords: only
+GnuPG, with your passphrase, opens it. Emacs asks for the passphrase when it
+first needs a password, and opens and saves the file like any other. To move:
+=gpg -e -r YOUR-KEY-ID -o ~/.authinfo.gpg ~/.authinfo=, check that Emacs still
+finds your passwords, then delete =~/.authinfo=. =M-x eaalm-connect= writes the
+commander's token to =~/.authinfo= (=eaalm-connect-authinfo-file=): move that
+line into the encrypted file yourself.
+
+** Mail account
+Wanderlust loads =~/.wl= at =M-x wl=. The =~/.wl= for [[#your-mail-on-disk][your mail on disk]] and one for
+an IMAP account are in the commentary of =personal-example.el=.
+
+** Trusted content
+=trusted-content= lists the directories whose code you trust:
+
+#+BEGIN_SRC emacs-lisp
+  (setq trusted-content '("~/repos/" "~/.emacs.d/"))
+#+END_SRC
+
+Some tools run the code they look at: a linter like rubocop or clippy runs
+the project's configuration and build scripts, rust-analyzer runs a crate's
+build scripts and macros, the Emacs Lisp checker expands macros. Those run
+only in trusted directories. Tools that only read the code (shellcheck, ruff,
+pyflakes) run everywhere. In a checkout outside =trusted-content=, ~C-c l l~
+asks before it starts a language server. See [[#trust-and-security][Trust and security]].
+
+** Local clones
+To hack on a package, build it from your own checkout in =~/repos/NAME=
+instead of GitHub: list it in =my/local-clones=, and =personal-example.el='s
+=my/local-clone-recipe= hook points Elpaca at it when the directory exists.
+Name each clone without =.el= (Elpaca strips that suffix from a local =:repo=).
+
+* Changing EaaLM
+You can change anything in EaaLM. Take the first step that does what you want:
+each one is safer than the next, and all of them survive an update.
+
+| Step                        | Where                                                      | At an update                        |
+|-----------------------------+------------------------------------------------------------+-------------------------------------|
+| 1. Switch something on, off | a setup question, or =~/.personal.el=                      | kept                                |
+| 2. Add to a package         | a =use-package= form with =:ensure nil= in =lisp.d=        | kept                                |
+| 3. Replace a package        | turn it off in =~/.personal.el=, your own form in =lisp.d= | kept                                |
+| 4. Pin your own packages    | =M-x eaalm-pins-mine=, =eaalm-unpinned-packages=           | kept                                |
+| 5. Write your own modules   | a directory of yours in =boot-contrib-directories=         | kept                                |
+| 6. Change EaaLM itself      | a commit of yours in =~/.emacs.d=                          | rebased on top; a conflict stops it |
+
+The agent knows these steps: ask it for the change, and it takes the right one.
+
+** Switches
+=M-x eaalm-setup= asks the setup questions again. The personal file turns
+modules, packages and defaults on and off ([[#what-loads][What loads]], [[#defaults-you-may-switch-off][Defaults you may switch off]]):
+
+#+BEGIN_SRC emacs-lisp
+  (setq boot-disabled-modules '(init-comms)
+        boot-disabled-packages '(minuet)
+        boot-enabled-modules '(init-org)
+        eaalm-disabled-defaults '(consult-search))
+#+END_SRC
+
+** Add to a package
+A =use-package= form in a file of =lisp.d= runs after EaaLM's form for the same
+package, so what it sets wins:
+
+#+BEGIN_SRC emacs-lisp
+  (use-package magit
+    :ensure nil
+    :custom (magit-diff-refine-hunk 'all)
+    :bind ("C-c g" . magit-status))
+#+END_SRC
+
+Write =:ensure nil=: EaaLM installs the package already. A recipe of your own
+there would be ignored, since the package is installed by then; to get it from
+somewhere else, replace it.
+
+** Replace a package
+Turn EaaLM's form off in the personal file, then write yours in =lisp.d=. Your
+form is the only one that runs, and it installs the package as you say, from
+your fork for example:
+
+#+BEGIN_SRC emacs-lisp
+  ;; ~/.personal.el
+  (setq boot-disabled-packages '(magit))
+
+  ;; ~/.emacs.d/lisp.d/magit.el
+  (use-package magit
+    :ensure (:host github :repo "you/magit")
+    :bind ("C-x g" . magit-status))
+#+END_SRC
+
+A fork gets no pin: it does not have EaaLM's commits. If another package you
+use needs the one you replace, Elpaca installs it for that one first, from
+EaaLM's recipe; replace that package too, or turn it off.
+
+** Your own pins
+EaaLM pins its own packages on stable, never yours. =M-x eaalm-pins-mine= pins
+the packages your =lisp.d= adds in =lisp.d/pins.eld=, and
+=eaalm-unpinned-packages= keeps a package at its newest ([[#stable-or-rolling][Stable or rolling]]).
+
+** Your own modules
+A directory of modules, yours or one a third party publishes, loads like
+contrib. Name it in the personal file, and each module in it by its name:
+
+#+BEGIN_SRC emacs-lisp
+  (setq boot-contrib-directories '("~/my-modules/")
+        boot-enabled-modules '(init-mine))
+#+END_SRC
+
+A module is =init-NAME.el= with plain =use-package= forms, ending in
+=(provide 'init-NAME)=, like those in =contrib/=. When it calls a function
+of a module of EaaLM's, it says so in its header, and is skipped with a warning
+when that module is off:
+
+#+BEGIN_SRC emacs-lisp
+  ;;; init-mine.el --- My mail tweaks  -*- lexical-binding: t; -*-
+  ;; Requires: init-comms
+#+END_SRC
+
+** What a module may add to
+These lists are where a module plugs in. Add to one in the package's =:config=
+(or after the library loads), as contrib does, and the rest of EaaLM uses it.
+
+| Variable                        | What an entry adds                                      | Defined in        |
+|---------------------------------+---------------------------------------------------------+-------------------|
+| =eglot-autostart-servers=       | a language server, started when it is on PATH           | =eglot-autostart= |
+| =eaalm-linters=                 | a linter, run when it is on PATH                        | =init-lsp=        |
+| =eaalm-code-keys=               | a code key, with and without a server                   | =init-lsp=        |
+| =eaalm-dape-adapters=           | a debug adapter for a language                          | =init-dap=        |
+| =eaalm-dape-fetchers=           | how to fetch a missing debug adapter                    | =init-dap=        |
+| =eaalm-debug-plain-debuggers=   | a language's own debugger, for when there is no adapter | =init-dap=        |
+| =treesit-language-source-alist= | a tree-sitter grammar, installed by Emacs               | Emacs             |
+| =eaalm-setup-questions=         | a setup question (=eaalm-setup-define=)                 | =eaalm-setup=     |
+| =eaalm-defaults=                | a default you may switch off                            | =eaalm-defaults=  |
+| =eaalm-mail-program-modules=    | a mail program and the module it needs                  | =init-comms=      |
+| =leader-keys=                   | an entry of the menu on ~M-m~ (~SPC~ in Evil)           | =leader-keys=     |
+
+** Change EaaLM itself
+=~/.emacs.d= is your clone of EaaLM: commit a change there, and
+=M-x eaalm-update= puts your commits back on top of the new ones. When one
+conflicts, or something is not committed, it says so and changes nothing;
+then run =git pull --rebase= in =~/.emacs.d= and settle the conflict, or ask
+the agent to. A change that others could use is welcome as a pull request
+([[./contributing.org][Contributing]]).
+
+A change to =user-defaults.el= does not reach your user file, which is yours
+from its first copy on; =M-x boot-user-file-diff= shows what is new there.
+
+* Concepts
+** Holy or evil
+EaaLM asks once, after the first start, which keys you want:
+
+| Answer | What you get                                                                     |
+|--------+----------------------------------------------------------------------------------|
+| Holy   | Emacs's own keys, with crux's smarter ~C-a~, ~C-g~, ~C-o~ and friends                    |
+| Evil   | Vim's keys almost everywhere, a ~SPC~ leader, and the rest of the Evil module      |
+
+On /Holy/ there is no modal editing, and no leader key unless you turn on
+[[#a-menu-of-keys-on-m-m][the menu on M-m]]. The keys are Emacs's
+own, the keys of each package's manual, plus a few on the places Emacs
+reserves for the user (~C-c~ and a letter, ~F5~ to ~F9~). Learning EaaLM is
+learning Emacs, and everything you learn here works in any Emacs. crux's keys
+are in your user file, to keep or delete: see [[./modules.org#the-user-file][The user file]].
+
+/Evil/ turns on the optional module =init-evil= and leaves crux out. It keeps
+the function keys, ~C-c l~, ~C-`~ and ~M-/~. See [[./vim-users.org][Vim users]].
+
+=M-x eaalm-setup=, then /Keys/, switches, with a restart. From Lisp, which is
+also how the agent can do it, it is =(eaalm-setup-answer 'eaalm-keys 'evil)=.
+You can also decide it in =~/.personal.el=, and then you are never asked:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-keys 'holy)   ; or 'evil
+#+END_SRC
+
+** A menu of keys on M-m
+A leader key for /Holy/. Press ~M-m~ and a menu opens at the bottom of the
+frame: ~f~ for files, ~g~ for git, ~a~ for mail, IRC and the web. Press one and
+its own menu opens. Nothing to memorize, and once you know a key you can type
+it without looking. Turn it on in =~/.personal.el= and restart:
+
+#+BEGIN_SRC emacs-lisp
+  (setq boot-enabled-modules '(init-leader))
+#+END_SRC
+
+It is the same menu Evil has on ~SPC~: [[./vim-users.org#the-leader-key][The leader key]] has the table, with ~M-m~
+in place of ~SPC~. Only ~M-m~ opens a menu. ~C-x~, ~C-c~ and the other prefixes
+stay quiet, however long you pause. ~M-m~ itself, to the first non-blank
+character of the line, moves to ~M-m M-m~ (and ~C-a~ goes there too).
+
+Your own keys go in [[./quick-start.org#your-own-lisp-lispd][lisp.d]], in the table the menu is made of once Emacs has
+started (a name for a prefix, a command for a key):
+
+#+BEGIN_SRC emacs-lisp
+  (with-eval-after-load 'leader-keys
+    (add-to-list 'leader-keys '("o" "org") t)
+    (add-to-list 'leader-keys '("oa" org-agenda) t))
+#+END_SRC
+
+** The code keys
+Every programming buffer has the same keys, whatever the language and
+whether or not a language server runs: SLIME's where SLIME has one, Emacs's
+own otherwise. Each key dispatches to the language server when the server
+can do it and falls back to something that works anywhere when it cannot:
+
+| Key          | With a language server  | Without one                    |
+|--------------+-------------------------+--------------------------------|
+| ~M-.~        | the definition          | tags                           |
+| ~M-?~        | references              | a ripgrep search for the name  |
+| ~C-c C-d d~  | the server's docs       | the language's manual          |
+| ~C-c l r~    | rename the symbol       | query-replace the whole word   |
+| ~C-c l f~    | format                  | indent by the house style      |
+
+The full table is in [[#language-servers-and-linters][Language servers and linters]].
+
+** Optional layers
+Language servers, linters and debug adapters are optional layers on top of
+the code keys, never requirements:
+
+- *A language server* starts when one for the file's language is on PATH,
+  and the file is in =trusted-content=.
+- *A linter* runs when it is on PATH; one that runs project code runs only
+  in =trusted-content=.
+- *A debug adapter* is used when installed; ~F7~ offers to fetch a missing
+  one, and otherwise runs the language's plain debugger.
+
+Nothing to configure per project, and a tool installed while Emacs runs
+serves the next file.
+
+** Language servers, used and never needed
+Language servers, linters and the Debug Adapter Protocol (through dape) are
+all here, used when they are on the machine and never needed. They help
+whoever writes the code:
+
+- When you write it, a server gives completion as you type, diagnostics,
+  code actions, exact references and renames, and the docs at point.
+- When the agent writes it, driving this Emacs over MCP, it gets the same
+  semantic tools from the same keys: references that know scope, the type at
+  point, a rename that changes the symbol and leaves strings that spell it
+  alone. A model writes plausible code fast; a linter or a type checker
+  catches what is plausible and wrong, as it is typed, before anyone reads
+  a line.
+
+How it behaves:
+
+- Open a file: if its language server is on PATH, Eglot starts. Nothing to
+  set up per project.
+- Without one, the same keys fall back to tags, ripgrep, the language's own
+  manual, a query-replace and the indentation rules (see [[#the-code-keys][The code keys]]).
+  A linter on PATH feeds the same diagnostics display the server would.
+- Completion pops up after three letters or a =.=, the docs box rides above
+  what you type, each diagnostic shows on its line, and Emacs idles when you
+  do. Nothing in the echo area.
+- The project's own checks stay the project's: its compiler, build, tests
+  and static analysis run in its build, in CI, from ~F5~, and in the agent's
+  loop. The editor's server and linters give a faster first look.
+
+/Isn't Workbench, MCP, tmux and local inference just another stack?/ Yes,
+and the agent carries it. A hand-kept LSP setup means a server configured per
+language, per project and per machine, and you fix it when it breaks. Here a
+server starts itself if it's installed, and if it's missing or broken the
+keys fall back. The commander starts the agent in tmux, and the
+agent drives Emacs over MCP, writes the Lisp libraries
+here and fixes them when they break. You keep the stack running by talking
+to it.
+
+EaaLM keeps growing around AI integration, organization,
+documentation, planning and review: a hub where the agent can run a computer,
+write emails, chat with your friends, remind you of things, dispatch work to
+subagents, get your attention on the desktop and collaborate with you, on
+its own or with you at the keyboard.
+
+** The house style
+Each language indents as its formatter or community writes it. Those rules
+are the /house style/: a mode hook function named =eaalm-MODE-style= and the
+indentation options set in =:custom=. ~F6~ turns the house style off for every
+language at once, back to Emacs's own defaults, and on again (=lib/house-style.el=
+finds the functions and options by those names). See [[#indentation][Indentation]].
+
+* Environment variables and PATH
+A program that works in your terminal but not in Emacs is usually a PATH
+matter: an Emacs started from the desktop or the Dock does not read your
+shell's files. EaaLM sets the environment itself, the same way on Linux, macOS
+and WSL2. Ask the agent ("Emacs can't find node") and it does what follows for
+you.
+
+Yours go in [[./quick-start.org#the-personal-file][the personal file]], =~/.personal.el=:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-path-insert '("~/.local/share/mise/shims") ; before the rest
+        eaalm-path-append '("/opt/tool/bin")             ; after the rest
+        eaalm-env '((GOPATH . "$HOME/go")))
+#+END_SRC
+
+| Variable            | What it does                                                   |
+|---------------------+----------------------------------------------------------------|
+| =eaalm-env=         | environment variables, as =(NAME . VALUE)=; =$VAR= is expanded |
+| =eaalm-path-insert= | directories put at the front of PATH; the last one comes first |
+| =eaalm-path-append= | directories put at the end                                     |
+
+They are added to what =modules/init-env.el= sets: =~/bin=, =~/.local/bin=,
+=~/.cargo/bin= and =~/go/bin= on PATH, and on macOS Homebrew's
+=/opt/homebrew/bin= and =/usr/local/bin=. =EDITOR= is =emacsclient=, so programs
+started from Emacs (=git commit= in a shell) open their file in this Emacs;
+=PAGER= is =cat=, since a shell buffer is its own pager. Yours win.
+
+They apply when Emacs starts. To apply them in the running Emacs, evaluate the
+same =setq= and then =(eaalm-apply-env-and-path)= (~M-:~). What you take out of a list
+stays on PATH until Emacs restarts.
+
+To see what Emacs finds: =M-: (executable-find "node")=. In your terminal,
+=command -v node= says which directory is missing here.
+
+* Binding keys
+Keys are bound in the modules, in =use-package='s =:bind=:
+
+#+BEGIN_SRC emacs-lisp
+  (use-package compile
+    :ensure nil
+    :defer t
+    :bind ("<f5>" . compile))
+#+END_SRC
+
+=:bind= also creates the autoload, so the package loads on the first press. In
+one mode's map:
+
+#+BEGIN_SRC emacs-lisp
+  (use-package yaml-ts-mode
+    :ensure nil
+    :defer t
+    :bind (:map yaml-ts-mode-map
+           ("DEL" . eaalm-yaml-dedent-backspace)))
+#+END_SRC
+
+Outside a =use-package= form, =keymap-global-set= and =keymap-set= take the same
+key strings:
+
+#+BEGIN_SRC emacs-lisp
+  (keymap-global-set "C-c o" #'org-capture)
+#+END_SRC
+
+Where to put a key:
+
+- ~C-c~ and a letter, and ~F5~ to ~F9~, are the user's: any module may use them.
+  EaaLM uses ~C-c d~, ~C-c D~, ~C-c f~, ~C-c i~, ~C-c k~, ~C-c l~ and
+  ~C-c p~; the rest are free for you.
+- ~C-c~ and a control character, a digit, or one of ~{ } < > : ;~ belong to
+  major modes; ~C-c~ and other punctuation to minor modes.
+- A key for code goes in =eaalm-code-keys= (=init-lsp=), with both its paths:
+  what it does with a language server and without one.
+- Document every new key in this manual.
+
+See [[./conventions.org#key-bindings-conventions][Key bindings conventions]].
+
+* GUI elements
+The layout borrows from NANO Emacs (room to breathe, no chrome, quiet
+lines), the colors are Protesilaos
+Stavrou's Ef themes and the type his Aporetic fonts. All of it lives in
+=modules/init-look.el=, with the knobs of =lib/themeit.el= to turn it your way.
+
+** The knobs
+The font and its size, line numbers, the highlighted line, a see-through
+frame, the bars, the size Emacs starts at: each is a variable, and your user
+file lists them with the values in use. =M-x boot-user-file-edit= opens it.
+Uncomment a line and change it:
+
+#+BEGIN_SRC emacs-lisp
+  (setq themeit/font-size 140)            ; in 1/10 pt: 140 is 14 pt
+  (setq themeit/line-numbers 'relative)
+#+END_SRC
+
+=M-x boot-reload= =lisp.d/user= shows it at once. To go back, set the old
+value, or comment the line out again and restart.
+
+A user file from before this has no such list: =M-x boot-user-file-diff= brings
+it over. What matters in it is =(themeit/apply)= after the lines you change,
+which puts them in place.
+
+** Color themes
+=ef-dream= (dark) loads at startup; ~F8~ switches to =ef-reverie=, its light
+sibling, and back. The old theme is disabled completely before the new one
+loads, so nothing of it mixes with the new one.
+
+| Key or command          | What it does                                      |
+|-------------------------+---------------------------------------------------|
+| ~F8~                    | dark or light                                     |
+| =M-x ef-themes-select=  | try another Ef theme                              |
+| =M-x load-theme=        | any theme (=M-x disable-theme= the old one first) |
+
+=eaalm-theme-dark= and =eaalm-theme-light= name the pair ~F8~ switches between; set them
+in =~/.personal.el=. All of tree-sitter's highlighting is on (level 4): function
+calls, properties, operators and brackets have their own colors.
+
+** Font
+| Text                         | Font                                            |
+|------------------------------+-------------------------------------------------|
+| code, and the default        | Aporetic Sans Mono, 12 pt (=themeit/font=, =themeit/font-size=) |
+| Org, Markdown, mail, text    | Aporetic Sans, proportional (=themeit/prose-font=) |
+| tables and code blocks       | Aporetic Sans Mono, even in prose               |
+| emoji                        | Noto Color Emoji                                |
+| icons                        | the Nerd Font, fetched on first use             |
+
+A missing font falls back to the system's monospace. Install the Aporetic
+fonts from your distribution or from [[https://github.com/protesilaos/aporetic][their repository]]; the icon font comes by
+itself (=M-x nerd-icons-install-fonts= fetches it by hand). Bigger text in one
+buffer: ~C-x C-+~ and ~C-x C--~, ~C-x C-0~ to reset; in every buffer, ~C-x C-M-+~.
+
+** Frame
+| Element     | What it looks like                                                                |
+|-------------+-----------------------------------------------------------------------------------|
+| padding     | at the frame's edge and around the mode and header lines (spacious-padding)       |
+| dividers    | 1px lines between windows                                                         |
+| opacity     | opaque (=themeit/alpha-background= nil; a number from 0 to 100 sees through)      |
+| chrome      | no menu bar, tool bar or scroll bars (=M-x menu-bar-mode= brings the menu back)   |
+| size        | 150 columns by 40 lines at startup                                                |
+| cursor      | a thin bar; the current line highlighted                                          |
+| title       | the buffer's name and "Emacs", no hostname                                        |
+| bell        | silent                                                                            |
+
+** Tabs and workspaces
+The tab bar holds workspaces: each tab keeps its own window layout, named
+after its project (or its buffer) with an icon. On its right, the global
+status (the commander's unseen replies, a debugger stopped at a breakpoint)
+and the clock.
+
+| Key                       | What it does                                         |
+|---------------------------+------------------------------------------------------|
+| ~C-x t p p~               | open a project in a new tab                          |
+| ~C-x t 2~                 | new tab                                              |
+| ~C-x t 0~                 | close the tab                                        |
+| ~C-<next>~ / ~C-<prior>~  | next / previous tab (also ~C-<tab>~ / ~C-S-<tab>~)   |
+| ~C-S-<next>~ / ~C-S-<prior>~ | move the tab right / left                         |
+| ~C-x t RET~               | pick a tab by name                                   |
+| ~C-x t r~                 | rename the tab                                       |
+| ~C-x t t KEYS~            | run any command in a new tab (~C-x t t C-x g~: Magit) |
+| ~C-c <left>~ / ~C-c <right>~ | undo / redo window layout changes in this tab     |
+
+With the mouse: ~+~ after the tabs opens one, ~x~ on a tab (or a middle click)
+closes it, the wheel goes through them, and dragging a tab moves it.
+
+** Mode line
+Moody's tabs in the mode line, and every minor mode folded into one menu
+(minions: click its menu in the mode line to see and toggle them). The buffer name, the version
+control branch and the major mode stay visible.
+
+** Header line
+A file's header line shows breadcrumbs, as IDEs do: project › dir › file ›
+function. The function is which-func's, updated when Emacs is idle, never
+on each key. =eaalm-breadcrumbs-depth= sets how many directories show.
+
+** Gutter
+diff-hl draws thin bars in the left fringe where lines were added, changed
+or deleted since the last commit, live as you type and after Magit acts; in
+dired, each file's state.
+
+** Motion
+Scrolling is smooth and pixel-precise, with momentum, PageUp and PageDown
+too. Pulsar flashes the line the cursor lands on after a jump, a search, a
+window switch, or anything the agent does over MCP, so it is easy to follow.
+
+** Command palette
+Prompts open in a floating box at the frame's center (vertico-posframe), up to
+120 columns wide, with notes beside each candidate (marginalia: a command's
+key and docstring, a file's size and date, a buffer's mode) and icons.
+Searches that preview in the buffer (~C-s~, ripgrep, imenu) keep the prompt at
+the bottom, so the box never hides what they show.
+
+** Icons and emoji
+nerd-icons in dired, in completion, in the tab bar and in the breadcrumbs;
+their font is fetched on first use. Emoji are in color, from Noto Color
+Emoji.
+
+** Org documents
+org-modern draws Org's headings, bullets, tables, tags and code blocks
+cleanly, this manual included.
+
+There is no dashboard. The startup buffer
+is the emacs-os commander where Workbench is installed, Emacs's own startup
+screen elsewhere.
+
+* The emacs-os commander
+Where Workbench is installed, Emacs starts in =*emacs-os commander*=, a comint
+REPL whose other end is the agent: a Claude Code session
+in [[https://github.com/a-schaefers/workbench][Workbench]] mode in the package's own directory (its banner shows it; with
+Elpaca, =~/.emacs.d/elpaca/sources/emacs-os-commander=), which answers by
+driving this Emacs over emacs-os-mcp. From any other buffer, ~C-`~ drops it
+down over the frame and ~F12~ shows it in a window.
+
+** Commander keys
+| Key or command       | What it does                                                        |
+|----------------------+---------------------------------------------------------------------|
+| ~F12~                | show or hide it in a window (selects it if it's in another window)  |
+| ~C-`~                | drop it down from the top of the frame, Quake-style, and back up    |
+| ~RET~                | send the line                                                       |
+| ~M-p~ / ~M-n~        | previous / next line of the history                                 |
+| ~C-c C-c~            | interrupt it (~ESC~ too, while it thinks)                           |
+| ~C-c C-a~            | answer its question or permission prompt                            |
+| =/help=              | its own commands                                                    |
+| =/start=             | launch the agent in tmux                                            |
+| =/status=            | check that it listens                                               |
+| =/model=, =/effort=, =/mode= | what it runs with (alone: pick with completion)             |
+| =/usage=, =/compact=   | context and rate limits; compact the conversation                 |
+| =/new=, =/resume=      | another conversation here; switch between them                    |
+| =/sandbox [PROFILE]=   | talk to a sandboxed agent (=mail=, =browse=), in a buffer of its own |
+| =/who=                 | which door this buffer is, and which sandboxes are open           |
+| =/away=, =/back=       | its questions go to your phone, or come back                      |
+| =/save [FILE]=       | the conversation as text or Org                                     |
+| =M-x emacs-os-commander-send-region= | send the region from any buffer (also =-send-buffer=, =-send-file=) |
+
+Hidden, it keeps working: the mode line counts unseen replies. The header
+line ends with =tmux attach -t emacs-os-commander=, to watch the agent
+or answer its prompts in a terminal.
+
+The commander has two doors, and the buffer always says which. Its own buffer
+is the agent, with your unlocked Emacs: for local work. =/sandbox mail= or
+=/sandbox browse= opens the other kind, for risky work such as your mail or
+the web: an agent of limited reach, in a sandboxed Emacs apart from yours. It
+gets a buffer of its own, whose header says =sandbox: mail=, and what it
+answers is untrusted text. =/who= says which door a buffer is. A sandbox needs
+a Workbench that offers sandbox profiles; the commander says so when yours
+does not. [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]'s README has the rest, under Sandboxed conversations.
+
+** Commander setup
+=M-x eaalm-connect= does all of this. By hand:
+
+1. Start Workbench's chat: =wb server on=.
+2. Let the agent into Emacs: =M-x emacs-os-mcp-claude-code-setup= copies the
+   command that sets Claude Code's entry; run it in a terminal.
+3. Make the commander's token, below.
+4. Type =/start= in the commander. The header line turns green when the lead
+   agent listens.
+
+Each line goes over Workbench's chat API (=wb server on=) with the agent
+token =emacs-os-commander=, scoped to the commander's directory and read
+from =~/.authinfo=. This makes it and saves it in one go, without showing
+it:
+
+#+BEGIN_SRC sh
+  dir=~/.emacs.d/elpaca/sources/emacs-os-commander   # the directory in the banner
+  t=$(wb server token add emacs-os-commander --repo "$dir" | grep -o 'wba-[A-Za-z0-9_-]*' | head -1) \
+    && [ -n "$t" ] \
+    && printf 'machine localhost port 8090 login emacs-os-commander password %s\n' "$t" >> ~/.authinfo \
+    && echo saved
+#+END_SRC
+
+=/answer=, =/new=, =/resume=, =/sandbox=, =/away=, =/back= and bypass mode also need a
+delegate token, which only you can make:
+=wb server token add emacs-os-commander-as-user --as-user=, saved as login
+=emacs-os-commander-as-user=.
+
+** Models and media
+What Workbench's subagents run on; its README has the details.
+
+- The agent: Claude Code or OpenCode.
+- Code on your GPU: Ollama (the fullest support), llama.cpp's
+  llama-server, LM Studio, vLLM or any OpenAI-compatible server, here or
+  on your network. A local model needs tool calls and a 32K context
+  window (16K at least).
+- Code over an API: any provider OpenCode connects to, such as OpenRouter
+  or DeepInfra, or a GitHub Copilot sign-in.
+- Media on your GPU: ComfyUI, Blender, Aseprite, Kokoro and Qwen for
+  speech, ACE-Step for music, and more.
+- Media over an API: providers such as VidLab and Higgsfield, with more
+  than 130 models among them (Seedance, Kling and Veo for video, Nano
+  Banana Pro for stills, ElevenLabs for voice).
+
+** The MCP server
+emacs-os-mcp starts with Emacs (=emacs-os-mcp-mode=, after init). Set up a
+client with =M-x emacs-os-mcp-claude-code-setup= or
+=M-x emacs-os-mcp-opencode-setup=. Several Emacsen share one client entry:
+each registers under a name (automatic, or =M-x emacs-os-mcp-rename-instance=),
+and whichever holds port 8731 forwards calls to the others.
+
+Every Emacs also serves on a unix socket that only you can enter. To
+have Claude Code use it instead of the port, =C-u M-x
+emacs-os-mcp-claude-code-setup= copies an entry that runs emacs-os-mcp's
+bridge (python3); once all your clients use it, set =emacs-os-mcp-tcp=
+to nil and no port answers at all. =M-x eaalm-connect= accepts either
+entry. emacs-os-mcp's [[https://github.com/emacs-os/emacs-os-mcp#over-a-unix-socket-with-no-port][README]] has the details.
+
+* Trust and security
+Giving an agent a persistent Emacs is a real trust boundary, and EaaLM
+draws it explicitly. emacs-os-mcp gives the agent total control of Emacs, and through it of your
+user account; it has no allowlists by design. So who may connect, and what
+each connection may say, is decided before the agent gets in:
+
+- *Only local, only with the key.* emacs-os-mcp listens on =127.0.0.1= and
+  on unix sockets only you can enter (the port can be turned off), and
+  answers only a bearer token. The token is made new at each login and
+  kept in a mode 600 file in your runtime directory (=/run/user/...=), which
+  is emptied when you log out; Claude Code reads it each time it connects
+  (through the socket, at each message) and holds no copy (=M-x emacs-os-mcp-rotate-token= replaces it). It checks Origin and Host so a
+  web page can't reach it through DNS rebinding. Connect only agents you
+  trust.
+- *The commander is a guest, not you.* The commander talks to the
+  agent with a Workbench /agent/ token, scoped to its one directory,
+  not with a token that speaks as you. Its lines reach the agent
+  downgraded, marked =[agent emacs-os-commander]=, and it sees only its own
+  conversation.
+- *Speaking as you stays yours.* What only you may do (answering a
+  permission prompt, a mode that stops asking, telling Workbench you're
+  away) needs a separate, optional delegate token. Workbench refuses to make
+  one from a model's shell, so no agent can mint it; the commander refuses those
+  commands while an emacs-os-mcp tool call is driving Emacs; and
+  =wb server token revoke= ends it at once. That guards the commands, not the file: Lisp
+  evaluated in Emacs can read =~/.authinfo=, so the agent's
+  instructions forbid it to read either token.
+- *Code you don't trust doesn't run.* Linters and language servers that run
+  a project's code start only in =trusted-content= (see [[#trusted-content][Trusted content]]).
+- *Secrets stay out of the repository.* Tokens and passwords live in
+  =~/.authinfo=, read through auth-source, never in the configuration.
+- *TLS is strict.* A bad certificate is refused, not warned about
+  (=gnutls-verify-error=).
+- *Sandboxes next.* Workbench already runs its subagents in a sandbox
+  (Landlock on Linux, Seatbelt on macOS) that confines their writes to their
+  copy of the project. We track emacs-os-mcp's work on sandboxed agents and
+  will make them the default here as the project matures.
+
+* Commands
+** Completion in prompts
+Every prompt (files, buffers, commands, searches) completes in one system:
+
+- *vertico* shows the candidates in a vertical list, in the palette.
+- *orderless* matches: type words in any order, separated by spaces; each
+  matches literally, as a regexp, or fuzzily (=utpy= finds =pkg/util.py=).
+  Prefix and exact matches come first.
+- *marginalia* annotates each candidate.
+- *consult* gives searches that preview as you move.
+- *savehist* remembers every prompt's history across sessions.
+
+| Key            | In a prompt                                      |
+|----------------+--------------------------------------------------|
+| ~C-n~ / ~C-p~  | next / previous candidate (or the arrows)        |
+| ~RET~          | accept; in a file prompt, enter the directory    |
+| ~TAB~          | complete the common part                         |
+| ~M-RET~        | accept exactly what is typed                     |
+| ~DEL~          | in a file prompt, delete a whole directory       |
+| ~M-DEL~        | delete a word                                    |
+| ~M-p~ / ~M-n~  | previous / next history element                  |
+| ~C-g~          | cancel                                           |
+
+Searching text (~C-s~) is not fuzzy: words in any order, each literal or a
+regexp, so a search finds what you typed. Files and commands keep fuzzy
+matching. In buffers, ~C-M-i~ completes the symbol at point.
+
+** Discovering
+*** Key bindings
+| Key        | What it shows                                        |
+|------------+------------------------------------------------------|
+| ~C-h k~    | what a key runs                                      |
+| ~C-h b~    | every binding active here                            |
+| ~C-h m~    | the current modes and their keys                     |
+| ~PREFIX C-h~ | every key under a prefix (~C-c l C-h~, ~C-x t C-h~) |
+| ~M-x~      | every command, with its key                          |
+| ~C-h w~    | where a command is bound                             |
+
+*** Getting help
+| Key        | Description                                      |
+|------------+--------------------------------------------------|
+| ~F1~       | this manual                                      |
+| ~C-h f~    | describe a function                              |
+| ~C-h v~    | describe a variable                              |
+| ~C-h o~    | describe any symbol                              |
+| ~C-h x~    | describe a command                               |
+| ~C-h F~    | the manual's entry for a command                 |
+| ~C-h P~    | describe a package                               |
+| ~C-h a~    | apropos: commands matching a pattern             |
+| ~C-h d~    | apropos in the documentation                     |
+| ~C-h i~    | the Info manuals                                 |
+| ~C-h r~    | the Emacs manual                                 |
+| ~C-h n~    | what's new in this Emacs                         |
+| ~C-h t~    | the tutorial                                     |
+| ~C-h e~    | the =*Messages*= buffer                          |
+| ~C-h l~    | the last keys you pressed                        |
+
+In a help buffer, a link goes to the source; ~l~ and ~r~ go back and forward,
+~q~ quits. =M-x find-library= opens any package's source, =M-x describe-personal-keybindings=
+lists every key EaaLM binds with =use-package=.
+
+*** Profiling
+Emacs slow? =M-x profiler-start= (=cpu=), do the slow thing, then
+=M-x profiler-report= shows where the time went, and =M-x profiler-stop= ends
+it. =M-x emacs-init-time= says how long startup took, and =boot-log= how long
+each module.
+
+** Navigating
+*** Point and scrolling
+Emacs's own: ~C-f~ ~C-b~ ~C-n~ ~C-p~ by character and line, ~M-f~ ~M-b~ by word, ~C-e~
+to the line's end, ~M-<~ ~M->~ to the buffer's start and end, ~C-v~ ~M-v~ by
+screen, ~C-l~ to recenter. ~C-a~ goes to the first non-blank character of the
+line, then to its very start (crux, from your [[./modules.org#the-user-file][user file]]). ~M-g g~ goes to a line, ~M-g i~ to a
+definition in this buffer (imenu). ~C-SPC C-SPC~ sets a mark to come back to
+with ~C-u C-SPC~.
+
+*** Window manipulation
+| Key                    | What it does                                              |
+|------------------------+-----------------------------------------------------------|
+| ~C-x 1~                | keep only this window                                     |
+| ~C-x 2~                | split below                                               |
+| ~C-x 3~                | split right                                               |
+| ~C-x 0~                | close this window                                         |
+| ~C-x o~                | the other window (then just ~o~ repeats)                  |
+| ~C-x }~ / ~C-x {~      | wider / narrower (then just ~}~ or ~{~ repeats)           |
+| ~C-x ^~                | taller                                                    |
+| ~C-x +~                | balance the windows                                       |
+| ~C-c <left>~ / ~C-c <right>~ | undo / redo layout changes in this tab              |
+| ~C-x 5 2~              | a new frame                                               |
+
+The keys marked crux come from your user file, =lisp.d/user.el=; without
+crux's form there (or with the Evil module on) they are Emacs's own. See
+[[./modules.org#the-user-file][The user file]].
+
+After ~C-x o~ and other repeatable commands, the last key alone repeats
+(=repeat-mode=: ~C-x o o o~, ~C-x u u~).
+
+*** Buffers and files
+| Key                         | What it does                                                                                          |
+|-----------------------------+-------------------------------------------------------------------------------------------------------|
+| ~C-x C-f~                   | open a file                                                                                           |
+| ~C-c p f~                   | a file in the project (project.el, git's file list)                                                   |
+| ~C-c f f~                   | a file in the project, or this directory outside one (ripgrep's list, dotfiles too, not .gitignore's) |
+| ~C-x b~                     | switch buffer                                                                                         |
+| ~C-x C-b~                   | list buffers (ibuffer)                                                                                |
+| ~C-x k~                     | kill a buffer                                                                                         |
+| ~C-x C-s~                   | save; ~C-x s~ saves them all                                                                          |
+| ~C-x C-w~                   | save as                                                                                               |
+| ~C-x d~                     | dired, the directory editor                                                                           |
+| ~C-x C-j~                   | dired at this file                                                                                    |
+| =M-x eaalm-recentf-vertico= | a recently opened file                                                                                |
+| ~C-c i~                     | EaaLM's =init.el=                                                                                     |
+
+Both file finders match fuzzily as you type: "ut py" or "utpy" finds
+=pkg/util.py=. Buffers with the same file name are told apart by their
+directory (=foo/init.el=, =bar/init.el=). Each file reopens where you left it
+(=save-place-mode=), files changed on disk reload by themselves (=auto-revert=,
+so you see the agent's edits), and backups go to =~/.emacs.d/backups=, not next to
+your files; a file in =/dev/shm= (=pass edit= puts a password there) gets none.
+A file of secrets (=~/.authinfo=, =~/.netrc=, what is in =~/.ssh= and =~/.gnupg=,
+the rest of =eaalm-secret-files=) gets no backup and no auto-save copy: either
+would be the secrets again, in plain text, in a place other programs read. A file that starts with =#!= is made executable when saved.
+
+In dired: ~RET~ opens, ~^~ goes up, ~m~ marks, ~C~ copies, ~R~ renames or moves, ~D~
+deletes, ~+~ makes a directory, ~g~ refreshes, ~!~ opens the file in its desktop
+application, ~C-x C-q~ edits file names as text.
+
+*** Bookmarks
+~C-x r m~ bookmarks this place, ~C-x r b~ jumps to a bookmark, ~C-x r l~ lists
+them.
+
+** Searching
+| Key                | What it searches                                                                               |
+|--------------------+------------------------------------------------------------------------------------------------|
+| ~C-s~ / ~C-r~      | this buffer (consult-line): every matching line, previewed as you move                         |
+| ~C-s~ / ~C-r~ in it | next / previous match                                                                         |
+| ~C-s~ on an empty prompt | the last search again                                                                    |
+| ~C-c p s g~        | every file of the project, live as you type (consult-ripgrep)                                  |
+| ~C-x p g~          | the same, once, into an xref buffer (ripgrep)                                                  |
+| ~C-M-s~ / ~C-M-r~  | isearch, by regexp                                                                             |
+| ~M-s o~            | occur: every matching line, in a buffer                                                        |
+| =M-x consult-imenu= | the definitions in this buffer                                                                |
+| =M-x consult-ripgrep= | ripgrep from any directory                                                                  |
+
+In an xref or occur buffer, ~RET~ visits a match, ~n~ / ~p~ move; in xref, ~r~
+replaces in every match.
+
+*** Replacing
+~M-%~ replaces in the buffer, asking at each match (~y~ yes, ~n~ no, ~!~ all); ~C-M-%~
+by regexp. Across the project: ~C-x p r~ (=project-query-replace-regexp=), or
+~C-c l r~ on a symbol (see [[#language-servers-and-linters][Language servers and linters]]).
+
+** Editing
+| Key                    | What it does                                          |
+|------------------------+-------------------------------------------------------|
+| ~C-g~                  | quit: close the minibuffer, deactivate the region, or quit (crux) |
+| ~C-a~                  | first non-blank character, then the line's start (crux) |
+| ~C-o~                  | open a new line below and go there, indented (crux)   |
+| ~C-c d~                | duplicate the line or region (crux)                   |
+| ~C-c D~                | duplicate it and comment the original (crux)          |
+| ~C-c k~                | kill the whole line (crux)                            |
+| ~M-z~                  | kill up to a character, not including it              |
+| ~M-;~                  | comment or uncomment                                  |
+| ~C-x C-;~              | comment the line                                      |
+| ~M-/~                  | AI completion at point (see [[#completion-as-you-type][Completion as you type]]) |
+| ~M-y~                  | paste an earlier kill                                 |
+| ~C-x u~ or ~C-/~       | undo; ~C-?~ redo                                      |
+| ~M-q~                  | fill the paragraph; in code, reindent the function    |
+| ~C-x h~                | select the whole buffer (~C-x h TAB~ reindents it)    |
+
+The crux keys come from your user file, =lisp.d/user.el=: delete crux's form
+there for Emacs's own ~C-g~, ~C-a~, ~C-o~, and no ~C-c d~, ~C-c D~ or ~C-c k~. With
+Evil keys, crux is not loaded. See [[./modules.org#the-user-file][The user file]].
+
+Typing replaces the selection (=delete-selection-mode=); brackets and quotes
+close themselves (=electric-pair-mode=, paredit's own in Lisp); URLs are
+clickable everywhere (=goto-address-mode=); a kill made outside Emacs is kept
+before Emacs overwrites the clipboard. Code is saved without trailing
+whitespace, except inside strings and heredocs, whose spaces are the
+program's data; a file keeps the ending it has, with or without a final
+newline.
+
+*** Keyboard macros
+~F3~ starts recording, ~F4~ stops, then ~F4~ plays it back; ~C-u 0 F4~ repeats it
+to the end of the buffer.
+
+*** Rectangles and registers
+~C-x SPC~ selects a rectangle; ~C-x r k~ / ~C-x r y~ cut and paste it, ~C-x r t~
+replaces each line of it with text. ~C-x r s R~ copies to register ~R~,
+~C-x r i R~ inserts it.
+
+** Comparing
+ediff compares side by side; Magit uses it too (~e~ on a file).
+
+| Command                     | What it compares                         |
+|-----------------------------+------------------------------------------|
+| =M-x ediff=                 | two files                                |
+| =M-x ediff-buffers=         | two buffers                              |
+| =M-x ediff-directories=     | two directories                          |
+| =M-x ediff-revision=        | a file and an earlier version            |
+| =M-x ediff-regions-linewise= | two regions                             |
+| ~e~ in Magit                | the file at point, staged or not         |
+
+In ediff: ~n~ / ~p~ the next / previous difference, ~a~ / ~b~ copy A's or B's
+version to the other, ~?~ the keys, ~q~ quit.
+
+** Managing projects
+project.el finds a project from its version control root. Its keys are on
+~C-x p~, and also on ~C-c p~ with one more: ~C-c p s g~, the live project
+search. Every repository in =eaalm-projects= (=~/repos=) is known from the start.
+
+| Key                 | What it does                                  |
+|---------------------+-----------------------------------------------|
+| ~C-c p p~           | switch to another project                     |
+| ~C-c p f~           | find a file in the project                    |
+| ~C-c p s g~         | search the project live (consult-ripgrep)     |
+| ~C-c p g~           | search it once, into an xref buffer           |
+| ~C-c p r~           | query-replace across the project              |
+| ~C-c p b~           | switch to a buffer of the project             |
+| ~C-c p k~           | kill the project's buffers                    |
+| ~C-c p d~           | dired in the project                          |
+| ~C-c p D~           | dired at the root                             |
+| ~C-x p s~           | a shell at the root (~C-c p s~ is the search prefix) |
+| ~C-c p e~           | eshell at the root                            |
+| ~C-c p c~           | compile in the project                        |
+| ~C-c p v~           | vc-dir at the root (~C-x g~ is Magit)         |
+| ~C-c p !~           | a shell command at the root                   |
+
+** Shells
+=M-x eaalm-terminal= opens a terminal in this buffer's directory: [[https://codeberg.org/akib/emacs-eat][eat]], fast enough
+for full-screen programs (=htop=, =less=, =top=), where =PAGER= is =less=.
+With ~C-u~ first it opens a shell there instead, reusing an idle one in that
+directory if it exists, else sending an idle one a =cd= (never over a
+command you typed and didn't send) (better-shell-lite). In a shell, a =file:line:col= in the
+output is a link into the code (~RET~ or a click); ~M-p~ / ~M-n~ walk the
+history; ~C-c C-c~ interrupts. =M-x eshell= is Emacs's own shell, =M-x term=
+a terminal emulator.
+
+Passwords for sudo and TRAMP are remembered for the session. TRAMP opens
+remote files and runs commands on remote hosts: ~C-x C-f~
+=/ssh:host:/path=, or =/sudo::/etc/hosts=.
+
+* Code
+The same keys whether a language server runs or not; with one, they ask it.
+
+| Task         | How                                                                                                                  |
+|--------------+----------------------------------------------------------------------------------------------------------------------|
+| highlighting | tree-sitter, built into Emacs: every language with a tree-sitter mode uses it                                        |
+| indenting    | tree-sitter too, tuned per language to its own style                                                                 |
+| writing      | by hand, with the server's completion as you type and minuet on demand; or the agent, through the commander         |
+| navigating   | the server, else tags, for definitions (~M-.~ ~M-,~ ~M-?~); consult and ripgrep to find files and search them        |
+| checking     | the server's diagnostics, else a linter's, on their line as you type                                                 |
+| reviewing    | Magit, and ediff when it takes two files side by side                                                                |
+| debugging    | the compiler or interpreter through ~F5~, errors linked into the code; ~F7~ to step and ~F9~ to break                |
+
+Lisp has more: the REPL is the IDE ([[#slime][SLIME]]).
+
+** Tree-sitter grammars
+The first file of a language fetches and compiles its grammar, at the
+version Emacs pins, into =~/.emacs.d/tree-sitter= (a few seconds, once; git
+ignores it). A new machine needs only git and a C/C++ compiler. Don't install
+grammars from the distribution (Arch's =tree-sitter-*= packages): they follow
+upstream, not what Emacs's modes were written for. If one is installed
+anyway, Emacs's own is put in place over it the first time it's used.
+
+| Languages with a tree-sitter mode here                                            |
+|-----------------------------------------------------------------------------------|
+| C, C++, Rust, Go, Python, Lua, JavaScript, TypeScript, TSX, JSON, YAML, HTML, CSS |
+| C#, Java, Clojure, Bash and sh, Dockerfile, Ruby, Elixir, GDScript                |
+
+Emacs Lisp and Common Lisp use their classic modes, with paredit.
+
+** Indentation
+Each language indents as its formatter or community writes it. The rules
+were checked by retyping demo files in that style in Emacs and comparing the
+copy with the original. A short sample of most languages is in =tests/typed/=,
+and a test types each one again for every change to EaaLM (see [[./contributing.org#testing][Testing]]).
+
+| Language                | Style                                                                                                                                      |
+|-------------------------+--------------------------------------------------------------------------------------------------------------------------------------------|
+| C                       | Linux kernel style: tabs, 8 wide; macros continued with =\=, directives at column 0                                                         |
+| C++                     | 4 spaces, as clang-format: =public:= at the class's column, namespaces not indented, =<<= chains and leading operators aligned, lambdas and member initializers |
+| Rust                    | 4 spaces, as rustfmt: =where= clauses, a ={= on its own line, method chains                                                                  |
+| Go                      | tabs, as gofmt                                                                                                                             |
+| Python                  | 4 spaces, never guessed from the file; brackets as black indents them                                                                      |
+| Lua                     | 2 spaces; long strings and comments left alone                                                                                             |
+| Common Lisp             | SLIME's indentation, even without a running Lisp: =loop= clauses as CL is written                                                          |
+| Emacs Lisp              | Emacs's own                                                                                                                                |
+| JSON, JS, TS, HTML, CSS | 2 spaces, as Prettier                                                                                                                      |
+| YAML                    | 2 spaces; ~RET~ goes a level in after a key that opens a block, ~DEL~ goes back a level                                                    |
+| C#                      | 4 spaces, as dotnet format: =: base(...)=, expression bodies, switch expressions, ternaries and LINQ clauses broken over lines                     |
+| Java                    | 4 spaces, as IntelliJ: arguments and method chains continued 8 in, lambdas, 2-D arrays                                                     |
+| Clojure                 | cljfmt's style, clojure-ts-mode's own                                                                                                      |
+| Shell (bash and sh)     | 4 spaces: case patterns a level in, their bodies two, getopts =:)=, ={ }= groups                                                           |
+| Dockerfile              | instructions at column 0, lines continued with =\= 4 in, a continued =&&= command's arguments 8                                            |
+| Ruby                    | 2 spaces, as RuboCop: blocks, =case=/=in=, =<<~= heredocs, arrays passed as arguments                                                      |
+| Elixir                  | 2 spaces, as mix format: =with= and =for= clauses lined up, pipes, maps, =@type= fields                                                    |
+| GDScript                | tabs, as the Godot editor: ~RET~ a level in after a colon, ~DEL~ a level out; a closing bracket back at its opener's line                  |
+
+Typing =}= (=end= in Lua) re-indents the whole function it closes. =.cl= files
+open in lisp-mode.
+
+~F6~ switches every language to Emacs's own defaults for its tree-sitter mode,
+and back. Open buffers switch at once and their text is left alone
+(~C-x h TAB~ reindents one). Only the indentation settings change in them: a buffer
+keeps its language server, its minor modes, a =compile-command= of its own,
+and whatever the project's =.dir-locals.el= set.
+
+/Why not leave it to the formatters?/ A common objection: custom indentation
+rules are one more thing to maintain, and the formatters are the authority
+anyway. The answers:
+
+- Code you type should match code the agent writes. It writes these styles
+  by default (kernel C, rustfmt, gofmt, black, Prettier), so when you edit
+  its code by hand, or it edits yours, the indentation stays the same. An
+  editor that indents its own way makes a diff out of every line you touch.
+- The formatter is still the authority. Where a rule here disagrees with
+  =cargo fmt= or =gofmt=, the rule is the bug.
+- ~F6~ drops to Emacs's defaults for the session, and =:disabled= on a
+  language's =use-package= form drops it for good.
+
+** Documentation at point
+The same key in every language: ~C-c C-d d~ (or ~C-c C-d C-d~, SLIME's key) shows
+the docs for the symbol at point, in another window. With a language server,
+they're its docs; without, the language's own manual below. ~C-c C-d m~ opens
+that manual either way.
+
+| Language    | The manual                                                                                                         |
+|-------------+--------------------------------------------------------------------------------------------------------------------|
+| Emacs Lisp  | =*Help*=, at once (also in IELM)                                                                                   |
+| Common Lisp | SLIME's own                                                                                                        |
+| C, C++      | the man page, section 3 (=pacman -S man-pages=); =std::strlen= is strlen(3)                                         |
+| Python      | pydoc, dotted names too (=os.path.join=), from the mode's own interpreter, so a virtualenv's packages are found      |
+| Go          | go doc (=fmt.Println=, or a name in this package)                                                                  |
+| Rust        | the local rustdoc (=rustup component add rust-docs=), in eww: a path opens its page, a bare name the page of that item (it asks when several share the name); ~C-u~ first for this project's docs (=cargo doc=) |
+| Lua         | the reference manual for the installed version, online, at the function                                            |
+| the rest    | the server's docs; ~C-c C-d m~ says there's no manual                                                              |
+
+With the [[./contrib-modules.org#browser-contrib][Browser]] module, links open in eww, and =M-x embr-browse= is there for a page
+that needs a real browser.
+
+** Definitions
+The language server where one runs; tags otherwise. Emacs Lisp and SLIME use
+their own, smarter ~M-.~.
+
+| Key   | What it does                                                      |
+|-------+-------------------------------------------------------------------|
+| ~M-.~ | jump to the definition at point                                   |
+| ~M-,~ | back                                                              |
+| ~M-?~ | references (the server's, else a ripgrep search); also ~M-_~      |
+
+The first ~M-.~ in a project tags its files, and every save keeps the tags
+current (=etags-regen-mode=). Universal Ctags does the tagging when it's
+installed (=pacman -S ctags=) and knows JS, TS, shell and more; otherwise
+Emacs's own etags. The tags files live in a private directory under the
+temporary directory, never in the project. Tags know names, not types: five
+methods called =spin=, and ~M-.~ asks which.
+
+** Language servers and linters
+Install a language server and it's used: Eglot starts on the next file of its
+language in =trusted-content=, with no setup per project. Without one the same
+keys fall back, so nothing is lost but precision.
+
+| Language     | Servers looked for, in order                                                  |
+|--------------+-------------------------------------------------------------------------------|
+| C, C++       | clangd (=pacman -S clang=), ccls                                              |
+| Rust         | rust-analyzer, checking with clippy when it's installed                       |
+| Go           | gopls                                                                         |
+| Python       | basedpyright, pyright, pylsp, jedi-language-server, ruff                      |
+| Shell        | bash-language-server, which runs shellcheck                                   |
+| JS, TS       | typescript-language-server                                                    |
+| and the rest | Lua, HTML, CSS, JSON, YAML, Java, C#, Ruby, Elixir, Clojure, Docker            |
+
+A server is handed the whole project, and many run what it holds:
+rust-analyzer runs a crate's build scripts and macros, others load its
+plugins, its build files, or the compiler its configuration names. So a
+checkout outside =trusted-content= opens without one, the echo area says so
+once, and the keys fall back as if none were installed.
+
+The first one found on PATH is used. ~C-c l l~ says which server runs, or which
+it looks for, and starts one in a directory outside =trusted-content= after
+asking; =M-x eglot-autostart-list= shows every language on this machine; the
+table is =eglot-autostart-servers=. =M-x eglot= starts a server by hand
+anywhere.
+
+The keys, SLIME's where SLIME has one:
+
+| Key                           | With a server                                       | Without one                                 |
+|-------------------------------+-----------------------------------------------------+---------------------------------------------|
+| ~M-.~ / ~M-,~                 | definition / back                                   | tags                                        |
+| ~M-?~ or ~M-_~                | references                                          | a ripgrep search for the name               |
+| ~C-c C-d d~                   | the server's docs, in a window                      | the language's manual                       |
+| ~C-c C-d m~                   | the language's manual                               | the same                                    |
+| ~C-c l r~                     | rename the symbol in every file                     | query-replace the whole word in the project |
+| ~C-c l f~                     | format the region or buffer (clang-format, rustfmt) | indent it by the house style                |
+| ~C-c l a~ / ~C-c l o~         | code actions / organize imports                     | says it needs a server                      |
+| ~C-c l t~                     | the type's definition                               | the symbol's definition                     |
+| ~C-c C-w c~ / ~C-c C-w w~     | who calls this / what this calls                    | references / says it needs a server         |
+| ~C-c C-w i~ / ~C-c C-w t~     | implementations / type hierarchy                    | references / says it needs a server         |
+| ~M-n~ / ~M-p~                 | next / previous diagnostic                          | the same, from a linter                     |
+| ~C-c !~                       | every diagnostic in the buffer (~C-u~: the project) | the same, from a linter                     |
+| ~C-c l l~                     | which server runs                                   | which servers it looks for                  |
+| ~C-c l q~ / ~C-c l s~         | stop / restart the server                           |                                             |
+| ~TAB~                         | indent, or complete when the line is indented       | indent                                      |
+
+With a server, as you type: completion pops up after three letters or a =.=
+(corfu), the server's docs ride in a box above the code (eldoc-box), and each
+diagnostic shows at the right of its line (sideline). Nothing in the echo
+area. A server stops when its last buffer is killed.
+
+Without a server, a linter on PATH gives the same diagnostics, the same way:
+shellcheck for shell (=#!/bin/sh= checked as POSIX sh), ruff or pyflakes for
+Python, rubocop for Ruby, luacheck for Lua, clippy for Rust. A linter can run
+the code it checks, so Emacs runs one only on code you trust: shellcheck,
+ruff and pyflakes only read it and run anywhere; the others run in
+=trusted-content=, and so do the Emacs Lisp checks.
+
+** Compile or run
+| Key                | What it does                                                                                                   |
+|--------------------+----------------------------------------------------------------------------------------------------------------|
+| ~F5~               | compile: edit the command on the fly (=make=, =cargo run=, =gcc -o foo foo.c && ./foo=, =./bench.sh=); it's remembered |
+| ~g~                | in =*compilation*=, run it again                                                                               |
+| ~C-u F5~           | interactive, for a program that reads input                                                                    |
+| ~RET~ / click      | on a =file:line:col=, jump to the code (in shells too)                                                         |
+| ~M-g n~ / ~M-g p~  | next / previous error, from any buffer                                                                         |
+
+In GDScript, ~F5~ is gdscript-mode's own: for Godot, compiling is running the
+project.
+
+** Debug
+~F7~ debugs this buffer's program, in dape when its language has a debug
+adapter on the machine: [[https://github.com/svaante/dape][dape]] speaks the Debug Adapter Protocol (the
+debuggers' LSP), with breakpoints, stepping, locals, watches, the stack and a
+REPL in side windows, each variable's value inline as you step.
+
+When the adapter is missing, the first ~F7~ offers to fetch it, into =~/.emacs.d/debug-adapters= (away from the system and the project;
+=M-x eaalm-dape-fetch= fetches one any time). Say no, or with nothing to fetch,
+~F7~ is the language's plain debugger; ~C-u F7~ is the plain one always. Nobody
+has to learn a new tool.
+
+| Language | Adapter (fetched: how)                                                          | Plain debugger           |
+|----------+---------------------------------------------------------------------------------+--------------------------|
+| C, C++   | gdb 14+ (its own adapter, ~gdb --interpreter=dap~), else lldb-dap               | gdb (GUD)                |
+| Rust     | rust-gdb (gdb with Rust's pretty printers: a =Vec= shows ={1, 2, 3}=), lldb-dap | rust-gdb (GUD)           |
+| Go       | delve (=go install=), else gdb                                                  | gdb (GUD)                |
+| Python   | debugpy (pip, its own venv)                                                     | pdb (GUD)                |
+| JS, TS   | js-debug (its release); TS runs on node itself, or tsx, ts-node                 | =node inspect=           |
+| Shell    | bash-debug (Open VSX; bundles bashdb)                                           | =bash -x=                |
+| Lua      | local-lua-debugger (Open VSX), on Lua 5.4 or older                              | none                     |
+| GDScript | the Godot editor's own (~F7~ offers to open the editor)                         | gdscript-mode's debugger |
+| Ruby     | rdbg (=gem install --user-install debug=)                                       | the rdbg console         |
+| C#       | netcoredbg (its release)                                                        | none                     |
+| Java     | jdtls with java-debug (Maven Central; then =M-x eglot-reconnect=)               | jdb (GUD)                |
+| Elixir   | ElixirLS's adapter (its release)                                                | =iex -S mix=             |
+
+C through GDScript were run here; Ruby, C#, Java and Elixir fetch and start
+the same way, untried for want of the runtimes on this machine.
+
+~F7~ fills in the command line and lets you edit it, as ~F5~ does: the adapter,
+the program, how to build it first (=make= when there's a Makefile, else
+=cc -g -O0= on the directory's sources; =cargo build=), and to stop at the start when
+no breakpoint is set (Go at =main.main=; bashdb always stops on the script's
+first line). ~RET~ builds and runs it; a build that succeeds closes its window,
+one that fails stays. The next ~F7~ in the project offers the same line again.
+
+~F9~ sets or clears a breakpoint on this line, for whichever debugger is in
+play: in a GUD session, GUD's (gdb toggles; pdb, jdb and the rest set it,
+~C-u F9~ clears it); in gdscript-mode's own debugger, its own; otherwise dape's,
+before or during a session. So it's ~F9~ to mark the line and ~F7~ to debug, in
+every language, with dape or without.
+
+| Key           | dape               | Key           | dape                 |
+|---------------+--------------------+---------------+----------------------|
+| ~C-x C-a d~   | debug (as ~F7~)    | ~C-x C-a b~   | breakpoint (as ~F9~) |
+| ~C-x C-a n~   | next line          | ~C-x C-a s~   | step in              |
+| ~C-x C-a o~   | step out           | ~C-x C-a c~   | continue             |
+| ~C-x C-a u~   | run to point       | ~C-x C-a r~   | restart              |
+| ~C-x C-a x~   | evaluate           | ~C-x C-a w~   | watch the expression |
+| ~C-x C-a e~   | conditional break  | ~C-x C-a l~   | log point            |
+| ~C-x C-a <~   | up the stack       | ~C-x C-a >~   | down the stack       |
+| ~C-x C-a i~   | the info windows   | ~C-x C-a R~   | the REPL             |
+| ~C-x C-a B~   | remove breakpoints | ~C-x C-a q~   | quit                 |
+
+dape's keys are ~C-x C-a~ and a letter, GUD's ~C-x C-a~ and a control letter, so
+both sets work at once. They repeat: after ~C-x C-a n~, a bare ~n~ steps again, ~s~
+steps in, ~c~ continues, until any other key. Evaluate takes the language's own
+expressions, with two exceptions: gdb's takes gdb commands, so print with
+=p r->len= (a watch or the hover takes the plain expression), and bashdb's takes a
+variable's bare name, =total=, not =$total=. More adapters (codelldb, cpptools,
+...) are in dape's =dape-configs=: =M-x dape= runs any of them.
+
+~C-u F7~ is the plain debugger, its command line filled in to edit. gdb,
+rust-gdb, pdb and jdb run in GUD, Emacs's own debugger front end, with the
+same keys for all; =node inspect=, =bash -x=, the rdbg console and =iex -S mix=
+run in a buffer of their own.
+
+| Language   | Plain debugger                                                                                                                                    |
+|------------+---------------------------------------------------------------------------------------------------------------------------------------------------|
+| C, C++, Go | build with debug info first (~F5~), then ~gdb -i=mi ./prog~ opens source, locals, stack, breakpoints and the program's I/O in one layout, at main |
+| Rust       | =cargo build=, then rust-gdb (=M-x eaalm-rust-gdb=), the Cargo binary filled in                                                                   |
+| Python     | =python -m pdb script.py=                                                                                                                         |
+| Java       | jdb                                                                                                                                               |
+
+In the source, while GUD runs:
+
+| Key             | What it does                                              |
+|-----------------+-----------------------------------------------------------|
+| ~F9~            | break here, or clear it (gdb); break here (pdb, jdb, ...) |
+| ~C-u F9~        | clear the breakpoint here                                 |
+| ~C-x C-a C-b~   | break here (in gdb also: click the fringe)                |
+| ~C-x C-a C-d~   | delete the breakpoint here                                |
+| ~C-x C-a C-n~   | next line                                                 |
+| ~C-x C-a C-s~   | step into                                                 |
+| ~C-x C-a C-f~   | finish the function                                       |
+| ~C-x C-a C-r~   | continue                                                  |
+| ~C-x C-a C-p~   | print the expression at point                             |
+| hover           | a variable's value                                        |
+
+Type in the debugger's buffer (=*gud-...*=) for anything else: =run=, =print x=,
+=bt=; =quit= ends it, and gdb puts your windows back. System libraries get their
+symbols from the distribution's debuginfod, without asking.
+
+** Review with Magit
+| Key or command | What it does                                                  |
+|----------------+---------------------------------------------------------------|
+| ~C-x g~        | Magit status (also =M-x magit=): stage, commit, diff, log, blame |
+| ~s~ / ~u~      | stage / unstage the file or hunk at point                     |
+| ~c c~          | commit; ~C-c C-c~ to finish, ~C-c C-k~ to cancel              |
+| ~e~            | ediff the file at point, side by side                         |
+| ~l l~          | the log                                                       |
+| ~F p~ / ~P p~  | pull / push                                                   |
+| ~b b~          | switch branch                                                 |
+| ~?~            | every key                                                     |
+| =M-x magit-blame= | who changed each line                                      |
+
+The gutter shows what changed since the last commit as you type, and files
+the agent changes on disk reload by themselves.
+
+** Completion as you type
+Where a language server runs, its completion pops up as you type (corfu).
+Everywhere, minuet gives an AI completion on demand, and loads only when
+pressed:
+
+| Key                   | What it does                                                 |
+|-----------------------+--------------------------------------------------------------|
+| ~M-/~                 | complete at point                                            |
+| ~C-u M-/~             | the next model, and after the last hippie-expand; remembered |
+| ~TAB~ / ~M-a~ / ~M-w~ | accept it / a line / a word                                  |
+| ~M-n~ / ~M-p~         | next / previous suggestion                                   |
+| ~M-e~                 | dismiss                                                      |
+
+The models are yours to name, in [[./quick-start.org#the-personal-file][the personal file]]. Any service or local
+server with an OpenAI-compatible API works:
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-completion-models
+        '(("My service" :url "https://api.example.com/v1/chat/completions"
+           :model "fast-coder" :options (:max_tokens 256 :temperature 0.1))
+          ("Local" :url "http://localhost:11434/v1/chat/completions" ; Ollama
+           :model "your-model" :timeout 60 :options (:max_tokens 128))))
+#+END_SRC
+
+The first one is the default. A service's key goes in =~/.authinfo= (=machine
+api.example.com login apikey password KEY=), and the code around the cursor is
+sent to it. Without a model, ~M-/~ is Emacs's own hippie-expand, and nothing
+leaves your machine.
+
+* Lisp
+** SLIME
+=M-x slime= starts sbcl. Quit with =,quit= in the REPL. Indentation works
+without it (see [[#indentation][Indentation]]); ~RET~ re-indents the line it finishes, since a
+=loop= clause's indentation hangs on its own keyword.
+
+Evaluate (in a =.lisp= buffer):
+
+| Key         | What it does                |
+|-------------+-----------------------------|
+| ~C-x C-e~   | eval the sexp before point  |
+| ~C-c C-p~   | ...and pretty-print it      |
+| ~C-M-x~     | eval the top-level form     |
+| ~C-c C-r~   | eval the region             |
+| ~C-c :~     | eval an expression you type |
+| ~C-c C-b~   | interrupt                   |
+
+Compile:
+
+| Key            | What it does                  |
+|----------------+-------------------------------|
+| ~C-c C-c~      | compile the top-level form    |
+| ~C-c C-k~      | compile and load the file     |
+| ~C-c M-k~      | compile the file only         |
+| ~C-c C-l~      | load a file                   |
+| ~M-n~ / ~M-p~  | next / previous compiler note |
+| ~C-c M-c~      | clear the notes               |
+
+Find your way around:
+
+| Key          | What it does                                             |
+|--------------+----------------------------------------------------------|
+| ~M-.~        | jump to definition                                       |
+| ~M-,~        | jump back                                                |
+| ~M-_~        | find uses (~M-?~ is paredit's convolute in Lisp buffers) |
+| ~C-c C-w c~  | who calls this                                           |
+| ~C-c C-w w~  | what this calls                                          |
+| ~C-c C-w r~  | who references this variable                             |
+| ~C-c C-w s~  | who sets it                                              |
+| ~C-c <~      | list callers                                             |
+| ~C-c >~      | list callees                                             |
+
+Documentation and completion:
+
+| Key            | What it does                  |
+|----------------+-------------------------------|
+| ~C-c C-d d~    | describe symbol               |
+| ~C-c C-d C-d~  | describe symbol (alternate)   |
+| ~C-c C-d f~    | describe function             |
+| ~C-c C-d a~    | apropos                       |
+| ~C-c C-d p~    | apropos in a package          |
+| ~C-c C-d h~    | HyperSpec page for the symbol |
+| =C-c C-d ~=    | HyperSpec: format directives  |
+| ~C-M-i~        | complete the symbol           |
+| ~C-c C-s~      | fill in a form's arguments    |
+
+Macros, inspecting, tracing:
+
+| Key        | What it does                                        |
+|------------+-----------------------------------------------------|
+| ~C-c C-m~  | macroexpand once                                    |
+| ~C-c M-m~  | macroexpand all the way                             |
+| ~C-c M-e~  | macrostep: expand step by step in place (~q~ quits) |
+| ~C-c I~    | inspect a value                                     |
+| ~C-c C-t~  | toggle tracing a function                           |
+| ~C-c M-d~  | disassemble a function                              |
+| ~C-c C-u~  | undefine a function                                 |
+
+The REPL (~C-c C-z~ jumps there):
+
+| Key            | What it does                                                      |
+|----------------+-------------------------------------------------------------------|
+| ~RET~          | send the input                                                    |
+| ~C-RET~        | close open parens and send                                        |
+| ~M-p~ / ~M-n~  | previous / next input                                             |
+| ~M-r~          | search input history                                              |
+| ~C-c C-c~      | interrupt                                                         |
+| ~C-c M-o~      | clear the REPL                                                    |
+| ~,~            | shortcuts: =,quit= =,restart-inferior-lisp= =,change-package= ... |
+
+The debugger (SLDB, opens on an error):
+
+| Key                | What it does                  |
+|--------------------+-------------------------------|
+| ~0~ ~1~ ~2~ ...    | pick a restart                |
+| ~a~ / ~q~          | abort / quit to top level     |
+| ~n~ / ~p~          | down / up a frame             |
+| ~t~                | show a frame's locals         |
+| ~v~                | the frame's source            |
+| ~e~ / ~i~          | eval / inspect in the frame   |
+| ~r~ / ~R~          | restart / return from a frame |
+| ~C~                | inspect the condition         |
+| ~s~ / ~x~ / ~o~    | step into / over / out        |
+| ~c~                | continue                      |
+
+The inspector:
+
+| Key        | What it does                      |
+|------------+-----------------------------------|
+| ~RET~      | open the thing at point           |
+| ~l~        | back                              |
+| ~e~        | eval with =*= bound to the object |
+| ~.~ / ~d~  | source / describe                 |
+| ~q~        | quit                              |
+
+Threads and connections: ~C-c C-x t~ lists threads, ~C-c C-x c~ connections.
+
+** Emacs Lisp
+~C-x C-e~ evaluates the sexp before point, ~C-M-x~ the top-level form, ~M-:~ an
+expression you type; =M-x eval-buffer= the whole buffer, =M-x ielm= a REPL.
+~C-c C-d d~ describes the symbol at point, at once, as SLIME does; ~M-.~ jumps to any
+definition, Emacs's own C sources included. =*scratch*= is closed at startup:
+=M-x scratch-buffer= brings one back, a plain one, and
+=M-x lisp-interaction-mode= in it, or IELM, evaluates as you type.
+
+** Paredit
+Structural editing for Emacs Lisp and Common Lisp (emacs-lisp, IELM, ~M-:~,
+lisp). Parens always stay balanced.
+
+| Key              | Moving                 |
+|------------------+------------------------|
+| ~C-M-f~          | forward a sexp         |
+| ~C-M-b~          | backward a sexp        |
+| ~C-M-u~          | up a level, backward   |
+| ~C-M-d~          | down a level, forward  |
+| ~C-M-n~          | up a level, forward    |
+| ~C-M-p~          | down a level, backward |
+| ~C-M-a~          | beginning of defun     |
+| ~C-M-e~          | end of defun           |
+| ~C-M-SPC~        | mark the sexp          |
+
+| Key              | Changing structure                       |
+|------------------+------------------------------------------|
+| ~C-<right>~      | slurp: pull the next sexp in             |
+| ~C-<left>~       | barf: push the last sexp out             |
+| ~C-M-<left>~     | slurp from the left                      |
+| ~C-M-<right>~    | barf to the left                         |
+| ~M-(~            | wrap in parens                           |
+| ~M-"~            | wrap in a string                         |
+| ~M-s~            | splice: drop the enclosing parens        |
+| ~M-<up>~         | splice, killing what's before point      |
+| ~M-<down>~       | splice, killing what's after point       |
+| ~M-r~            | raise: replace the parent with this sexp |
+| ~M-S~            | split the sexp                           |
+| ~M-J~            | join sexps                               |
+| ~M-?~            | convolute                                |
+
+| Key        | Killing and formatting    |
+|------------+---------------------------|
+| ~C-k~      | kill to the end, balanced |
+| ~C-M-k~    | kill the sexp             |
+| ~M-;~      | comment dwim              |
+| ~M-q~      | reindent the defun        |
+
+** Paredit keys in other languages
+A tree-sitter mode teaches Emacs's own sexp and list commands its grammar,
+so paredit's keys work in C, C++, Rust, Go, Python, Lua and the rest,
+wherever Emacs has the command. They act on the grammar's units (a call, an
+argument, a list) and on brackets.
+
+| Key                     | What it does                                          |
+|-------------------------+-------------------------------------------------------|
+| ~C-M-f~ / ~C-M-b~       | forward / backward a sexp                             |
+| ~C-M-u~ / ~C-M-d~       | up a level backward / down a level forward            |
+| ~C-M-n~ / ~C-M-p~       | up a level forward / down a level backward            |
+| ~C-M-a~ / ~C-M-e~       | beginning / end of the function                       |
+| ~C-M-SPC~ / ~C-M-k~     | mark / kill the sexp                                  |
+| ~M-(~ / ~M-"~           | wrap the next sexp (or the region) in parens / quotes |
+| ~M-s~                   | splice: drop the brackets around point                |
+| ~M-r~                   | raise: replace the parent with this sexp              |
+| ~M-q~                   | reindent the function                                 |
+
+Not there, because Emacs has no such command outside Lisp: slurp and barf,
+split, join, convolute, and a balanced ~C-k~. Those keys keep their usual
+meaning (~C-<right>~ moves by words). ~M-s~ splices here as in Lisp buffers, so
+its search prefix (~M-s o~ occur, ...) gives way there too.
+
+* Mail and chat
+** Your mail on disk
+Your mail is kept on your own disk, in one place, the mail store: a folder for
+each mailbox (=INBOX=, =Drafts=, =Sent=, =Trash=), as Maildir. A program
+fetches it and keeps it in step with your server, [[https://notmuchmail.org][notmuch]] indexes it, and
+every mail program here reads it: Wanderlust, [[./contrib-modules.org#mail-with-notmuch-contrib][notmuch]] and [[./contrib-modules.org#mail-with-gnus-contrib][Gnus]]. A
+[[./contrib-modules.org#sandbox-contrib][sandboxed agent]] reads it as well, and cannot change it.
+
+=M-x mail-fetch= fetches now, without making you wait: mbsync, then
+=notmuch new=. The first program that fails stops the rest, and the buffer
+=*mail-fetch*= says why. =M-x mail-fetch-mode= fetches every five minutes, and
+says something only when a fetch fails. After each fetch the tab bar shows how
+many messages in your inbox are unread (=Mail 12=, which opens your mail when you
+click it), whichever program read the others; =eaalm-mail-notify-flag= in the
+personal file adds a desktop notice when there are more.
+
+1. Put the account in =~/.mbsyncrc= (IMAP), in two channels and a =Group= with
+   both, so that =mbsync -a= runs them:
+   - Every folder but Drafts and Sent: =Patterns * !Drafts !Sent=, =Sync All=,
+     =Expunge None=, =Remove None=. What you read, flag, file or delete here
+     happens on the server too; what you delete is only marked deleted there,
+     and never removed for good.
+   - Drafts and Sent: =Patterns Drafts Sent=, =Sync All=, =Expunge Far=. A
+     draft you sent or deleted leaves the server's Drafts.
+   The password comes from [[#passwords-in-authinfo][authinfo]] with
+   =PassCmd "emacs -Q --batch --eval '(progn (require (quote auth-source)) (princ (auth-source-pick-first-password :host \"mail.example.org\" :user \"me\")))'"=.
+2. In =~/.notmuch-config=, the store's place, your name and your address; then
+   =notmuch new=. A sandboxed agent has no config file of its own: it reads
+   these from the index, so copy them there once with
+   =notmuch config set --database user.primary_email "$(notmuch config get user.primary_email)"=,
+   and the same for =user.name= and =user.other_email=.
+3. =M-x mail-fetch=, and once it works, the lines below.
+
+For POP, mpop takes mbsync's place: the account in =~/.mpoprc=, with =keep on=
+for the mail to stay on the server, and =delivery maildir= to the store's
+inbox. POP fetches the inbox only, and many servers then mark what it fetched
+as read there. Drafts and Sent stay on your disk.
+
+#+BEGIN_SRC emacs-lisp
+  (setq eaalm-mail-store "~/Mail"             ; the store
+        eaalm-mail-fetch-flag t                ; fetch from the start
+        mail-fetch-interval 300                ; every five minutes
+        mail-fetch-commands '(("mbsync" "-a")  ; ("mpop" "-q" "-a") for POP
+                              ("notmuch" "new")))
+#+END_SRC
+
+Which mail program you use is a setup question: =M-x eaalm-setup=, then /Mail/.
+/notmuch/ and /Gnus/ turn on their contrib modules, with a restart;
+=eaalm-mail-program= in the personal file answers it for good. Each mail
+program takes its folders from the store: Wanderlust's inbox,
+drafts, sent mail and trash, notmuch's drafts and sent mail, and a Gnus group
+for each folder. A folder you name yourself, in the personal file or =~/.wl=,
+wins.
+
+The mail programs work alike, with the same keys:
+
+| Key                   | What it does, in every mail program                       |
+|-----------------------+-----------------------------------------------------------|
+| ~C-c m~               | Open your mail, in the program you chose                  |
+| ~C-x m~               | Write a mail                                              |
+| ~r~ / ~R~             | Answer the sender / everyone, quoting the message         |
+| ~d~                   | Move the message to Trash; in Trash, delete it for good   |
+| ~q~                   | Leave the list or the message                             |
+| ~TAB~                 | In To or Cc: complete an address from the mail you sent   |
+| ~C-c C-a~             | Attach a file to the mail you are writing                 |
+| ~C-c C-c~ / ~C-c C-k~ | Send the mail you are writing / throw it away             |
+
+~d~ moves the file, so every program and your server see it. Lines you write
+wrap at 72, and =~/.signature= goes at the end when you have one. You are asked
+before a mail goes out with no subject, or saying something is attached when
+nothing is. HTML mail is shown in your theme's colors, never with the sender's
+remote images, and attachments you save go to your Downloads folder.
+
+Each sends with its own settings: Wanderlust's in =~/.wl=, the others'
+in =send-mail-function=, or =message-server-alist= for one server per address.
+
+Needs: =mbsync= (the isync package) or =mpop=, and =notmuch=. Without a store,
+Wanderlust and Gnus read your mail on the server.
+
+** Mail with Wanderlust
+=M-x wl= opens Wanderlust, with your account from =~/.wl= and its passwords from
+=~/.authinfo=. With [[#your-mail-on-disk][your mail on disk]], its folders are the store's, and =~/.wl=
+says only who you are and how you send.
+
+~C-c m~ or =M-x wl= opens it. A folder opens on its list of messages, the newest
+on top: unread ones in bold, flagged ones marked =F=, the time for today's mail,
+the day for this year's. A message shows
+who sent it, to whom, when and its subject, then the text. HTML mail is shown
+as it was laid out, in your theme's colors, and never fetches an image from
+the sender, which would tell them you read it. What you send carries no
+=User-Agent= line, and its copy in Sent counts as read everywhere.
+
+| Key (summary)  | What it does                                       |
+|----------------+----------------------------------------------------|
+| ~RET~ / ~SPC~  | open the message; ~SPC~ pages, then the next one   |
+| ~n~ / ~p~      | next / previous message                            |
+| ~w~            | write a new message                                |
+| ~f~            | forward                                            |
+| ~s~            | look for changes in the folder                     |
+
+With [[#your-mail-on-disk][the keys every mail program shares]]. =mailto:= links write a mail in
+Wanderlust too, unless you chose another mail program; its address book, which
+~C-c C-a~ opens in Wanderlust elsewhere, is =M-x wl-addrmgr=. ~C-h m~ in any
+Wanderlust buffer lists its keys.
+
+** IRC with rcirc
+=M-x irc= connects to the servers in =rcirc-server-alist= (from =~/.personal.el=);
+without them it joins Libera's =#emacs= and =#rcirc= over TLS as your login name.
+NickServ identifies you when =~/.authinfo= has the account. Type to talk,
+=/join #channel= to join, =/msg nick text= to whisper, =/quit= to leave; ~C-c C-SPC~ goes
+to the next channel with activity.
+
+* Media and the web
+Music, video and the web in Emacs come with two contrib modules: [[./contrib-modules.org#media-contrib][Media]]
+(EMMS, mpv, Jellyfin) and [[./contrib-modules.org#browser-contrib][Browser]] (eww for links, embr). Turn them on
+in =boot-enabled-modules=; without them, links open in your desktop's browser.
+
+** Music with EMMS
+EMMS plays audio through mpv. =M-x emms-browser= browses your music,
+=M-x emms-add-directory-tree= adds a folder to the playlist, =M-x emms= shows it
+(=*EMMS Playlist*=). Then =M-x emms-pause=, =emms-next=, =emms-previous=, =emms-stop=.
+=M-x elcava= draws a spectrum of what plays.
+
+** Jellyfin
+=M-x jellyfin-...= commands browse a Jellyfin library and play it: music through
+EMMS, movies and shows inside Emacs (mpv-canvas, on Emacs builds with canvas
+images) or in an mpv window otherwise. The server is =jellyfin-server-url= in
+=~/.personal.el=, the account in =~/.authinfo=. In a video buffer, mpv's own keys:
+~SPC~ pause, ~<left>~ / ~<right>~ 5 seconds, ~<up>~ / ~<down>~ a minute, ~j~ subtitles, ~#~
+audio track, ~q~ quit.
+
+** The web
+Links open in eww, Emacs's own browser: plain, fast, and good for
+documentation. In eww: ~l~ / ~r~ back and forward, ~g~ reload, ~&~ open the page in
+an external browser, ~R~ reader view, ~q~ quit. A page that needs JavaScript:
+=M-x embr-browse=, a real Chromium rendered inside Emacs, with tabs, sessions
+restored and =.onion= through Tor, =.i2p= through I2P. Its password vault's GPG
+key is =embr-passwd-encrypt-to= in =~/.personal.el=.
+
+* Emacs server
+Emacs starts a server at startup, and =EDITOR= is =emacsclient=, so files open in
+the Emacs you are in. The first Emacs takes the usual socket; another gets
+its own (=server-PID=) and points =emacsclient= in its own shells at it.
+
+#+BEGIN_SRC sh
+  emacsclient FILE        # in the existing frame
+  emacsclient -c FILE     # in a new frame
+  emacsclient -t FILE     # in the terminal
+#+END_SRC
+
+Finish editing with ~C-x #~. To use it from your shell outside Emacs too, put
+~export EDITOR=emacsclient~ in your shell's profile. See /Emacs Server/ in the
+Emacs manual (~C-h r~).
+
+* Troubleshoot
+** Loading fails
+A module that fails shows a warning (=*Warnings*=) and is skipped; Emacs still
+starts with the rest. Find it:
+
+#+BEGIN_SRC emacs-lisp
+  (seq-filter #'caddr boot-log)   ; M-: this: the modules that failed, with their errors
+#+END_SRC
+
+Fix the module, then =M-x boot-reload= it. To get a backtrace,
+=M-x toggle-debug-on-error= and reload it again. When Emacs fails before the
+modules (=init.el=, Elpaca), start it with =emacs --debug-init=.
+
+** Packages
+- A package failed to install or build: =M-x elpaca-log= says why.
+  =M-x elpaca-rebuild= rebuilds it; deleting its directories in =elpaca/sources/= and
+  =elpaca/builds/= and restarting fetches it again.
+- After upgrading Emacs, rebuild everything: delete =~/.emacs.d/elpaca/builds/=
+  and =~/.emacs.d/eln-cache/=, and restart.
+
+** Tree-sitter
+A language highlights oddly or indents wrong: its grammar may not be Emacs's
+own. =M-x treesit-install-language-grammar= installs it again; delete
+=~/.emacs.d/tree-sitter/libtree-sitter-LANG.so= to start over.
+
+** Language servers
+No server starts: ~C-c l l~ says which programs it looks for. Is the file in
+=trusted-content=? Is the server on Emacs's PATH (=M-x eglot-autostart-list=,
+and see [[#environment-variables-and-path][Environment variables and PATH]])? =M-x eglot-events-buffer= shows what
+a running server says.
+
+** The agent's tools
+The MCP tools are missing or refuse to connect: Emacs must be running, and
+started before the client. In Claude Code, =/mcp= reconnects. A change to
+emacs-os-mcp's own code needs Emacs restarted and the client reconnected.
+
+=M-x eaalm-connect= says what is wrong. An entry of Claude Code's that holds a
+copy of the token, from a setup before the token was made new at each login,
+works only until the next login: it offers to replace it.
+
+** Minimal bug reports
+To tell whether a bug is EaaLM's or a package's:
+
+1. Reproduce it here, with =M-x toggle-debug-on-error= on, and note the steps
+   and the backtrace.
+2. Start a bare Emacs with only the package: =emacs -Q=, then in =*scratch*= add
+   its build directory to the load path and require it:
+   #+BEGIN_SRC emacs-lisp
+     (add-to-list 'load-path "~/.emacs.d/elpaca/builds/PACKAGE")
+     (require 'PACKAGE)
+   #+END_SRC
+   (and its dependencies, the same way).
+3. Reproduce it there. If it happens, report it upstream, to the package;
+   if not, it is ours: see [[./contributing.org#reporting-issues][Reporting issues]].

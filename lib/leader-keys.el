@@ -58,7 +58,7 @@
     ("aa" emacs-os-commander-toggle) ("am" menu-bar-read-mail) ("ai" rcirc)
     ("aw" eww)
     ("h" "help")
-    ("hh" eaalm-readme) ("hf" describe-function) ("hv" describe-variable)
+    ("hh" eaalm-manual) ("hf" describe-function) ("hv" describe-variable)
     ("hk" describe-key)
     ("e" "Emacs")
     ("eu" boot-user-file-edit) ("ed" boot-user-file-diff)

@@ -1,0 +1,462 @@
+#+TITLE: Modules tutorial
+#+STARTUP: overview
+
+* Table of Contents                                       :TOC_4_gh:noexport:
+- [[#introduction][Introduction]]
+- [[#nomenclature][Nomenclature]]
+- [[#the-emacs-loading-process][The Emacs loading process]]
+  - [[#emacs-lisp-files][Emacs Lisp files]]
+    - [[#loading-a-file][Loading a file]]
+  - [[#features][Features]]
+    - [[#the-load-path][The load path]]
+  - [[#autoloading][Autoloading]]
+  - [[#eval-after-load][Eval after load]]
+  - [[#use-package][Use-package]]
+- [[#anatomy-of-a-module][Anatomy of a module]]
+- [[#anatomy-of-a-library][Anatomy of a library]]
+- [[#the-loading-process-here][The loading process here]]
+- [[#case-study-a-language][Case study: a language]]
+- [[#module-tips-and-best-practices][Module tips and best practices]]
+  - [[#defer-everything][Defer everything]]
+  - [[#no-require][No require]]
+  - [[#use-use-package-keywords][Use use-package keywords]]
+  - [[#one-concern-per-module][One concern per module]]
+  - [[#localize-your-configuration][Localize your configuration]]
+  - [[#load-ordering][Load ordering]]
+  - [[#personal-settings-stay-personal][Personal settings stay personal]]
+  - [[#optional-layers-stay-optional][Optional layers stay optional]]
+  - [[#reload-friendly][Reload-friendly]]
+  - [[#built-ins-first][Built-ins first]]
+
+* Introduction
+This chapter is a tutorial for writing your first module, whether for your
+own use or to contribute it here. It explains how Emacs loads code, how this
+configuration loads its modules, and what makes a module good. For the list
+of modules see [[./modules.org][Modules]].
+
+The short version: a module is a file of =use-package= forms. If you can write
+one =use-package= form, you can write a module. The rest of this chapter is
+for doing it well.
+
+* Nomenclature
+Three words this chapter uses precisely:
+
+- Package :: A set of Emacs Lisp files that together provide a feature,
+  installed from a package archive or a git repository (here, by Elpaca), or
+  built into Emacs. Magit is a package; so is project.el.
+- Module :: A file of EaaLM, =modules/init-NAME.el=, that
+  configures the packages of one concern: what to install, when to load
+  it, its settings and its keys. =init-review= is a module.
+- Library :: A file of Emacs Lisp code in =lib/= that the modules load:
+  code, not configuration, with its own prefix and its own header, as a
+  package would have. =house-style.el= is a library.
+
+Before writing a module, ask what you are after. A package that already does
+it? Configure it in the module for its concern, or in a new module if the
+concern is new. A feature nobody has written? Write it as a library in =lib/=
+(or as its own package, if others could use it), then configure it from a
+module. Visibility for the agent into Emacs? That is an MCP tool in
+emacs-os-mcp, not a package here.
+
+* The Emacs loading process
+To write a good module, you have to know how Emacs loads code.
+
+** Emacs Lisp files
+Emacs Lisp files contain code that can be evaluated. Evaluated, the
+functions, macros and modes they define become available in the running
+Emacs: this is /loading/ a file. The art is to load the right files, in the
+right order, and as late as possible: everything loaded at startup makes
+startup slower.
+
+*** Loading a file
+The simplest way:
+
+#+BEGIN_SRC emacs-lisp
+  (load-file "~/elisp/foo.el")
+#+END_SRC
+
+It loads exactly that file, at once, and nothing more.
+
+** Features
+A better way is /features/. A feature is a symbol, usually named after the
+file that provides it. A file =my-feature.el= ends with:
+
+#+BEGIN_SRC emacs-lisp
+  (provide 'my-feature)
+#+END_SRC
+
+and code that needs it says:
+
+#+BEGIN_SRC emacs-lisp
+  (require 'my-feature)
+#+END_SRC
+
+=require= loads the file only if the feature isn't loaded yet, so it is safe
+to call any number of times. Every module here ends with a =provide=, and
+=boot= loads it with =require=.
+
+*** The load path
+=require= looks for the file in the /load path/, a list of directories
+(=C-h v load-path=). To add one:
+
+#+BEGIN_SRC emacs-lisp
+  (add-to-list 'load-path "/some/directory/")
+#+END_SRC
+
+Elpaca puts each package's build directory there; =use-package='s
+=:load-path "lib"= puts =~/.emacs.d/lib/= there for the libraries.
+
+** Autoloading
+A long list of =require= calls at startup would load everything at startup.
+/Autoloading/ solves this: a function is registered with an empty definition
+that names its file, and the first call loads the file, replaces the empty
+definition with the real one and calls it.
+
+#+BEGIN_SRC emacs-lisp
+  (autoload 'some-function "some-file")
+#+END_SRC
+
+Packages mark their entry points with a magic comment, and the package
+manager collects them into the package's autoloads file:
+
+#+BEGIN_SRC emacs-lisp
+  ;;;###autoload
+  (defun my-command ()
+    ...)
+#+END_SRC
+
+So ~C-x g~ can be bound to =magit-status= at startup without loading Magit: the
+first press loads it.
+
+** Eval after load
+Configuring a package that isn't loaded yet needs the configuration to wait
+for it. Emacs has =with-eval-after-load=:
+
+#+BEGIN_SRC emacs-lisp
+  (with-eval-after-load 'magit
+    (setq magit-diff-refine-hunk t))
+#+END_SRC
+
+The code runs when Magit loads, or at once if it already has. Modules here
+don't write this by hand: =use-package='s =:config= does it for them.
+
+** Use-package
+=use-package= is one macro that does all of the above, readably. It is built
+into Emacs, and every package here is configured with it.
+
+#+BEGIN_SRC emacs-lisp
+  (use-package magit)
+#+END_SRC
+
+Loads Magit now, like =(require 'magit)=.
+
+#+BEGIN_SRC emacs-lisp
+  (use-package magit
+    :defer t)
+#+END_SRC
+
+Loads nothing now: Magit's own autoloads will load it when needed.
+
+#+BEGIN_SRC emacs-lisp
+  (use-package magit
+    :ensure t
+    :defer t
+    :init
+    ;; runs now, before Magit loads
+    (setq magit-repository-directories '(("~/repos" . 1)))
+    :config
+    ;; runs after Magit loads
+    (setq magit-diff-refine-hunk t))
+#+END_SRC
+
+=:ensure t= installs the package (here, through Elpaca). =:init= runs at once,
+=:config= when the package loads.
+
+#+BEGIN_SRC emacs-lisp
+  (use-package compile
+    :ensure nil
+    :bind ("<f5>" . compile))
+#+END_SRC
+
+=:ensure nil= marks a built-in package. =:bind= binds a key and autoloads its
+command, which also defers the package.
+
+#+BEGIN_SRC emacs-lisp
+  (use-package lua-ts-mode
+    :ensure nil
+    :defer t
+    :custom
+    (lua-ts-indent-offset 2)
+    :hook (lua-ts-mode . eaalm-lua-ts-style))
+#+END_SRC
+
+=:custom= sets user options the way the Customize interface would, so their
+setters run. =:hook= adds a function to a mode's hook, and defers the package
+until the mode starts.
+
+The keywords used here, and when:
+
+| Keyword      | What it does                                               | Use it for                                                     |
+|--------------+------------------------------------------------------------+----------------------------------------------------------------|
+| =:ensure=    | install: =t= from its archive, a recipe, or =nil= built in | every form after =init-elpaca=                                 |
+| =:defer t=   | load nothing now                                           | almost every package                                           |
+| =:demand t=  | load now                                                   | only what must run at startup (the theme)                      |
+| =:load-path= | add a directory to the load path                           | the libraries: =:load-path "lib"=                              |
+| =:preface=   | runs first, even before =:init=                            | defining the form's functions and variables                    |
+| =:init=      | runs now                                                   | entry points: variables read at load, modes turned on globally |
+| =:config=    | runs after the package loads                               | anything that needs the package loaded                         |
+| =:custom=    | set user options                                           | =defcustom= variables                                          |
+| =:bind=      | keys, autoloaded                                           | global keys, or =:map= a mode's map                            |
+| =:hook=      | add to a mode's hook                                       | turning a minor mode on in some modes                          |
+| =:mode=      | associate file names with a mode                           | a file type Emacs doesn't know                                 |
+| =:commands=  | autoload commands the package forgot                       | rare                                                           |
+| =:after=     | wait for another package                                   | a package that extends another                                 |
+| =:disabled=  | skip the whole form                                        | in a fork; else =boot-disabled-packages=                       |
+
+The [[https://www.gnu.org/software/emacs/manual/html_mono/use-package.html][use-package manual]] (~C-h i~, /use-package/) has the rest.
+
+* Anatomy of a module
+A module is one file, =modules/init-NAME.el=:
+
+#+BEGIN_SRC emacs-lisp
+  ;;; init-NAME.el --- what it configures -*- lexical-binding: t; no-byte-compile: t; -*-
+
+  ;;; Commentary:
+  ;;
+  ;; What this module is for, in a few lines, and a cheat sheet of its keys:
+  ;;
+  ;;   C-c x    what it does
+
+  ;;; Code:
+
+  ;; Why this package, in a line or two.
+  (use-package some-package
+    :ensure t
+    :defer t
+    :bind ("C-c x" . some-command))
+
+  (provide 'init-NAME)
+  ;;; init-NAME.el ends here
+#+END_SRC
+
+| Part                 | What goes there                                                          |
+|----------------------+--------------------------------------------------------------------------|
+| first line           | the file's name, a description, =lexical-binding= and =no-byte-compile=  |
+| =;;; Commentary:=    | what the module does, and its keys as a cheat sheet                      |
+| =;;; Code:=          | =use-package= forms only, each with a comment saying why                 |
+| =;;;;= headings      | sections, in a long module (=;;;; Tab bar=)                              |
+| =(provide 'init-NAME)= | the feature =boot= requires                                            |
+| last line            | =;;; init-NAME.el ends here=                                             |
+
+A module's functions and variables go in the =:preface= (or =:init=, =:config=) of
+the form they belong to, named =eaalm-...=, each with a docstring. Even settings
+of Emacs itself go in a form: =(use-package emacs :ensure nil ...)=, or the
+built-in package they belong to (=(use-package dired :ensure nil ...)=).
+
+Then add the module to the manifest in =init.el=, where it belongs in the
+order, and to the parse check in =CLAUDE.md=. An optional module (one that
+loads only when asked for, like =init-evil=) goes at the end of the manifest
+and in =boot-optional-modules=.
+
+For your own use, a file in =lisp.d/= is simpler: no manifest line, no
+=provide=, and it loads after every module.
+
+* Anatomy of a library
+A library is code that grew too big, or too general, for a module's
+=:preface=. It lives in =lib/NAME.el= with a package's full header:
+
+#+BEGIN_SRC emacs-lisp
+  ;;; NAME.el --- Description  -*- lexical-binding: t; -*-
+
+  ;; Copyright (C) YEAR  Your Name
+  ;; Author: Your Name
+  ;; Keywords: convenience
+  ;; URL: https://github.com/emacs-os/EaaLM
+
+  ;; This program is free software ... (the GPL notice)
+
+  ;;; Commentary:
+
+  ;; What it does and how to use it.  Loading this file changes nothing.
+
+  ;;; Code:
+
+  (defgroup NAME nil
+    "What it is."
+    :group 'convenience)
+
+  (defcustom NAME-some-option t
+    "Non-nil means ..."
+    :type 'boolean)
+
+  (defun NAME-command ()
+    "Do the thing."
+    (interactive)
+    ...)
+
+  (provide 'NAME)
+  ;;; NAME.el ends here
+#+END_SRC
+
+- It has its own prefix (=house-style-=, =better-shell-=), not =eaalm-=.
+- Its user options are =defcustom= forms.
+- Loading it changes nothing (unless it is a configuration library by
+  design, like =themeit=); a module turns it on.
+- It binds no ~C-c~ letter and no ~F5~ to ~F9~: those are the user's, and the
+  module binds them.
+- It byte-compiles without warnings:
+  =emacs -Q --batch -L lib -f batch-byte-compile lib/NAME.el=.
+
+A module loads it with:
+
+#+BEGIN_SRC emacs-lisp
+  (use-package house-style
+    :load-path "lib"
+    :ensure nil
+    :bind ("<f6>" . house-style-toggle))
+#+END_SRC
+
+* The loading process here
+1. =early-init.el= turns package.el off.
+2. =init.el= loads =~/.personal.el=, then each module of the manifest with
+   =require=, recording its time and any error in =boot-log=. Modules that
+   =~/.personal.el= disables, or optional ones it does not enable, are
+   skipped and listed in =boot-skipped=; =use-package= forms of
+   =boot-disabled-packages= do nothing.
+3. A module's =use-package= forms with =:ensure= are queued by Elpaca: the
+   whole form, =:init= included. =boot= waits for the queue after each module,
+   so a module's forms have all run before the next module loads, and the
+   order of the manifest is the order things happen.
+4. Forms without =:ensure= (built-ins, =lib/=) run at once, as Emacs reads them.
+5. After the manifest, =boot-contrib= loads the contrib modules you named, in
+   your order, logged like the others.
+6. Then =boot-lisp= loads every =.el= file of =lisp.d/=, in
+   alphabetical order, each logged as =lisp.d/NAME= (creating =lisp.d/user.el=
+   from =user-defaults.el= first if it is missing).
+7. At the end of init, =elpaca-wait= waits for everything still queued, then
+   =elpaca-after-init-hook= runs.
+
+So a module may rely on the modules before it, never on the ones after, and
+=lisp.d/= may rely on all of them. The
+order that matters today: =init-defaults= before =init-elpaca= (so everything
+can override better-defaults), and =:ensure= only after =init-elpaca=.
+
+* Case study: a language
+What does it take for a language to have everything the others have? Lua is
+a good example: every piece is small, and each lives in the module for its
+concern.
+
+1. *Highlighting and indentation* (=init-code=): Emacs's =lua-ts-mode=, built in.
+   Its grammar installs itself on the first file. The house style is a mode
+   hook function named =eaalm-lua-ts-style= plus the indent option in =:custom=,
+   so ~F6~ finds both:
+
+   #+BEGIN_SRC emacs-lisp
+     (use-package lua-ts-mode
+       :ensure nil
+       :defer t
+       :preface
+       (defun eaalm-lua-ts-style ()
+         "Indent functions and tables passed as arguments from their line."
+         ...)
+       :custom
+       (lua-ts-indent-offset 2)
+       :hook (lua-ts-mode . eaalm-lua-ts-style)
+       :bind (:map lua-ts-mode-map
+              ("C-c C-d m" . eaalm-lua-doc-at-point)))
+   #+END_SRC
+
+2. *The manual* (=init-code=): =eaalm-lua-doc-at-point= on ~C-c C-d m~ opens the
+   reference manual of the installed Lua at the function at point. ~C-c C-d d~
+   then falls back to it without a server.
+
+3. *The language server* (=lib/eglot-autostart.el=): one entry in
+   =eglot-autostart-servers=:
+
+   #+BEGIN_SRC emacs-lisp
+     ((lua-ts-mode lua-mode) ("lua-language-server"))
+   #+END_SRC
+
+   With =lua-language-server= on PATH, Eglot starts; the code keys ask it.
+
+4. *The linter* (=init-lsp=): luacheck through Flymake's backend for Lua, when
+   it is on PATH, in =trusted-content=.
+
+5. *The debugger* (=init-dap=): a line in each of the three tables, the
+   adapter for the mode (=eaalm-dape-adapters=), how to fetch it
+   (=eaalm-dape-fetchers=), and the plain debugger (=eaalm-debug-plain-debuggers=,
+   none for Lua).
+
+6. *The proof*: a demo file in Lua's hard cases, typed key by key in Emacs
+   until the copy comes out identical to the original. A sample of it goes
+   in =tests/typed/=, for the module's test to type again.
+
+7. *This manual*: a row in the tables of [[./documentation.org#indentation][Indentation]], [[./documentation.org#documentation-at-point][Documentation at point]],
+   [[./documentation.org#language-servers-and-linters][Language servers and linters]] and [[./documentation.org#debug][Debug]].
+
+None of the pieces knows about the others, and each works without them.
+
+* Module tips and best practices
+If you break any of these rules, you should know what you are doing and have
+a good reason for doing it.
+
+** Defer everything
+A package loads when it is first used, not at startup: =:defer t=, or a
+=:bind=, =:hook=, =:mode= or =:commands= that defers it. =:demand t= only for what
+must run at startup (the theme, the frame, the tab bar), and say why.
+
+** No require
+=require= in a module loads a package at startup. If a =:config= needs another
+package's functions, that is a sign of a missing autoload; a =:config= may
+=require= what it extends (=orderless= in consult's =:config=), since it runs
+late anyway. Never =require= at the top level of a module.
+
+** Use use-package keywords
+=:config=, =:init=, =:hook= and =:bind=, never =with-eval-after-load=,
+=eval-after-load= or =add-hook= at top level. No =defadvice=; advise with
+=advice-add= only when there is no hook, and never a primitive.
+
+** One concern per module
+A package is configured in the module of its concern. When two concerns
+touch one package, the second configures only its own side, in a form that
+waits for the package. =init-look= styles vertico's palette in a form with
+=:ensure nil= and =:defer t= that waits for =init-completion='s vertico: Elpaca
+refuses to queue a package twice during init.
+
+** Localize your configuration
+A form configures its package. A function another module needs belongs in a
+library, or in the module that loads first, documented as shared (like
+=eaalm-indent-defuns-on-close= in =init-code=, used by the language modules).
+
+** Load ordering
+Modules load in manifest order, forms in file order. If your module relies
+on that, say so in a comment where it does.
+
+** Personal settings stay personal
+A variable that is yours (a name, a server, an account, a directory) never
+gets a value in a module, not even with =:custom= or a =setq= in =:config=,
+which would override =~/.personal.el=. Give it a =defvar= with a neutral
+default and a docstring, and a commented line in =personal-example.el=.
+Passwords and tokens go in =~/.authinfo=, read through auth-source.
+
+A choice of taste that a user may well not share (crux's takeover of ~C-g~,
+~C-a~, ~C-o~ and friends) goes in =user-defaults.el=, not in a module. A
+change there reaches existing users only through =M-x boot-user-file-diff=,
+so say so in the commit message.
+
+** Optional layers stay optional
+A language server, a linter, a debug adapter, a program on PATH: use it when
+it is there, fall back when it isn't, and never complain at startup. A new
+code key goes in =eaalm-code-keys= with both paths. A linter that runs project
+code runs only in =trusted-content=.
+
+** Reload-friendly
+=boot-reload= evaluates a module again. Keep its forms idempotent: turning a
+mode on twice is fine, pushing to a list twice is not (use =add-to-list=), and
+a server started twice is a bug (=init-defaults= checks first).
+
+** Built-ins first
+A third-party package must earn its place: no built-in does the job, or it is
+much better at it. No lsp-mode, no IDE packages (dap-mode, treemacs,
+projectile and the like): Eglot, dape, project.el and dired do those jobs
+here.

@@ -1,0 +1,28 @@
+#+TITLE: Thank you
+#+STARTUP: overview
+
+#+ATTR_HTML: :align left :width 320
+[[file:../images/promo/eaalm-4.jpg]]
+
+To [[https://www.spacemacs.org][Spacemacs]], first and especially: for years of inspiration and support,
+for showing that an Emacs configuration can be mnemonic, discoverable and
+consistent, and for documentation so complete and so friendly that this
+manual took its shape from it, chapter by chapter, from the Quick start to
+the Vim users. Thank you Sylvain Benner and every Spacemacs contributor.
+
+To [[https://github.com/doomemacs/doomemacs][Doom Emacs]] and Henrik Lissner, for raising the bar for what a fast,
+well-built Emacs looks like, and to both projects for being generous,
+welcoming members of the community, for years.
+
+To the authors whose work EaaLM is mostly made of: Phil
+Hagelberg (better-defaults), Protesilaos Stavrou (the Ef themes, the
+Aporetic fonts, spacious-padding, pulsar), Nicolas Rougier (NANO Emacs's
+ideas), Jonas Bernoulli (Magit, moody, minions), Daniel Mendler (vertico,
+consult, corfu, marginalia, org-modern), Omar Antolín Camarena (orderless),
+progfolio (Elpaca), João Távora (Eglot), Daniel Pettersson (dape), Bozhidar
+Batsov (crux), Laurynas Biveinis (mcp-server-lib, which emacs-os-mcp's
+protocol layer grew from), the SLIME and paredit authors, and everyone
+behind the other packages in [[./modules.org][Modules]].
+
+And to Richard Stallman and everyone who has worked on GNU Emacs, for
+forty years of the best piece of software there is.

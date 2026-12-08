@@ -70,6 +70,14 @@ set in ~/.personal.el is never asked about.")
   (when (eq eaalm-keys 'evil)
     (add-to-list 'boot-enabled-modules 'init-evil)))
 
+;; The manual, docs/: F1 opens its first page, read-only, and RET follows
+;; its links from page to page.  Loaded on first use, not at startup.
+(use-package eaalm-manual
+  :ensure nil
+  :load-path "lib"
+  :commands (eaalm-manual eaalm-manual-search eaalm-manual-write-readme)
+  :hook (org-mode . eaalm-manual-setup))
+
 ;; Built-in settings better-defaults doesn't cover, and the global keys.
 (use-package emacs
   :ensure nil
@@ -82,17 +90,6 @@ set in ~/.personal.el is never asked about.")
     "Open `boot-personal-file'."
     (interactive)
     (find-file boot-personal-file))
-  (defvar org-return-follows-link)
-  (defun eaalm-readme ()
-    "Show README.org, the manual of this configuration, read-only.
-In it, RET follows a link, and \\[eaalm-readme] puts back the buffer it
-was called from."
-    (interactive)
-    (let ((file (expand-file-name "README.org" user-emacs-directory)))
-      (if (and buffer-file-name (file-equal-p buffer-file-name file))
-          (quit-window)
-        (find-file-read-only file)
-        (setq-local org-return-follows-link t))))
   (defvar eaalm-secret-files
     '("/\\.authinfo\\(?:\\.gpg\\)?\\'" "/\\.netrc\\'" "/\\.ssh/" "/\\.gnupg/"
       "/\\.password-store/" "/\\.mbsyncrc\\'" "/\\.msmtprc\\'" "/\\.wl\\'"
@@ -158,7 +155,7 @@ For `find-file-hook'.  Its backup is `eaalm-backup-enable-p''s matter."
   (when (eaalm-default-p 'electric-pair)
     (electric-pair-mode 1))                ; close brackets (paredit's own in Lisp)
   (when (eaalm-default-p 'f1-manual)
-    (keymap-global-set "<f1>" #'eaalm-readme)) ; help stays on C-h
+    (keymap-global-set "<f1>" #'eaalm-manual)) ; help stays on C-h
   ;; $EDITOR is emacsclient (see init-env), so serve it.  The first Emacs
   ;; takes the usual socket; another gets its own, and points emacsclient in
   ;; its own shells at it, so files open in the Emacs you are in.  An

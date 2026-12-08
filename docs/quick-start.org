@@ -1,0 +1,388 @@
+#+TITLE: Quick start
+#+STARTUP: overview
+
+#+ATTR_HTML: :align left :width 320
+[[file:../images/promo/eaalm-1.jpg]]
+
+* Table of Contents                                       :TOC_4_gh:noexport:
+- [[#what-you-need][What you need]]
+- [[#workbench-first][Workbench first]]
+- [[#install][Install]]
+- [[#connect-emacs-to-workbench][Connect Emacs to Workbench]]
+- [[#sandboxed-agents][Sandboxed agents]]
+- [[#keep-it-up-to-date][Keep it up to date]]
+- [[#modules-at-a-glance][Modules at a glance]]
+- [[#the-personal-file][The personal file]]
+- [[#your-own-lisp-lispd][Your own Lisp: lisp.d]]
+- [[#where-the-files-live][Where the files live]]
+- [[#finding-your-way][Finding your way]]
+  - [[#editing-style][Editing style]]
+  - [[#the-function-keys][The function keys]]
+  - [[#the-emacs-tutorial][The Emacs tutorial]]
+  - [[#universal-argument][Universal argument]]
+  - [[#module-and-package-discovery][Module and package discovery]]
+  - [[#key-bindings-discovery][Key bindings discovery]]
+  - [[#describe-functions][Describe functions]]
+- [[#how-tos][How-tos]]
+
+* What you need
+| What                                  | Why                                                   |
+|---------------------------------------+-------------------------------------------------------|
+| the Claude Code CLI                   | runs the agent you talk to from Emacs                 |
+| [[https://github.com/a-schaefers/workbench][Workbench]] and what its README lists   | the agent's plugin, and its subagents                 |
+| =tmux=                                | keeps the agent running in the background             |
+| Emacs 31 or newer, git, a C compiler  | EaaLM itself                                          |
+
+It runs on Linux, macOS and Windows. On Windows, install everything inside
+WSL2, Emacs too: EaaLM is a Linux program there.
+
+The names you will meet:
+
+- /Workbench/ is the plugin that turns a coding CLI into a studio.
+- /The agent/ is the one you talk to. Workbench calls it the lead agent.
+- /Subagents/ do the work the agent hands out.
+- /emacs-os-mcp/ is the agent's hands: a server inside Emacs that lets it
+  press keys, run commands and see the screen. MCP, the Model Context
+  Protocol, is how agents use tools.
+- /The emacs-os commander/, or the commander, is the buffer in Emacs where
+  you type to the agent: ~C-`~ or ~F12~, from anywhere.
+- /emacs-os/ is the [[https://github.com/emacs-os][GitHub organization]] where those two Emacs packages live.
+- /Elpaca/ installs Emacs packages. /Eglot/, built into Emacs, talks to
+  language servers, the programs that understand your code.
+
+* Workbench first
+EaaLM is built to be driven by the agent, and the agent comes from
+[[https://github.com/a-schaefers/workbench][Workbench]], so set it up before Emacs:
+
+1. Install the Claude Code CLI, then the Workbench plugin, as Workbench's
+   README says. Workbench runs in the OpenCode CLI too, but the commander
+   starts Claude Code.
+2. In that CLI, type =/workbench=, then run =wb server on= for its web app
+   at http://localhost:8090.
+3. Talk to the agent for a while, there or in the web app. Tell it
+   how you work and what you have, and it sets up the rest with you: API
+   only (Claude, OpenRouter and the like), hybrid with your GPU taking
+   part of the work, or fully local. It tunes the setup as it learns.
+
+Come back when it works the way you want.
+
+* Install
+Then Emacs, 31 or newer, with git and a C compiler. Language servers, linters, debug adapters,
+ripgrep and Universal Ctags make things better where they are installed
+and are never required.
+
+=emacs --version= says which Emacs you have. If your package manager's is
+older ([[https://repology.org/project/emacs/versions][who ships what]]), build a release from [[https://ftp.gnu.org/gnu/emacs/][ftp.gnu.org/gnu/emacs]]; the
+=INSTALL= file inside explains how.
+
+Move your own configuration out of the way, then clone this one:
+
+#+BEGIN_SRC sh
+  mv ~/.emacs.d ~/.emacs.d.bak   # if you have one
+  git clone https://github.com/emacs-os/EaaLM ~/.emacs.d
+  emacs
+#+END_SRC
+
+The first start takes a few minutes: Elpaca, the package manager, clones and
+builds every package (its log is in =*elpaca-log*=). Later starts take
+well under a second. The first file of each language fetches and compiles its
+tree-sitter grammar, once, in a few seconds.
+
+Then a box in the middle of the frame asks three things; the arrows move and
+~RET~ picks:
+
+1. Your keys. /Holy/ is Emacs's keys, which this manual teaches. /Evil/ is
+   Vim's, if your fingers know them. See [[./documentation.org#holy-or-evil][Holy or evil]].
+2. Your packages. Pick /Stable/ unless you want to look after them yourself.
+   See [[./documentation.org#stable-or-rolling][Stable or rolling]].
+3. Your mail program: /Wanderlust/, with folders, /notmuch/, with search and
+   tags, or /Gnus/. Each reads [[./documentation.org#your-mail-on-disk][your mail on disk]].
+
+It offers a restart if your answers need one. =M-x eaalm-setup= changes an
+answer later.
+
+Recommended, for the best of it:
+
+| Program                               | What it brings                                          |
+|---------------------------------------+---------------------------------------------------------|
+| =ripgrep= (=rg=)                      | file finding (~C-c f f~), project search (~C-c p s g~)  |
+| Universal Ctags (=ctags=)             | definitions in more languages without a language server |
+| =man-pages=                           | ~C-c C-d m~ in C and C++                                |
+| a language server for your languages  | exact definitions, references, renames, completion      |
+| =sbcl=                                | Common Lisp through SLIME                               |
+| =mpv=                                 | music and video                                         |
+
+Every program EaaLM uses, and what for: [[./modules.org#programs-it-uses][Programs it uses]].
+
+* Connect Emacs to Workbench
+In Emacs, run =M-x eaalm-connect=. It checks each step, does the missing
+ones after asking, starts the agent and opens the commander. It reports
+in =*eaalm-connect*=, and running it again is safe: it is also the first
+thing to run when the agent's tools stop answering. The report ends with what
+each part says of itself: emacs-os-mcp of the token, the server and Claude
+Code's entry, the commander and Workbench of the sandboxed agents (below).
+
+Then type what you want at the =λ= prompt. Two keys bring the commander to
+you from any buffer, and they are the ones to remember:
+
+- ~C-`~ (~Ctrl~ and the backtick) drops it down over whatever you are doing,
+  like the console in Quake. Ask, then press it again and it slides away.
+- ~F12~ opens it in a window, to keep beside your work. ~F12~ again hides it.
+
+The agent keeps working while the commander is hidden. To do the setup steps
+yourself, see [[./documentation.org#commander-setup][Commander setup]].
+
+* Sandboxed agents
+For risky work, such as your mail or the web, the agent has a partner of
+limited reach: a sandboxed agent, which drives a sandboxed Emacs of its own
+and nothing else. For each job you choose one of four ways:
+
+1. The agent with your Emacs, for local work, as above.
+2. The agent, and beside it a sandboxed agent with its own Emacs (=mail= or
+   =browse=). This is the way for risky work.
+3. Sandboxed agents only.
+4. Workbench's subagents, which work in a sandbox of their own and use no
+   Emacs.
+
+A sandboxed agent never gets your own Emacs. The commander has a door for
+each kind, and the buffer says which: the agent in the commander's own
+buffer, a sandboxed agent in a buffer whose header says =sandbox: mail= (see
+[[./documentation.org#commander-keys][Commander keys]]).
+
+Sandboxes need Linux, or for mail a Mac (see [[./contrib-modules.org#sandbox-contrib][Sandbox]]). Each part sets up its
+own piece; do them in this order, or ask the agent to:
+
+1. emacs-os-mcp starts the sandboxed Emacsen: [[https://github.com/emacs-os/emacs-os-mcp][its README]], under Sandboxed
+   Emacsen, says what to install (=bwrap=, =tmux=, and =pasta= for the web; on
+   a Mac, =tmux= from Homebrew).
+2. EaaLM gives them their inits, and for mail the fetch and the review of
+   what is sent: turn on =init-sandbox=, as [[./contrib-modules.org#sandbox-contrib][Sandbox]] says.
+3. Workbench runs the sandboxed agent: one profile file for each, written
+   with =wb profiles add browse --server emacs-browse --model any=, and for
+   mail =--model local=, a model on this machine. =wb profiles= says which can
+   run, and why not.
+4. The commander opens a conversation with one: =/sandbox browse=.
+
+Then run =M-x eaalm-connect= again: the end of its report says what each part
+still misses.
+
+* Keep it up to date
+Run =M-x eaalm-update=, or ask the agent to. It gets the newest EaaLM, and
+offers to restart Emacs when the update needs it.
+
+- On *Stable*, that is everything: your packages update with EaaLM.
+- On *Rolling*, it updates EaaLM only. Update your packages with
+  =M-x elpaca-update-all=, then restart.
+
+=M-x eaalm-setup=, then /Packages/, switches between the two. Updating from a terminal, and
+going back when an update breaks something, are in [[./documentation.org#update-and-rollback][Update and rollback]].
+
+* Modules at a glance
+EaaLM is divided into self-contained units called /modules/,
+one file per concern: =modules/init-look.el= for how Emacs looks,
+=modules/init-code.el= for code in any language, =modules/init-comms.el= for
+mail and IRC, and so on. A module is nothing but plain =use-package= forms,
+deferred, in a file. A module has nothing new to learn: if you know
+=use-package=, you know how a module works.
+
+=init.el= loads the modules in the order of its manifest:
+
+#+BEGIN_SRC emacs-lisp
+  (boot init-defaults
+        init-elpaca
+        init-look
+        ...
+        init-ai
+        ;; optional: `boot-enabled-modules'
+        init-evil
+        init-leader)
+#+END_SRC
+
+What loads is yours to decide, in =~/.personal.el=, without editing the
+repository:
+
+#+BEGIN_SRC emacs-lisp
+  (setq boot-disabled-modules '(init-comms init-lisp)    ; skip whole concerns
+        boot-disabled-packages '(minuet spacious-padding) ; skip single packages
+        boot-enabled-modules '(init-leader)               ; turn on optional modules
+        eaalm-disabled-defaults '(consult-search))        ; switch off one default
+#+END_SRC
+
+Two optional modules are part of the manifest: =init-leader=, [[./documentation.org#a-menu-of-keys-on-m-m][a menu of keys on
+M-m]], and =init-evil=, which is easier to turn on with =M-x eaalm-setup=. Many
+more wait in =contrib/=, for Org, mail, LaTeX, containers, more languages and
+the rest: see [[./contrib-modules.org][Contrib modules]]. They load after the manifest, in the order you
+list them.
+
+A disabled package's =use-package= form does nothing: nothing is configured,
+bound or loaded, and it is not installed. In a fork,
+deleting a manifest line or adding =:disabled t= to a form works too. To add
+something, put a =use-package= form in your [[#your-own-lisp-lispd][lisp.d]], or in the module for
+its concern, or write a new module and give it a line in the manifest.
+
+A module that fails to load is logged and skipped, and the rest still boots:
+=M-x boot-reload= evaluates one module again in the running Emacs, and the
+variable =boot-log= says how each one went (=boot-skipped= lists the ones
+not loaded on purpose).
+
+The [[./modules.org][Modules]] chapter lists every module; the [[./modules-tutorial.org][Modules tutorial]] shows how to
+write one.
+
+* The personal file
+Two places are yours, and they differ in when they load:
+
+- /The personal file/, =~/.personal.el=, loads /before/ the modules. It says
+  who you are and what loads.
+- /lisp.d/, =~/.emacs.d/lisp.d/=, loads /after/ them. It changes how things
+  work. The /user file/, =lisp.d/user.el=, is the first file in it, made for
+  you.
+
+Nothing personal is in the repository. Accounts and settings live in your
+home directory, where git never sees them:
+
+| File             | What goes there                                                                  |
+|------------------+----------------------------------------------------------------------------------|
+| =~/.authinfo=    | passwords and tokens, read through auth-source                                   |
+| =~/.wl=          | your mail account, in Wanderlust's own init file                                 |
+| =~/.personal.el= | everything else: your name, IRC nick and channels, servers, trusted directories |
+
+Start from the template:
+
+#+BEGIN_SRC sh
+  cp ~/.emacs.d/personal-example.el ~/.personal.el
+#+END_SRC
+
+and fill in what you use. It loads before the modules, and the modules never
+set its variables, so what you put there wins. It also says what loads (see
+[[#modules-at-a-glance][Modules at a glance]]). =M-x boot-reload= =personal= applies it again without a
+restart. See [[./documentation.org#the-personal-file-in-depth][The personal file in depth]].
+
+* Your own Lisp: lisp.d
+=~/.emacs.d/lisp.d/= is yours, outside the repository (git ignores it). Every
+=.el= file in it loads after all the modules, in alphabetical order, so what
+you write there has the last word: rebind a key, change a module's setting,
+add a package with =use-package=. A file there needs no =provide=; each is
+logged in =boot-log= as =lisp.d/NAME= and =M-x boot-reload= =lisp.d/NAME=
+applies it again.
+
+On the first start Emacs copies =user-defaults.el= to =lisp.d/user.el=, your
+user file. It holds EaaLM's choices of taste that you may not
+share, crux's smarter ~C-g~, ~C-a~, ~C-o~ and friends (see [[./modules.org#the-user-file][The user file]]), and
+the [[./documentation.org#the-knobs][knobs of the look]], and commented examples for keys and packages. Keep,
+change or delete anything in it; delete the file for a fresh copy at the
+next start.
+
+- =M-x boot-user-file-edit= visits it.
+- =M-x boot-user-file-diff= compares it with the template in ediff: do it
+  after a =git pull=, to take what is new.
+
+* Where the files live
+- =~/.emacs.d/= -- EaaLM, this repository. ~C-c i~ opens its
+  =init.el=.
+- =~/.emacs.d/modules/= -- the modules.
+- =~/.emacs.d/contrib/= -- the optional modules nobody gets unless they ask.
+- =~/.emacs.d/profiles/= -- the inits of the sandboxed Emacsen ([[./contrib-modules.org#sandbox-contrib][Sandbox]]).
+- =~/.emacs.d/lib/= -- small local libraries the modules load.
+- =~/.emacs.d/pins.eld= -- the package versions of the stable channel.
+- =~/.emacs.d/elpaca/= -- installed packages (ignored by git).
+- =~/.emacs.d/eaalm-setup.eld= -- your answers to the setup questions
+  (ignored by git).
+- =~/.emacs.d/tree-sitter/= -- the tree-sitter grammars (ignored by git).
+- =~/.emacs.d/debug-adapters/= -- debug adapters fetched by ~F7~ (ignored by
+  git).
+- =~/.emacs.d/user-defaults.el= -- the template of your user file.
+- =~/.emacs.d/lisp.d/= -- your own Lisp, loaded last (ignored by git);
+  =lisp.d/user.el= is your user file.
+- =~/.personal.el=, =~/.authinfo=, =~/.wl= -- yours, outside the repository.
+
+The repository ignores everything but its own files (see =.gitignore=), so
+caches, history and packages never end up in a commit.
+
+* Finding your way
+** Editing style
+This manual uses the Emacs keys, /Holy/ in the setup box: no leader key and
+no modal editing. ~C-x C-f~ opens a file, ~C-x C-s~ saves
+it, ~M-x~ runs any command, as in every Emacs manual and every Emacs tutorial
+on the web. What EaaLM adds sits on the keys Emacs reserves for
+the user (~C-c~ and a letter, ~F5~ to ~F9~) or on the keys each language
+already uses (SLIME's ~C-c C-d d~ for documentation, ~M-.~ for definitions).
+
+Coming from Vim? /Evil/, the other answer, gives you Vim keys and a ~SPC~
+leader: see [[./vim-users.org][Vim users]].
+
+** The function keys
+These are the shortcuts you will use every day, the same in every buffer.
+The first two reach the agent:
+
+| Key       | What it does                                                         |
+|-----------+----------------------------------------------------------------------|
+| ~C-`~     | drop the emacs-os commander down over the frame, Quake-style, and up |
+| ~F12~     | show or hide the emacs-os commander in a window                      |
+| ~F1~      | this manual, read-only; ~F1~ again puts back the buffer you were in  |
+| ~F5~      | compile or run: edit the command, it is remembered                   |
+| ~F6~      | indentation: the house style or Emacs's defaults                     |
+| ~F7~      | debug this program (~C-u F7~: the plain debugger)                    |
+| ~F8~      | theme: dark or light                                                 |
+| ~F9~      | set or clear a breakpoint on this line                               |
+
+Help stays on ~C-h~, where Emacs has always had it.
+
+** The Emacs tutorial
+New to Emacs? Press ~C-h t~ for Emacs's own tutorial (see
+[[./beginners-tutorial.org#start-the-emacs-tutorial][Start the Emacs tutorial]]), then read the [[./beginners-tutorial.org][Beginners tutorial]].
+
+** Universal argument
+~C-u~ before a command changes what it does, as everywhere in Emacs: ~C-u F5~
+compiles interactively, ~C-u F7~ runs the plain debugger, ~C-u M-/~ switches
+to the next completion model, ~C-u C-c !~ lists the whole project's
+diagnostics.
+
+** Module and package discovery
+Every module is one short file with a commentary at its top that says what
+it does and lists its keys. To find where a package is configured:
+
+- ~M-x find-library~ opens a package's own source.
+- ~C-c p s g~ (in =~/.emacs.d=) searches every module for a name as you type.
+- ~M-x elpaca-manager~ lists every package Elpaca knows, installed or not.
+- The [[./modules.org][Modules]] chapter lists each module's packages.
+
+** Key bindings discovery
+- ~M-x~ shows each command's key binding beside it, with its docstring
+  (marginalia), so the command palette teaches you the keys.
+- ~C-h~ after a prefix lists every key under it: ~C-c l C-h~ shows the
+  language server keys, ~C-x t C-h~ the tab keys.
+- ~C-h b~ lists every binding active in this buffer, ~C-h m~ the current modes
+  and their keys.
+- ~M-m~ can open a menu of the everyday commands, each key named: see
+  [[./documentation.org#a-menu-of-keys-on-m-m][A menu of keys on M-m]].
+- ~M-x which-key-mode~ (built into Emacs) pops up the keys under every prefix
+  as you type it, for those who like it.
+
+** Describe functions
+Emacs describes itself. Learn three keys first: ~C-h k~ describes a key,
+~C-h f~ a function and ~C-h v~ a variable. Each help buffer links to the
+source. The rest are in [[./documentation.org#getting-help][Getting help]].
+
+* How-tos
+Quick answers, each a link into the [[./documentation.org][Documentation]]:
+
+- Ask the agent for anything: ~C-`~ drops the commander down, ~F12~ opens it
+  in a window ([[./beginners-tutorial.org#talk-to-the-agent][Talk to the agent]]).
+- Connect Emacs to Workbench: =M-x eaalm-connect= ([[#connect-emacs-to-workbench][Connect Emacs to Workbench]]).
+- Update EaaLM: =M-x eaalm-update= ([[./documentation.org#update-and-rollback][Update and rollback]]).
+- Switch between Emacs and Vim keys: =M-x eaalm-setup=, /Keys/ ([[./documentation.org#holy-or-evil][Holy or evil]]).
+- Switch between stable and rolling packages: =M-x eaalm-setup=, /Packages/
+  ([[./documentation.org#stable-or-rolling][Stable or rolling]]).
+- Switch mail programs: =M-x eaalm-setup=, /Mail/ ([[./documentation.org#your-mail-on-disk][Your mail on disk]]).
+- Open a file of this project: ~C-c p f~ ([[./documentation.org#buffers-and-files][Buffers and files]]).
+- Search the whole project: ~C-c p s g~ ([[./documentation.org#searching][Searching]]).
+- Jump to a definition: ~M-.~, and back with ~M-,~ ([[./documentation.org#definitions][Definitions]]).
+- Compile or run: ~F5~ ([[./documentation.org#compile-or-run][Compile or run]]).
+- Debug: ~F9~ on a line, then ~F7~ ([[./documentation.org#debug][Debug]]).
+- Review and commit: ~C-x g~ ([[./documentation.org#review-with-magit][Review with Magit]]).
+- Change the theme: ~F8~ ([[./documentation.org#color-themes][Color themes]]).
+- Change the font, its size, line numbers and the rest of the look:
+  [[./documentation.org#the-knobs][The knobs]].
+- Set your name, mail and IRC: [[./documentation.org#the-personal-file-in-depth][The personal file in depth]].
+- Put a program on Emacs's PATH: [[./documentation.org#environment-variables-and-path][Environment variables and PATH]].
+- Something did not load: [[./documentation.org#troubleshoot][Troubleshoot]].

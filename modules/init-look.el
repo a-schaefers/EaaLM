@@ -465,15 +465,14 @@ Wide enough for marginalia's notes beside each candidate."
 ;;;; Prose
 
 ;; Org without the clutter: clean headings, bullets, tables, tags and
-;; code blocks (README.org too).
+;; code blocks (the manual too).
 (use-package org-modern
   :ensure t
   :hook ((org-mode . org-modern-mode)
          (org-agenda-finalize . org-modern-agenda)))
 
-;; README.org's table of contents (the heading tagged :TOC_4_gh:): saving
-;; the file writes it again, and its links, GitHub's #anchors, are
-;; followed here too.
+;; Each page of the manual has a table of contents (the heading tagged
+;; :TOC_4_gh:): saving the page writes it again.
 (use-package toc-org
   :ensure t
   :hook (org-mode . toc-org-mode))

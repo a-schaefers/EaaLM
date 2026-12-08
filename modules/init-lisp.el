@@ -4,7 +4,7 @@
 ;;
 ;; Common Lisp through SLIME and structural editing with paredit.  crux's
 ;; smarter everyday keys are in the user file (user-defaults.el), where you
-;; keep or drop them.  README.org has the same cheat sheet, longer.
+;; keep or drop them.  The manual (docs/) has the same cheat sheet, longer.
 
 ;;; Code:
 

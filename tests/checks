@@ -13,7 +13,7 @@ complain() {
 }
 
 for file in early-init.el init.el personal-example.el user-defaults.el \
-            modules/*.el contrib/*.el lib/*.el profiles/*/*.el tests/*.el; do
+            modules/*.el contrib/*.el lib/*.el profiles/*/*.el tests/*.el docs/*.el; do
     emacs -Q --batch --eval "(with-temp-buffer
         (insert-file-contents \"$file\") (emacs-lisp-mode) (check-parens))" ||
         complain "$file" "$file does not parse"

@@ -1,0 +1,189 @@
+#+TITLE: Conventions
+#+STARTUP: overview
+
+All code here follows the [[https://www.gnu.org/prep/standards/][GNU Coding Standards]] and Emacs Lisp's [[https://www.gnu.org/software/emacs/manual/html_node/elisp/Tips.html][Tips and
+Conventions]]. Where EaaLM differs from a package's
+conventions, it says so below.
+
+* Table of Contents                                       :TOC_4_gh:noexport:
+- [[#code-guidelines][Code guidelines]]
+  - [[#naming][Naming]]
+  - [[#code-style][Code style]]
+  - [[#use-package-forms][Use-package forms]]
+- [[#key-bindings-conventions][Key bindings conventions]]
+  - [[#reserved-prefixes][Reserved prefixes]]
+  - [[#function-key-meanings][Function key meanings]]
+  - [[#code-keys][Code keys]]
+  - [[#debugging][Debugging]]
+  - [[#evaluation-and-repls][Evaluation and REPLs]]
+  - [[#confirm-and-abort][Confirm and abort]]
+  - [[#new-code-keys][New code keys]]
+- [[#docstrings][Docstrings]]
+- [[#comments][Comments]]
+- [[#writing-documentation][Writing documentation]]
+
+* Code guidelines
+** Naming
+- Functions and variables of the modules are named =eaalm-xxx=. =my/xxx= is yours:
+  EaaLM defines no such name, so yours in =~/.personal.el= and =lisp.d= never clash.
+- Each library keeps its own prefix: =themeit/=, =better-shell-=,
+  =house-style-=, =eglot-autostart-=. A private one has a double hyphen:
+  =house-style--hooks=.
+- Predicates: a one-word name ends in =p= (=framep=), a longer one in =-p=
+  (=eaalm-treesit-own-grammar-p=).
+- Boolean variables end in =-flag= or start with =is-=, never =-p=
+  (=eglot-autostart-remote-flag=, =house-style-is-off=).
+- A variable holding a function ends in =-function=; hooks follow Emacs's hook
+  naming (=-hook=, =-functions=).
+- File and directory variables say =file=, =file-name= or =directory=, never
+  =path=, which means a search path (=eaalm-treesit-grammar-directory=).
+- A language's house style is =eaalm-MODE-style=, and its indent options have
+  "indent" in their names, so ~F6~ finds them.
+- No =*earmuffs*=.
+
+** Code style
+- Lexical binding in every file.
+- =#'function= for function references, not ='function=.
+- =cl-lib=, never =cl=.
+- =require= for hard dependencies; =(eval-when-compile (require 'foo))= for
+  macros only. Prefer autoloads.
+- Never redefine or advise Emacs primitives.
+- Default indentation; closing parentheses never on a line of their own.
+- No trailing whitespace; =?\s= for a space; UTF-8.
+- Long functions are split into smaller, documented ones.
+- =forward-line=, not =next-line=; in programs, no =beginning-of-buffer=,
+  =end-of-buffer=, =replace-string=, =replace-regexp=, =insert-file= or
+  =insert-buffer=.
+- =message= for the echo area, =error= or =user-error= for errors (capitalized,
+  no period at the end).
+- Prompts that ask a question end with =?=; defaults show as =(default VALUE)=.
+- Progress: "Doing..." then "Doing...done".
+- Lists, not vectors; iteration, not recursion; =memq=, =assq= and friends, not
+  hand-written loops.
+- No polling: timers, sentinels and hooks.
+- Compiler warnings fixed, with =defvar= for free variables and
+  =declare-function= for functions defined elsewhere; =with-no-warnings= only
+  as a last resort.
+
+** Use-package forms
+- Every package is a =use-package= form, even built-ins (=:ensure nil=) and
+  Emacs's own settings (=(use-package emacs :ensure nil ...)=).
+- Deferred unless it must load at startup, and then =:demand t= with a comment
+  saying why.
+- =:ensure t= installs through Elpaca, only in modules after =init-elpaca=.
+- Your functions in =:preface=; variables read when the package loads in
+  =:init=; the rest in =:config=; user options in =:custom=.
+- No =with-eval-after-load=, =eval-after-load= or top-level =add-hook= in a
+  module: =:config= and =:hook= do that.
+- Don't nest =use-package= forms without a reason, and say the reason (the
+  one nested form here waits for vertico, which Elpaca would otherwise queue
+  twice).
+- Each form has a comment above it saying why the package is here.
+
+* Key bindings conventions
+** Reserved prefixes
+| Keys                                       | Belong to                                                  |
+|--------------------------------------------+------------------------------------------------------------|
+| ~C-c~ and a letter                         | the user: the modules may bind them, libraries never      |
+| ~F5~ to ~F9~                               | the user: the modules may bind them, libraries never      |
+| ~C-c~ and a control character or a digit   | major modes                                                |
+| ~C-c~ and ~{~ ~}~ ~<~ ~>~ ~:~ ~;~          | major modes                                                |
+| ~C-c~ and other punctuation                | minor modes                                                |
+
+Never bind ~C-h~ after a prefix (it lists the prefix's keys), nor a sequence
+ending in ~ESC~ or ~C-g~ (crux's ~C-g~, in =user-defaults.el=, is the one
+deliberate exception).
+
+** Function key meanings
+[[./quick-start.org#the-function-keys][The function keys]] mean the same in every buffer.
+
+A mode that binds one of them to something else gives it back, as
+gdscript-mode gives back ~F6~, ~F7~ and ~F9~ (keeping ~F5~, since for Godot
+running is compiling).
+
+** Code keys
+Navigation, documentation, refactoring, diagnostics and server keys mean the
+same in every language. The table in [[./documentation.org#language-servers-and-linters][Language servers and linters]] is the
+reference. ~M-g n~ and ~M-g p~ go through the errors of a compilation or a
+search.
+
+** Debugging
+~F7~ and ~F9~, and ~C-x C-a~ (GUD's prefix): a letter for dape, a control letter
+for GUD, so both work at once. Stepping keys repeat (=repeat-mode=).
+
+** Evaluation and REPLs
+Emacs's and SLIME's: ~C-x C-e~ the expression before point, ~C-M-x~ the
+top-level form, ~C-c C-r~ the region, ~C-c C-z~ the REPL. A language mode that
+has a REPL keeps its own keys.
+
+** Confirm and abort
+~C-c C-c~ confirms (a commit message, a mail, an Org note), ~C-c C-k~ aborts,
+as everywhere in Emacs.
+
+** New code keys
+A key every language should have goes in =eaalm-code-keys= (=init-lsp=), bound in
+=prog-mode-map= and in every buffer a server manages, with both paths: what
+it does with a server and what it falls back to without one. A major mode's
+own binding of the same key wins.
+
+* Docstrings
+- Every function and variable has one.
+- The first line is a complete sentence, imperative, capitalized, ending
+  with a period, at most 74 characters: "Return X.", not "Returns X."
+- Arguments in capitals: "Evaluate FORM and return its value."
+- Symbols as =`lambda'=; =t= and =nil= bare.
+- Predicates start with "Return t if"; boolean variables with "Non-nil
+  means".
+- Keys as =\\[command]=, not literal keys.
+- Continuation lines not indented; no leading or trailing whitespace.
+
+* Comments
+- =;= inline, right of the code; =;;= on its own line, about what follows;
+  =;;;= for file sections (=;;; Commentary:=, =;;; Code:=); =;;;;= for
+  sub-sections.
+- Comments say why, briefly. A module's key cheat sheet is a comment above
+  the package it describes.
+- No Unicode dashes or emoji in comments: =--= with spaces, or rewrite.
+
+* Writing documentation
+The manual is =docs/=, one Org file per chapter, and nothing else: GitHub
+shows the pages, CI makes them into the website, and ~F1~ opens them in
+Emacs. A change that adds or changes a feature or a key changes the manual in
+the same commit.
+
+- *Where:* a key goes in its section of the [[./documentation.org][Documentation]]; a module in
+  [[./modules.org][Modules]]; a rule in this chapter. Don't repeat; link.
+- *The first page* is =docs/index.org=, the introduction and the list of
+  chapters. =README.org= is written from it by =M-x eaalm-manual-write-readme=:
+  edit the index, run that, and commit both. A =#+BEGIN_EXPORT html= block of
+  the index is the website's only, and a =#+BEGIN_COMMENT readme= block is
+  =README.org='s only.
+- *A new chapter* is a new page: =docs/NAME.org= with a =#+TITLE:=, a line in
+  the index's list, and an entry in =eaalm-site-pages= in =docs/publish.el=.
+- *Markup:* keys in tildes (=~C-x C-f~=), files, variables, commands and code
+  in equal signs (=init.el=, =boot-log=, =M-x boot-reload=). Keys containing a
+  tilde go in equal signs.
+- *Tables* for keys: =| Key | What it does |=, the key first, the description
+  in a few plain words.
+- *Headings:* sentence case, unique in the file (the table of contents and
+  the links need it), no markup in them.
+- *Spacing:* no empty line after a heading, except before a table, a list
+  or a code block that starts the section; an empty line at the end of each
+  section.
+- *Links* within a page: =[[#heading-name][Heading name]]=, the heading in
+  lower case with spaces as hyphens and punctuation dropped, as GitHub names
+  its anchors. To another page: =[[./page.org#heading-name][Heading name]]=,
+  or =[[./page.org][Page]]= for its top. GitHub, the website and Emacs
+  (=eaalm-manual=) all follow these two forms, and no other: Org's own
+  =file:page.org::*Heading= does not work on GitHub.
+- *Pictures* stay where they are, in =images/=, and a page shows one as
+  =[[file:../images/NAME]]=. The originals are never edited: the website
+  frames and crops them in =docs/site.css=.
+- *The table of contents* of each page is toc-org's: saving the page in
+  Emacs regenerates it. Edited outside Emacs, open and save it in Emacs
+  before committing. The website makes its own and leaves this one out.
+- *The website* is =docs/publish.el= and =docs/site.css=: build it with
+  =emacs -Q --batch -l docs/publish.el= and open =_site/index.html=. A link to
+  a heading that is not there fails the build, in CI too.
+- *Style:* plain words, short sentences, the present tense. Say what a thing
+  does, then why. Write for someone who has never seen it.

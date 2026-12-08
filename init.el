@@ -15,7 +15,7 @@
 ;;   the first start: the configuration's own choices of taste, for you
 ;;   to keep, change or delete.
 ;;
-;; See README.org.
+;; See the manual, docs/ (F1 in Emacs).
 
 ;;; Code:
 
@@ -392,6 +392,7 @@ running Emacs:
 (pcase-dolist (`(,old . ,new) boot-old-names)
   (define-obsolete-variable-alias old new "1.0"))
 (define-obsolete-function-alias 'my/theme-load #'eaalm-theme-load "1.0")
+(define-obsolete-function-alias 'eaalm-readme #'eaalm-manual "1.0")
 (define-obsolete-function-alias
   'my/apply-env-and-path #'eaalm-apply-env-and-path "1.0")
 
