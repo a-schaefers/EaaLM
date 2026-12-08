@@ -1216,7 +1216,9 @@ use. Workbench's README has the details.
   installed, and in OpenCode otherwise. To keep it in OpenCode while
   Claude Code is installed, set =eaalm-agent-program= to ="opencode"= in
   the personal file, and restart Emacs before you first run
-  =M-x eaalm-connect=. [[./quick-start.org#what-you-need][What you need]]
+  =M-x eaalm-connect=. If you switch after connecting, the commander's
+  token still belongs to Claude Code. =M-x eaalm-connect= and
+  =M-x eaalm-doctor= then say how to make it again. [[./quick-start.org#what-you-need][What you need]]
   says which models can run the agent.
 - Code on your GPU runs on Ollama (the fullest support), llama.cpp's
   llama-server, LM Studio, vLLM or any OpenAI-compatible server, here or on

@@ -278,6 +278,19 @@ emptied at each logout: a copy of that token is soon worth nothing."
                              :max 1)
          t)))
 
+(defun eaalm-connect--token-dispatches-p ()
+  "Return t if Workbench says the commander's token opens OpenCode's agent.
+It reads `wb server token list', whose line for a dispatching token
+says \"dispatch opencode\".  The list shows no token itself."
+  (with-temp-buffer
+    (and (eql 0 (call-process "wb" nil t nil "server" "token" "list"))
+         (progn (goto-char (point-min))
+                (re-search-forward
+                 (concat "^" (regexp-quote emacs-os-commander-token-login)
+                         "[ \t].*\\bdispatch opencode\\b")
+                 nil t))
+         t)))
+
 ;;;; Fixes
 
 (defun eaalm-connect--token-from-output (output)
@@ -437,14 +450,25 @@ which works until the next login.  Replace it? ")
            "Added emacs-os-mcp to Claude Code"))))
 
 (defun eaalm-connect--check-token ()
-  "Return the line for the commander's agent token: (STATUS TEXT)."
-  (if (eaalm-connect--token-saved-p)
-      (list 'ok "The commander's agent token is saved")
-    (list 'todo "No agent token for the commander: see Commander setup in the manual")))
+  "Return the line for the commander's agent token: (STATUS TEXT).
+When the agent runs in OpenCode, a token made for Claude Code opens no
+conversation, so the commander's lines would reach nobody.  Making it
+again means changing ~/.authinfo, which is the user's to do."
+  (cond
+   ((not (eaalm-connect--token-saved-p))
+    (list 'todo "No agent token for the commander: see Commander setup in the manual"))
+   ((and (equal (eaalm-connect-agent-program) "opencode")
+         (not (eaalm-connect--token-dispatches-p)))
+    (list 'todo (format "The commander's token was made for Claude Code, so it cannot start the agent in OpenCode: run wb server token revoke %s, delete its line in %s, then M-x eaalm-connect again"
+                        emacs-os-commander-token-login
+                        eaalm-connect-authinfo-file)))
+   (t (list 'ok "The commander's agent token is saved"))))
 
 (defun eaalm-connect--fix-token ()
-  "Make the commander's agent token after asking; return what was done."
-  (and (y-or-n-p (format "Make the commander's agent token and save it in %s? "
+  "Make the commander's agent token after asking; return what was done.
+A token that is saved but made for Claude Code is left for the user."
+  (and (not (eaalm-connect--token-saved-p))
+       (y-or-n-p (format "Make the commander's agent token and save it in %s? "
                          eaalm-connect-authinfo-file))
        (eaalm-connect--make-token)
        (format "Made the commander's agent token and saved it in %s"
