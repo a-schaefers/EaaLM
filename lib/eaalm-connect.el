@@ -32,12 +32,15 @@
 ;;
 ;; The steps:
 ;;
-;;   1. wb, tmux and the orchestrator's program (claude) are on PATH.
+;;   1. wb, tmux and OpenCode are on PATH.  The agent runs in the
+;;      orchestrator's program (Claude Code) when it is installed, and
+;;      in OpenCode otherwise (`eaalm-connect-agent-program').
 ;;   2. Workbench's chat listens (`wb server on' otherwise).
-;;   3. Claude Code knows emacs-os-mcp, and its entry reads the token
-;;      when it connects, or runs emacs-os-mcp's bridge to its unix
-;;      socket, which reads it at each message (`claude mcp add-json'
-;;      otherwise).  An entry that holds a copy of the token stops
+;;   3. The agent's program knows emacs-os-mcp, and its entry reads the
+;;      token when it connects, or runs emacs-os-mcp's bridge to its
+;;      unix socket, which reads it at each message.  Otherwise Claude
+;;      Code gets it with `claude mcp add-json', and OpenCode in its
+;;      config file.  An entry that holds a copy of the token stops
 ;;      working at the next login, where emacs-os-mcp makes a new token
 ;;      for each login.
 ;;   4. The commander's agent token is in ~/.authinfo (made with
@@ -73,6 +76,7 @@
 (declare-function emacs-os-commander-start-orchestrator "emacs-os-commander" ())
 (declare-function emacs-os-commander "emacs-os-commander" ())
 (declare-function emacs-os-mcp-claude-code-setup "emacs-os-mcp" ())
+(declare-function emacs-os-mcp-opencode-setup "emacs-os-mcp" (&optional socket))
 (declare-function emacs-os-commander-verify-lines "emacs-os-commander" ())
 
 (defgroup eaalm-connect nil
@@ -86,6 +90,10 @@
 
 (defcustom eaalm-connect-claude-config-file "~/.claude.json"
   "Claude Code's config file, where its user MCP servers are listed."
+  :type 'file)
+
+(defcustom eaalm-connect-opencode-config-file "~/.config/opencode/opencode.json"
+  "OpenCode's config file, where its MCP servers are listed."
   :type 'file)
 
 (defconst eaalm-connect--buffer-name "*eaalm-connect*"
@@ -165,6 +173,74 @@ for the answer, so the check would hang until it times out."
             ((eaalm-connect--bridge-p (cdr entry)) 'reads)
             (t 'none)))))
 
+;;;; The agent's program
+
+(defun eaalm-connect-agent-program ()
+  "Return the program the agent runs in: \"claude\", \"opencode\" or nil.
+It is the orchestrator's program, Claude Code, when that is on PATH,
+and OpenCode otherwise, which Workbench needs in any case."
+  (cond ((executable-find (car emacs-os-commander-orchestrator-command))
+         "claude")
+        ((executable-find "opencode") "opencode")))
+
+(defun eaalm-connect--opencode-config ()
+  "Return OpenCode's config as an alist, or nil if there is none.
+Return `unreadable' when the file is there but is not plain JSON (a
+comment in it, say)."
+  (let ((file (expand-file-name eaalm-connect-opencode-config-file)))
+    (when (file-readable-p file)
+      (condition-case nil
+          (with-temp-buffer
+            (insert-file-contents file)
+            (json-parse-buffer :object-type 'alist))
+        (json-error 'unreadable)))))
+
+(defun eaalm-connect--opencode-entry ()
+  "Return how OpenCode's entry for emacs-os-mcp gets the token.
+The values are those of `eaalm-connect--claude-entry', and `unreadable'
+when OpenCode's config file is not plain JSON.  OpenCode reads a
+header's \"{file:...}\" from the file each time it connects."
+  (let ((config (eaalm-connect--opencode-config)))
+    (if (eq config 'unreadable)
+        'unreadable
+      (when-let* ((entry (assq (intern emacs-os-mcp-server-name)
+                               (alist-get 'servers (alist-get 'mcp config)))))
+        (let ((auth (alist-get 'Authorization (alist-get 'headers (cdr entry)))))
+          (cond ((and (stringp auth) (string-search "{file:" auth)) 'reads)
+                (auth 'copy)
+                ((eaalm-connect--bridge-p
+                  (let ((command (alist-get 'command (cdr entry))))
+                    (if (vectorp command)
+                        `((type . "stdio") (command . ,(aref command 0)))
+                      (cdr entry))))
+                 'reads)
+                (t 'none)))))))
+
+(defun eaalm-connect--add-mcp-to-opencode ()
+  "Put emacs-os-mcp's entry in OpenCode's config file; return t if it worked.
+The entry replaces one of the same name.  The old file is kept beside it
+with \"~\" added to its name."
+  (let* ((file (expand-file-name eaalm-connect-opencode-config-file))
+         (config (eaalm-connect--opencode-config))
+         (entry (json-parse-string
+                 (concat "{" (let ((inhibit-message t))
+                               (emacs-os-mcp-opencode-setup))
+                         "}")
+                 :object-type 'alist))
+         (mcp (alist-get 'mcp config))
+         (servers (assq-delete-all (caar entry)
+                                   (copy-alist (alist-get 'servers mcp)))))
+    (unless (eq config 'unreadable)
+      (setf (alist-get 'servers mcp) (append servers entry))
+      (setf (alist-get 'mcp config) mcp)
+      (make-directory (file-name-directory file) t)
+      (when (file-exists-p file)
+        (copy-file file (concat file "~") t))
+      (with-temp-file file
+        (insert (json-serialize config))
+        (json-pretty-print-buffer))
+      t)))
+
 (defun eaalm-connect--token-lasts-p ()
   "Return t if emacs-os-mcp's token is the same after the next login.
 It is not where the token file is in the runtime directory, which is
@@ -231,13 +307,15 @@ The command replaces an entry of the same name."
 
 (defun eaalm-connect--check-programs ()
   "Return the line for the programs: (STATUS TEXT)."
-  (let ((missing (seq-remove #'executable-find
-                             (list "wb" "tmux"
-                                   (car emacs-os-commander-orchestrator-command)))))
-    (if missing
-        (list 'todo (format "Not on PATH: %s (for Workbench, see the manual's Quick start, Workbench first)"
-                            (string-join missing ", ")))
-      (list 'ok "wb, tmux and the orchestrator's program are on PATH"))))
+  (let ((missing (seq-remove #'executable-find '("wb" "tmux" "opencode"))))
+    (cond
+     (missing
+      (list 'todo (format "Not on PATH: %s (for Workbench, see the manual's Quick start, Workbench first)"
+                          (string-join missing ", "))))
+     ((equal (eaalm-connect-agent-program) "claude")
+      (list 'ok "wb, tmux and OpenCode are on PATH; the agent runs in Claude Code"))
+     (t
+      (list 'ok "wb, tmux and OpenCode are on PATH; the agent runs in OpenCode, since Claude Code is not installed")))))
 
 (defun eaalm-connect--check-chat ()
   "Return the line for Workbench's chat: (STATUS TEXT)."
@@ -253,9 +331,34 @@ The command replaces an entry of the same name."
        "Started Workbench's chat (wb server on)"))
 
 (defun eaalm-connect--check-mcp ()
-  "Return the line for Claude Code's emacs-os-mcp entry: (STATUS TEXT).
+  "Return the line for the agent program's emacs-os-mcp entry: (STATUS TEXT).
 An entry that holds a copy of a token made new at each login still
 works today: that is worth a note, and it is no failure."
+  (if (equal (eaalm-connect-agent-program) "opencode")
+      (eaalm-connect--check-opencode-mcp)
+    (eaalm-connect--check-claude-mcp)))
+
+(defun eaalm-connect--check-opencode-mcp ()
+  "Return the line for OpenCode's emacs-os-mcp entry: (STATUS TEXT)."
+  (let ((entry (eaalm-connect--opencode-entry))
+        (file (abbreviate-file-name
+               (expand-file-name eaalm-connect-opencode-config-file))))
+    (cond
+     ((or (eq entry 'reads)
+          (and (eq entry 'copy) (eaalm-connect--token-lasts-p)))
+      (list 'ok "OpenCode knows emacs-os-mcp"))
+     ((eq entry 'unreadable)
+      (list 'todo (format "%s is not plain JSON, so EaaLM leaves it alone: M-x emacs-os-mcp-opencode-setup copies the entry to add under \"mcp\" and \"servers\""
+                          file)))
+     ((eq entry 'copy)
+      (list 'note "OpenCode's entry holds a copy of the token, which works until the next login: M-x eaalm-connect replaces it"))
+     ((eq entry 'none)
+      (list 'todo "OpenCode's entry for emacs-os-mcp sends no token: M-x eaalm-connect replaces it"))
+     (t (list 'todo (format "OpenCode does not know emacs-os-mcp: M-x eaalm-connect adds it to %s"
+                            file))))))
+
+(defun eaalm-connect--check-claude-mcp ()
+  "Return the line for Claude Code's emacs-os-mcp entry: (STATUS TEXT)."
   (let ((entry (eaalm-connect--claude-entry)))
     (cond
      ((or (eq entry 'reads)
@@ -268,6 +371,28 @@ works today: that is worth a note, and it is no failure."
      (t (list 'todo "Claude Code does not know emacs-os-mcp: M-x emacs-os-mcp-claude-code-setup copies the command")))))
 
 (defun eaalm-connect--fix-mcp ()
+  "Set the agent program's emacs-os-mcp entry after asking; return what was done."
+  (if (equal (eaalm-connect-agent-program) "opencode")
+      (eaalm-connect--fix-opencode-mcp)
+    (eaalm-connect--fix-claude-mcp)))
+
+(defun eaalm-connect--fix-opencode-mcp ()
+  "Set OpenCode's emacs-os-mcp entry after asking; return what was done."
+  (let ((entry (eaalm-connect--opencode-entry))
+        (file (abbreviate-file-name
+               (expand-file-name eaalm-connect-opencode-config-file))))
+    (and (not (eq entry 'unreadable))
+         (y-or-n-p (format (pcase entry
+                             ('copy "OpenCode's entry holds a copy of the token, \
+which works until the next login.  Replace it in %s? ")
+                             ('none "OpenCode's entry for emacs-os-mcp sends no token.  Replace it in %s? ")
+                             (_ "OpenCode does not know emacs-os-mcp.  Add it to %s? "))
+                           file))
+         (eaalm-connect--add-mcp-to-opencode)
+         (format "Added emacs-os-mcp to %s; OpenCode connects at its next start"
+                 file))))
+
+(defun eaalm-connect--fix-claude-mcp ()
   "Set Claude Code's emacs-os-mcp entry after asking; return what was done."
   (let ((entry (eaalm-connect--claude-entry)))
     (and (y-or-n-p (pcase entry
@@ -300,11 +425,17 @@ which works until the next login.  Replace it? ")
        (eql 0 (call-process "tmux" nil nil nil "has-session" "-t"
                             emacs-os-commander-tmux-session))))
 
+(defconst eaalm-connect--opencode-start
+  "The agent runs in OpenCode: type /new in the commander to start a conversation (it needs the delegate token, see the manual's Quick start)"
+  "What to do when the agent runs in OpenCode, which /start cannot start.")
+
 (defun eaalm-connect--check-orchestrator ()
   "Return the line for the orchestrator: (STATUS TEXT)."
-  (if (eaalm-connect--orchestrator-running-p)
-      (list 'ok "The orchestrator runs in tmux")
-    (list 'note "The orchestrator does not run: M-x eaalm-connect starts it")))
+  (cond ((eaalm-connect--orchestrator-running-p)
+         (list 'ok "The orchestrator runs in tmux"))
+        ((equal (eaalm-connect-agent-program) "opencode")
+         (list 'note eaalm-connect--opencode-start))
+        (t (list 'note "The orchestrator does not run: M-x eaalm-connect starts it"))))
 
 (defconst eaalm-connect--steps
   '((eaalm-connect--check-programs)
@@ -327,11 +458,22 @@ worth a note."
       (and (or (memq status '(ok note)) done) t))))
 
 (defun eaalm-connect--mcp ()
-  "Check Claude Code's emacs-os-mcp entry, offering to set it; return t if set."
+  "Check the agent's emacs-os-mcp entry, offering to set it; return t if set."
   (eaalm-connect--step #'eaalm-connect--check-mcp #'eaalm-connect--fix-mcp))
 
 (defun eaalm-connect--orchestrator ()
-  "Start the orchestrator and open the commander; return t if it runs."
+  "Start the orchestrator and open the commander; return t if it runs.
+When the agent runs in OpenCode, open the commander and say how to start
+a conversation there, which `emacs-os-commander-start-orchestrator'
+cannot do."
+  (if (equal (eaalm-connect-agent-program) "opencode")
+      (progn (eaalm-connect--report 'note eaalm-connect--opencode-start)
+             (emacs-os-commander)
+             t)
+    (eaalm-connect--claude-orchestrator)))
+
+(defun eaalm-connect--claude-orchestrator ()
+  "Start the orchestrator in tmux and open the commander; return t if it runs."
   (let ((note (emacs-os-commander-start-orchestrator)))
     (if (string-match-p "\\`\\(Started\\|Already running\\)" note)
         (progn (eaalm-connect--report 'ok note)

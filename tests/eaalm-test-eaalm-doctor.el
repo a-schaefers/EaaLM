@@ -146,7 +146,7 @@ the doctor has to do is what `eaalm-connect' reports when told no."
                   ((symbol-function 'eaalm-connect--ask-commander) #'ignore)
                   ((symbol-function 'eaalm-connect--ask-workbench) #'ignore)
                   ((symbol-function 'eaalm-doctor--module-on-p) (lambda (_) t)))
-          (eaalm-test-with-programs '("wb" "tmux" "claude")
+          (eaalm-test-with-programs '("wb" "tmux" "opencode" "claude")
             (let ((todo (seq-filter (lambda (line) (eq (car line) 'todo))
                                     (eaalm-doctor-check-workbench))))
               (should-not asked)

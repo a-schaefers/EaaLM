@@ -20,24 +20,26 @@
 EaaLM is Emacs with an agent at its center. You need the agent's programs as
 well as Emacs:
 
-| What                                    | Why                                                     |
-|-----------------------------------------+---------------------------------------------------------|
-| Claude Code (=claude=)                  | runs the agent you talk to from Emacs                   |
-| [[https://github.com/a-schaefers/workbench][Workbench]]                               | gives the agent its subagents and sandboxed agents      |
-| OpenCode 2.3 or newer                   | runs Workbench's subagents, even if you use Claude Code |
-| =tmux=                                  | keeps the agent running in the background               |
-| Emacs 31 or newer, git and a C compiler | run EaaLM itself                                        |
+| What                                    | Why                                                |
+|-----------------------------------------+----------------------------------------------------|
+| [[https://github.com/a-schaefers/workbench][Workbench]]                               | gives the agent its subagents and sandboxed agents |
+| OpenCode 2.3 or newer                   | runs the agent and Workbench's subagents           |
+| =tmux=                                  | keeps the agent running in the background          |
+| Emacs 31 or newer, git and a C compiler | run EaaLM itself                                   |
+| Claude Code (=claude=), optional        | runs the agent instead of OpenCode, when installed |
 
 EaaLM runs on Linux, macOS and Windows. On Windows, install everything inside
 WSL2, Emacs too. EaaLM is a Linux program there.
 
 Some of this costs money:
 
-- Claude Code needs a Claude subscription or an API key from Anthropic. Both
-  are paid.
-- The subagents need a model. You can connect an API provider in OpenCode
-  with =/connect=, which you pay for by use. You can also run a local model on
-  your own GPU, which costs nothing more.
+- The agent and the subagents need a model. In OpenCode you can buy a plan
+  such as OpenCode Go, or connect an API provider with =/connect= and pay by
+  use. You can also run a local model on your own GPU, which costs nothing
+  more.
+- Claude Code is optional. It needs a Claude subscription or an API key from
+  Anthropic, and both are paid. With it installed, the agent runs in Claude
+  Code and the subagents still run in OpenCode.
 - Services that make pictures, sound and video are optional. They are paid
   too.
 
@@ -64,10 +66,10 @@ You will meet these names in the manual:
 EaaLM is built for the agent to drive, and the agent comes from
 [[https://github.com/a-schaefers/workbench][Workbench]]. So set up Workbench before Emacs:
 
-1. Install Claude Code, OpenCode and the Workbench plugin, as Workbench's
-   README says. Workbench runs in the OpenCode CLI too, but the commander
-   starts Claude Code.
-2. Start Claude Code in one of your projects and type =/workbench=.
+1. Install OpenCode and the Workbench plugin, as Workbench's README says.
+   Add Claude Code too if you want the agent to run there.
+2. Start OpenCode (or Claude Code) in one of your projects, pick the
+   strongest model you have, and type =/workbench=.
 3. Workbench's web app starts with it, at http://localhost:8090. The
    first session also puts the =wb= command in =~/.local/bin=. In a
    terminal, =wb server url= prints the link to open, with the key the web
@@ -183,6 +185,11 @@ you from any buffer, and they are the ones to remember:
 The agent keeps working while the commander is hidden. To do the setup steps
 yourself instead, see [[./documentation.org#commander-setup][Commander setup]].
 
+Without Claude Code, the agent runs in OpenCode. The commander cannot start
+OpenCode in tmux yet, so you start a conversation with =/new= at its prompt.
+OpenCode's background service runs it, and =opencode= shows it live if you
+want to watch. =/new= needs the [[#let-the-commander-answer-for-you][delegate token]] from the next step.
+
 ** Let the commander answer for you
 This step is optional. It makes a second token, the /delegate token/, which
 lets the commander speak as you. With it, you answer the agent's permission
@@ -214,13 +221,16 @@ to the commander. [[./documentation.org#commander-setup][Commander setup]] lists
 of the first three:
 
 - It starts Workbench's web app with =wb server on=, if it is not running.
-- It adds emacs-os-mcp to Claude Code's MCP servers, under the name =emacs=.
-  Claude Code keeps the entry in =~/.claude.json=. The entry holds no copy of
+- It adds emacs-os-mcp to the agent's MCP servers, under the name =emacs=.
+  Claude Code keeps the entry in =~/.claude.json=. Without Claude Code, the
+  entry goes in OpenCode's =~/.config/opencode/opencode.json=, and the old
+  file stays beside it as =opencode.json~=. The entry holds no copy of
   emacs-os-mcp's token: it reads the token file each time it connects.
 - It makes the commander's agent token with =wb server token add=. It adds the
   token to =~/.authinfo= and never shows it. A new =~/.authinfo= is readable
   by you alone.
-- It starts the agent in a tmux session named =emacs-os-commander=.
+- It starts the agent in a tmux session named =emacs-os-commander=, when
+  the agent runs in Claude Code.
 
 [[#undo][Undo]] says how to take each of them back.
 
@@ -246,6 +256,7 @@ want no trace left:
 | the agent token, in Workbench            | =wb server token revoke emacs-os-commander=                                       |
 | the delegate token, if you made one      | =wb server token revoke emacs-os-commander-as-user=                               |
 | Claude Code's entry for emacs-os-mcp     | =claude mcp remove --scope user emacs=                                            |
+| OpenCode's entry for emacs-os-mcp        | delete =emacs= under =mcp= and =servers= in =~/.config/opencode/opencode.json=    |
 | the agent's tmux session                 | =tmux kill-session -t emacs-os-commander=                                         |
 | Workbench's web app                      | =wb server off=                                                                   |
 

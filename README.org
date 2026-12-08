@@ -27,8 +27,9 @@ connects your Emacs to an AI agent, and the agent works in it beside you.
 It presses keys, runs commands and changes Emacs while it runs, on the
 screen you are watching.
 
-You need Emacs 31 or newer, and a Claude subscription or API key for the
-agent. [[./docs/quick-start.org][Quick start]] covers the rest, step by step.
+You need Emacs 31 or newer, Workbench and OpenCode, and a model for the
+agent. That can be an OpenCode plan, an API key or a model on your own
+GPU. Claude Code is optional. [[./docs/quick-start.org][Quick start]] covers the rest, step by step.
 
 #+BEGIN_QUOTE
 In 1958, John McCarthy, who had helped give artificial intelligence its
@@ -59,7 +60,7 @@ the agent and its studio.
 | EaaLM, this repository | The Emacs. The same keys jump to a definition, rename or debug in every language. Its packages are a tested set you can update and roll back. =M-x eaalm-doctor= says what to fix, and ~F1~ opens this manual | you clone it         |
 | [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]           | The agent's hands. It lets the agent press keys, run commands and see the screen, with full control on purpose                                                                                                | EaaLM installs it    |
 | [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]]     | The chat buffer where you talk to the agent, on ~C-`~ or ~F12~. =/model= changes the agent's model as you go                                                                                                  | EaaLM installs it    |
-| [[https://github.com/a-schaefers/workbench][Workbench]]              | The studio. The agent runs in Claude Code with Workbench's plugin. It hands work to subagents in OpenCode, on your GPU or an API, and they work in a sandbox                                                  | you install it first |
+| [[https://github.com/a-schaefers/workbench][Workbench]]              | The studio. The agent runs in OpenCode or Claude Code with Workbench's plugin. It hands work to subagents in OpenCode, on your GPU or an API, and they work in a sandbox                                                  | you install it first |
 
 *What the agent does.* How well it does these things depends on the
 model you give it.
