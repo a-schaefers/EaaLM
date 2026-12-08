@@ -37,6 +37,9 @@ Thanks!
 * Asking for help
 Look first where the answer may be:
 
+- The doctor: =M-x eaalm-doctor=, or =~/.emacs.d/bin/eaalm doctor= when Emacs
+  does not start. It says what is missing or wrong, and what to do (see
+  [[./documentation.org#the-doctor][The doctor]]).
 - The agent: press ~C-`~ or ~F12~ and ask. It reads this manual, your
   configuration and your buffers.
 - This manual: ~F1~ in Emacs, or =M-x eaalm-manual-search= to search every
@@ -50,12 +53,16 @@ Still stuck? Open an issue on [[https://github.com/emacs-os/EaaLM/issues][GitHub
 * Reporting issues
 Issues go on the [[https://github.com/emacs-os/EaaLM/issues][issue tracker]]. Please:
 
-- Search the tracker first: it may be known.
+- Run the doctor first (=M-x eaalm-doctor=, or =~/.emacs.d/bin/eaalm doctor=):
+  it may say what is wrong.
+- Search the tracker: it may be known.
 - Update first (=M-x eaalm-update=; on rolling, =M-x elpaca-update-all= too):
   it may be fixed.
 - Use a clear title, and describe the problem in full sentences.
 - Include:
-  - =M-x emacs-version= and your system;
+  - what =~/.emacs.d/bin/eaalm info= prints: Emacs, its build, your system,
+    EaaLM's commit, your channel, keys and modules, and nothing personal;
+  - the doctor's lines that are not ok;
   - =boot-log=, if a module failed;
   - the mode and the file type where it happens;
   - the steps to reproduce it, and the backtrace (=M-x toggle-debug-on-error=);

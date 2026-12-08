@@ -9,6 +9,7 @@
 !contrib/
 !early-init.el
 !init.el
+!bin/
 !lib
 !modules
 !personal-example.el

@@ -1,0 +1,40 @@
+#!/bin/sh
+# EaaLM from a shell, for when you are not in Emacs, or it does not start.
+#
+#   bin/eaalm doctor   check this EaaLM: what is ok, worth a note, or to do
+#   bin/eaalm info     the facts a bug report needs, nothing personal
+#   bin/eaalm help     this
+#
+# doctor exits with 0 when all is ok, 1 with notes, 2 with something to do.
+# It runs in `emacs --batch` without starting the configuration: it reads
+# init.el's definitions and your personal file, and the rest from the disk,
+# so it starts no server and moves no package.  M-x eaalm-doctor in a running
+# Emacs checks the same, and what only a running EaaLM knows.
+#
+# EMACS names the Emacs to run (default: emacs).  The configuration is the
+# clone this script is in, wherever it is linked from.
+
+usage() { sed -n '2,15p' "$self" | sed 's/^# \{0,1\}//'; }
+
+# This script's own directory, through any links to it.
+self=$0
+while [ -L "$self" ]; do
+    link=$(readlink "$self")
+    case $link in
+        /*) self=$link ;;
+        *) self=$(dirname "$self")/$link ;;
+    esac
+done
+dir=$(cd "$(dirname "$self")/.." && pwd) || exit 64
+
+run() {
+    "${EMACS:-emacs}" -Q --batch --init-directory "$dir" -L "$dir/lib" \
+        -l eaalm-doctor -f "$1"
+}
+
+case ${1:-help} in
+    doctor) run eaalm-doctor-batch ;;
+    info) run eaalm-doctor-info-batch ;;
+    help|-h|--help) usage ;;
+    *) usage >&2; exit 64 ;;
+esac

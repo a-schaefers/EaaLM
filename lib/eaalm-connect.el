@@ -50,6 +50,10 @@
 ;; Emacs), the commander's check of its sandboxed conversations, and
 ;; Workbench's `wb profiles', which says which sandboxed agents can run.
 ;;
+;; Each step is a check, which changes nothing, and a fix, which asks
+;; first.  `M-x eaalm-doctor' runs the checks alone, through
+;; `eaalm-connect-check-lines'.
+;;
 ;; `eaalm-connect-hint' says in one message, at startup, when the
 ;; connection is not set up yet; it does nothing once it is.
 
@@ -62,12 +66,14 @@
 (defvar emacs-os-commander-token-login)
 (defvar emacs-os-commander-directory)
 (defvar emacs-os-commander-orchestrator-command)
+(defvar emacs-os-commander-tmux-session)
 (defvar emacs-os-mcp-server-name)
 (defvar emacs-os-mcp-token-file)
 (defvar emacs-os-mcp-port)
 (declare-function emacs-os-commander-start-orchestrator "emacs-os-commander" ())
 (declare-function emacs-os-commander "emacs-os-commander" ())
 (declare-function emacs-os-mcp-claude-code-setup "emacs-os-mcp" ())
+(declare-function emacs-os-commander-verify-lines "emacs-os-commander" ())
 
 (defgroup eaalm-connect nil
   "Connect EaaLM to Workbench."
@@ -217,74 +223,112 @@ The command replaces an entry of the same name."
             (emacs-os-mcp-claude-code-setup)))))
 
 ;;;; Steps
+;;
+;; Each step is a check, which says how things are and changes nothing,
+;; and a fix, which asks first and returns what it did.  `eaalm-connect'
+;; runs both; `eaalm-doctor' runs only the checks
+;; (`eaalm-connect-check-lines').
 
-(defun eaalm-connect--programs ()
-  "Check the programs; return t if all are on PATH."
+(defun eaalm-connect--check-programs ()
+  "Return the line for the programs: (STATUS TEXT)."
   (let ((missing (seq-remove #'executable-find
                              (list "wb" "tmux"
                                    (car emacs-os-commander-orchestrator-command)))))
     (if missing
-        (progn (eaalm-connect--report
-                'todo (format "Not on PATH: %s (for Workbench, see the manual's Quick start, Workbench first)"
-                              (string-join missing ", ")))
-               nil)
-      (eaalm-connect--report 'ok "wb, tmux and the orchestrator's program are on PATH")
-      t)))
+        (list 'todo (format "Not on PATH: %s (for Workbench, see the manual's Quick start, Workbench first)"
+                            (string-join missing ", ")))
+      (list 'ok "wb, tmux and the orchestrator's program are on PATH"))))
 
-(defun eaalm-connect--chat ()
-  "Check Workbench's chat, offering to start it; return t if it listens."
-  (cond
-   ((eaalm-connect--chat-listening-p)
-    (eaalm-connect--report 'ok (format "Workbench's chat listens at %s" emacs-os-commander-url))
-    t)
-   ((and (y-or-n-p "Workbench's chat is not running.  Start it (wb server on)? ")
-         (eql 0 (call-process "wb" nil nil nil "server" "on"))
-         (eaalm-connect--chat-listening-p))
-    (eaalm-connect--report 'done "Started Workbench's chat (wb server on)")
-    t)
-   (t (eaalm-connect--report 'todo "Workbench's chat does not listen: run wb server on")
-      nil)))
+(defun eaalm-connect--check-chat ()
+  "Return the line for Workbench's chat: (STATUS TEXT)."
+  (if (eaalm-connect--chat-listening-p)
+      (list 'ok (format "Workbench's chat listens at %s" emacs-os-commander-url))
+    (list 'todo "Workbench's chat does not listen: run wb server on")))
 
-(defun eaalm-connect--mcp ()
-  "Check Claude Code's emacs-os-mcp entry, offering to set it; return t if set.
+(defun eaalm-connect--fix-chat ()
+  "Start Workbench's chat after asking; return what was done, or nil."
+  (and (y-or-n-p "Workbench's chat is not running.  Start it (wb server on)? ")
+       (eql 0 (call-process "wb" nil nil nil "server" "on"))
+       (eaalm-connect--chat-listening-p)
+       "Started Workbench's chat (wb server on)"))
+
+(defun eaalm-connect--check-mcp ()
+  "Return the line for Claude Code's emacs-os-mcp entry: (STATUS TEXT).
 An entry that holds a copy of a token made new at each login still
-works today: that is worth a note and an offer, and it is no failure."
+works today: that is worth a note, and it is no failure."
   (let ((entry (eaalm-connect--claude-entry)))
     (cond
      ((or (eq entry 'reads)
           (and (eq entry 'copy) (eaalm-connect--token-lasts-p)))
-      (eaalm-connect--report 'ok "Claude Code knows emacs-os-mcp")
-      t)
+      (list 'ok "Claude Code knows emacs-os-mcp"))
      ((eq entry 'copy)
-      (if (and (y-or-n-p "Claude Code's entry holds a copy of the token, \
-which works until the next login.  Replace it? ")
-               (eaalm-connect--add-mcp-to-claude))
-          (eaalm-connect--report 'done "Claude Code now reads the token when it connects; in a running session, /mcp reconnects")
-        (eaalm-connect--report 'note "Claude Code's entry holds a copy of the token, which works until the next login: M-x emacs-os-mcp-claude-code-setup copies the command that replaces it"))
-      t)
-     ((and (y-or-n-p (if entry
-                         "Claude Code's entry for emacs-os-mcp sends no token.  Replace it? "
-                       "Claude Code does not know emacs-os-mcp.  Add it? "))
-           (eaalm-connect--add-mcp-to-claude))
-      (eaalm-connect--report 'done "Added emacs-os-mcp to Claude Code")
-      t)
-     (t (eaalm-connect--report 'todo "Claude Code does not know emacs-os-mcp: M-x emacs-os-mcp-claude-code-setup copies the command")
-        nil))))
+      (list 'note "Claude Code's entry holds a copy of the token, which works until the next login: M-x emacs-os-mcp-claude-code-setup copies the command that replaces it"))
+     ((eq entry 'none)
+      (list 'todo "Claude Code's entry for emacs-os-mcp sends no token: M-x emacs-os-mcp-claude-code-setup copies the command that replaces it"))
+     (t (list 'todo "Claude Code does not know emacs-os-mcp: M-x emacs-os-mcp-claude-code-setup copies the command")))))
 
-(defun eaalm-connect--token ()
-  "Check the commander's agent token, offering to make it; return t if saved."
-  (cond
-   ((eaalm-connect--token-saved-p)
-    (eaalm-connect--report 'ok "The commander's agent token is saved")
-    t)
-   ((and (y-or-n-p (format "Make the commander's agent token and save it in %s? "
-                           eaalm-connect-authinfo-file))
-         (eaalm-connect--make-token))
-    (eaalm-connect--report 'done (format "Made the commander's agent token and saved it in %s"
-                                         eaalm-connect-authinfo-file))
-    t)
-   (t (eaalm-connect--report 'todo "No agent token for the commander: see Commander setup in the manual")
-      nil)))
+(defun eaalm-connect--fix-mcp ()
+  "Set Claude Code's emacs-os-mcp entry after asking; return what was done."
+  (let ((entry (eaalm-connect--claude-entry)))
+    (and (y-or-n-p (pcase entry
+                     ('copy "Claude Code's entry holds a copy of the token, \
+which works until the next login.  Replace it? ")
+                     ('none "Claude Code's entry for emacs-os-mcp sends no token.  Replace it? ")
+                     (_ "Claude Code does not know emacs-os-mcp.  Add it? ")))
+         (eaalm-connect--add-mcp-to-claude)
+         (if (eq entry 'copy)
+             "Claude Code now reads the token when it connects; in a running session, /mcp reconnects"
+           "Added emacs-os-mcp to Claude Code"))))
+
+(defun eaalm-connect--check-token ()
+  "Return the line for the commander's agent token: (STATUS TEXT)."
+  (if (eaalm-connect--token-saved-p)
+      (list 'ok "The commander's agent token is saved")
+    (list 'todo "No agent token for the commander: see Commander setup in the manual")))
+
+(defun eaalm-connect--fix-token ()
+  "Make the commander's agent token after asking; return what was done."
+  (and (y-or-n-p (format "Make the commander's agent token and save it in %s? "
+                         eaalm-connect-authinfo-file))
+       (eaalm-connect--make-token)
+       (format "Made the commander's agent token and saved it in %s"
+               eaalm-connect-authinfo-file)))
+
+(defun eaalm-connect--orchestrator-running-p ()
+  "Return t if the orchestrator's tmux session runs."
+  (and (executable-find "tmux")
+       (eql 0 (call-process "tmux" nil nil nil "has-session" "-t"
+                            emacs-os-commander-tmux-session))))
+
+(defun eaalm-connect--check-orchestrator ()
+  "Return the line for the orchestrator: (STATUS TEXT)."
+  (if (eaalm-connect--orchestrator-running-p)
+      (list 'ok "The orchestrator runs in tmux")
+    (list 'note "The orchestrator does not run: M-x eaalm-connect starts it")))
+
+(defconst eaalm-connect--steps
+  '((eaalm-connect--check-programs)
+    (eaalm-connect--check-chat . eaalm-connect--fix-chat)
+    (eaalm-connect--check-mcp . eaalm-connect--fix-mcp)
+    (eaalm-connect--check-token . eaalm-connect--fix-token))
+  "The steps before the orchestrator, in order: (CHECK . FIX).
+CHECK returns (STATUS TEXT), STATUS being ok, note or todo.  FIX, which
+may be nil, asks and returns what it did, or nil when it did nothing.")
+
+(defun eaalm-connect--step (check fix)
+  "Run CHECK; unless it is ok, FIX; report the outcome.
+Return t if `eaalm-connect' may go on: the step is ok, fixed, or only
+worth a note."
+  (pcase-let ((`(,status ,text) (funcall check)))
+    (let ((done (and (not (eq status 'ok)) fix (funcall fix))))
+      (cond ((eq status 'ok) (eaalm-connect--report 'ok text))
+            (done (eaalm-connect--report 'done done))
+            (t (eaalm-connect--report status text)))
+      (and (or (memq status '(ok note)) done) t))))
+
+(defun eaalm-connect--mcp ()
+  "Check Claude Code's emacs-os-mcp entry, offering to set it; return t if set."
+  (eaalm-connect--step #'eaalm-connect--check-mcp #'eaalm-connect--fix-mcp))
 
 (defun eaalm-connect--orchestrator ()
   "Start the orchestrator and open the commander; return t if it runs."
@@ -309,21 +353,24 @@ It is beside the package's source, and an older emacs-os-mcp has none."
               ((file-executable-p program)))
     program))
 
-(defun eaalm-connect--verified (process _event)
-  "Add what PROCESS, emacs-os-mcp's own check, said to the report."
-  (unless (process-live-p process)
-    (let ((lines (with-current-buffer (process-buffer process)
-                   (split-string (buffer-string) "\n" t))))
-      (kill-buffer (process-buffer process))
-      (dolist (line lines)
-        (eaalm-connect--report (if (string-match-p ": ok\\(?::\\|\\'\\)" line)
-                                   'ok
-                                 'todo)
-                               (concat "emacs-os-mcp, " line))))))
+(defun eaalm-connect--verify-lines (output)
+  "Return the lines for OUTPUT, what emacs-os-mcp's own check printed.
+Each is (STATUS TEXT)."
+  (mapcar (lambda (line)
+            (list (if (string-match-p ": ok\\(?::\\|\\'\\)" line) 'ok 'todo)
+                  (concat "emacs-os-mcp, " line)))
+          (split-string output "\n" t)))
 
-(defun eaalm-connect--ask-emacs-os-mcp ()
-  "Run emacs-os-mcp's own check; its lines go to the report when it ends.
-It asks the server, which is this Emacs, so it must not be waited for."
+(defun eaalm-connect--report-lines (lines)
+  "Add LINES, each (STATUS TEXT), to the report."
+  (pcase-dolist (`(,status ,text) lines)
+    (eaalm-connect--report status text)))
+
+(defun eaalm-connect--ask-emacs-os-mcp (&optional done)
+  "Run emacs-os-mcp's own check; call DONE with its lines when it ends.
+DONE gets a list of (STATUS TEXT); without it, they go to the report.
+The check asks the server, which may be this Emacs, so it must not be
+waited for here.  Return the process, or nil without the program."
   (when-let* ((program (eaalm-connect--verify-program)))
     (make-process :name "eaalm-connect-verify"
                   :buffer (generate-new-buffer " *eaalm-connect-verify*")
@@ -335,17 +382,30 @@ It asks the server, which is this Emacs, so it must not be waited for."
                                   eaalm-connect-claude-config-file))
                   :connection-type 'pipe
                   :noquery t
-                  :sentinel #'eaalm-connect--verified)))
+                  :sentinel
+                  (lambda (process _event)
+                    (unless (process-live-p process)
+                      (let ((output (with-current-buffer (process-buffer process)
+                                      (buffer-string))))
+                        (kill-buffer (process-buffer process))
+                        (funcall (or done #'eaalm-connect--report-lines)
+                                 (eaalm-connect--verify-lines output))))))))
+
+(defun eaalm-connect--commander-lines ()
+  "Return what the commander says of its sandboxed conversations.
+Each line is (STATUS TEXT).  An older commander has no such check, and
+is said to be one."
+  (if (fboundp 'emacs-os-commander-verify-lines)
+      (mapcar (lambda (line)
+                (list (if (string-prefix-p "ok:" line) 'ok 'todo)
+                      (concat "commander, " line)))
+              (emacs-os-commander-verify-lines))
+    (list (list 'note
+                "commander, too old for sandboxed conversations: M-x eaalm-update"))))
 
 (defun eaalm-connect--ask-commander ()
-  "Add what the commander says of its sandboxed conversations to the report.
-An older commander has no such check, and is said to be one."
-  (if (fboundp 'emacs-os-commander-verify-lines)
-      (dolist (line (emacs-os-commander-verify-lines))
-        (eaalm-connect--report (if (string-prefix-p "ok:" line) 'ok 'todo)
-                               (concat "commander, " line)))
-    (eaalm-connect--report
-     'note "commander, too old for sandboxed conversations: M-x eaalm-update")))
+  "Add what the commander says of its sandboxed conversations to the report."
+  (eaalm-connect--report-lines (eaalm-connect--commander-lines)))
 
 (defun eaalm-connect--profiles-lines (status output)
   "Return the report's lines for `wb profiles --json': (STATUS TEXT)...
@@ -380,10 +440,16 @@ OUTPUT what it printed.  A Workbench without the command prints none."
     (let ((output (with-current-buffer (process-buffer process)
                     (buffer-string))))
       (kill-buffer (process-buffer process))
-      (pcase-dolist (`(,status ,text)
-                     (eaalm-connect--profiles-lines
-                      (process-exit-status process) output))
-        (eaalm-connect--report status text)))))
+      (eaalm-connect--report-lines
+       (eaalm-connect--profiles-lines (process-exit-status process) output)))))
+
+(defun eaalm-connect--workbench-lines ()
+  "Run `wb profiles --json' and return its lines, each (STATUS TEXT).
+Nil when wb is not on PATH."
+  (when (executable-find "wb")
+    (with-temp-buffer
+      (let ((status (call-process "wb" nil '(t nil) nil "profiles" "--json")))
+        (eaalm-connect--profiles-lines status (buffer-string))))))
 
 (defun eaalm-connect--ask-workbench ()
   "Run `wb profiles --json'; its lines go to the report when it ends."
@@ -396,6 +462,22 @@ OUTPUT what it printed.  A Workbench without the command prints none."
                   :noquery t
                   :sentinel #'eaalm-connect--profiled)))
 
+;;;; For the doctor
+
+;;;###autoload
+(defun eaalm-connect-check-lines ()
+  "Check what `eaalm-connect' does, doing nothing; return the lines.
+Each is (STATUS TEXT), STATUS being ok, note or todo: its steps' checks,
+the orchestrator, and what the commander and Workbench say of
+themselves.  emacs-os-mcp's own check, which may ask this Emacs, is
+`eaalm-connect--ask-emacs-os-mcp'.  For `eaalm-doctor'."
+  (require 'emacs-os-commander)
+  (require 'emacs-os-mcp)
+  (append (mapcar (lambda (step) (funcall (car step))) eaalm-connect--steps)
+          (list (eaalm-connect--check-orchestrator))
+          (eaalm-connect--commander-lines)
+          (eaalm-connect--workbench-lines)))
+
 ;;;; Commands
 
 ;;;###autoload
@@ -407,10 +489,9 @@ checks the steps already done."
   (require 'emacs-os-commander)
   (require 'emacs-os-mcp)
   (eaalm-connect--start-report)
-  (if (and (eaalm-connect--programs)
-           (eaalm-connect--chat)
-           (eaalm-connect--mcp)
-           (eaalm-connect--token)
+  (if (and (seq-every-p (lambda (step)
+                          (eaalm-connect--step (car step) (cdr step)))
+                        eaalm-connect--steps)
            (eaalm-connect--orchestrator))
       (eaalm-connect--report 'ok "Connected: type what you want at the commander's prompt")
     (eaalm-connect--report 'todo "Stopped here; run M-x eaalm-connect again once it is done"))

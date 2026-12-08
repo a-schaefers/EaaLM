@@ -112,6 +112,7 @@
   - [[#the-web][The web]]
 - [[#emacs-server][Emacs server]]
 - [[#troubleshoot][Troubleshoot]]
+  - [[#the-doctor][The doctor]]
   - [[#loading-fails][Loading fails]]
   - [[#packages][Packages]]
   - [[#tree-sitter][Tree-sitter]]
@@ -332,6 +333,8 @@ package is configured is knowing its concern.
     |-- personal-example.el  the template for ~/.personal.el
     |-- user-defaults.el     the template for lisp.d/user.el
     |-- pins.eld             the package versions of the stable channel
+    |-- bin/
+    |     `-- eaalm          the doctor and the facts for a bug report, from a shell
     |-- modules/
     |     |-- init-defaults.el
     |     |-- init-elpaca.el
@@ -364,6 +367,7 @@ package is configured is knowing its concern.
 | =personal-example.el= | the template for =~/.personal.el=, every personal setting documented  |
 | =user-defaults.el=    | the template for =lisp.d/user.el=: crux and commented examples        |
 | =pins.eld=            | a commit for every package: the stable channel, an Elpaca lock file   |
+| =bin/eaalm=           | =doctor= and =info= from a shell (see [[#the-doctor][The doctor]])                  |
 | =docs/=               | the manual: =index.org= and a page per chapter, made into the website |
 | =tests/=              | the ERT tests, and what an agent must pass to finish a job            |
 | =.github/workflows/=  | what GitHub runs: the tests, every night too, and the website         |
@@ -2027,6 +2031,43 @@ Finish editing with ~C-x #~. To use it from your shell outside Emacs too, put
 Emacs manual (~C-h r~).
 
 * Troubleshoot
+** The doctor
+Something is missing or wrong? Run =M-x eaalm-doctor= first. It checks your
+EaaLM and shows a line for each thing in =*eaalm-doctor*=: /ok/, a /note/ (it
+works, and could work better), or /todo/, with what to do. It changes
+nothing; ~g~ in its buffer checks again. What it checks, each only where it
+applies (a module's programs only when the module is on):
+
+| Part               | What it checks                                                                                                     |
+|--------------------+--------------------------------------------------------------------------------------------------------------------|
+| Emacs              | version 31 or newer, native compilation, tree-sitter                                                               |
+| Programs           | those of [[./modules.org#programs-it-uses][Programs it uses]], and your login shell's PATH                         |
+| Grammars           | every tree-sitter grammar in =~/.emacs.d/tree-sitter/= loads                                                       |
+| Packages           | builds older than their source, failed installs, unused ones, the pins                                             |
+| Your configuration | failed or skipped modules, misspelled names, old variable names, an old user file, a password file others can read |
+| Workbench          | =M-x eaalm-connect='s checks (with the AI module), doing nothing                                                   |
+
+A program on your shell's PATH that Emacs cannot find gets a note with its
+directory, for =eaalm-path-insert= in the personal file (see
+[[#environment-variables-and-path][Environment variables and PATH]]). A password file is looked at for its
+mode only, never for what it holds.
+
+The same from a shell, when Emacs does not start or you are not in it:
+
+#+BEGIN_SRC sh
+  ~/.emacs.d/bin/eaalm doctor   # the doctor's lines; exits 0 all ok, 1 notes, 2 something to do
+  ~/.emacs.d/bin/eaalm info     # Emacs, system, EaaLM's commit and your choices, for a bug report
+  ~/.emacs.d/bin/eaalm help
+#+END_SRC
+
+=bin/eaalm doctor= runs in =emacs --batch= without starting EaaLM: it reads
+=init.el='s definitions and your personal file, and the rest from the disk, so
+it starts no server and moves no package. What only a running EaaLM knows,
+the modules that failed and Elpaca's failed installs, is =M-x eaalm-doctor='s.
+=bin/eaalm info= prints nothing personal: no file names, user names or
+hosts. The agent reads the doctor's lines too, as data
+(=eaalm-doctor-lines=).
+
 ** Loading fails
 A module that fails shows a warning (=*Warnings*=) and is skipped; Emacs still
 starts with the rest. Find it:
