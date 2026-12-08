@@ -35,9 +35,11 @@
 ;;   1. wb, tmux and the orchestrator's program (claude) are on PATH.
 ;;   2. Workbench's chat listens (`wb server on' otherwise).
 ;;   3. Claude Code knows emacs-os-mcp, and its entry reads the token
-;;      when it connects (`claude mcp add-json' otherwise).  An entry
-;;      that holds a copy of the token stops working at the next login,
-;;      where emacs-os-mcp makes a new token for each login.
+;;      when it connects, or runs emacs-os-mcp's bridge to its unix
+;;      socket, which reads it at each message (`claude mcp add-json'
+;;      otherwise).  An entry that holds a copy of the token stops
+;;      working at the next login, where emacs-os-mcp makes a new token
+;;      for each login.
 ;;   4. The commander's agent token is in ~/.authinfo (made with
 ;;      `wb server token add' otherwise; it is never shown).
 ;;   5. The orchestrator runs in tmux, and the commander opens.
@@ -124,13 +126,23 @@ STATUS is ok, done, note (it works, but not for long) or todo."
                t)
       (error nil))))
 
+(defun eaalm-connect--bridge-p (entry)
+  "Return t if ENTRY, a Claude Code MCP entry, runs emacs-os-mcp's bridge.
+The bridge passes each message to the server's unix socket with the
+token, which it reads from `emacs-os-mcp-token-file' at each one."
+  (let ((command (alist-get 'command entry)))
+    (and (equal (alist-get 'type entry) "stdio")
+         (stringp command)
+         (equal (file-name-nondirectory command) "emacs-os-mcp-bridge"))))
+
 (defun eaalm-connect--claude-entry ()
   "Return how Claude Code's entry for emacs-os-mcp gets the token.
 The value is nil when Claude Code has no such user MCP server, `reads'
-when the entry reads the token each time it connects, `copy' when it
-holds a copy of the token, and `none' when it sends no token.  Only the
-names of the entry's keys are looked at: a copy of the token is a
-secret.
+when the entry reads the token each time it connects or runs
+emacs-os-mcp's bridge to its unix socket (which reads it at each
+message), `copy' when it holds a copy of the token, and `none' when it
+sends no token.  Of the values only the bridge's command is looked at:
+a copy of the token is a secret.
 
 This reads Claude Code's config file rather than asking `claude mcp get',
 which checks the server's health: the server is this Emacs, busy waiting
@@ -144,6 +156,7 @@ for the answer, so the check would hang until it times out."
                              (alist-get 'mcpServers config))))
       (cond ((assq 'Authorization (alist-get 'headers (cdr entry))) 'copy)
             ((assq 'headersHelper (cdr entry)) 'reads)
+            ((eaalm-connect--bridge-p (cdr entry)) 'reads)
             (t 'none)))))
 
 (defun eaalm-connect--token-lasts-p ()

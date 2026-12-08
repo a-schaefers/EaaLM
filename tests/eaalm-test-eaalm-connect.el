@@ -120,14 +120,18 @@ the step's value, whether the entry was set again, and the report."
 
 (ert-deftest eaalm-connect-a-copied-token-works-until-the-next-login ()
   "emacs-os-mcp makes a new token at each login, in the runtime directory.
-An entry that reads it when it connects is right.  One that holds a
+An entry that reads it when it connects is right, and so is one that
+runs the bridge to the unix socket, which reads it at each message.  One that holds a
 copy still works today, so it is a note and an offer, not a failure;
 with a token that is kept, a copy is as good as ever.  The copy itself
 is a secret and shows up nowhere."
   (let ((reads "{\"type\": \"http\", \"headersHelper\": \"cat /run/x\"}")
+        (bridge (concat "{\"type\": \"stdio\", \"command\": \"/src/tools/emacs-os-mcp-bridge\","
+                        " \"args\": [\"--socket\", \"/run/x/door.sock\", \"--token-file\", \"/run/x/token\"]}"))
         (copy "{\"type\": \"http\", \"headers\": {\"Authorization\": \"Bearer s3cret\"}}"))
     (pcase-dolist (`(,entry ,lasts ,answer ,ok ,set-again ,says)
                    `((,reads nil nil t nil "  ok  ")
+                     (,bridge nil nil t nil "  ok  ")
                      (,copy  t   nil t nil "  ok  ")
                      (,copy  nil t   t t   "  done  ")
                      (,copy  nil nil t nil "  note  ")
