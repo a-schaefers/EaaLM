@@ -365,7 +365,7 @@ Emacs reads the new one.
 - *Tools that run code run only in trusted directories.* Some linters and
   language servers run a project's own code, such as its build scripts or
   its macros. They start only in =trusted-content=. Tools that only read code
-  run everywhere. Quick start's [[./quick-start.org#tell-eaalm-where-your-code-is][Tell EaaLM where your code is]] sets it up, and
+  run everywhere. Your first week's [[./first-week.org#tell-eaalm-where-your-code-is][Tell EaaLM where your code is]] sets it up, and
   [[./documentation.org#trusted-content][Trusted content]] lists the tools.
 - *Org's code blocks ask* before they run outside =trusted-content=, with the
   [[./contrib-modules.org#org-contrib][Org]] module.

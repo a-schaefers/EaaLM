@@ -1,0 +1,304 @@
+#+TITLE: Your first week
+#+DESCRIPTION: Find your way around EaaLM once it runs: the everyday keys, trusted code, updates, the modules, the personal file, your own Lisp and quick how-tos.
+#+STARTUP: overview
+
+#+ATTR_HTML: :align right :width 320
+[[file:../images/promo/eaalm-2.jpg]]
+
+This chapter is for your first days with EaaLM, once the agent answers you
+in the commander. It starts with the keys you use every day. Then it says
+where your own settings go and how EaaLM is put together. If you
+have not installed EaaLM yet, start with the [[./quick-start.org][Quick start]].
+
+* Table of Contents                                       :TOC_4_gh:noexport:
+- [[#finding-your-way][Finding your way]]
+  - [[#editing-style][Editing style]]
+  - [[#the-function-keys][The function keys]]
+  - [[#the-emacs-tutorial][The Emacs tutorial]]
+  - [[#universal-argument][Universal argument]]
+  - [[#module-and-package-discovery][Module and package discovery]]
+  - [[#key-bindings-discovery][Key bindings discovery]]
+  - [[#describe-functions][Describe functions]]
+  - [[#when-something-is-wrong][When something is wrong]]
+- [[#tell-eaalm-where-your-code-is][Tell EaaLM where your code is]]
+- [[#keep-it-up-to-date][Keep it up to date]]
+- [[#sandboxed-agents][Sandboxed agents]]
+- [[#modules-at-a-glance][Modules at a glance]]
+- [[#the-personal-file][The personal file]]
+- [[#your-own-lisp-lispd][Your own Lisp: lisp.d]]
+- [[#where-the-files-live][Where the files live]]
+- [[#how-tos][How-tos]]
+
+* Finding your way
+** Editing style
+This manual uses Emacs's own keys, /Holy/ in the setup box. There is no
+leader key and no modal editing. ~C-x C-f~ opens a file, ~C-x C-s~ saves it
+and ~M-x~ runs any command, as in every Emacs manual and tutorial on the web.
+
+EaaLM puts its own keys in two kinds of places. Most sit on the keys Emacs
+keeps for you: ~C-c~ and a letter, and ~F5~ to ~F9~. The rest sit on keys
+each language already uses, such as SLIME's ~C-c C-d d~ for documentation and
+~M-.~ for definitions.
+
+Coming from Vim? /Evil/, the other answer, gives you Vim's keys and a ~SPC~
+leader. See [[./vim-users.org][Vim users]].
+
+** The function keys
+You will use these keys every day. They do the same in every buffer, and the
+first two reach the agent:
+
+| Key   | What it does                                                         |
+|-------+----------------------------------------------------------------------|
+| ~C-`~ | drop the emacs-os commander down over the frame, Quake-style, and up |
+| ~F12~ | show or hide the emacs-os commander in a window                      |
+| ~F1~  | this manual, read-only; ~F1~ again puts back the buffer you were in  |
+| ~F5~  | compile or run: edit the command, it is remembered                   |
+| ~F6~  | indentation: Emacs's defaults (at start) or the house style          |
+| ~F7~  | debug this program (~C-u F7~: the plain debugger)                    |
+| ~F8~  | theme: dark or light                                                 |
+| ~F9~  | set or clear a breakpoint on this line                               |
+
+Help stays on ~C-h~, where Emacs has always had it.
+
+** The Emacs tutorial
+New to Emacs? Press ~C-h t~ for Emacs's own tutorial (see
+[[./beginners-tutorial.org#start-the-emacs-tutorial][Start the Emacs tutorial]]), then read the [[./beginners-tutorial.org][Beginners tutorial]].
+
+** Universal argument
+~C-u~ before a command changes what it does, as everywhere in Emacs. For
+example:
+
+- ~C-u F5~ compiles interactively.
+- ~C-u F7~ runs the plain debugger.
+- ~C-u M-/~ switches to the next completion model.
+- ~C-u C-c !~ lists the whole project's diagnostics.
+
+** Module and package discovery
+Every module is one short file. A comment at its top says what it does and
+lists its keys. To find where a package is configured:
+
+- ~M-x find-library~ opens a package's own source.
+- ~C-c p s g~ (in =~/.emacs.d=) searches every module for a name as you type.
+- ~M-x elpaca-manager~ lists every package Elpaca knows, installed or not.
+- The [[./modules.org][Modules]] chapter lists each module's packages.
+
+** Key bindings discovery
+- ~M-x~ shows each command's key binding and docstring beside it
+  (marginalia). So the command palette teaches you the keys.
+- ~C-h~ after a prefix lists every key under it: ~C-c l C-h~ shows the
+  language server keys, ~C-x t C-h~ the tab keys.
+- ~C-h b~ lists every binding active in this buffer. ~C-h m~ describes the
+  current modes and their keys.
+- ~M-m~ can open a menu of the everyday commands, with each key named. See
+  [[./documentation.org#a-menu-of-keys-on-m-m][A menu of keys on M-m]].
+- ~M-x which-key-mode~, built into Emacs, pops up the keys under every
+  prefix as you type it.
+
+** Describe functions
+Emacs describes itself. Learn three keys first. ~C-h k~ describes a key,
+~C-h f~ a function and ~C-h v~ a variable. Each help buffer links to the
+source. [[./documentation.org#getting-help][Getting help]] has the rest.
+
+** When something is wrong
+=M-x eaalm-doctor= checks your EaaLM. It says what is missing or wrong, one
+line each, and what to do about it. When Emacs does not start, run
+=~/.emacs.d/bin/eaalm doctor= in a shell for the same check. See [[./documentation.org#the-doctor][The doctor]].
+
+* Tell EaaLM where your code is
+Some tools run the code they look at. rust-analyzer runs a crate's build
+scripts, and linters such as rubocop run a project's configuration. A
+stranger's repository could make them do anything you can do. So EaaLM
+starts these tools only in directories you trust.
+
+List those directories in =trusted-content=, in the [[#the-personal-file][personal file]]:
+
+#+BEGIN_SRC emacs-lisp
+  (setq trusted-content '("~/repos/" "~/.emacs.d/"))
+#+END_SRC
+
+Name only your own code. Without this line nothing is trusted. Tools that
+only read code, such as shellcheck and ruff, still run everywhere. Outside a
+trusted directory, ~C-c l l~ asks before it starts a language server.
+[[./documentation.org#trusted-content][Trusted content]] says which tools wait for it.
+
+* Keep it up to date
+Run =M-x eaalm-update=, or ask the agent to. It fetches the newest EaaLM, and
+offers to restart Emacs when the update needs it.
+
+- On *Stable*, that is all. Your packages update together with EaaLM.
+- On *Rolling*, it updates EaaLM only. Run =M-x elpaca-update-all= to update
+  your packages, then restart.
+
+To switch between the two, run =M-x eaalm-setup= and pick /Packages/.
+[[./documentation.org#update-and-rollback][Update and rollback]] explains how to update from a terminal, and how to go
+back when an update breaks something.
+
+* Sandboxed agents
+Risky work, such as reading your mail or browsing the web, goes to a
+sandboxed agent. It has limited reach, and it drives an Emacs of its own,
+never yours. You open one with =/sandbox= in the commander, which needs the
+[[./quick-start.org#let-the-commander-answer-for-you][delegate token]]. [[./security.org#risky-work-goes-to-a-sandboxed-agent][Risky work goes to a sandboxed agent]] says when to use one
+and how to set it up.
+
+* Modules at a glance
+EaaLM is made of /modules/. A module is one file for one concern.
+=modules/init-look.el= sets how Emacs looks, =modules/init-code.el= sets up
+code in any language, and =modules/init-comms.el= sets up mail and IRC. A
+module holds nothing but plain =use-package= forms, deferred. If you know
+=use-package=, you already know how a module works.
+
+=init.el= loads the modules in the order its manifest lists them:
+
+#+BEGIN_SRC emacs-lisp
+  (boot init-defaults
+        init-elpaca
+        init-look
+        ...
+        init-ai
+        ;; optional: `boot-enabled-modules'
+        init-evil
+        init-leader)
+#+END_SRC
+
+You decide what loads, in =~/.personal.el=, without editing the repository:
+
+#+BEGIN_SRC emacs-lisp
+  (setq boot-disabled-modules '(init-comms init-lisp)    ; skip whole concerns
+        boot-disabled-packages '(minuet spacious-padding) ; skip single packages
+        boot-enabled-modules '(init-leader)               ; turn on optional modules
+        eaalm-disabled-defaults '(consult-search)         ; switch off one default
+        eaalm-enabled-defaults '(house-style))            ; turn on one default
+#+END_SRC
+
+The last line turns on [[./documentation.org#the-house-style][the house style]], which is off at first. With it,
+each language indents the way its formatter or community does. That is
+also how the agent writes code, so your edits and its edits line up.
+
+Two optional modules are in the manifest. =init-leader= gives you [[./documentation.org#a-menu-of-keys-on-m-m][a menu of
+keys on M-m]]. =init-evil= gives you Vim's keys, and =M-x eaalm-setup= is the
+easier way to turn it on. Many more optional modules wait in =contrib/=, for
+Org, mail, LaTeX, containers, more languages and more. They load after the
+manifest, in the order you list them. See [[./contrib-modules.org][Contrib modules]].
+
+A disabled package's =use-package= form does nothing. EaaLM does not
+install, configure, bind or load that package. In a fork, you can also delete
+a line of the manifest or add =:disabled t= to a form.
+
+To add something, put a =use-package= form in your [[#your-own-lisp-lispd][lisp.d]]. You can also put
+it in the module for its concern, or write a new module and give it a line in
+the manifest.
+
+When a module fails to load, EaaLM logs the error, skips that module and
+boots the rest. The variable =boot-log= says how each module went.
+=boot-skipped= lists the modules EaaLM did not try to load, such as the ones
+you turned off. =M-x boot-reload= loads one module again in the running
+Emacs.
+
+The [[./modules.org][Modules]] chapter lists every module. The [[./modules-tutorial.org][Modules tutorial]] shows how to
+write one.
+
+* The personal file
+Two places are yours, and they differ in when they load:
+
+- /The personal file/, =~/.personal.el=, loads /before/ the modules. It says
+  who you are and what loads.
+- /lisp.d/, =~/.emacs.d/lisp.d/=, loads /after/ them. It changes how things
+  work. The /user file/, =lisp.d/user.el=, is the first file in it, made for
+  you.
+
+Nothing personal goes in the repository. Your accounts and settings live in
+your home directory, where git never sees them:
+
+| File             | What goes there                                                                 |
+|------------------+---------------------------------------------------------------------------------|
+| =~/.authinfo=    | passwords and tokens, read through auth-source                                  |
+| =~/.wl=          | your mail account, in Wanderlust's own init file                                |
+| =~/.personal.el= | everything else: your name, IRC nick and channels, servers, trusted directories |
+
+To make your personal file, copy the template:
+
+#+BEGIN_SRC sh
+  cp ~/.emacs.d/personal-example.el ~/.personal.el
+#+END_SRC
+
+Then fill in what you use. The modules never set the personal file's
+variables, so what you put there wins. The file also says what loads (see
+[[#modules-at-a-glance][Modules at a glance]]). Run =M-x boot-reload= =personal= to apply it again
+without a restart. [[./documentation.org#the-personal-file-in-depth][The personal file in depth]] has the rest.
+
+* Your own Lisp: lisp.d
+=~/.emacs.d/lisp.d/= is yours, and git ignores it. Every =.el= file in it
+loads after all the modules, in alphabetical order. So what you write there
+has the last word. You can rebind a key, change a module's setting or add a
+package with =use-package=.
+
+A file there needs no =provide=. =boot-log= lists each one as =lisp.d/NAME=,
+and =M-x boot-reload= =lisp.d/NAME= loads it again.
+
+On the first start, Emacs copies =user-defaults.el= to =lisp.d/user.el=, your
+user file. It holds three kinds of things:
+
+- EaaLM's choices of taste that you may not share, such as crux's smarter
+  ~C-g~, ~C-a~ and ~C-o~. See [[./modules.org#the-user-file][The user file]].
+- The [[./documentation.org#the-knobs][knobs of the look]].
+- Commented examples for keys and packages.
+
+Keep, change or delete anything in it. If you delete the file, you get a
+fresh copy at the next start.
+
+- =M-x boot-user-file-edit= opens it.
+- =M-x boot-user-file-diff= compares it with the template in ediff. Run it
+  after an update to take what is new.
+
+* Where the files live
+- =~/.emacs.d/= -- EaaLM, this repository. ~C-c i~ opens its
+  =init.el=.
+- =~/.emacs.d/modules/= -- the modules.
+- =~/.emacs.d/contrib/= -- the optional modules, which load only when you
+  name them.
+- =~/.emacs.d/profiles/= -- the init files of the Emacs that each sandboxed
+  agent drives ([[./contrib-modules.org#sandbox-contrib][Sandbox]]).
+- =~/.emacs.d/lib/= -- small local libraries the modules load.
+- =~/.emacs.d/pins.eld= -- the package versions of the stable channel.
+- =~/.emacs.d/bin/eaalm= -- runs the doctor, or prints the facts for a bug
+  report, from a shell.
+- =~/.emacs.d/elpaca/= -- installed packages (ignored by git).
+- =~/.emacs.d/eaalm-setup.eld= -- your answers to the setup questions
+  (ignored by git).
+- =~/.emacs.d/tree-sitter/= -- the tree-sitter grammars (ignored by git).
+- =~/.emacs.d/debug-adapters/= -- debug adapters fetched by ~F7~ (ignored by
+  git).
+- =~/.emacs.d/user-defaults.el= -- the template of your user file.
+- =~/.emacs.d/lisp.d/= -- your own Lisp, loaded last (ignored by git);
+  =lisp.d/user.el= is your user file.
+- =~/.personal.el=, =~/.authinfo=, =~/.wl= -- yours, outside the repository.
+
+The repository ignores everything but its own files (see =.gitignore=), so
+caches, history and packages never end up in a commit.
+
+* How-tos
+Each quick answer below links to its details.
+
+- Ask the agent for anything: ~C-`~ drops the commander down, ~F12~ opens it
+  in a window ([[./beginners-tutorial.org#talk-to-the-agent][Talk to the agent]]).
+- Connect Emacs to Workbench: =M-x eaalm-connect=
+  ([[./quick-start.org#connect-emacs-to-workbench][Connect Emacs to Workbench]]).
+- Answer the agent's permission prompts from Emacs: ~C-c C-a~ in the
+  commander, with the delegate token ([[./quick-start.org#let-the-commander-answer-for-you][Let the commander answer for you]]).
+- Update EaaLM: =M-x eaalm-update= ([[./documentation.org#update-and-rollback][Update and rollback]]).
+- Switch between Emacs and Vim keys: =M-x eaalm-setup=, /Keys/ ([[./documentation.org#holy-or-evil][Holy or evil]]).
+- Switch between stable and rolling packages: =M-x eaalm-setup=, /Packages/
+  ([[./documentation.org#stable-or-rolling][Stable or rolling]]).
+- Switch mail programs: =M-x eaalm-setup=, /Mail/ ([[./documentation.org#your-mail-on-disk][Your mail on disk]]).
+- Open a file of this project: ~C-c p f~ ([[./documentation.org#buffers-and-files][Buffers and files]]).
+- Search the whole project: ~C-c p s g~ ([[./documentation.org#searching][Searching]]).
+- Jump to a definition: ~M-.~, and back with ~M-,~ ([[./documentation.org#definitions][Definitions]]).
+- Compile or run: ~F5~ ([[./documentation.org#compile-or-run][Compile or run]]).
+- Debug: ~F9~ on a line, then ~F7~ ([[./documentation.org#debug][Debug]]).
+- Review and commit: ~C-x g~ ([[./documentation.org#review-with-magit][Review with Magit]]).
+- Change the theme: ~F8~ ([[./documentation.org#color-themes][Color themes]]).
+- Change the font, its size, line numbers and the rest of the look:
+  [[./documentation.org#the-knobs][The knobs]].
+- Set your name, mail and IRC: [[./documentation.org#the-personal-file-in-depth][The personal file in depth]].
+- Put a program on Emacs's PATH: [[./documentation.org#environment-variables-and-path][Environment variables and PATH]].
+- Something did not load, or is missing: =M-x eaalm-doctor= ([[./documentation.org#troubleshoot][Troubleshoot]]).

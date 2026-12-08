@@ -40,7 +40,7 @@ Everything you learn here is plain Emacs, so it works in any Emacs. The
 
 * Installation and setup
 Install EaaLM before you start. Follow the [[./quick-start.org][Quick start]] from
-[[./quick-start.org#what-you-need][What you need]] to [[./quick-start.org#connect-emacs-to-workbench][Connect Emacs to Workbench]]. Then come back here.
+[[./quick-start.org#what-you-need][What you need]] to [[./quick-start.org#your-first-request][Your first request]]. Then come back here.
 
 * Getting started
 ** Key binding notation
@@ -229,7 +229,7 @@ understands your code. See [[./documentation.org#language-servers-and-linters][L
 A /package/ is an add-on for Emacs. To add one, write a =use-package= form
 for it in your user file. The /user file/ is =lisp.d/user.el=, your own
 place for Emacs Lisp. =M-x boot-user-file-edit= opens it, and
-[[./quick-start.org#your-own-lisp-lispd][Your own Lisp: lisp.d]] explains it. Then restart Emacs. Or run
+[[./first-week.org#your-own-lisp-lispd][Your own Lisp: lisp.d]] explains it. Then restart Emacs. Or run
 =M-x boot-reload= and pick the file, which loads it again without a
 restart.
 
