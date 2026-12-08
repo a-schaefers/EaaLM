@@ -179,4 +179,60 @@ whose target is the user's working copy."
                              (expand-file-name "builds/left" directory))
                        (eaalm-prune--unused)))))))
 
+(defvar boot-project-packages)
+
+(ert-deftest eaalm-channel-your-packages-stay-out-of-eaalms-pins ()
+  "pins.eld is EaaLM's: a package lisp.d adds is never written to it.
+If it were, the user's checkout would differ from EaaLM's, and the next
+update would refuse or conflict.  Their own go to lisp.d/pins.eld."
+  (eaalm-test-with-directory directory
+    (let ((eaalm-pins-file (expand-file-name "pins.eld" directory))
+          (boot-project-packages '(magit dash)))
+      (cl-letf (((symbol-function 'elpaca--queued)
+                 (lambda (&optional _) '((magit . e) (dash . e) (mine . e))))
+                ((symbol-function 'eaalm-pins--directory) (lambda (_) "d"))
+                ((symbol-function 'eaalm-pins--recipe) (lambda (_) '(:repo "r"))))
+        (should (equal '(dash magit) (mapcar #'car (eaalm-pins--candidates))))
+        (should (equal '(mine) (mapcar #'car (eaalm-pins--yours))))))))
+
+(ert-deftest eaalm-channel-a-pin-that-cannot-apply-is-dropped ()
+  "A fork has none of the pin's commits, and an unpinned package is the
+user's choice to follow upstream: neither gets the pin's commit.  The
+package as EaaLM pins it keeps its pin."
+  (let ((eaalm-channel--pinned-repos '((magit . "magit/magit")))
+        (eaalm-unpinned-packages '(dash)))
+    (should-not (eaalm-channel--spare-clone '(:package "magit" :repo "magit/magit")))
+    (should (equal '(:ref nil)
+                   (eaalm-channel--spare-clone '(:package "magit" :repo "me/magit"))))
+    (should (equal '(:ref nil)
+                   (eaalm-channel--spare-clone '(:package "dash" :repo "magnars/dash.el"))))
+    (should (equal '(:ref nil)
+                   (eaalm-channel--spare-clone '(:package "x" :repo "~/repos/x"))))))
+
+(ert-deftest eaalm-channel-your-pins-win-and-the-stamp-stays-without-them ()
+  "Your own pin of a package wins over EaaLM's; an unpinned one has none.
+With neither, Elpaca reads pins.eld itself and the stamp is the one it
+always was, so an update moves nothing that did not change."
+  (eaalm-test-with-directory directory
+    (let* ((eaalm-pins-file (expand-file-name "pins.eld" directory))
+           (eaalm-own-pins-file (expand-file-name "own.eld" directory))
+           (eaalm-unpinned-packages nil)
+           (eaalm-channel 'stable)
+           (pins '((magit :recipe (:ref "aaa")) (dash :recipe (:ref "bbb")))))
+      (with-temp-file eaalm-pins-file (prin1 pins (current-buffer)))
+      (let ((stamp (eaalm-channel--state)))
+        (should (equal eaalm-pins-file (eaalm-channel--lock-file pins)))
+        (with-temp-file eaalm-own-pins-file
+          (prin1 '((magit :recipe (:ref "ccc"))) (current-buffer)))
+        (setq eaalm-unpinned-packages '(dash))
+        (should (equal '((magit :recipe (:ref "ccc")))
+                       (eaalm-channel--merged-pins pins)))
+        (should-not (equal stamp (eaalm-channel--state)))
+        (cl-letf (((symbol-function 'locate-user-emacs-file)
+                   (lambda (name) (expand-file-name name directory))))
+          (should (equal (eaalm-channel--merged-pins pins)
+                         (with-temp-buffer
+                           (insert-file-contents (eaalm-channel--lock-file pins))
+                           (read (current-buffer))))))))))
+
 ;;; eaalm-test-eaalm-channel.el ends here

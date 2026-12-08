@@ -43,11 +43,19 @@
 ;; one is left where it is.
 ;;
 ;; A package built from a local clone (see personal-example.el) is never
-;; pinned: its source directory is the user's own working copy.
+;; pinned: its source directory is the user's own working copy.  Nor is
+;; one in `eaalm-unpinned-packages', or one whose recipe names another
+;; repository than its pin (a fork).
+;;
+;; The user's own packages, those lisp.d adds, are never written to
+;; pins.eld, which belongs to EaaLM.  `eaalm-pins-mine' pins them in
+;; lisp.d/pins.eld instead (`eaalm-own-pins-file'), which goes with
+;; pins.eld into the lock file Elpaca reads.
 ;;
 ;; Commands:
 ;;
 ;;   `eaalm-update'          pull EaaLM, then reload or restart
+;;   `eaalm-pins-mine'       pin your own packages, in lisp.d/pins.eld
 ;;   `eaalm-prune'           delete the packages nothing uses any more
 ;;   `eaalm-pins-installed'  maintainers: pin what is installed here
 ;;   `eaalm-pins-latest'     maintainers: pin the newest of everything
@@ -94,6 +102,21 @@ in ~/.personal.el is never asked about."
   "The pins: a lock file in Elpaca's format, in the repository."
   :type 'file)
 
+(defcustom eaalm-own-pins-file (locate-user-emacs-file "lisp.d/pins.eld")
+  "Your own pins, for the packages lisp.d adds: written by \[eaalm-pins-mine].
+On stable they go with `eaalm-pins-file' into the lock file Elpaca reads,
+and win over it."
+  :type 'file)
+
+(defcustom eaalm-unpinned-packages nil
+  "Packages that stay unpinned on stable, a list of symbols.
+Elpaca installs them at their newest and `elpaca-update' moves them, as on
+rolling.  For the personal file."
+  :type '(repeat symbol))
+
+(defvar boot-project-packages)
+(defvar boot-lisp-directory)
+
 (defcustom eaalm-channel-jobs 8
   "How many git processes may use the network at once."
   :type 'natnum)
@@ -122,6 +145,40 @@ in ~/.personal.el is never asked about."
       (insert-file-contents eaalm-pins-file)
       (read (current-buffer)))))
 
+(defun eaalm-channel--own-pins ()
+  "Return your own pins from `eaalm-own-pins-file', or nil."
+  (when (file-readable-p eaalm-own-pins-file)
+    (with-temp-buffer
+      (insert-file-contents eaalm-own-pins-file)
+      (read (current-buffer)))))
+
+(defun eaalm-channel--merged-pins (pins)
+  "Return PINS with your own pins over them, without the unpinned ones."
+  (let ((own (eaalm-channel--own-pins)))
+    (seq-remove (lambda (pin) (memq (car pin) eaalm-unpinned-packages))
+                (append own (seq-remove (lambda (pin) (assq (car pin) own))
+                                        pins)))))
+
+(defun eaalm-channel--yours-p ()
+  "Return t if you have pins of your own or packages unpinned."
+  (and (or eaalm-unpinned-packages (eaalm-channel--own-pins)) t))
+
+(defun eaalm-channel--lock-file (pins)
+  "Return the lock file for Elpaca on stable, for PINS.
+That is `eaalm-pins-file' itself, unless you pinned or unpinned packages:
+then a file beside the packages, written anew, with PINS merged."
+  (if (not (eaalm-channel--yours-p))
+      eaalm-pins-file
+    (let ((file (expand-file-name "eaalm-lock.eld"
+                                  (locate-user-emacs-file "elpaca/")))
+          (print-length nil)
+          (print-level nil))
+      (make-directory (file-name-directory file) t)
+      (with-temp-file file
+        (insert ";; Written at each start: EaaLM's pins with yours.  -*- mode: lisp-data -*-\n")
+        (prin1 (eaalm-channel--merged-pins pins) (current-buffer)))
+      file)))
+
 (defun eaalm-channel--stamp-file ()
   "Return the file that says which channel and pins were applied last.
 It is beside the packages, so deleting them deletes it."
@@ -133,6 +190,11 @@ It is beside the packages, so deleting them deletes it."
       "rolling"
     (with-temp-buffer
       (insert-file-contents-literally eaalm-pins-file)
+      ;; Your pins and unpinned packages count when you have any; without,
+      ;; the stamp is what it always was.
+      (when (eaalm-channel--yours-p)
+        (insert (prin1-to-string (list (eaalm-channel--own-pins)
+                                       eaalm-unpinned-packages))))
       (concat "stable " (sha1 (current-buffer))))))
 
 (defun eaalm-channel--applied-p ()
@@ -344,12 +406,22 @@ They work as before.  The network was down, or you changed their files in
 
 ;;;; Startup
 
+(defvar eaalm-channel--pinned-repos nil
+  "Alist of (PACKAGE . REPO) of the pins, set by `eaalm-channel-prepare'.")
+
 (defun eaalm-channel--spare-clone (recipe)
-  "Return a nil `:ref' for RECIPE when its repository is a local clone.
+  "Return a nil `:ref' for RECIPE when its pin must not apply.
 For `elpaca-recipe-functions'.  Elpaca uses a local clone in place, so a
-pin would check out a commit in the user's working copy."
-  (let ((repo (plist-get recipe :repo)))
-    (when (and (stringp repo) (string-match-p "\\`[./~]" repo))
+pin would check out a commit in the user's working copy; a fork has
+none of the pin's commits; and `eaalm-unpinned-packages' says which
+the user wants at their newest."
+  (let* ((repo (plist-get recipe :repo))
+         (package (plist-get recipe :package))
+         (id (and package (intern package)))
+         (pinned (alist-get id eaalm-channel--pinned-repos)))
+    (when (or (and (stringp repo) (string-match-p "\\`[./~]" repo))
+              (memq id eaalm-unpinned-packages)
+              (and (stringp repo) (stringp pinned) (not (equal repo pinned))))
       '(:ref nil))))
 
 (defun eaalm-channel--set-recipe (e recipe)
@@ -380,8 +452,13 @@ During startup, also move the installed packages when the channel or the
 pins changed.  Later it is too late for that: they are loaded."
   (let ((pins (eaalm-channel--pins)))
     (when pins
+      (setq eaalm-channel--pinned-repos
+            (mapcar (lambda (pin)
+                      (cons (car pin)
+                            (plist-get (plist-get (cdr pin) :recipe) :repo)))
+                    pins))
       (unless (eq eaalm-channel 'rolling)
-        (setq elpaca-lock-file eaalm-pins-file
+        (setq elpaca-lock-file (eaalm-channel--lock-file pins)
               ;; The installer's own order, which no lock file reaches.
               elpaca-order (cons 'elpaca (plist-get (alist-get 'elpaca pins)
                                                     :recipe)))
@@ -389,7 +466,9 @@ pins changed.  Later it is too late for that: they are loaded."
         (add-hook 'elpaca-recipe-functions #'eaalm-channel--spare-clone 90)
         (advice-add 'elpaca-git--clone :around #'eaalm-channel--lean-clone))
       (when (and eaalm-channel (not after-init-time))
-        (eaalm-channel--apply pins)))))
+        (eaalm-channel--apply (if (eq eaalm-channel 'rolling)
+                                  pins
+                                (eaalm-channel--merged-pins pins)))))))
 
 (defun eaalm-channel-restart ()
   "Return what a restart will do for the channel just chosen, or nil.
@@ -429,6 +508,28 @@ For `eaalm-setup-define'."
                    "")
                  note)))))
 
+(defun eaalm-update--dropped-pins (old)
+  "Return the packages pinned at the commit OLD and no longer, installed here.
+EaaLM stopped using them; they stay where they are."
+  (let* ((text (eaalm-channel--git (expand-file-name user-emacs-directory)
+                                   "show" (concat old ":pins.eld")))
+         (before (and text (ignore-errors (car (read-from-string text))))))
+    (mapcar #'car
+            (seq-filter (lambda (pin)
+                          (and (not (assq (car pin) (eaalm-channel--pins)))
+                               (file-directory-p (eaalm-channel--source pin))))
+                        before))))
+
+(defun eaalm-update--say-dropped (dropped)
+  "Say what to do about DROPPED, packages EaaLM no longer pins."
+  (when dropped
+    (display-warning
+     'eaalm-channel
+     (format "EaaLM no longer uses or pins: %s.
+They stay installed, where they are.  If your lisp.d uses them,
+M-x eaalm-pins-mine pins them for you; if not, M-x eaalm-prune deletes them."
+             (mapconcat #'symbol-name dropped ", ")))))
+
 (defun eaalm-update--pulled (old)
   "Go on with an update after the pull, from the commit OLD."
   (let* ((directory (expand-file-name user-emacs-directory))
@@ -439,6 +540,7 @@ For `eaalm-setup-define'."
     (cond
      ((null files) (message "EaaLM is up to date"))
      ((and (member "pins.eld" files) (eq eaalm-channel 'stable))
+      (eaalm-update--say-dropped (eaalm-update--dropped-pins old))
       ;; Fetch now, while Emacs is usable, so the restart is short.
       (message "EaaLM: fetching packages...")
       (eaalm-channel--fetch (eaalm-channel--pending (eaalm-channel--pins))
@@ -531,13 +633,44 @@ That is without the pins and the personal file's changes."
   "Return the name of the source directory of E, an Elpaca struct."
   (file-name-nondirectory (directory-file-name (elpaca<-source-dir e))))
 
+(defun eaalm-pins--template-packages ()
+  "Return the packages that `boot-user-template' installs.
+It is EaaLM's, although it loads from lisp.d as the user file."
+  (let ((file (locate-user-emacs-file "user-defaults.el"))
+        (packages nil))
+    (when (file-readable-p file)
+      (with-temp-buffer
+        (insert-file-contents file)
+        (condition-case nil
+            (while t
+              (let ((form (read (current-buffer))))
+                (when (and (eq (car-safe form) 'use-package)
+                           (plist-get (cddr form) :ensure))
+                  (push (cadr form) packages))))
+          (end-of-file nil))))
+    packages))
+
+(defun eaalm-pins--project-p (id)
+  "Return t if the package ID is EaaLM's rather than the user's own.
+EaaLM's are those the modules queued before lisp.d (with their
+dependencies), the user file template's, and those pinned already."
+  (and (or (memq id boot-project-packages)
+           (memq id (eaalm-pins--template-packages))
+           (assq id (eaalm-channel--pins)))
+       t))
+
+(defun eaalm-pins--yours ()
+  "Return the queued packages that are the user's own, as (ID . E)."
+  (seq-remove (lambda (queued) (eaalm-pins--project-p (car queued)))
+              (elpaca--queued)))
+
 (defun eaalm-pins--candidates ()
-  "Return pins, commits aside, for every package queued or pinned.
+  "Return pins, commits aside, for every package of EaaLM's queued or pinned.
 A pinned package that is not installed here, such as the optional Evil
-module's, keeps its recipe."
+module's, keeps its recipe.  The user's own packages are left out."
   (let ((pins nil))
     (pcase-dolist (`(,id . ,e) (elpaca--queued))
-      (unless (assq id pins)
+      (unless (or (assq id pins) (not (eaalm-pins--project-p id)))
         (push `(,id :source "EaaLM pins" :directory ,(eaalm-pins--directory e)
                     :recipe ,(eaalm-pins--recipe e))
               pins)))
@@ -573,8 +706,8 @@ REFS is an alist of (PACKAGE . COMMIT); all of them must be there."
              (mapconcat (lambda (pin) (symbol-name (car pin))) missing ", ")
              (file-name-nondirectory eaalm-pins-file)))
     (with-temp-file eaalm-pins-file
-      (insert ";; EaaLM's stable packages: a lock file for Elpaca.  -*- mode: lisp-data -*-\n"
-              ";; Written by M-x eaalm-pins-latest and M-x eaalm-pins-installed.\n(\n")
+      (insert ";; Pins: a lock file for Elpaca.  -*- mode: lisp-data -*-\n"
+              ";; Written by M-x eaalm-pins-latest, eaalm-pins-installed or eaalm-pins-mine.\n(\n")
       (dolist (pin pins)
         (eaalm-pins--print
          `(,(car pin) :source ,(plist-get (cdr pin) :source)
@@ -603,8 +736,36 @@ For EaaLM's maintainers, after adding a package or trying versions out."
   (let ((refs (mapcar (lambda (pin) (cons (car pin) (eaalm-channel--ref pin)))
                       (eaalm-channel--pins))))
     (pcase-dolist (`(,id . ,e) (elpaca--queued))
-      (setf (alist-get id refs) (eaalm-pins--installed-ref e)))
-    (eaalm-pins--write (eaalm-pins--candidates) refs)))
+      (when (eaalm-pins--project-p id)
+        (setf (alist-get id refs) (eaalm-pins--installed-ref e))))
+    (eaalm-pins--write (eaalm-pins--candidates) refs)
+    (when-let* ((yours (eaalm-pins--yours)))
+      (message "Left out, as your own: %s (M-x eaalm-pins-mine pins them in %s)"
+               (mapconcat (lambda (queued) (symbol-name (car queued))) yours ", ")
+               (abbreviate-file-name eaalm-own-pins-file)))))
+
+;;;###autoload
+(defun eaalm-pins-mine ()
+  "Pin your own packages, those lisp.d adds, at the commit installed here.
+They go to `eaalm-own-pins-file', never to EaaLM's pins; on stable, the
+next start reads them.  Run it again to move your pins to what you have
+installed since."
+  (interactive)
+  (let ((yours (eaalm-pins--yours)))
+    (if (null yours)
+        (message "No packages of your own: lisp.d adds none")
+      (let ((eaalm-pins-file eaalm-own-pins-file))
+        (eaalm-pins--write
+         (mapcar (lambda (queued)
+                   (let ((e (cdr queued)))
+                     `(,(car queued) :source "Your pins"
+                       :directory ,(eaalm-pins--directory e)
+                       :recipe ,(eaalm-pins--recipe e))))
+                 yours)
+         (mapcar (lambda (queued)
+                   (cons (car queued)
+                         (eaalm-channel--head (elpaca<-source-dir (cdr queued)))))
+                 yours))))))
 
 (defun eaalm-pins--latest-job (pin)
   "Return the job that asks PIN's repository for its newest commit."

@@ -1101,8 +1101,21 @@ You can also decide it in =~/.personal.el=, and then you are never asked:
   (setq eaalm-channel 'stable)   ; or 'rolling
 #+END_SRC
 
-Two kinds of package are never pinned: those you add yourself in =lisp.d=,
-and those you build from [[#local-clones][Local clones]].
+The pins are EaaLM's: a package you add yourself in =lisp.d= is never written
+to =pins.eld=, so your checkout stays EaaLM's and updates go through. Your own
+packages are at their newest until you pin them: =M-x eaalm-pins-mine= writes
+the commits you have to =lisp.d/pins.eld=, which stable reads with EaaLM's,
+yours winning. Run it again after updating them. Some packages are never
+pinned:
+
+- those you build from [[#local-clones][Local clones]];
+- a fork: a recipe of yours that names another repository than the pin;
+- those you name in =eaalm-unpinned-packages= in =~/.personal.el=, to follow
+  upstream on stable: =(setq eaalm-unpinned-packages '(magit))=.
+
+When an update stops pinning a package you still have, it says so: pin it
+with =M-x eaalm-pins-mine= if your =lisp.d= uses it, or delete it with
+=M-x eaalm-prune=.
 
 *** Update EaaLM
 Run =M-x eaalm-update=, or ask the agent to run it. It pulls the repository,
