@@ -8,14 +8,14 @@ environment for humans and artificial intelligence to inhabit together.
 
 [[https://github.com/sponsors/a-schaefers][https://img.shields.io/badge/Sponsor%20me-on%20GitHub-ea4aaa.svg?style=for-the-badge&logo=githubsponsors&logoColor=white]]
 
-[[https://github.com/a-schaefers/EaaLM][https://img.shields.io/badge/Made%20with-Emacs%20as%20a%20Lisp%20machine-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
+[[https://github.com/emacs-os/EaaLM][https://img.shields.io/badge/Made%20with-Emacs%20as%20a%20Lisp%20machine-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
 [[https://www.gnu.org/software/emacs/][https://img.shields.io/badge/Supports-Emacs%2031-7f5ab6.svg?style=flat-square&logo=gnuemacs&logoColor=white]]
 [[#what-you-need][https://img.shields.io/badge/Runs%20on-Linux%20%7C%20macOS%20%7C%20Windows%20%28WSL2%29-7f5ab6.svg?style=flat-square]]
-[[https://github.com/a-schaefers/EaaLM/releases][https://img.shields.io/github/v/release/a-schaefers/EaaLM.svg?style=flat-square&label=release]]
-[[https://github.com/a-schaefers/EaaLM/commits/master][https://img.shields.io/github/last-commit/a-schaefers/EaaLM/master.svg?style=flat-square&label=latest%20commit]]
-[[https://github.com/a-schaefers/EaaLM/actions/workflows/ci.yml][https://img.shields.io/github/actions/workflow/status/a-schaefers/EaaLM/ci.yml.svg?branch=master&style=flat-square&label=CI]]
-[[https://github.com/a-schaefers/EaaLM/actions/workflows/nightly-emacs-31.yml][https://img.shields.io/github/actions/workflow/status/a-schaefers/EaaLM/nightly-emacs-31.yml.svg?branch=master&style=flat-square&label=nightly%20Emacs%2031]]
-[[https://github.com/a-schaefers/EaaLM/actions/workflows/nightly-emacs-master.yml][https://img.shields.io/github/actions/workflow/status/a-schaefers/EaaLM/nightly-emacs-master.yml.svg?branch=master&style=flat-square&label=nightly%20Emacs%20master]]
+[[https://github.com/emacs-os/EaaLM/releases][https://img.shields.io/github/v/release/emacs-os/EaaLM.svg?style=flat-square&label=release]]
+[[https://github.com/emacs-os/EaaLM/commits/master][https://img.shields.io/github/last-commit/emacs-os/EaaLM/master.svg?style=flat-square&label=latest%20commit]]
+[[https://github.com/emacs-os/EaaLM/actions/workflows/ci.yml][https://img.shields.io/github/actions/workflow/status/emacs-os/EaaLM/ci.yml.svg?branch=master&style=flat-square&label=CI]]
+[[https://github.com/emacs-os/EaaLM/actions/workflows/nightly-emacs-31.yml][https://img.shields.io/github/actions/workflow/status/emacs-os/EaaLM/nightly-emacs-31.yml.svg?branch=master&style=flat-square&label=nightly%20Emacs%2031]]
+[[https://github.com/emacs-os/EaaLM/actions/workflows/nightly-emacs-master.yml][https://img.shields.io/github/actions/workflow/status/emacs-os/EaaLM/nightly-emacs-master.yml.svg?branch=master&style=flat-square&label=nightly%20Emacs%20master]]
 
 #+ATTR_HTML: :align right :width 320
 [[file:images/promo/eaalm-2.jpg]]
@@ -440,7 +440,7 @@ Move your own configuration out of the way, then clone this one:
 
 #+BEGIN_SRC sh
   mv ~/.emacs.d ~/.emacs.d.bak   # if you have one
-  git clone https://github.com/a-schaefers/EaaLM ~/.emacs.d
+  git clone https://github.com/emacs-os/EaaLM ~/.emacs.d
   emacs
 #+END_SRC
 
@@ -4692,7 +4692,7 @@ A library is code that grew too big, or too general, for a module's
   ;; Copyright (C) YEAR  Your Name
   ;; Author: Your Name
   ;; Keywords: convenience
-  ;; URL: https://github.com/a-schaefers/EaaLM
+  ;; URL: https://github.com/emacs-os/EaaLM
 
   ;; This program is free software ... (the GPL notice)
 
@@ -5057,10 +5057,10 @@ Look first where the answer may be:
 - The module's commentary, at the top of its file.
 - The package's own manual (~C-h i~) or README.
 
-Still stuck? Open an issue on [[https://github.com/a-schaefers/EaaLM/issues][GitHub]] with your question.
+Still stuck? Open an issue on [[https://github.com/emacs-os/EaaLM/issues][GitHub]] with your question.
 
 ** Reporting issues
-Issues go on the [[https://github.com/a-schaefers/EaaLM/issues][issue tracker]]. Please:
+Issues go on the [[https://github.com/emacs-os/EaaLM/issues][issue tracker]]. Please:
 
 - Search the tracker first: it may be known.
 - Update first (=M-x eaalm-update=; on rolling, =M-x elpaca-update-all= too):
