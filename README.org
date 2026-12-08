@@ -3111,6 +3111,7 @@ your PATH. A contrib module's programs matter only when you turn it on.
 | =bwrap= (bubblewrap), =tmux=, Linux        | sandboxed Emacsen                                           | [[#sandbox-contrib][Sandbox]]                   |
 | =sandbox-exec=, =tmux=, macOS              | the mail sandbox on a Mac                                   | [[#sandbox-contrib][Sandbox]]                   |
 | =pasta= (passt)                            | the web in the browse sandbox                               | [[#sandbox-contrib][Sandbox]]                   |
+| =Xwayland=                                 | a sandboxed Emacs in a window of its own                    | [[#sandbox-contrib][Sandbox]]                   |
 | =osascript=, macOS                         | the new-mail notice on a Mac                                | [[#your-mail-on-disk][Your mail on disk]]       |
 | =python3=                                  | emacs-os-mcp's check and its socket bridge                  | [[#the-mcp-server][The MCP server]]            |
 
@@ -4107,6 +4108,14 @@ what you tell it. [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]'s R
 To have every profile open its terminal window when it starts, set
 =emacs-os-mcp-profile-show-on-start= in the personal file.
 
+To give a profile a graphical frame instead, a window of its own on your
+desktop, name it in =eaalm-sandbox-graphical-profiles= in the personal file
+(='("browse")=). The window is an X server of the profile's alone
+(Xwayland), so the sandbox sees nothing of your desktop: no clipboard
+either way, none of your windows. It needs Linux on a Wayland desktop. Peek
+and show still show the profile's terminal, which is then nearly empty: the
+window is the view.
+
 *A sandboxed Emacs for mail.* The =mail= profile is the other way round: it
 holds your mail and has no network at all. It reads, with notmuch, a copy of
 your mail that a fetcher outside the sandbox keeps (mbsync and =notmuch new=;
@@ -4180,7 +4189,8 @@ When the mailer refuses a draft, what it said is on the screen, and the draft
 stays.
 
 Needs: for a profile, =bwrap= (bubblewrap) and =tmux=; =pasta= (the passt
-package) for browse; =notmuch= and =mbsync= (the isync package; or =mpop=, for POP) for mail.
+package) for browse; =notmuch= and =mbsync= (the isync package; or =mpop=, for POP) for mail;
+=Xwayland= for a graphical frame.
 Nothing to review.
 
 *On a Mac* the sandbox is macOS's own, Seatbelt (=sandbox-exec=), and =tmux=,
@@ -4189,7 +4199,8 @@ another name, so the mail profile's home holds links to your store and your
 outbox, and the sandbox's rules are on the real folders: the store read-only,
 the outbox writable. The home is a real directory on disk, emptied at each
 start and removed at stop. A profile's terminal window, when you ask for one,
-is Terminal.app (=emacs-os-mcp-profile-terminal= names another terminal). The mail profile is
+is Terminal.app (=emacs-os-mcp-profile-terminal= names another terminal), and
+a graphical frame is not offered. The mail profile is
 tested on a Mac with Homebrew's =emacs=. What is not yet proven on a Mac
 refuses to start and says why, rather than run with a weaker sandbox: browse
 is refused there for now, because Seatbelt alone cannot keep it off your home

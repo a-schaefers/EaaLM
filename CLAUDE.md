@@ -25,7 +25,7 @@ Layout:
   Emacs that emacs-os-mcp's launcher starts for an agent (`browse`, `mail`). Public
   and bound into the sandbox read-only: nothing personal, no server (the
   launcher starts it), built-ins or packages named in the profile only, and
-  it must work in a terminal frame. `contrib/init-sandbox.el` names them in
+  it must work in a terminal frame and in a graphical one. `contrib/init-sandbox.el` names them in
   `emacs-os-mcp-profiles`.
 - `contrib/` -- optional modules (`init-org.el`, `init-mail-notmuch.el`,
   `init-functional.el`, ...), loaded only when the user names them in

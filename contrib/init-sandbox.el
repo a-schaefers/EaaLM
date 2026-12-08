@@ -14,7 +14,9 @@
 ;;            outbox is (`outbox-review-directory').
 ;;
 ;; A profile's init starts no server, loads nothing personal and works in
-;; a terminal frame.  Yours go in `emacs-os-mcp-profiles', in
+;; a terminal frame or a graphical one.  The ones named in
+;; `eaalm-sandbox-graphical-profiles' open as a window of their own
+;; (Linux on Wayland only).  Yours go in `emacs-os-mcp-profiles', in
 ;; ~/.personal.el, and win over the ones here.
 ;;
 ;; A mail agent in a sandbox reads your mail and has no network.  What it
@@ -59,19 +61,31 @@
   :preface
   (defvar eaalm-mail-store)
   (defvar outbox-review-directory)
+  (defvar eaalm-sandbox-graphical-profiles nil
+    "Names of EaaLM's sandbox profiles that get a graphical frame.
+Each opens as a window of its own, an X server of the profile's alone
+that shares no clipboard with yours; the others are a terminal.  For the
+personal file, such as (\"browse\").  emacs-os-mcp offers it on Linux
+on a Wayland desktop only.")
+  (defun eaalm-sandbox--frame (name)
+    "Return the frame entry for the profile NAME: graphical or nothing."
+    (when (member name eaalm-sandbox-graphical-profiles)
+      '(:frame graphical)))
   (defun eaalm-sandbox-profiles ()
     "Return the profiles EaaLM sets up, as `emacs-os-mcp-profiles' wants them."
     (append
      `(("browse"
         :init-directory ,(locate-user-emacs-file "profiles/browse/")
-        :network open))
+        :network open
+        ,@(eaalm-sandbox--frame "browse")))
      (when (and (bound-and-true-p eaalm-mail-store)
                 (bound-and-true-p outbox-review-directory))
        `(("mail"
           :init-directory ,(locate-user-emacs-file "profiles/mail/")
           :network none
           :read-only ((,eaalm-mail-store . "~/Mail/"))
-          :writable ((,outbox-review-directory . "~/outbox/")))))))
+          :writable ((,outbox-review-directory . "~/outbox/"))
+          ,@(eaalm-sandbox--frame "mail"))))))
   :init
   (defvar emacs-os-mcp-profiles)
   (setq emacs-os-mcp-profiles
