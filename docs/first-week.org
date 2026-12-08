@@ -1,14 +1,15 @@
 #+TITLE: Your first week
-#+DESCRIPTION: Find your way around EaaLM once it runs: the everyday keys, the personal file, trusted code, updates, the modules, your own Lisp and quick how-tos.
+#+DESCRIPTION: Find your way around EaaLM once it runs: the everyday keys, working with the agent, the personal file, trusted code, updates, the modules, your own Lisp and quick how-tos.
 #+STARTUP: overview
 
 #+ATTR_HTML: :align right :width 320
 [[file:../images/promo/eaalm-2.jpg]]
 
 This chapter is for your first days with EaaLM, once the agent answers you
-in the commander. It starts with the keys you use every day. Then it says
-where your own settings go and how EaaLM is put together. If you
-have not installed EaaLM yet, start with the [[./quick-start.org][Quick start]].
+in the commander. It starts with the keys you use every day, and how to
+work with the agent. Then it says where your own settings go and how EaaLM
+is put together. If you have not installed EaaLM yet, start with the
+[[./quick-start.org][Quick start]].
 
 * Table of Contents                                       :TOC_4_gh:noexport:
 - [[#finding-your-way][Finding your way]]
@@ -20,6 +21,12 @@ have not installed EaaLM yet, start with the [[./quick-start.org][Quick start]].
   - [[#key-bindings-discovery][Key bindings discovery]]
   - [[#describe-functions][Describe functions]]
   - [[#when-something-is-wrong][When something is wrong]]
+- [[#working-with-the-agent][Working with the agent]]
+  - [[#what-to-ask][What to ask]]
+  - [[#stop-it][Stop it]]
+  - [[#keep-the-conversation][Keep the conversation]]
+  - [[#what-it-costs][What it costs]]
+  - [[#when-the-agent-changes-emacs][When the agent changes Emacs]]
 - [[#the-personal-file][The personal file]]
 - [[#tell-eaalm-where-your-code-is][Tell EaaLM where your code is]]
 - [[#keep-it-up-to-date][Keep it up to date]]
@@ -113,6 +120,78 @@ source. [[./documentation.org#getting-help][Getting help]] has the rest.
 line each, and what to do about it. When Emacs does not start, run
 =~/.emacs.d/bin/eaalm doctor= in a shell for the same check. See [[./documentation.org#the-doctor][The doctor]].
 
+* Working with the agent
+You talk to the agent in the commander. Press ~C-`~ or ~F12~, type your
+request after the =λ= prompt, and press ~RET~. The agent works in this
+Emacs while you watch, and its answer appears below your line.
+
+** What to ask
+Ask in plain words, as you would ask a person beside you. These three
+requests show the range:
+
+#+BEGIN_EXAMPLE
+  How do I see two parts of one file at the same time?
+  Show the time in the mode line, and keep it after a restart.
+  In ~/repos/shop, find out why the tests fail and fix them.
+#+END_EXAMPLE
+
+The first is a question about Emacs. The agent answers in the commander,
+and it can show you the keys on your screen. The second changes Emacs
+itself. [[#when-the-agent-changes-emacs][When the agent changes Emacs]] says where such a change goes. The
+third is a coding task in one of your projects. The agent plans it and
+hands the work to its subagents, which work apart from the rest of your
+files. EaaLM starts a language server only in directories you trust, so
+first [[#tell-eaalm-where-your-code-is][tell EaaLM where your code is]].
+
+** Stop it
+Press ~C-c C-c~ in the commander to stop the agent in the middle of a job.
+It ends the agent's current turn, and the agent does not pick that job up
+again unless you ask. =/cancel= is different. It only stops the commander
+from waiting, and the agent goes on working.
+
+** Keep the conversation
+The commander's buffer holds the conversation while Emacs runs. To keep a
+copy, type =/save=. It writes the conversation as an Org file in your home
+directory, with the date and time in its name. =/save NAME.org= picks the
+name instead. ~M-p~ and ~M-n~ bring back the lines you typed before, even
+after a restart.
+
+The program that runs the agent keeps its own record too. Claude Code
+keeps a transcript of each session. OpenCode keeps its sessions, and
+=/sessions= in =opencode= opens one again.
+
+** What it costs
+Each request uses the agent's model, and so may each subagent. A paid
+model costs money for each use, or counts against your plan.
+[[./quick-start.org#what-you-need][What you need]] says what costs money. In the commander, =/usage= shows
+how full the agent's context is. It also shows how close the rate limits
+are, when the program reports them.
+
+** When the agent changes Emacs
+Emacs is a running Lisp program, and it can change any part of itself
+while it runs. The agent uses that. When you ask for a change, it often
+writes some Lisp and evaluates it in your running Emacs, so the change
+works at once. The [[./index.org][front page]] tells the idea behind this.
+
+A change made this way lasts until Emacs quits. To keep it, the agent
+writes it to a file that loads at every start. Your own changes go in
+[[#your-own-lisp-lispd][lisp.d]]. A change to EaaLM itself goes in a module of your clone,
+=~/.emacs.d=, as a commit. [[./documentation.org#changing-eaalm][Changing EaaLM]] lists every way to change
+EaaLM, safest first, and the agent takes the first one that does the job.
+If you want a change kept, say so in your request.
+
+To undo a change:
+
+- A change the agent only evaluated goes away when you restart Emacs.
+  =M-x restart-emacs= does that.
+- A change the agent saved goes away when you delete the file, or the
+  lines it added, and then restart Emacs. Git ignores lisp.d, so Magit
+  does not show it. Look in the file itself.
+- In a git repository such as =~/.emacs.d=, Magit shows what changed.
+  Press ~C-x g~. ~k~ on a file or a change throws it away. If the agent
+  made a commit, ~l l~ shows the log, and ~V V~ on the commit reverts it.
+  See [[./documentation.org#review-with-magit][Review with Magit]].
+
 * The personal file
 Two places are yours, and they differ in when they load:
 
@@ -128,7 +207,7 @@ your home directory, where git never sees them:
 | File             | What goes there                                                                 |
 |------------------+---------------------------------------------------------------------------------|
 | =~/.authinfo=    | passwords and tokens, read through auth-source                                  |
-| =~/.wl=          | your mail account, in Wanderlust's own init file                                |
+| =~/.wl=          | your mail account, in Wanderlust's own init file, if you chose Wanderlust       |
 | =~/.personal.el= | everything else: your name, IRC nick and channels, servers, trusted directories |
 
 To make your personal file, copy the template:

@@ -684,10 +684,10 @@ is new there.
 ** Holy or evil
 After the first start, EaaLM asks you once which keys you want:
 
-| Answer | What you get                                                                     |
-|--------+----------------------------------------------------------------------------------|
-| Holy   | Emacs's own keys, with crux's smarter ~C-a~, ~C-g~, ~C-o~ and friends                    |
-| Evil   | Vim's keys almost everywhere, a ~SPC~ leader, and the rest of the Evil module      |
+| Answer | What you get                                                                                    |
+|--------+-------------------------------------------------------------------------------------------------|
+| Holy   | Emacs's own keys. The user file adds a few of crux's, such as a smarter ~C-g~, ~C-a~ and ~C-o~. |
+| Evil   | Vim's keys almost everywhere, a ~SPC~ leader, and the rest of the Evil module.                  |
 
 On /Holy/ there is no modal editing. There is no leader key either, unless
 you turn on [[#a-menu-of-keys-on-m-m][the menu on M-m]]. The keys are Emacs's own, and the ones each
@@ -2047,17 +2047,51 @@ the personal file for a desktop notice when the count grows.
 
 To set it up for IMAP, follow these steps:
 
-1. Put the account in =~/.mbsyncrc=. Give it two channels and a =Group=
-   with both, so that =mbsync -a= runs them:
-   - The first channel holds every folder but Drafts and Sent:
-     =Patterns * !Drafts !Sent=, =Sync All=, =Expunge None=, =Remove None=.
-     What you read, flag, file or delete here happens on the server too.
-     What you delete is only marked deleted there, and never removed for
-     good.
-   - The second holds Drafts and Sent: =Patterns Drafts Sent=, =Sync All=,
-     =Expunge Far=. A draft you sent or deleted leaves the server's Drafts.
-   The password comes from [[#passwords-in-authinfo][authinfo]] with
-   =PassCmd "emacs -Q --batch --eval '(progn (require (quote auth-source)) (princ (auth-source-pick-first-password :host \"mail.example.org\" :user \"me\")))'"=.
+1. Put the account in =~/.mbsyncrc=. This example has everything it needs.
+   Change the server, the address and the store's place to yours:
+   #+BEGIN_SRC conf
+     IMAPAccount me
+     Host mail.example.org
+     User me@example.org
+     PassCmd "emacs -Q --batch --eval '(progn (require (quote auth-source)) (princ (auth-source-pick-first-password :host \"mail.example.org\" :user \"me@example.org\")))'"
+     TLSType IMAPS
+
+     IMAPStore me-server
+     Account me
+
+     MaildirStore me-disk
+     Path ~/Mail/
+     Inbox ~/Mail/INBOX
+     SubFolders Verbatim
+
+     Channel me-mail
+     Far :me-server:
+     Near :me-disk:
+     Patterns * !Drafts !Sent
+     Create Near
+     Sync All
+     Expunge None
+     Remove None
+     SyncState *
+
+     Channel me-drafts-sent
+     Far :me-server:
+     Near :me-disk:
+     Patterns Drafts Sent
+     Create Near
+     Sync All
+     Expunge Far
+     SyncState *
+   #+END_SRC
+   =PassCmd= reads the password from [[#passwords-in-authinfo][authinfo]], so it is not in this file.
+   mbsync does not make the store's directory, so make it once with
+   =mkdir ~/Mail=. =mbsync -a= runs both channels.
+
+   The first channel holds every folder but Drafts and Sent. What you
+   read, flag, file or delete there happens on the server too. What you
+   delete is only marked deleted on the server, and never removed for
+   good. The second channel holds Drafts and Sent. A draft you sent or
+   deleted leaves the server's Drafts.
 2. Put the store's place, your name and your address in
    =~/.notmuch-config=, then run =notmuch new=. A sandboxed agent has no
    config file of its own, and reads these from the index instead. So copy

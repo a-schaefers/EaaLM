@@ -697,8 +697,8 @@ Commit messages follow the same rules:
   If it cannot be backed, cut it.
 - One name for each concept, everywhere below the introduction:
   - "the agent": the one the user talks to. Not "the AI", "the lead agent",
-    "the orchestrator" or "Claude". What you need says once that Workbench
-    calls it the lead agent.
+    "the orchestrator agent", "the orchestrator" or "Claude". What you need
+    says once that Workbench calls it the orchestrator agent.
   - "subagents": the ones the agent hands work to.
   - "the commander": the buffer on C-` and F12; "the emacs-os commander" at
     first mention in a chapter.
