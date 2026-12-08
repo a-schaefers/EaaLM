@@ -597,6 +597,37 @@ not paraphrase it or "improve" it. When asked to write new copy there,
 write it in your own words in the same voice, not by rearranging theirs.
 The website's hero (the `#+BEGIN_EXPORT html` block) shows the same words.
 
+### Plain sentences (MANDATORY)
+
+Readers found the manual and the commit log hard to read: clipped
+phrases strung together with commas and colons, which a newcomer has to
+decode. Older text and old commits were written that way; don't copy
+them. Everything new is written in plain sentences: the manual, commit
+messages, pull request bodies, `M-x` messages and what you tell the owner.
+
+- Write whole sentences, each with a subject and a verb. "The doctor
+  lists what is missing", not "The doctor: what is missing".
+- One idea per sentence. When a sentence needs a second comma, a colon or
+  a semicolon to hold together, split it in two.
+- Say who does what. "Elpaca installs the package", not "installed by
+  Elpaca" or "package installation".
+- Use everyday words, and explain a term the first time it appears. Leave
+  out words that add nothing ("simply", "in order to", "note that").
+- Lists are for parallel items. Don't turn a paragraph of reasons into a
+  list of fragments.
+- Read it as a newcomer would. If you have to read a sentence twice, so
+  will they: rewrite it.
+
+Commit messages follow the same rules:
+
+- The subject is the area, a colon, and one short sentence with a verb
+  that says what the change does, under about 60 characters.
+  Good: "pins: keep a user's own pins out of pins.eld". Bad: "Pins:
+  EaaLM's in pins.eld, yours in lisp.d, none for forks".
+  Good: "docs: give each page its own share card". Bad: "docs: each page
+  shares as itself, with a card from its artwork".
+- The body says why, in full sentences, wrapped at 72 columns.
+
 ### Voice and tone
 
 - Plain, confident and warm; short sentences; the reader is "you".
