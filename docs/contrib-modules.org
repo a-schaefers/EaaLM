@@ -12,6 +12,9 @@ name them:
 #+END_SRC
 
 Restart Emacs and they are there; the first start installs their packages.
+=init-devops= is still a name you can use: it turns on =init-terraform=,
+=init-nix=, =init-ansible= and =init-sysadmin=, which were one module once
+(=boot-module-groups=).
 A module is a file of plain =use-package= forms in =contrib/=, like the
 manifest's modules: read it to see what it sets, and change what you like in
 [[./quick-start.org#your-own-lisp-lispd][lisp.d]]. They install nothing outside Emacs. A program a module uses (pass,
@@ -35,7 +38,10 @@ says which. Or ask the agent to turn one on.
 | [[#containers-contrib][=init-containers=]]           | Docker, Podman and Kubernetes as lists                    |
 | [[#http-contrib][=init-http=]]                       | requests to a web API from an Org file (verb)             |
 | [[#databases-contrib][=init-database=]]              | SQL in a file, sent to a database a statement at a time   |
-| [[#devops-contrib][=init-devops=]]                   | Terraform, Packer, Nix, just and nginx files              |
+| [[#terraform-contrib][=init-terraform=]]             | Terraform, OpenTofu, Packer and the other HCL files       |
+| [[#nix-contrib][=init-nix=]]                         | Nix files                                                 |
+| [[#ansible-contrib][=init-ansible=]]                 | Ansible: its language server and manual in a project      |
+| [[#sysadmin-contrib][=init-sysadmin=]]               | systemd units, nginx and justfiles                        |
 | [[#notebooks-r-and-julia-contrib][=init-notebooks=]] | Jupyter notebooks as scripts, R and Julia                 |
 | [[#functional-languages-contrib][=init-functional=]] | Haskell, OCaml, Scala, Elm and Gleam                      |
 | [[#scheme-and-racket-contrib][=init-schemes=]]       | Guile and Racket, live (geiser, racket-mode)              |
@@ -48,7 +54,7 @@ says which. Or ask the agent to turn one on.
 | [[#mail-with-notmuch-contrib][=init-mail-notmuch=]]  | mail on your disk, found by searching (notmuch)           |
 | [[#mail-with-gnus-contrib][=init-mail-gnus=]]        | mail and news with Gnus, built in                         |
 | [[#passwords-contrib][=init-passwords=]]             | pass, the standard Unix password manager                  |
-| [[#sandbox-contrib][=init-sandbox=]]               | review and send the drafts a sandboxed agent wrote        |
+| [[#sandbox-contrib][=init-sandbox=]]                 | review and send the drafts a sandboxed agent wrote        |
 
 * Table of Contents                                       :TOC_4_gh:noexport:
 - [[#org-contrib][Org (contrib)]]
@@ -66,7 +72,10 @@ says which. Or ask the agent to turn one on.
 - [[#containers-contrib][Containers (contrib)]]
 - [[#http-contrib][HTTP (contrib)]]
 - [[#databases-contrib][Databases (contrib)]]
-- [[#devops-contrib][DevOps (contrib)]]
+- [[#terraform-contrib][Terraform (contrib)]]
+- [[#nix-contrib][Nix (contrib)]]
+- [[#ansible-contrib][Ansible (contrib)]]
+- [[#sysadmin-contrib][Sysadmin (contrib)]]
 - [[#notebooks-r-and-julia-contrib][Notebooks, R and Julia (contrib)]]
 - [[#functional-languages-contrib][Functional languages (contrib)]]
 - [[#scheme-and-racket-contrib][Scheme and Racket (contrib)]]
@@ -599,36 +608,87 @@ Personal: your connections, in =~/.personal.el=:
 and in =~/.authinfo= a line for each password, with the server and the database
 as the machine: =machine db.example.com/shop port 5432 login you password ...=
 
-* DevOps (contrib)
-[[file:../contrib/init-devops.el][contrib/init-devops.el]]
+* Terraform (contrib)
+[[file:../contrib/init-terraform.el][contrib/init-terraform.el]]
 
-Write infrastructure as files: each kind opens in its own mode, indented as
-its formatter writes it, with its language server when you have one.
+Write Terraform and OpenTofu, indented as =terraform fmt= writes it, with the
+language server when you have one.
 
 Features:
-- Terraform and OpenTofu ([[https://codeberg.org/ccbash-oss/terraform-ts-mode][terraform-ts-mode]]), and the other =.hcl= files, such as
-  Packer's and Nomad's ([[https://github.com/hcl-emacs/hcl-mode][hcl-mode]]).
-- Ansible: its files stay YAML. In an Ansible project (one with an
-  =ansible.cfg=, a =roles= directory or the like) the Ansible language server
-  takes the place of the YAML one, so a file never has two.
-- Nix ([[https://github.com/nix-community/nix-ts-mode][nix-ts-mode]]), also while a =let= has no =in= yet.
-- nginx ([[https://github.com/ajc/nginx-mode][nginx-mode]]) and justfiles ([[https://github.com/leon-barrett/just-mode.el][just-mode]]).
+- Terraform and OpenTofu files, =.tf=, =.tfvars= and =.tofu=
+  ([[https://codeberg.org/ccbash-oss/terraform-ts-mode][terraform-ts-mode]]).
+- The other =.hcl= files, such as Packer's, Nomad's and Terragrunt's
+  ([[https://github.com/hcl-emacs/hcl-mode][hcl-mode]]). They are not Terraform, so the Terraform server leaves them
+  alone.
+- With [[#format-on-save-contrib][Format on save]], =terraform fmt= runs when you save.
+
+~C-c l f~ formats, when the language server does it.
+
+Needs: nothing to edit. =terraform-ls= or =tofu-ls= is used when it is on your
+PATH, in [[./documentation.org#trusted-content][trusted content]], and formats with =terraform= or =tofu=. The first
+Terraform file compiles its grammar, with =git= and a C compiler.
+Personal: nothing.
+
+* Nix (contrib)
+[[file:../contrib/init-nix.el][contrib/init-nix.el]]
+
+Write Nix, indented as =nixfmt= writes it, with the language server when you
+have one.
+
+Features:
+- Nix files ([[https://github.com/nix-community/nix-ts-mode][nix-ts-mode]]), indented right also while a =let= has no =in=
+  yet.
+
+~C-c l f~ formats, when the language server does it.
+
+Needs: nothing to edit. =nixd= or =nil= is used when it is on your PATH, in
+[[./documentation.org#trusted-content][trusted content]]. The first Nix file compiles its grammar, with =git= and a C
+compiler.
+Personal: nothing.
+
+* Ansible (contrib)
+[[file:../contrib/init-ansible.el][contrib/init-ansible.el]]
+
+Write Ansible's playbooks and roles with its language server and its manual.
+
+Features:
+- Its files stay YAML. In an Ansible project (one with an =ansible.cfg=, a
+  =roles= directory or the like) the Ansible language server takes the place
+  of the YAML one, so a file never has two.
+
+| Key         | What it does                                     |
+|-------------+--------------------------------------------------|
+| ~C-c C-d m~ | the documentation of the Ansible module at point |
+| ~C-c l f~   | format, when the language server does it         |
+
+Needs: nothing to edit. =ansible-language-server= is used when it is on your
+PATH, in [[./documentation.org#trusted-content][trusted content]] (install =ansible-lint= with it, or it complains).
+~C-c C-d m~ runs =ansible-doc=, which comes with Ansible.
+Personal: nothing.
+
+* Sysadmin (contrib)
+[[file:../contrib/init-sysadmin.el][contrib/init-sysadmin.el]]
+
+The files of looking after a machine: its services, its web server and its
+chores. Each opens in its own mode, with its language server when you have
+one.
+
+Features:
 - systemd units, drop-ins and Podman's quadlets, in a small mode of their own.
+- nginx's configuration ([[https://github.com/ajc/nginx-mode][nginx-mode]]).
+- justfiles ([[https://github.com/leon-barrett/just-mode.el][just-mode]]), recipes 4 in as =just --fmt= writes them, and what
+  is in a recipe as you typed it.
 
-| Key         | What it does                                                   |
-|-------------+----------------------------------------------------------------|
-| ~C-c C-d m~ | Ansible: the documentation of the module at point              |
-| ~F5~        | systemd unit (not a drop-in or quadlet): check it, linked to its lines |
-| ~C-c '~     | justfile: edit the recipe at point as shell, ~C-c '~ again to go back |
-| ~C-c l f~   | all: format, when the language server does it                  |
+| Key       | What it does                                                           |
+|-----------+------------------------------------------------------------------------|
+| ~F5~      | systemd unit (not a drop-in or quadlet): check it, linked to its lines |
+| ~C-c '~   | justfile: edit the recipe at point as shell, ~C-c '~ again to go back  |
+| ~C-c l f~ | format, when the language server does it                               |
 
-Needs: nothing to edit. Each of these is used when it is on your PATH, in
-[[./documentation.org#trusted-content][trusted content]]: =terraform-ls= or =tofu-ls= (they format with =terraform= or =tofu=),
-=ansible-language-server= (install =ansible-lint= with it, or it complains),
-=nixd= or =nil=, =just-lsp=, [[https://github.com/JFryy/systemd-lsp][=systemd-lsp=]]. ~C-c C-d m~ runs =ansible-doc=, which
-comes with Ansible. ~F5~ runs =systemd-analyze=; for a unit of your own user,
-make it =systemd-analyze --user verify= in the prompt. =M-x eglot-autostart-list= shows which servers you have.
-The first Terraform or Nix file compiles its grammar, with =git= and a C compiler.
+Needs: nothing to edit. [[https://github.com/JFryy/systemd-lsp][=systemd-lsp=]] and =just-lsp= are used when they are on
+your PATH, in [[./documentation.org#trusted-content][trusted content]]. ~F5~ runs =systemd-analyze=; for a unit of your
+own user, make it =systemd-analyze --user verify= in the prompt.
+=M-x eglot-autostart-list= shows which servers you have.
 Personal: nothing.
 
 * Notebooks, R and Julia (contrib)

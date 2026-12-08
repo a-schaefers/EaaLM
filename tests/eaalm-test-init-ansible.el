@@ -1,4 +1,4 @@
-;;; eaalm-test-init-devops.el --- Which server an Ansible project gets  -*- lexical-binding: t; -*-
+;;; eaalm-test-init-ansible.el --- Which server an Ansible project gets  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 
@@ -12,9 +12,9 @@
 (require 'eglot)
 (require 'eglot-autostart)
 
-(eaalm-test-define 'init-devops 'yaml-ts-mode)
+(eaalm-test-define 'init-ansible 'yaml-ts-mode)
 
-(defun eaalm-test-devops-server (file)
+(defun eaalm-test-ansible-server (file)
   "Return the program Eglot runs for FILE, once its mode has started."
   (with-temp-buffer
     (setq buffer-file-name file
@@ -25,7 +25,7 @@
     (setq buffer-file-name nil)
     (cadr (eglot--lookup-mode 'yaml-ts-mode))))
 
-(ert-deftest init-devops-the-project-decides-between-the-yaml-servers ()
+(ert-deftest init-ansible-the-project-decides-between-the-yaml-servers ()
   "In any order: an Ansible file opened first must not decide for the rest."
   (eaalm-test-with-directory directory
     (let ((eglot-server-programs (copy-sequence eglot-server-programs))
@@ -36,12 +36,12 @@
       (write-region "" nil (expand-file-name "ansible/ansible.cfg" directory))
       (eaalm-test-with-programs '("ansible-language-server" "yaml-language-server")
         (dolist (file (list tasks compose tasks compose))
-          (should (equal (eaalm-test-devops-server file)
+          (should (equal (eaalm-test-ansible-server file)
                          (if (equal file tasks)
                              "ansible-language-server"
                            "yaml-language-server")))))
       (eaalm-test-with-programs '("yaml-language-server")
         (should (equal "yaml-language-server"
-                       (eaalm-test-devops-server tasks)))))))
+                       (eaalm-test-ansible-server tasks)))))))
 
-;;; eaalm-test-init-devops.el ends here
+;;; eaalm-test-init-ansible.el ends here
