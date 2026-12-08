@@ -68,12 +68,19 @@
   ;; usual startup screen.
   (if (executable-find "wb")
       (setq initial-buffer-choice #'emacs-os-commander-buffer)
-    (setq inhibit-startup-screen nil)))
+    (setq inhibit-startup-screen nil))
+  ;; Claude Code is optional.  Without it the agent runs in OpenCode, and
+  ;; /new starts its conversations there, unless the personal file chose.
+  (defvar emacs-os-commander-new-driver)
+  (unless (or (executable-find "claude")
+              (bound-and-true-p emacs-os-commander-new-driver))
+    (setq emacs-os-commander-new-driver "opencode")))
 
 ;; M-x eaalm-connect joins this Emacs to Workbench in one command: it
 ;; checks each step of the manual's "Connect Emacs to Workbench", does
-;; the missing ones after asking (wb server on, claude mcp add, the
-;; commander's token in ~/.authinfo, /start) and reports in
+;; the missing ones after asking (wb server on, emacs-os-mcp's entry in
+;; Claude Code or, without it, OpenCode, the commander's token in
+;; ~/.authinfo, /start) and reports in
 ;; *eaalm-connect*.  At startup one message says what to do while the
 ;; connection is not set up yet.
 (use-package eaalm-connect

@@ -52,7 +52,7 @@ did, in order, and the report as text."
                  (lambda () (funcall (do-it 'orchestrator)) "Started it"))
                 ((symbol-function 'emacs-os-commander) #'ignore))
         (eaalm-test-with-programs (unless (memq 'programs missing)
-                                    '("wb" "tmux" "claude"))
+                                    '("wb" "tmux" "opencode" "claude"))
           (eaalm-connect)))))
   (list (reverse eaalm-test--done)
         (with-current-buffer eaalm-connect--buffer-name (buffer-string))))
@@ -99,6 +99,7 @@ token outlives a login, and ANSWER is the user's to a question.  Return
 the step's value, whether the entry was set again, and the report."
   (eaalm-test-with-directory directory
     (let* ((eaalm-connect-claude-config-file (expand-file-name "claude.json" directory))
+           (emacs-os-commander-orchestrator-command '("claude"))
            (emacs-os-mcp-server-name "emacs")
            (emacs-os-mcp-token-file (expand-file-name "token" directory))
            (process-environment
@@ -113,7 +114,7 @@ the step's value, whether the entry was set again, and the report."
                 ((symbol-function 'eaalm-connect--add-mcp-to-claude)
                  (lambda () (setq set-again t))))
         (eaalm-connect--start-report)
-        (list (eaalm-connect--mcp)
+        (list (eaalm-test-with-programs '("claude") (eaalm-connect--mcp))
               set-again
               (with-current-buffer eaalm-connect--buffer-name
                 (buffer-string)))))))
@@ -143,6 +144,49 @@ is a secret and shows up nowhere."
           (should (eq set-again did))
           (should (string-search says report))
           (should-not (string-search "s3cret" report)))))))
+
+;; Claude Code is optional: without it the agent runs in OpenCode,
+;; which Workbench needs anyway.
+(ert-deftest eaalm-connect-without-claude-code-the-agent-runs-in-opencode ()
+  "OpenCode alone is enough, and its config file is the user's.
+Without Claude Code, connecting adds emacs-os-mcp to OpenCode's config
+file and keeps every other server there, and the old file beside it.  A
+file with comments is not plain JSON: EaaLM leaves it alone and says
+what to add."
+  (eaalm-test-with-directory directory
+    (let ((eaalm-connect-opencode-config-file
+           (expand-file-name "opencode.json" directory))
+          (emacs-os-commander-orchestrator-command '("claude"))
+          (emacs-os-mcp-server-name "emacs")
+          (emacs-os-mcp-token-file (expand-file-name "token" directory)))
+      (cl-letf (((symbol-function 'y-or-n-p) #'always)
+                ((symbol-function 'display-buffer) #'ignore)
+                ((symbol-function 'emacs-os-mcp-opencode-setup)
+                 (lambda (&rest _)
+                   "\"emacs\": {\"type\": \"remote\", \"headers\": {\"Authorization\": \"Bearer {file:~/token}\"}}")))
+        (eaalm-test-with-programs '("wb" "tmux" "opencode")
+          (should (equal "opencode" (eaalm-connect-agent-program)))
+          (should (string-search "runs in OpenCode"
+                                 (cadr (eaalm-connect--check-programs))))
+          (write-region "{\"model\": \"m\", \"mcp\": {\"servers\": {\"krita\": {\"type\": \"local\"}}}}"
+                        nil eaalm-connect-opencode-config-file nil 'silent)
+          (should (eq 'todo (car (eaalm-connect--check-mcp))))
+          (eaalm-connect--start-report)
+          (should (eaalm-connect--mcp))
+          (should (eq 'ok (car (eaalm-connect--check-mcp))))
+          (let ((config (eaalm-connect--opencode-config)))
+            (should (equal "m" (alist-get 'model config)))
+            (should (equal '(krita emacs)
+                           (mapcar #'car (alist-get 'servers (alist-get 'mcp config))))))
+          (should (file-exists-p (concat eaalm-connect-opencode-config-file "~")))
+          (write-region "{\n  // mine\n  \"mcp\": {}\n}" nil
+                        eaalm-connect-opencode-config-file nil 'silent)
+          (eaalm-connect--start-report)
+          (should-not (eaalm-connect--mcp))
+          (should (string-search "// mine"
+                                 (with-temp-buffer
+                                   (insert-file-contents eaalm-connect-opencode-config-file)
+                                   (buffer-string)))))))))
 
 (ert-deftest eaalm-connect-says-which-sandboxed-agents-can-run ()
   "A profile that cannot run is a step to do, not a broken Workbench.

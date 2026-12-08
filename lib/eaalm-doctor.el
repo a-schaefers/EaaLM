@@ -99,8 +99,10 @@
   '(("Emacs 31 or newer" "everything")
     ("=git=, a C compiler" "Elpaca builds the packages; tree-sitter grammars"
      :programs ("git" ("cc" "gcc" "clang")) :needed t)
-    ("the Claude Code CLI (=claude=)" "the agent"
-     :programs ("claude") :needed t :module init-ai)
+    ("OpenCode (=opencode=)" "Workbench's subagents; the agent, without Claude Code"
+     :programs ("opencode") :needed t :module init-ai)
+    ("the Claude Code CLI (=claude=)" "the agent, when it is installed"
+     :programs ("claude") :module init-ai)
     ("Workbench (=wb=)" "the agent's plugin, its subagents, sandboxed agents"
      :programs ("wb") :needed t :module init-ai)
     ("=tmux=" "keeps the agent running; a sandboxed Emacs's terminal"

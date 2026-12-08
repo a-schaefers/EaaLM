@@ -360,7 +360,8 @@ when you turn that module on.
 |------------------------------------------+-------------------------------------------------------+------------------------|
 | Emacs 31 or newer                        | everything                                            | [[./quick-start.org#install][Install]]                |
 | =git=, a C compiler                      | Elpaca builds the packages; tree-sitter grammars      | [[./quick-start.org#install][Install]]                |
-| the Claude Code CLI (=claude=)           | the agent                                             | [[./quick-start.org#what-you-need][What you need]]          |
+| OpenCode (=opencode=)                    | Workbench's subagents; the agent, without Claude Code | [[./quick-start.org#what-you-need][What you need]]          |
+| the Claude Code CLI (=claude=)           | the agent, when it is installed                       | [[./quick-start.org#what-you-need][What you need]]          |
 | Workbench (=wb=)                         | the agent's plugin, its subagents, sandboxed agents   | [[./quick-start.org#workbench-first][Workbench first]]        |
 | =tmux=                                   | keeps the agent running; a sandboxed Emacs's terminal | [[./quick-start.org#what-you-need][What you need]]          |
 | ripgrep (=rg=)                           | file finding, project search                          | [[./quick-start.org#install][Install]]                |
