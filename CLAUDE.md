@@ -139,8 +139,9 @@ A choice every new user should make is a setup question: an
 `~/.personal.el` may set instead. Keep them few. There are three:
 `eaalm-keys` (`holy`, or `evil`, which adds `init-evil` to
 `boot-enabled-modules`; in `init-defaults`), `eaalm-channel` (in
-`init-elpaca`) and `eaalm-mail-program` (`wanderlust`, or `notmuch` and
-`gnus`, which add their contrib module; in `init-comms`). The owner is on
+`init-elpaca`) and `eaalm-mail-program` (`wanderlust`, also when
+unanswered, `notmuch` or `gnus`, each adding its contrib module
+`init-mail-NAME`; in `init-comms`). The owner is on
 holy, stable and Wanderlust: try anything else in a throwaway Emacs.
 
 A choice of taste that a module makes for everyone (a key that replaces

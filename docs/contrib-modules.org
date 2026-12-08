@@ -21,40 +21,41 @@ manifest's modules: read it to see what it sets, and change what you like in
 notmuch, a compiler, a language server) is yours to install, and each section
 says which. Or ask the agent to turn one on.
 
-| Module                                               | What it brings                                            |
-|------------------------------------------------------+-----------------------------------------------------------|
-| [[#org-contrib][=init-org=]]                         | tasks, the agenda, capture, code blocks that run          |
-| [[#notes-contrib][=init-notes=]]                     | notes that link to each other (denote)                    |
-| [[#focus-contrib][=init-focus=]]                     | the text in a column, nothing around it (olivetti)        |
-| [[#spelling-contrib][=init-spelling=]]               | misspellings underlined as you type (jinx)                |
-| [[#snippets-contrib][=init-snippets=]]               | short names that grow into text with fields (tempel)      |
-| [[#markdown-contrib][=init-markdown=]]               | Markdown, previewed and exported                          |
-| [[#latex-contrib][=init-latex=]]                     | LaTeX: compile with a key, the PDF beside it (AUCTeX)     |
-| [[#editing-contrib][=init-editing=]]                 | many cursors, jump to any word, a file's undo history     |
-| [[#actions-contrib][=init-actions=]]                 | act on what is at point or in the completion box (embark) |
-| [[#format-on-save-contrib][=init-format=]]           | the formatter runs when you save (apheleia)               |
-| [[#direnv-contrib][=init-direnv=]]                   | a project's =.envrc= in its own buffers (envrc)           |
-| [[#forge-contrib][=init-forge=]]                     | issues and pull requests in Magit                         |
-| [[#containers-contrib][=init-containers=]]           | Docker, Podman and Kubernetes as lists                    |
-| [[#http-contrib][=init-http=]]                       | requests to a web API from an Org file (verb)             |
-| [[#databases-contrib][=init-database=]]              | SQL in a file, sent to a database a statement at a time   |
-| [[#terraform-contrib][=init-terraform=]]             | Terraform, OpenTofu, Packer and the other HCL files       |
-| [[#nix-contrib][=init-nix=]]                         | Nix files                                                 |
-| [[#ansible-contrib][=init-ansible=]]                 | Ansible: its language server and manual in a project      |
-| [[#sysadmin-contrib][=init-sysadmin=]]               | systemd units, nginx and justfiles                        |
-| [[#notebooks-r-and-julia-contrib][=init-notebooks=]] | Jupyter notebooks as scripts, R and Julia                 |
-| [[#functional-languages-contrib][=init-functional=]] | Haskell, OCaml, Scala, Elm and Gleam                      |
-| [[#scheme-and-racket-contrib][=init-schemes=]]       | Guile and Racket, live (geiser, racket-mode)              |
-| [[#systems-contrib][=init-systems=]]                 | Zig, Nim, assembly and CMake                              |
-| [[#mobile-contrib][=init-mobile=]]                   | Kotlin, Swift and Dart, Flutter                           |
-| [[#reading-contrib][=init-reading=]]                 | PDFs and EPUB books (pdf-tools, nov)                      |
-| [[#feeds-contrib][=init-feeds=]]                     | blogs and news (elfeed)                                   |
-| [[#media-contrib][=init-media=]]                     | music and video, a Jellyfin library (EMMS, mpv)           |
-| [[#browser-contrib][=init-browser=]]                 | links in eww, and embr, a real browser inside Emacs       |
-| [[#mail-with-notmuch-contrib][=init-mail-notmuch=]]  | mail on your disk, found by searching (notmuch)           |
-| [[#mail-with-gnus-contrib][=init-mail-gnus=]]        | mail and news with Gnus, built in                         |
-| [[#passwords-contrib][=init-passwords=]]             | pass, the standard Unix password manager                  |
-| [[#sandbox-contrib][=init-sandbox=]]                 | review and send the drafts a sandboxed agent wrote        |
+| Module                                                    | What it brings                                            |
+|-----------------------------------------------------------+-----------------------------------------------------------|
+| [[#org-contrib][=init-org=]]                              | tasks, the agenda, capture, code blocks that run          |
+| [[#notes-contrib][=init-notes=]]                          | notes that link to each other (denote)                    |
+| [[#focus-contrib][=init-focus=]]                          | the text in a column, nothing around it (olivetti)        |
+| [[#spelling-contrib][=init-spelling=]]                    | misspellings underlined as you type (jinx)                |
+| [[#snippets-contrib][=init-snippets=]]                    | short names that grow into text with fields (tempel)      |
+| [[#markdown-contrib][=init-markdown=]]                    | Markdown, previewed and exported                          |
+| [[#latex-contrib][=init-latex=]]                          | LaTeX: compile with a key, the PDF beside it (AUCTeX)     |
+| [[#editing-contrib][=init-editing=]]                      | many cursors, jump to any word, a file's undo history     |
+| [[#actions-contrib][=init-actions=]]                      | act on what is at point or in the completion box (embark) |
+| [[#format-on-save-contrib][=init-format=]]                | the formatter runs when you save (apheleia)               |
+| [[#direnv-contrib][=init-direnv=]]                        | a project's =.envrc= in its own buffers (envrc)           |
+| [[#forge-contrib][=init-forge=]]                          | issues and pull requests in Magit                         |
+| [[#containers-contrib][=init-containers=]]                | Docker, Podman and Kubernetes as lists                    |
+| [[#http-contrib][=init-http=]]                            | requests to a web API from an Org file (verb)             |
+| [[#databases-contrib][=init-database=]]                   | SQL in a file, sent to a database a statement at a time   |
+| [[#terraform-contrib][=init-terraform=]]                  | Terraform, OpenTofu, Packer and the other HCL files       |
+| [[#nix-contrib][=init-nix=]]                              | Nix files                                                 |
+| [[#ansible-contrib][=init-ansible=]]                      | Ansible: its language server and manual in a project      |
+| [[#sysadmin-contrib][=init-sysadmin=]]                    | systemd units, nginx and justfiles                        |
+| [[#notebooks-r-and-julia-contrib][=init-notebooks=]]      | Jupyter notebooks as scripts, R and Julia                 |
+| [[#functional-languages-contrib][=init-functional=]]      | Haskell, OCaml, Scala, Elm and Gleam                      |
+| [[#scheme-and-racket-contrib][=init-schemes=]]            | Guile and Racket, live (geiser, racket-mode)              |
+| [[#systems-contrib][=init-systems=]]                      | Zig, Nim, assembly and CMake                              |
+| [[#mobile-contrib][=init-mobile=]]                        | Kotlin, Swift and Dart, Flutter                           |
+| [[#reading-contrib][=init-reading=]]                      | PDFs and EPUB books (pdf-tools, nov)                      |
+| [[#feeds-contrib][=init-feeds=]]                          | blogs and news (elfeed)                                   |
+| [[#media-contrib][=init-media=]]                          | music and video, a Jellyfin library (EMMS, mpv)           |
+| [[#browser-contrib][=init-browser=]]                      | links in eww, and embr, a real browser inside Emacs       |
+| [[#mail-with-wanderlust-contrib][=init-mail-wanderlust=]] | mail in folders and threads (Wanderlust)                  |
+| [[#mail-with-notmuch-contrib][=init-mail-notmuch=]]       | mail on your disk, found by searching (notmuch)           |
+| [[#mail-with-gnus-contrib][=init-mail-gnus=]]             | mail and news with Gnus, built in                         |
+| [[#passwords-contrib][=init-passwords=]]                  | pass, the standard Unix password manager                  |
+| [[#sandbox-contrib][=init-sandbox=]]                      | review and send the drafts a sandboxed agent wrote        |
 
 * Table of Contents                                       :TOC_4_gh:noexport:
 - [[#org-contrib][Org (contrib)]]
@@ -85,6 +86,7 @@ says which. Or ask the agent to turn one on.
 - [[#feeds-contrib][Feeds (contrib)]]
 - [[#media-contrib][Media (contrib)]]
 - [[#browser-contrib][Browser (contrib)]]
+- [[#mail-with-wanderlust-contrib][Mail with Wanderlust (contrib)]]
 - [[#mail-with-notmuch-contrib][Mail with notmuch (contrib)]]
 - [[#mail-with-gnus-contrib][Mail with Gnus (contrib)]]
 - [[#passwords-contrib][Passwords (contrib)]]
@@ -958,6 +960,46 @@ Features:
 
 Needs: embr's own setup (its README).
 Personal: =embr-passwd-encrypt-to=, the GPG key of its password vault.
+
+* Mail with Wanderlust (contrib)
+[[file:../contrib/init-mail-wanderlust.el][contrib/init-mail-wanderlust.el]]
+
+Read and write mail in folders and threads, as in most mail programs, with
+[[https://github.com/wanderlust/wanderlust][Wanderlust]]. You do not name this module: it comes on when you answer
+/Wanderlust/ to the mail question (=M-x eaalm-setup=, then /Mail/), and until you
+answer it. Another answer leaves it out, and Wanderlust is not installed.
+
+~C-c m~ or =M-x wl= opens it, with your account from =~/.wl= and its passwords from
+=~/.authinfo=. With [[./documentation.org#your-mail-on-disk][your mail on disk]], its folders are the store's, and =~/.wl=
+says only who you are and how you send.
+
+Features:
+- A folder opens on its list of messages, the newest on top: unread ones in
+  bold, flagged ones marked =F=, the time for today's mail, the day for this
+  year's.
+- A message shows who sent it, to whom, when and its subject, then the text.
+- HTML mail is shown as it was laid out, in your theme's colors, and never
+  fetches an image from the sender, which would tell them you read it.
+- What you send carries no =User-Agent= line, and its copy in Sent counts as
+  read everywhere.
+
+| Key (summary)  | What it does                                       |
+|----------------+----------------------------------------------------|
+| ~RET~ / ~SPC~  | open the message; ~SPC~ pages, then the next one   |
+| ~n~ / ~p~      | next / previous message                            |
+| ~w~            | write a new message                                |
+| ~f~            | forward                                            |
+| ~s~            | look for changes in the folder                     |
+
+With [[./documentation.org#your-mail-on-disk][the keys every mail program shares]]. =mailto:= links write a mail in
+Wanderlust too, unless you chose another mail program; its address book, which
+~C-c C-a~ opens in Wanderlust elsewhere, is =M-x wl-addrmgr=. ~C-h m~ in any
+Wanderlust buffer lists its keys.
+
+Needs: nothing. Without a store, Wanderlust reads your mail on the server.
+
+Personal: your account in =~/.wl=, Wanderlust's own init file ([[./documentation.org#mail-account][Mail account]]).
+Its passwords go in [[./documentation.org#passwords-in-authinfo][authinfo]].
 
 * Mail with notmuch (contrib)
 [[file:../contrib/init-mail-notmuch.el][contrib/init-mail-notmuch.el]]

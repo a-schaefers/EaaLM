@@ -229,7 +229,10 @@ Features:
 Mail and IRC.
 
 Features:
-- [[https://github.com/wanderlust/wanderlust][Wanderlust]] for mail, the account in =~/.wl=, passwords from =~/.authinfo=.
+- What every mail program shares: [[./documentation.org#your-mail-on-disk][your mail on disk]] and its fetch, the
+  unread count in the tab bar, ~C-c m~, and the questions before a mail goes out.
+- The mail question (=M-x eaalm-setup=), which turns on the mail program's
+  contrib module: [[./contrib-modules.org#mail-with-wanderlust-contrib][Wanderlust]] (until you answer), [[./contrib-modules.org#mail-with-notmuch-contrib][notmuch]] or [[./contrib-modules.org#mail-with-gnus-contrib][Gnus]].
 - rcirc for IRC, NickServ identification from =~/.authinfo=.
 
 * AI
