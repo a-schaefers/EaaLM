@@ -28,42 +28,42 @@ more, and how to switch this hint off.
 =init-devops= still works as a name. It turns on =init-terraform=,
 =init-nix=, =init-ansible= and =init-sysadmin=, which used to be one module.
 
-| Module                 | What you get                                                    |
-|------------------------+-----------------------------------------------------------------|
-| [[#org-contrib][=init-org=]]             | Tasks, an agenda of your week, and code blocks that run         |
-| [[#notes-contrib][=init-notes=]]           | Notes that link to each other (Denote)                          |
-| [[#focus-contrib][=init-focus=]]           | Writing in a centered column with nothing around it (Olivetti)  |
-| [[#spelling-contrib][=init-spelling=]]        | Misspelled words underlined as you type (Jinx)                  |
-| [[#snippets-contrib][=init-snippets=]]        | Short names that expand into text with fields to fill (Tempel)  |
-| [[#markdown-contrib][=init-markdown=]]        | A Markdown preview, and export to HTML, PDF and more            |
-| [[#latex-contrib][=init-latex=]]           | LaTeX compiled with one key, with the PDF beside it (AUCTeX)    |
-| [[#editing-contrib][=init-editing=]]         | Many cursors, a jump to any word, and a file's undo history     |
-| [[#actions-contrib][=init-actions=]]         | A menu of actions for whatever is at point (Embark)             |
-| [[#format-on-save-contrib][=init-format=]]          | Your formatter runs each time you save (apheleia)               |
-| [[#direnv-contrib][=init-direnv=]]          | Each project's =.envrc= in its own buffers (envrc)              |
-| [[#forge-contrib][=init-forge=]]           | GitHub and GitLab issues and pull requests in Magit             |
-| [[#containers-contrib][=init-containers=]]      | Docker, Podman and Kubernetes as lists, and Dockerfiles         |
-| [[#http-contrib][=init-http=]]            | Web API requests written and sent from an Org file (Verb)       |
-| [[#databases-contrib][=init-database=]]        | SQL sent to a database one statement at a time                  |
-| [[#terraform-contrib][=init-terraform=]]       | Terraform, OpenTofu, Packer and other HCL files                 |
-| [[#nix-contrib][=init-nix=]]             | Nix files                                                       |
-| [[#ansible-contrib][=init-ansible=]]         | Ansible's language server and manual in an Ansible project      |
-| [[#sysadmin-contrib][=init-sysadmin=]]        | systemd units, nginx configuration and justfiles                |
-| [[#notebooks-r-and-julia-contrib][=init-notebooks=]]       | Jupyter notebooks edited as scripts, and R and Julia            |
-| [[#functional-languages-contrib][=init-functional=]]      | Haskell, OCaml, Scala, Elm and Gleam                            |
-| [[#scheme-and-racket-contrib][=init-schemes=]]         | Guile and Racket with a live REPL (Geiser, racket-mode)         |
-| [[#systems-contrib][=init-systems=]]         | Zig, Nim, assembly and CMake                                    |
-| [[#mobile-contrib][=init-mobile=]]          | Kotlin, Swift, Dart and Flutter                                 |
-| [[#godot-contrib][=init-godot=]]           | GDScript for the Godot game engine                              |
-| [[#reading-contrib][=init-reading=]]         | PDFs and EPUB books (pdf-tools, nov)                            |
-| [[#feeds-contrib][=init-feeds=]]           | Blogs and news feeds (Elfeed)                                   |
-| [[#media-contrib][=init-media=]]           | Music, video and a Jellyfin library (EMMS, mpv)                 |
-| [[#browser-contrib][=init-browser=]]         | Links opened in eww, and embr, a full browser inside Emacs      |
-| [[#mail-with-wanderlust-contrib][=init-mail-wanderlust=]] | Mail in folders and threads (Wanderlust)                        |
-| [[#mail-with-notmuch-contrib][=init-mail-notmuch=]]    | Mail on your disk, found by searching (notmuch)                 |
-| [[#mail-with-gnus-contrib][=init-mail-gnus=]]       | Mail and newsgroups with Gnus, which is part of Emacs           |
-| [[#passwords-contrib][=init-passwords=]]       | Passwords from pass, the standard Unix password manager         |
-| [[#sandbox-contrib][=init-sandbox=]]         | Sandboxed Emacsen for agents, and a review of their mail drafts |
+| Module                 | What you get                                                            |
+|------------------------+-------------------------------------------------------------------------|
+| [[#org-contrib][=init-org=]]             | Tasks, an agenda of your week, and code blocks that run                 |
+| [[#notes-contrib][=init-notes=]]           | Notes that link to each other (Denote)                                  |
+| [[#focus-contrib][=init-focus=]]           | Writing in a centered column with nothing around it (Olivetti)          |
+| [[#spelling-contrib][=init-spelling=]]        | Misspelled words underlined as you type (Jinx)                          |
+| [[#snippets-contrib][=init-snippets=]]        | Short names that expand into text with fields to fill (Tempel)          |
+| [[#markdown-contrib][=init-markdown=]]        | A Markdown preview, and export to HTML, PDF and more                    |
+| [[#latex-contrib][=init-latex=]]           | LaTeX compiled with one key, with the PDF beside it (AUCTeX)            |
+| [[#editing-contrib][=init-editing=]]         | Many cursors, a jump to any word, and a file's undo history             |
+| [[#actions-contrib][=init-actions=]]         | A menu of actions for whatever is at point (Embark)                     |
+| [[#format-on-save-contrib][=init-format=]]          | Your formatter runs each time you save (apheleia)                       |
+| [[#direnv-contrib][=init-direnv=]]          | Each project's =.envrc= in its own buffers (envrc)                      |
+| [[#forge-contrib][=init-forge=]]           | GitHub and GitLab issues and pull requests in Magit                     |
+| [[#containers-contrib][=init-containers=]]      | Docker, Podman and Kubernetes as lists, and Dockerfiles                 |
+| [[#http-contrib][=init-http=]]            | Web API requests written and sent from an Org file (Verb)               |
+| [[#databases-contrib][=init-database=]]        | SQL sent to a database one statement at a time                          |
+| [[#terraform-contrib][=init-terraform=]]       | Terraform, OpenTofu, Packer and other HCL files                         |
+| [[#nix-contrib][=init-nix=]]             | Nix files                                                               |
+| [[#ansible-contrib][=init-ansible=]]         | Ansible's language server and manual in an Ansible project              |
+| [[#sysadmin-contrib][=init-sysadmin=]]        | systemd units, nginx configuration and justfiles                        |
+| [[#notebooks-r-and-julia-contrib][=init-notebooks=]]       | Jupyter notebooks edited as scripts, and R and Julia                    |
+| [[#functional-languages-contrib][=init-functional=]]      | Haskell, OCaml, Scala, Elm and Gleam                                    |
+| [[#scheme-and-racket-contrib][=init-schemes=]]         | Guile and Racket with a live REPL (Geiser, racket-mode)                 |
+| [[#systems-contrib][=init-systems=]]         | Zig, Nim, assembly and CMake                                            |
+| [[#mobile-contrib][=init-mobile=]]          | Kotlin, Swift, Dart and Flutter                                         |
+| [[#godot-contrib][=init-godot=]]           | GDScript for the Godot game engine                                      |
+| [[#reading-contrib][=init-reading=]]         | PDFs and EPUB books (pdf-tools, nov)                                    |
+| [[#feeds-contrib][=init-feeds=]]           | Blogs and news feeds (Elfeed)                                           |
+| [[#media-contrib][=init-media=]]           | Music, video and a Jellyfin library (EMMS, mpv)                         |
+| [[#browser-contrib][=init-browser=]]         | Links opened in eww, and embr, a full browser inside Emacs              |
+| [[#mail-with-wanderlust-contrib][=init-mail-wanderlust=]] | Mail in folders and threads (Wanderlust)                                |
+| [[#mail-with-notmuch-contrib][=init-mail-notmuch=]]    | Mail on your disk, found by searching (notmuch)                         |
+| [[#mail-with-gnus-contrib][=init-mail-gnus=]]       | Mail and newsgroups with Gnus, which is part of Emacs                   |
+| [[#passwords-contrib][=init-passwords=]]       | Passwords from pass, the standard Unix password manager                 |
+| [[#sandbox-contrib][=init-sandbox=]]         | Sandboxed copies of Emacs for agents, and a review of their mail drafts |
 
 * Table of Contents                                       :TOC_4_gh:noexport:
 - [[#org-contrib][Org (contrib)]]

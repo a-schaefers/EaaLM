@@ -159,7 +159,7 @@
      :programs ("curl") :module init-feeds)
     ("=gpg=, =pass=" "passwords"
      :programs ("gpg" "pass") :module init-passwords)
-    ("=bwrap= (bubblewrap), =tmux=, Linux" "sandboxed Emacsen"
+    ("=bwrap= (bubblewrap), =tmux=, Linux" "sandboxed copies of Emacs"
      :programs ("bwrap" "tmux") :module init-sandbox :system gnu/linux)
     ("=sandbox-exec=, =tmux=, macOS" "the mail sandbox on a Mac"
      :programs ("sandbox-exec" "tmux") :module init-sandbox :system darwin)
