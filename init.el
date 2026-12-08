@@ -393,6 +393,32 @@ running Emacs:
           (set-default (car cell) (cdr cell)))))
     (message "Reloaded module %s" module)))
 
+;;;; Startup time
+
+(defvar boot-ready nil
+  "How long the last start took, as (SECONDS GCS GC-SECONDS), or nil.
+SECONDS runs from Emacs's start to a ready frame, at the end of
+`window-setup-hook'; GCS is the number of garbage collections by then
+and GC-SECONDS their time.  \\[boot-time] shows it.")
+
+(defun boot--ready ()
+  "Record in `boot-ready' how long the start took.
+For `window-setup-hook', last.  `emacs-init-time' stops sooner, before
+`after-init-hook', where Elpaca loads the packages."
+  (setq boot-ready (list (float-time (time-subtract nil before-init-time))
+                         gcs-done gc-elapsed)))
+
+(defun boot-time ()
+  "Say how long the last start took, from Emacs's start to a ready frame."
+  (interactive)
+  (if (not boot-ready)
+      (message "Emacs has not finished starting")
+    (pcase-let ((`(,seconds ,gcs ,gc-seconds) boot-ready))
+      (message "Ready in %.2f seconds (init %s), %d garbage collections (%.2f seconds)"
+               seconds (emacs-init-time "%.2f seconds") gcs gc-seconds))))
+
+(add-hook 'window-setup-hook #'boot--ready 100)
+
 ;;;; Old names
 
 (defconst boot-old-names

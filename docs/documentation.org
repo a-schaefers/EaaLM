@@ -326,7 +326,7 @@ package is configured is knowing its concern.
 ** Structure
 #+BEGIN_EXAMPLE
   ~/.emacs.d/
-    |-- early-init.el        turns off package.el for Elpaca, raises the GC threshold
+    |-- early-init.el        turns off package.el for Elpaca, and GC and TRAMP during init
     |-- init.el              the boot macro, boot-reload and the module manifest
     |-- personal-example.el  the template for ~/.personal.el
     |-- user-defaults.el     the template for lisp.d/user.el
@@ -355,7 +355,7 @@ package is configured is knowing its concern.
 
 | File or directory     | What it holds                                                          |
 |-----------------------+------------------------------------------------------------------------|
-| =early-init.el=       | what must happen before init: package.el off (Elpaca replaces it)      |
+| =early-init.el=       | before init: package.el off (Elpaca replaces it); no GC or TRAMP during init |
 | =init.el=             | the =boot= macro, =boot-reload=, the manifest; no configuration        |
 | =modules/init-NAME.el= | one concern's =use-package= forms; provides =init-NAME=               |
 | =contrib/init-NAME.el= | the same, optional: loads only when named in =boot-enabled-modules=  |
@@ -369,8 +369,11 @@ package is configured is knowing its concern.
 | =lisp.d/=             | yours, untracked: every =.el= in it loads after the modules           |
 
 ** The boot sequence
-1. =early-init.el= turns off package.el and raises the garbage collection
-   threshold.
+1. =early-init.el= turns off package.el. For a fast start it also turns off
+   garbage collection and TRAMP's file name handlers, which every =require=
+   would consult; the handlers come back at the end of =after-init-hook=,
+   once the packages are loaded, and garbage collection when Emacs is first
+   idle, at a threshold of 100 MB (=eaalm-gc-cons-threshold=).
 2. =init.el= defines =boot= and =boot-reload=, then loads =~/.personal.el=
    (=boot-personal=), logged as =personal=. =boot-disable-packages= then makes
    =use-package= skip the forms of =boot-disabled-packages=.
@@ -1185,8 +1188,9 @@ lists every key EaaLM binds with =use-package=.
 *** Profiling
 Emacs slow? =M-x profiler-start= (=cpu=), do the slow thing, then
 =M-x profiler-report= shows where the time went, and =M-x profiler-stop= ends
-it. =M-x emacs-init-time= says how long startup took, and =boot-log= how long
-each module.
+it. =M-x boot-time= says how long the last start took, to a ready frame, and
+how many garbage collections it ran; =M-x emacs-init-time= stops sooner, before
+Elpaca loads the packages. =boot-log= says how long each module took.
 
 ** Navigating
 *** Point and scrolling
