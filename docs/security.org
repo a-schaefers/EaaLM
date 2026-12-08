@@ -232,7 +232,7 @@ kind of agent a buffer talks to. See [[./documentation.org#commander-keys][Comma
 Sandboxes need Linux. On a Mac, only the =mail= sandbox runs. Each of the
 programs sets up its own piece. Do these steps in order, or ask the agent to:
 
-1. emacs-os-mcp starts the sandboxed Emacsen. [[https://github.com/emacs-os/emacs-os-mcp][Its README]] says what to
+1. emacs-os-mcp starts each sandboxed copy of Emacs. [[https://github.com/emacs-os/emacs-os-mcp][Its README]] says what to
    install, under Sandboxed Emacsen. On Linux you need =bwrap= and =tmux=,
    and =pasta= for the web. On a Mac you need =tmux= from Homebrew.
 2. EaaLM gives each sandboxed Emacs its init. For mail, EaaLM also fetches

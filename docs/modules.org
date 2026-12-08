@@ -394,7 +394,7 @@ when you turn that module on.
 | =mutool= or =gs=, =pdftotext=, =unzip=   | PDF and EPUB                                          | [[./contrib-modules.org#reading-contrib][Reading]]                |
 | =curl=                                   | feeds                                                 | [[./contrib-modules.org#feeds-contrib][Feeds]]                  |
 | =gpg=, =pass=                            | passwords                                             | [[./contrib-modules.org#passwords-contrib][Passwords]]              |
-| =bwrap= (bubblewrap), =tmux=, Linux      | sandboxed Emacsen                                     | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                |
+| =bwrap= (bubblewrap), =tmux=, Linux      | sandboxed copies of Emacs                             | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                |
 | =sandbox-exec=, =tmux=, macOS            | the mail sandbox on a Mac                             | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                |
 | =pasta= (passt)                          | the web in the browse sandbox                         | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                |
 | =Xwayland=                               | a sandboxed Emacs in a window of its own              | [[./contrib-modules.org#sandbox-contrib][Sandbox]]                |
