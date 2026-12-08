@@ -118,7 +118,7 @@ keys. Never bind a sequence that ends in ~ESC~ or ~C-g~. The one deliberate
 exception is crux's ~C-g~, in =user-defaults.el=.
 
 ** Function key meanings
-[[./quick-start.org#the-function-keys][The function keys]] mean the same in every buffer.
+[[./first-week.org#the-function-keys][The function keys]] mean the same in every buffer.
 
 When a mode binds one of them to something else, EaaLM gives the key back
 its usual meaning. For example, the Godot module takes ~F6~, ~F7~ and ~F9~

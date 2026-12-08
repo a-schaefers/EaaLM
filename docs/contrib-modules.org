@@ -17,7 +17,7 @@ also ask the agent to turn one on for you.
 
 A contrib module is a file of plain =use-package= forms in =contrib/=, like
 the core modules. Read it to see what it sets, and change what you like in
-[[./quick-start.org#your-own-lisp-lispd][lisp.d]]. A module installs nothing outside Emacs. Some modules use a
+[[./first-week.org#your-own-lisp-lispd][lisp.d]]. A module installs nothing outside Emacs. Some modules use a
 program such as pass, notmuch, a compiler or a language server. You install
 that program yourself, and each section below says which.
 

@@ -143,8 +143,8 @@ debugger.
 The agent drives this Emacs through [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]. MCP, the Model Context
 Protocol, is how agents use tools. The agent sees what
 you see, opens the files, runs the commands and steps the debugger while
-you watch. When it needs to see more, we build it a new MCP tool rather
-than install a package. [[./security.org][Security]] says where that trust starts and stops.
+you watch. When it needs to see more, it gets a new tool in emacs-os-mcp
+rather than a new package here. [[./security.org][Security]] says where that trust starts and stops.
 
 ** The same keys everywhere
 The same keys work in C, Rust, Go, Python, Lua and Lisp alike. ~C-c C-d d~
@@ -190,7 +190,7 @@ Beyond the pillars, here is what EaaLM brings:
   EaaLM asks on the first start. See [[#holy-or-evil][Holy or evil]].
 - You decide what loads in =~/.personal.el=. Your own Lisp in =lisp.d/=
   loads last, so you always have the last word. See
-  [[./quick-start.org#your-own-lisp-lispd][Your own Lisp: lisp.d]].
+  [[./first-week.org#your-own-lisp-lispd][Your own Lisp: lisp.d]].
 - It looks good. You get the Ef themes in dark or light on ~F8~, a tab bar
   of workspaces, breadcrumbs in the header line, a floating command
   palette, icons and smooth scrolling. See [[#gui-elements][GUI elements]].
@@ -484,14 +484,14 @@ what that does:
 
 * The personal file in depth
 ** What goes where
-[[./quick-start.org#the-personal-file][The personal file]] lists the files. Here are the rules behind them.
+[[./first-week.org#the-personal-file][The personal file]] lists the files. Here are the rules behind them.
 
 =~/.personal.el= (the variable =boot-personal-file=) loads before the
 modules and before Elpaca. So it sets only variables and hooks, and never
 uses =use-package= with =:ensure=. The modules never set its variables, not
 even with =:custom=, so what you set there wins. What you change after the
 modules load goes in =lisp.d/= instead: keys, a module's settings, and
-packages of your own. See [[./quick-start.org#your-own-lisp-lispd][Your own Lisp: lisp.d]].
+packages of your own. See [[./first-week.org#your-own-lisp-lispd][Your own Lisp: lisp.d]].
 
 ** What loads
 You set these lists in =~/.personal.el=, and =boot= reads them to decide
@@ -505,7 +505,7 @@ what loads. Each change takes effect at the next start.
 | =boot-contrib-directories= | more directories of modules, yours or a third party's: =("~/my-modules/")=         |
 | =boot-module-groups=       | names that stand for several contrib modules: =init-devops= is four                |
 
-[[./quick-start.org#modules-at-a-glance][Modules at a glance]] has an example.
+[[./first-week.org#modules-at-a-glance][Modules at a glance]] has an example.
 
 A disabled package is not installed, and EaaLM does not set it up. Name it
 as its =use-package= form does. There are three exceptions:
@@ -830,7 +830,7 @@ prefixes stay quiet, however long you pause. Emacs's own ~M-m~ goes to the
 first non-blank character of the line. It moves to ~M-m M-m~, and ~C-a~ goes
 there too.
 
-Your own keys go in [[./quick-start.org#your-own-lisp-lispd][lisp.d]]. Add them to the table the menu is made from,
+Your own keys go in [[./first-week.org#your-own-lisp-lispd][lisp.d]]. Add them to the table the menu is made from,
 once Emacs has started. An entry names a prefix, or binds a key to a
 command:
 
@@ -887,19 +887,10 @@ The project's own checks stay the project's. Its compiler, build, tests
 and static analysis run in its build, in CI, from ~F5~ and in the agent's
 loop. The editor's server and linters only give a faster first look.
 
-/Isn't Workbench, MCP, tmux and local inference just another stack?/ Yes,
-and the agent carries it. With a hand-kept setup, you configure a server
-for each language, project and machine, and you fix it when it breaks.
-Here a server starts by itself if it is installed. If it is missing or
-broken, the keys fall back. The commander starts the agent in tmux. The
-agent drives Emacs over MCP, writes the Lisp libraries here, and fixes them
-when they break. You keep the stack running by talking to it.
-
-EaaLM keeps growing around AI integration, organization, documentation,
-planning and review. It is becoming a hub where the agent can run a
-computer, write emails, chat with your friends and remind you of things.
-It can also hand work to subagents, get your attention on the desktop,
-and work with you, on its own or with you at the keyboard.
+You don't set up a server for each language, project and machine. A
+server starts by itself when it is installed, and the keys fall back when
+it is missing or broken. When something does break, ask the agent to fix
+it.
 
 ** The house style
 The house style is off by default, so Emacs starts with its own
@@ -909,7 +900,7 @@ does it (kernel C, rustfmt, gofmt, black, Prettier). So when you edit the
 agent's code by hand, the editor does not fight you over tabs, spaces and
 where a line goes.
 
-To have it from the start, name it in [[./quick-start.org#the-personal-file][the personal file]] and restart:
+To have it from the start, name it in [[./first-week.org#the-personal-file][the personal file]] and restart:
 
 #+BEGIN_SRC emacs-lisp
   (setq eaalm-enabled-defaults '(house-style))
@@ -932,7 +923,7 @@ shell's files. So EaaLM sets the environment itself, the same way on
 Linux, macOS and WSL2. You can ask the agent ("Emacs can't find node"),
 and it does what follows for you.
 
-Your own settings go in [[./quick-start.org#the-personal-file][the personal file]], =~/.personal.el=:
+Your own settings go in [[./first-week.org#the-personal-file][the personal file]], =~/.personal.el=:
 
 #+BEGIN_SRC emacs-lisp
   (setq eaalm-path-insert '("~/.local/share/mise/shims") ; before the rest
@@ -1184,8 +1175,8 @@ agent, or to answer its prompts there.
 The commander talks to two kinds of agent, and each buffer always says
 which one it talks to:
 
-- The commander's own buffer talks to the agent, which has your unlocked
-  Emacs. It is for local work.
+- The commander's own buffer talks to the agent, which drives your own
+  Emacs with everything in it. It is for local work.
 - =/sandbox mail= or =/sandbox browse= opens a sandboxed agent, for risky
   work such as your mail or the web. That agent has limited reach, and
   works in a sandboxed Emacs apart from yours. It gets a buffer of its own,
@@ -1231,9 +1222,10 @@ words. With it, the commander can:
 - switch to a mode that stops asking you (bypass mode).
 
 Only you can make a delegate token. Workbench refuses to make one from a
-model's shell, so no agent can make one for you. Make it in your own
-terminal with =wb server token add emacs-os-commander-as-user --as-user=.
-Save it in =~/.authinfo= under the login =emacs-os-commander-as-user=.
+model's shell, so no agent can make one for you. [[./quick-start.org#let-the-commander-answer-for-you][Let the commander answer
+for you]] shows how to make it in your own terminal and save it in
+=~/.authinfo=, under the login =emacs-os-commander-as-user=. =/answer= also
+needs =wb server answers on=.
 [[./security.org#speaking-as-you-stays-yours][Speaking as you stays yours]] says how it is guarded.
 
 ** Models and media
@@ -1255,8 +1247,8 @@ These are what Workbench's subagents run on. Its README has the details.
 ** The MCP server
 emacs-os-mcp starts with Emacs, after init (=emacs-os-mcp-mode=). To set up
 a client, run =M-x emacs-os-mcp-claude-code-setup= or
-=M-x emacs-os-mcp-opencode-setup=. Several Emacsen can share one client
-entry. Each one registers under a name, either automatically or with
+=M-x emacs-os-mcp-opencode-setup=. Several running Emacs instances can
+share one client entry. Each one registers under a name, either automatically or with
 =M-x emacs-os-mcp-rename-instance=. Whichever Emacs holds port 8731
 forwards calls to the others.
 
@@ -1569,7 +1561,7 @@ are the same in every language, as [[#the-code-keys][The code keys]] explains.
 | Task         | How                                                                                                                  |
 |--------------+----------------------------------------------------------------------------------------------------------------------|
 | highlighting | tree-sitter, built into Emacs: every language with a tree-sitter mode uses it                                        |
-| indenting    | tree-sitter too, tuned per language to its own style                                                                 |
+| indenting    | tree-sitter too, with Emacs's own rules until you turn on [[#the-house-style][the house style]] (~F6~)               |
 | writing      | by hand, with the server's completion as you type and minuet on demand; or the agent, through the commander         |
 | navigating   | the server, else tags, for definitions (~M-.~ ~M-,~ ~M-?~); consult and ripgrep to find files and search them        |
 | checking     | the server's diagnostics, else a linter's, on their line as you type                                                 |
@@ -1602,9 +1594,9 @@ With [[#the-house-style][the house style]] on, each language indents as its form
 community writes it. It is off by default, and Emacs's own indentation is
 in use until you turn it on.
 
-We checked the rules by retyping demo files in each style in Emacs, then
-comparing the copy with the original. =tests/typed/= holds a short sample
-of most languages. A test types each one again for every change to EaaLM
+These rules are tested by typing. =tests/typed/= holds a short sample of
+most languages, written in its style. For every change to EaaLM, a test
+types each sample again in Emacs and compares the copy with the original
 (see [[./contributing.org#testing][Testing]]).
 
 | Language                | Style                                                                                                                                      |
@@ -1918,7 +1910,7 @@ it. It loads the first time you press its key:
 | ~M-n~ / ~M-p~         | next / previous suggestion                                   |
 | ~M-e~                 | dismiss                                                      |
 
-You name the models in [[./quick-start.org#the-personal-file][the personal file]]. Any service or local server
+You name the models in [[./first-week.org#the-personal-file][the personal file]]. Any service or local server
 with an OpenAI-compatible API works:
 
 #+BEGIN_SRC emacs-lisp

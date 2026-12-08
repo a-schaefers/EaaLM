@@ -730,8 +730,9 @@ Commit messages follow the same rules:
   `tests/run README` checks the links and the tables of contents.
 - Say each thing once. A key table, a setup step or a list has one home;
   everywhere else gets a sentence and a link to it.
-- Setup has one path: Quick start, ending in `M-x eaalm-connect`. The steps
-  by hand live only in Commander setup.
+- Setup has one path: Quick start, ending in `M-x eaalm-connect` and a
+  first request. The steps by hand live only in Commander setup, except
+  the optional delegate token, which only the user can make.
 - Explain a term where it first appears, in Quick start (What you need).
 - Nothing that expires: no release dates or "distro X ships version Y".
   Link to a page that stays current.

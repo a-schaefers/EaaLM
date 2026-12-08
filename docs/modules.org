@@ -311,7 +311,7 @@ It is optional. [[./documentation.org#a-menu-of-keys-on-m-m][A menu of keys on M
 
 The user file holds EaaLM's choices of taste that you may not share. It is
 not a module. =user-defaults.el= is its template, and your copy loads after
-every module (see [[./quick-start.org#your-own-lisp-lispd][Your own Lisp: lisp.d]]).
+every module (see [[./first-week.org#your-own-lisp-lispd][Your own Lisp: lisp.d]]).
 
 Features:
 - [[https://github.com/bbatsov/crux][crux]] gives you a smarter ~C-g~, ~C-a~ to the first non-blank character and

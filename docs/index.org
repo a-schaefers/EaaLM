@@ -193,7 +193,9 @@ it; on the web it is at [[https://emacs-os.github.io/EaaLM/][emacs-os.github.io/
 
 #+ATTR_HTML: :class chapters
 - [[./quick-start.org][Quick start]] -- for the impatient: Workbench, install, connecting the
-  two, the modules, the personal file, your own Lisp, how to find your way.
+  two, your first request.
+- [[./first-week.org][Your first week]] -- finding your way: the everyday keys, the modules,
+  the personal file, your own Lisp, quick how-tos.
 - [[./beginners-tutorial.org][Beginners tutorial]] -- for those new to Emacs or to this configuration:
   keys, buffers and windows, files, first changes.
 - [[./documentation.org][Documentation]] -- every concept, every package, every key.
