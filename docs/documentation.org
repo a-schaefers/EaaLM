@@ -5,13 +5,12 @@
 #+ATTR_HTML: :align right :width 320
 [[file:../images/promo/eaalm-4.jpg]]
 
+This chapter is the reference. It explains every concept, package and key
+of EaaLM, and how to change any of it. The [[./index.org][front page]] says what EaaLM is
+and what it gives you. If EaaLM does not do what that page says, that is a
+bug, and you are welcome to report it (see [[./contributing.org][Contributing]]).
+
 * Table of Contents                                       :TOC_4_gh:noexport:
-- [[#core-pillars][Core pillars]]
-  - [[#ai-native-and-self-driving][AI-native and self-driving]]
-  - [[#one-living-emacs-shared][One living Emacs, shared]]
-  - [[#the-same-keys-everywhere][The same keys everywhere]]
-  - [[#built-to-last][Built to last]]
-- [[#highlighted-features][Highlighted features]]
 - [[#who-can-benefit-from-this][Who can benefit from this]]
 - [[#update-and-rollback][Update and rollback]]
   - [[#stable-or-rolling][Stable or rolling]]
@@ -120,109 +119,22 @@
   - [[#the-agents-tools][The agent's tools]]
   - [[#minimal-bug-reports][Minimal bug reports]]
 
-* Core pillars
-EaaLM rests on four pillars, described below. If something breaks one of
-them, that is a bug, and you are welcome to open an issue (see
-[[./contributing.org][Contributing]]).
-
-** AI-native and self-driving
-The agent is the first user EaaLM is built for. It writes code, makes
-media, runs your errands in Emacs and extends Emacs itself. It works on its
-own for as long as you let it.
-
-You can follow along whenever you like. Changed lines show in the gutter
-as they change. Files reload when the agent edits them on disk, and Magit's
-status buffer is one key away.
-
-You can also take the wheel at any time. Eglot uses the language servers
-you have installed. They give you completion as you type, diagnostics on
-their line, code actions and docs at point. ~F5~ compiles and ~F7~ starts the
-debugger.
-
-** One living Emacs, shared
-The agent drives this Emacs through [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]]. MCP, the Model Context
-Protocol, is how agents use tools. The agent sees what
-you see, opens the files, runs the commands and steps the debugger while
-you watch. When it needs to see more, it gets a new tool in emacs-os-mcp
-rather than a new package here. [[./security.org][Security]] says where that trust starts and stops.
-
-** The same keys everywhere
-The same keys work in C, Rust, Go, Python, Lua and Lisp alike. ~C-c C-d d~
-shows the docs, ~F5~ compiles or runs, ~F7~ debugs and ~F9~ sets a breakpoint.
-~M-.~ jumps to the definition and ~C-c l r~ renames. Paredit's keys move
-through the code's structure, which tree-sitter's grammar gives them.
-
-When a language server or a debug adapter is installed, the keys use it.
-When none is, they still work. They fall back to tags, ripgrep, the
-language's manual and its plain debugger.
-
-** Built to last
-Each concern has one module, and every package is a =use-package= form that
-loads when it is first needed. Emacs's built-in features come first. A
-module that fails is logged and skipped, and the rest of Emacs still
-starts. =M-x boot-reload= reloads one module in the running Emacs. Nothing
-personal is in the repository, so your clone is yours.
-
-* Highlighted features
-Beyond the pillars, here is what EaaLM brings:
-
-- It is a creative studio, not only a coding tool. Through Workbench, the
-  agent makes images, sprites, 3D, voice, sound, music and video, on your
-  GPU or over an API. See [[#models-and-media][Models and media]].
-- Every model has its place. A strong model runs the agent, which plans and
-  reviews. Cheaper or local subagents do most of the work. minuet
-  completes code at point on ~M-/~ with the model you choose, a service's
-  or one on your own GPU.
-- Each language can indent the way the agent writes it, as its formatter
-  or community does (kernel C, rustfmt, gofmt, black, Prettier, dotnet
-  format, RuboCop, mix format). It is off by default, and one line or ~F6~
-  turns it on. See [[#indentation][Indentation]].
-- Lisp has SLIME and paredit. The REPL is the IDE, and it gives you a live
-  image that no language server can.
-- Every language has a debugger. dape speaks the Debug Adapter Protocol,
-  and the first ~F7~ fetches the adapter if you say yes. Otherwise ~F7~ runs
-  the plain gdb, pdb or jdb. See [[#debug][Debug]].
-- Built-ins come first: project.el, tab-bar, tree-sitter, Eglot, Flymake,
-  GUD, eww and rcirc. Any other package has to earn its place. It must be
-  ten years of muscle memory (paredit, and crux in the user file), or make
-  Emacs a pleasure to live in.
-- You choose holy or evil: Emacs keys, or Vim keys with a ~SPC~ leader.
-  EaaLM asks on the first start. See [[#holy-or-evil][Holy or evil]].
-- You decide what loads in =~/.personal.el=. Your own Lisp in =lisp.d/=
-  loads last, so you always have the last word. See
-  [[./first-week.org#your-own-lisp-lispd][Your own Lisp: lisp.d]].
-- It looks good. You get the Ef themes in dark or light on ~F8~, a tab bar
-  of workspaces, breadcrumbs in the header line, a floating command
-  palette, icons and smooth scrolling. See [[#gui-elements][GUI elements]].
-- Packages load when first used, so Emacs is ready in well under a
-  second.
-- A clone is yours to keep. Passwords live in =~/.authinfo=, accounts in
-  each package's own file, and everything else in =~/.personal.el=.
-- Mail, IRC, music, video and the web are all within the agent's reach.
-
 * Who can benefit from this
-- People who work with agents. The agent drives the same Emacs you use, on
-  its own if you let it, while you watch, steer or take over.
-- Local inference tinkerers. Put your GPU to work beside paid APIs, or
-  instead of them, and let Workbench learn which model suits which job.
-- Creators and game developers. The same prompt that writes the code can
-  make the art, sprites, sound, music and video.
-- Lispers, for whom a live image is the IDE. SLIME and paredit serve Common
-  Lisp, and Emacs is Emacs Lisp all the way down.
-- Linux and open-source people who want to own their computing. The code is
-  GPL and yours to read, and you choose the models.
-- Emacs users who want their Emacs to drive itself. The framework is small
-  enough to read in an afternoon: the =boot= loader, its manifest and a few
-  switches, with no layer system.
-- Newcomers, who can ask the agent to show them the real Emacs keys.
-- Polyglots, who get the same keys in a dozen languages and a debugger in
-  all of them.
-- Vim users, who answer Evil on the first start and keep their keys (see
-  [[./vim-users.org][Vim users]]).
+EaaLM suits these people best:
 
-It is not for people who want a curated distribution with hundreds of
-options to toggle. EaaLM is opinionated. It is made to be read, forked and
-driven.
+- People who work with agents. The agent drives the same Emacs you use,
+  while you watch, steer or take over.
+- Lispers. SLIME and paredit serve Common Lisp, and most of Emacs is
+  written in Emacs Lisp.
+- People who work in many languages. They get the same code keys in every
+  language, and a debugger in each one that EaaLM supports.
+- Creators and game developers. The prompt that writes the code can also
+  make the art, sprites, sound, music and video.
+- People who run models on their own GPU, beside paid APIs or instead of
+  them.
+- Vim users, who choose Evil on the first start and keep their keys. See
+  [[./vim-users.org][Vim users]].
+- Newcomers to Emacs, who can ask the agent to show them the keys.
 
 * Update and rollback
 ** Stable or rolling
@@ -505,7 +417,7 @@ what loads. Each change takes effect at the next start.
 | =boot-contrib-directories= | more directories of modules, yours or a third party's: =("~/my-modules/")=         |
 | =boot-module-groups=       | names that stand for several contrib modules: =init-devops= is four                |
 
-[[./first-week.org#modules-at-a-glance][Modules at a glance]] has an example.
+[[#switches][Switches]] has an example.
 
 A disabled package is not installed, and EaaLM does not set it up. Name it
 as its =use-package= form does. There are three exceptions:
@@ -516,6 +428,10 @@ as its =use-package= form does. There are three exceptions:
   follows that =:if= instead.
 - Your own forms in =lisp.d= always run. So you can disable a package, then
   write your own form for it there, and yours replaces EaaLM's.
+
+In your own clone of EaaLM, you can also delete a module's line from the
+manifest in =init.el=, or add =:disabled t= to a =use-package= form. Those
+are changes to EaaLM itself, so read [[#change-eaalm-itself][Change EaaLM itself]] first.
 
 A module in =boot-contrib-directories= is a file =init-NAME.el= that
 provides =init-NAME=, like a contrib module. It loads when you name it in
@@ -1140,10 +1056,8 @@ buffer =*emacs-os commander*=. It is a chat buffer, built on comint like
 =M-x shell=. Behind it, the agent answers by driving this Emacs over
 emacs-os-mcp. The agent is a Claude Code session in [[https://github.com/a-schaefers/workbench][Workbench]] mode.
 
-The session works in the commander package's own directory, which the
-banner shows. With Elpaca, that is =~/.emacs.d/elpaca/sources/emacs-os-commander=.
-From any other buffer, ~C-`~ drops the commander down over the frame, and
-~F12~ shows it in a window.
+From any other buffer, ~C-`~ drops the commander down from the top of the
+frame, and ~F12~ shows it in a window.
 
 ** Commander keys
 | Key or command       | What it does                                                        |
@@ -1200,8 +1114,11 @@ Sandboxed conversations.
 
 Each line you type goes over Workbench's chat API (=wb server on=). It
 carries the agent token =emacs-os-commander=, which the commander reads
-from =~/.authinfo=. The token works only in the commander's directory.
-This command makes the token and saves it in one go, without showing it:
+from =~/.authinfo=. The token works only in the directory where the
+agent's session works. That is the commander package's own directory,
+which the commander's banner shows. With Elpaca, it is
+=~/.emacs.d/elpaca/sources/emacs-os-commander=. This command makes the
+token and saves it in one go, without showing it:
 
 #+BEGIN_SRC sh
   dir=~/.emacs.d/elpaca/sources/emacs-os-commander   # the directory in the banner

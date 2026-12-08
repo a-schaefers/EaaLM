@@ -31,17 +31,17 @@ have not installed EaaLM yet, start with the [[./quick-start.org][Quick start]].
 
 * Finding your way
 ** Editing style
-This manual uses Emacs's own keys, /Holy/ in the setup box. There is no
-leader key and no modal editing. ~C-x C-f~ opens a file, ~C-x C-s~ saves it
-and ~M-x~ runs any command, as in every Emacs manual and tutorial on the web.
+This manual uses Emacs's own keys, which the setup box calls /Holy/.
+~C-x C-f~ opens a file, ~C-x C-s~ saves it and ~M-x~ runs any command by
+name. These are the keys of every Emacs manual and tutorial on the web.
 
 EaaLM puts its own keys in two kinds of places. Most sit on the keys Emacs
 keeps for you: ~C-c~ and a letter, and ~F5~ to ~F9~. The rest sit on keys
 each language already uses, such as SLIME's ~C-c C-d d~ for documentation and
 ~M-.~ for definitions.
 
-Coming from Vim? /Evil/, the other answer, gives you Vim's keys and a ~SPC~
-leader. See [[./vim-users.org][Vim users]].
+Coming from Vim? Choose /Evil/ instead, and you get Vim's keys. ~SPC~ then
+opens EaaLM's commands, as a leader key does in Vim. See [[./vim-users.org][Vim users]].
 
 ** The function keys
 You will use these keys every day. They do the same in every buffer, and the
@@ -49,14 +49,18 @@ first two reach the agent:
 
 | Key   | What it does                                                         |
 |-------+----------------------------------------------------------------------|
-| ~C-`~ | drop the emacs-os commander down over the frame, Quake-style, and up |
+| ~C-`~ | drop the emacs-os commander down from the top of Emacs, and back up  |
 | ~F12~ | show or hide the emacs-os commander in a window                      |
-| ~F1~  | this manual, read-only; ~F1~ again puts back the buffer you were in  |
-| ~F5~  | compile or run: edit the command, it is remembered                   |
-| ~F6~  | indentation: Emacs's defaults (at start) or the house style          |
-| ~F7~  | debug this program (~C-u F7~: the plain debugger)                    |
-| ~F8~  | theme: dark or light                                                 |
+| ~F1~  | open this manual, or close it and go back to your buffer             |
+| ~F5~  | compile or run, with a command you can edit and that EaaLM remembers |
+| ~F6~  | switch indentation between Emacs's own and [[./documentation.org#the-house-style][the house style]]           |
+| ~F7~  | debug this program                                                   |
+| ~F8~  | switch the theme between dark and light                              |
 | ~F9~  | set or clear a breakpoint on this line                               |
+
+Emacs starts with its own indentation. The house style indents each language
+the way its formatter or community does. That is also how the agent writes
+code.
 
 Help stays on ~C-h~, where Emacs has always had it.
 
@@ -68,31 +72,36 @@ New to Emacs? Press ~C-h t~ for Emacs's own tutorial (see
 ~C-u~ before a command changes what it does, as everywhere in Emacs. For
 example:
 
-- ~C-u F5~ compiles interactively.
-- ~C-u F7~ runs the plain debugger.
+- ~C-u F5~ compiles in a buffer you can type into, for programs that read
+  input.
+- ~C-u F7~ runs the language's plain debugger, such as gdb or pdb, even
+  when a debug adapter is installed.
 - ~C-u M-/~ switches to the next completion model.
 - ~C-u C-c !~ lists the whole project's diagnostics.
 
 ** Module and package discovery
 Every module is one short file. A comment at its top says what it does and
-lists its keys. To find where a package is configured:
+lists its keys. These help you find where a package is set up, or read
+its code:
 
-- ~M-x find-library~ opens a package's own source.
-- ~C-c p s g~ (in =~/.emacs.d=) searches every module for a name as you type.
-- ~M-x elpaca-manager~ lists every package Elpaca knows, installed or not.
 - The [[./modules.org][Modules]] chapter lists each module's packages.
+- ~C-c p s g~ in =~/.emacs.d= searches every module for a name as you type.
+- ~M-x find-library~ opens a package's own source.
+- ~M-x elpaca-manager~ lists every package that Elpaca, EaaLM's package
+  manager, knows about, installed or not.
 
 ** Key bindings discovery
-- ~M-x~ shows each command's key binding and docstring beside it
-  (marginalia). So the command palette teaches you the keys.
-- ~C-h~ after a prefix lists every key under it: ~C-c l C-h~ shows the
-  language server keys, ~C-x t C-h~ the tab keys.
-- ~C-h b~ lists every binding active in this buffer. ~C-h m~ describes the
+- ~M-x~ shows each command's key and the first line of its documentation
+  beside it. So running commands by name teaches you their keys.
+- ~C-h~ after the first keys of a sequence lists every key that can
+  follow. For example, ~C-c l C-h~ lists the keys for code, such as
+  rename and format. ~C-x t C-h~ lists the keys for tabs.
+- ~C-h b~ lists every key active in this buffer. ~C-h m~ describes the
   current modes and their keys.
-- ~M-m~ can open a menu of the everyday commands, with each key named. See
-  [[./documentation.org#a-menu-of-keys-on-m-m][A menu of keys on M-m]].
-- ~M-x which-key-mode~, built into Emacs, pops up the keys under every
-  prefix as you type it.
+- With the optional =init-leader= module, ~M-m~ opens a menu of the
+  everyday commands, with each key named. See [[./documentation.org#a-menu-of-keys-on-m-m][A menu of keys on M-m]].
+- ~M-x which-key-mode~ turns on a list of the keys that can follow, shown
+  as you type. It is built into Emacs.
 
 ** Describe functions
 Emacs describes itself. Learn three keys first. ~C-h k~ describes a key,
@@ -125,9 +134,14 @@ trusted directory, ~C-c l l~ asks before it starts a language server.
 Run =M-x eaalm-update=, or ask the agent to. It fetches the newest EaaLM, and
 offers to restart Emacs when the update needs it.
 
-- On *Stable*, that is all. Your packages update together with EaaLM.
-- On *Rolling*, it updates EaaLM only. Run =M-x elpaca-update-all= to update
-  your packages, then restart.
+What happens to your packages depends on the channel you chose on the
+first start:
+
+- On *Stable*, every package is pinned at a tested version. Your packages
+  update together with EaaLM, and there is nothing more to do.
+- On *Rolling*, your packages follow their newest versions, and the update
+  moves EaaLM only. Run =M-x elpaca-update-all= to update your packages,
+  then restart.
 
 To switch between the two, run =M-x eaalm-setup= and pick /Packages/.
 [[./documentation.org#update-and-rollback][Update and rollback]] explains how to update from a terminal, and how to go
@@ -135,17 +149,20 @@ back when an update breaks something.
 
 * Sandboxed agents
 Risky work, such as reading your mail or browsing the web, goes to a
-sandboxed agent. It has limited reach, and it drives an Emacs of its own,
-never yours. You open one with =/sandbox= in the commander, which needs the
-[[./quick-start.org#let-the-commander-answer-for-you][delegate token]]. [[./security.org#risky-work-goes-to-a-sandboxed-agent][Risky work goes to a sandboxed agent]] says when to use one
-and how to set it up.
+sandboxed agent. That agent reaches only what it needs, and it drives an
+Emacs of its own, never yours. You start one by typing =/sandbox= in the
+commander. That needs the delegate token, which Quick start helps you make
+in [[./quick-start.org#let-the-commander-answer-for-you][Let the commander answer for you]].
+[[./security.org#risky-work-goes-to-a-sandboxed-agent][Risky work goes to a sandboxed agent]] says when to use one and how to set
+it up.
 
 * Modules at a glance
 EaaLM is made of /modules/. A module is one file for one concern.
 =modules/init-look.el= sets how Emacs looks, =modules/init-code.el= sets up
 code in any language, and =modules/init-comms.el= sets up mail and IRC. A
-module holds nothing but plain =use-package= forms, deferred. If you know
-=use-package=, you already know how a module works.
+module holds only =use-package= forms, and most of them load their package
+when you first use it. If you know =use-package=, you already know how a
+module works.
 
 =init.el= loads the modules in the order its manifest lists them:
 
@@ -160,39 +177,29 @@ module holds nothing but plain =use-package= forms, deferred. If you know
         init-leader)
 #+END_SRC
 
-You decide what loads, in =~/.personal.el=, without editing the repository:
+You decide what loads in your [[#the-personal-file][personal file]], without editing the
+repository. For example, this line skips mail and IRC:
 
 #+BEGIN_SRC emacs-lisp
-  (setq boot-disabled-modules '(init-comms init-lisp)    ; skip whole concerns
-        boot-disabled-packages '(minuet spacious-padding) ; skip single packages
-        boot-enabled-modules '(init-leader)               ; turn on optional modules
-        eaalm-disabled-defaults '(consult-search)         ; switch off one default
-        eaalm-enabled-defaults '(house-style))            ; turn on one default
+  (setq boot-disabled-modules '(init-comms))
 #+END_SRC
 
-The last line turns on [[./documentation.org#the-house-style][the house style]], which is off at first. With it,
-each language indents the way its formatter or community does. That is
-also how the agent writes code, so your edits and its edits line up.
+Other lists in the same file skip single packages, turn on optional
+modules and switch defaults off or on. [[./documentation.org#what-loads][What loads]] and
+[[./documentation.org#defaults-you-may-switch-off][Defaults you may switch off]] explain them.
 
 Two optional modules are in the manifest. =init-leader= gives you [[./documentation.org#a-menu-of-keys-on-m-m][a menu of
 keys on M-m]]. =init-evil= gives you Vim's keys, and =M-x eaalm-setup= is the
-easier way to turn it on. Many more optional modules wait in =contrib/=, for
-Org, mail, LaTeX, containers, more languages and more. They load after the
-manifest, in the order you list them. See [[./contrib-modules.org][Contrib modules]].
+easier way to turn it on. Many more optional modules are in =contrib/=. They
+cover Org, mail, LaTeX, containers, more languages and other things. You
+turn one on by naming it in =boot-enabled-modules=. See [[./contrib-modules.org][Contrib modules]].
 
-A disabled package's =use-package= form does nothing. EaaLM does not
-install, configure, bind or load that package. In a fork, you can also delete
-a line of the manifest or add =:disabled t= to a form.
+To add a package of your own, put a =use-package= form in your
+[[#your-own-lisp-lispd][lisp.d]]. [[./documentation.org#changing-eaalm][Changing EaaLM]] lists the other ways to change EaaLM, the
+safest first.
 
-To add something, put a =use-package= form in your [[#your-own-lisp-lispd][lisp.d]]. You can also put
-it in the module for its concern, or write a new module and give it a line in
-the manifest.
-
-When a module fails to load, EaaLM logs the error, skips that module and
-boots the rest. The variable =boot-log= says how each module went.
-=boot-skipped= lists the modules EaaLM did not try to load, such as the ones
-you turned off. =M-x boot-reload= loads one module again in the running
-Emacs.
+When a module fails to load, EaaLM skips it and starts the rest.
+[[./documentation.org#the-boot-log][The boot log]] says how to see what went wrong.
 
 The [[./modules.org][Modules]] chapter lists every module. The [[./modules-tutorial.org][Modules tutorial]] shows how to
 write one.
@@ -232,15 +239,16 @@ loads after all the modules, in alphabetical order. So what you write there
 has the last word. You can rebind a key, change a module's setting or add a
 package with =use-package=.
 
-A file there needs no =provide=. =boot-log= lists each one as =lisp.d/NAME=,
-and =M-x boot-reload= =lisp.d/NAME= loads it again.
+A file there needs no =provide=. To load one again without a restart, run
+=M-x boot-reload= and pick =lisp.d/NAME=.
 
 On the first start, Emacs copies =user-defaults.el= to =lisp.d/user.el=, your
 user file. It holds three kinds of things:
 
 - EaaLM's choices of taste that you may not share, such as crux's smarter
   ~C-g~, ~C-a~ and ~C-o~. See [[./modules.org#the-user-file][The user file]].
-- The [[./documentation.org#the-knobs][knobs of the look]].
+- The settings of the look, such as the font, its size and line numbers.
+  See [[./documentation.org#the-knobs][The knobs]].
 - Commented examples for keys and packages.
 
 Keep, change or delete anything in it. If you delete the file, you get a

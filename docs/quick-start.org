@@ -170,8 +170,8 @@ tools stop answering.
 The report ends with checks from emacs-os-mcp, the commander and Workbench.
 A line marked =ok= works. Any other line says what is wrong, and usually
 how to fix it. Do what it says, then run =M-x eaalm-connect= again. The
-lines about the [[#let-the-commander-answer-for-you][delegate token]] and [[./first-week.org#sandboxed-agents][sandboxed agents]] stay open until you
-set those up. The agent works without them.
+lines about the [[#let-the-commander-answer-for-you][delegate token]] and [[./first-week.org#sandboxed-agents][sandboxed agents]] stay marked
+=todo= or =note= until you set those up. The agent works without them.
 
 Then type what you want at the =λ= prompt. Two keys bring the commander to
 you from any buffer, and they are the ones to remember:
