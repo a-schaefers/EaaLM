@@ -84,9 +84,11 @@ excludes), from the project root, or `default-directory' outside one."
         (completing-read (format "Find file in %s: "
                                  (abbreviate-file-name default-directory))
                          files nil t)))))
-  :bind (("C-s"     . consult-line)
-         ("C-r"     . consult-line)
-         ("C-c f f" . eaalm-find-file-rg))
+  :init
+  (when (eaalm-default-p 'consult-search)
+    (keymap-global-set "C-s" #'consult-line)
+    (keymap-global-set "C-r" #'consult-line))
+  :bind ("C-c f f" . eaalm-find-file-rg)
   :config
   (consult-customize consult-line :keymap eaalm-consult-line-map)
   ;; Searching text is not fuzzy: words in any order, each literal or a

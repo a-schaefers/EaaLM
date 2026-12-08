@@ -132,6 +132,8 @@ symbol at point, ask for one."
 (use-package paredit
   :ensure t
   :defer t
+  :if (and (eaalm-default-p 'paredit-lisp)
+           (not (memq 'paredit boot-disabled-packages)))
   :init
   ;; emacs lisp
   (add-hook 'emacs-lisp-mode-hook                  #'enable-paredit-mode)

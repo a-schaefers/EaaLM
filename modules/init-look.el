@@ -313,7 +313,8 @@ as it is drawn."
   (display-time-default-load-average nil)
   (display-time-mail-string "")
   :config
-  (display-time-mode 1))
+  (when (eaalm-default-p 'tab-bar-clock)
+    (display-time-mode 1)))
 
 ;;;; Mode and header lines
 

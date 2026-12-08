@@ -14,6 +14,9 @@
 (require 'ert)
 (require 'use-package)
 
+;; The modules ask it whether a default is on (lib/, on the load path).
+(require 'eaalm-defaults)
+
 (defconst eaalm-test-root
   (file-name-directory
    (directory-file-name (file-name-directory (or load-file-name
