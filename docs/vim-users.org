@@ -34,7 +34,7 @@ down. An older personal file that says
   shells and most other built-in and popular modes.
 - [[https://github.com/linktohack/evil-commentary][evil-commentary]] (~gc~), [[https://github.com/emacs-evil/evil-surround][evil-surround]] (~ys~, ~cs~, ~ds~; ~S~ in visual) and
   [[https://github.com/redguardtoo/evil-matchit][evil-matchit]] (~%~ between tags and keywords, not only brackets).
-- A ~SPC~ leader, below.
+- A ~SPC~ leader in every buffer, below.
 - Everything else keeps its Emacs key: ~F1~ to ~F12~, ~C-`~ for the commander,
   ~C-c l~ for the code keys, ~M-/~ for AI completion.
 - Buffers with keys of their own (the embr browser, the Jellyfin galleries,
@@ -45,7 +45,10 @@ down. An older personal file that says
 
 * The leader key
 ~SPC~ in normal, visual and motion states, with the built-in which-key naming
-each prefix as you type. ~SPC SPC~ is ~M-x~.
+each prefix as you type. ~SPC SPC~ is ~M-x~. It is the leader in every buffer:
+in Magit, Dired, help, Info and the other modes where evil-collection gives
+~SPC~ a key of the mode's, the leader comes first. In Emacs state (~C-z~) ~SPC~
+is a space, as in insert state.
 
 | Prefix    | For      | Keys                                                                       |
 |-----------+----------+----------------------------------------------------------------------------|

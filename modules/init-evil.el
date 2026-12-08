@@ -18,8 +18,9 @@
 ;;   shells and most other built-in and popular modes.
 ;; - evil-commentary (gc), evil-surround (ys, cs, ds; S in visual) and
 ;;   evil-matchit (% between tags and keywords, not only brackets).
-;; - A leader key, SPC in normal, visual and motion states, with
-;;   which-key naming each prefix.  SPC SPC is M-x.
+;; - A leader key, SPC in normal, visual and motion states, in every
+;;   buffer (Magit and Dired too), with which-key naming each prefix.
+;;   SPC SPC is M-x.
 ;;
 ;;   SPC f  files     f find  r recent  s save  d Dired here  e ediff two
 ;;   SPC b  buffers   b switch  k kill  i ibuffer
@@ -104,21 +105,32 @@
   :load-path "lib"
   :demand t)
 
-;; The leader key, with which-key (built in) naming its prefixes.
+;; The leader key, with which-key (built in) naming its prefixes.  SPC
+;; lives in a keymap of its own that Evil puts before all the others (an
+;; intercept map), so it is the leader in Magit, Dired, help, Info and
+;; every other mode where evil-collection gives SPC a key of the mode's.
+;; Doom does the same with general.el's override map.
+;; Doom: doom/compat/+keybinds.el@8f3d0d4:122-171
 (use-package which-key
   :ensure nil
   :demand t
   :after evil
   :preface
+  (define-minor-mode eaalm-evil-leader-mode
+    "Make SPC the leader key in every buffer, before the mode's own keys.
+That is in normal, visual and motion states; the menu is `leader-keys'."
+    :global t
+    :keymap (make-sparse-keymap))
   (defun eaalm-evil-leader-setup ()
-    "Bind `leader-keys' under SPC, and name the prefixes."
-    (evil-set-leader '(normal visual motion) (kbd "SPC"))
+    "Bind `leader-keys' under SPC in every buffer, and name the prefixes."
+    (evil-define-key* '(normal visual motion) eaalm-evil-leader-mode-map
+                      (kbd "SPC") (cons "leader" (leader-keys-map)))
+    (evil-make-intercept-map eaalm-evil-leader-mode-map)
+    (eaalm-evil-leader-mode 1)
     (pcase-dolist (`(,keys ,target) (leader-keys-available))
-      (let ((names (leader-keys-names keys)))
-        (if (stringp target)
-            (which-key-add-key-based-replacements (concat "SPC " names) target)
-          (evil-define-key* '(normal visual motion) 'global
-                            (kbd (concat "<leader> " names)) target)))))
+      (when (stringp target)
+        (which-key-add-key-based-replacements
+          (concat "SPC " (leader-keys-names keys)) target))))
   ;; After init, so that what contrib modules and lisp.d add is in it.
   :hook (elpaca-after-init . eaalm-evil-leader-setup)
   :config
