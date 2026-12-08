@@ -2,8 +2,9 @@
 #+DESCRIPTION: How to ask, report and contribute to EaaLM: code, modules, languages and keys, working with the agent, reviews and the tests.
 #+STARTUP: overview
 
-EaaLM is open source, made to be read, forked and borrowed from, and
-contributions are welcome. A few guidelines:
+EaaLM is open source. It is made to be read, forked and borrowed from, and
+your contributions are welcome. Start with the part that fits what you
+want to do:
 
 - [[#asking-for-help][Asking for help]] if you have a question.
 - [[#reporting-issues][Reporting issues]] if something is broken.
@@ -36,101 +37,115 @@ Thanks!
   - [[#where-they-run][Where they run]]
 
 * Asking for help
-Look first where the answer may be:
+The answer to your question may already be written down. Look in these
+places first:
 
-- The doctor: =M-x eaalm-doctor=, or =~/.emacs.d/bin/eaalm doctor= when Emacs
-  does not start. It says what is missing or wrong, and what to do (see
-  [[./documentation.org#the-doctor][The doctor]]).
-- The agent: press ~C-`~ or ~F12~ and ask. It reads this manual, your
-  configuration and your buffers.
-- This manual: ~F1~ in Emacs, or =M-x eaalm-manual-search= to search every
-  page; on the web, [[https://emacs-os.github.io/EaaLM/][emacs-os.github.io/EaaLM]].
-- Emacs's own help: ~C-h k~ on a key, ~C-h f~ on a command, ~C-h m~ in a buffer.
-- The module's commentary, at the top of its file.
-- The package's own manual (~C-h i~) or README.
+- *The doctor.* Run =M-x eaalm-doctor=, or =~/.emacs.d/bin/eaalm doctor=
+  when Emacs does not start. It lists what is missing or wrong, and says
+  what to do about it. See [[./documentation.org#the-doctor][The doctor]].
+- *The agent.* Press ~C-`~ or ~F12~ and ask. The agent can read this
+  manual, your configuration and your buffers.
+- *This manual.* Press ~F1~ in Emacs, or search every page with
+  =M-x eaalm-manual-search=. On the web, it is at
+  [[https://emacs-os.github.io/EaaLM/][emacs-os.github.io/EaaLM]].
+- *Emacs's own help.* ~C-h k~ explains a key, ~C-h f~ a command, and ~C-h m~
+  the buffer you are in.
+- *The module's commentary*, at the top of its file.
+- *The package's own manual* (~C-h i~) or its README.
 
-Still stuck? Open an issue on [[https://github.com/emacs-os/EaaLM/issues][GitHub]] with your question.
+Still stuck? Open an issue on [[https://github.com/emacs-os/EaaLM/issues][GitHub]] and ask your question there.
 
 * Reporting issues
-Issues go on the [[https://github.com/emacs-os/EaaLM/issues][issue tracker]]. Please:
+Report a problem on the [[https://github.com/emacs-os/EaaLM/issues][issue tracker]]. Before you write it, do three
+things:
 
-- Run the doctor first (=M-x eaalm-doctor=, or =~/.emacs.d/bin/eaalm doctor=):
-  it may say what is wrong.
-- Search the tracker: it may be known.
-- Update first (=M-x eaalm-update=; on rolling, =M-x elpaca-update-all= too):
-  it may be fixed.
-- Use a clear title, and describe the problem in full sentences.
-- Include:
-  - what =~/.emacs.d/bin/eaalm info= prints: Emacs, its build, your system,
-    EaaLM's commit, your channel, keys and modules, and nothing personal;
-  - the doctor's lines that are not ok;
-  - =boot-log=, if a module failed;
-  - the mode and the file type where it happens;
-  - the steps to reproduce it, and the backtrace (=M-x toggle-debug-on-error=);
-  - whether it happens in a bare Emacs with only the package (see
-    [[./documentation.org#minimal-bug-reports][Minimal bug reports]]): if it does, the bug is the package's.
+1. Run the doctor (=M-x eaalm-doctor=, or =~/.emacs.d/bin/eaalm doctor=). It
+   may tell you what is wrong.
+2. Search the tracker. Someone may have reported it already.
+3. Update with =M-x eaalm-update=. On the rolling channel, also run
+   =M-x elpaca-update-all=. The problem may already be fixed.
+
+Give the issue a clear title, and describe the problem in full sentences.
+Include these:
+
+- What =~/.emacs.d/bin/eaalm info= prints. It lists your Emacs and its
+  build, your system, EaaLM's commit, your channel, your keys and your
+  modules. It prints nothing personal.
+- The doctor's lines that are not ok.
+- =boot-log=, if a module failed to load.
+- The mode and the file type where the problem happens.
+- The steps that make it happen. If there is an error, include the
+  backtrace: turn it on with =M-x toggle-debug-on-error= and repeat the
+  steps.
+- Whether it also happens in a bare Emacs with only the package loaded.
+  [[./documentation.org#minimal-bug-reports][Minimal bug reports]] shows how. If it does, the bug is in the package,
+  not in EaaLM.
 
 * Contributing code
 ** License
-EaaLM is under the GNU General Public License, version 3 or
-later (=LICENSE=). Vendored files keep their own license and header
-(=lib/better-defaults.el=); a new library in =lib/= carries the full header and
-the GPL notice.
+EaaLM is under the GNU General Public License, version 3 or later (see
+=LICENSE=). Files that come from other projects keep their own license and
+header, as =lib/better-defaults.el= does. A new library in =lib/= carries
+the full header and the GPL notice.
 
 ** Follow the conventions
-Read the [[./conventions.org][Conventions]] before your first change: naming, =use-package=,
-keys, docstrings and documentation all have rules, and a change that follows
-them is merged faster.
+Read the [[./conventions.org][Conventions]] before your first change. Naming, =use-package=,
+keys, docstrings and the manual all have rules. A change that follows them
+is merged faster.
 
 ** The checks
 GitHub runs every check on your pull request and posts the results in its
-thread, so you don't have to run them all yourself. Before you send a change:
+thread. So you don't have to run them all yourself. Before you send a
+change, do these three things:
 
-1. Run the tests of the file you changed. This runs
+1. Run the tests of the file you changed. This command runs
    =tests/eaalm-test-init-lsp.el=:
 
    #+BEGIN_SRC sh
      tests/run init-lsp
    #+END_SRC
 
-   A second word picks tests by name (=tests/run init-lsp linter=), and
-   =tests/run= alone runs them all. The last lines say how many ran, and name
-   any that failed.
+   A second word picks tests by name, as in =tests/run init-lsp linter=.
+   =tests/run= alone runs them all. The last lines say how many tests ran,
+   and name any that failed.
 
-2. If you changed a library or added a file, =tests/checks= says whether
-   everything parses and the libraries byte-compile without warnings. It needs
-   shellcheck for the shell scripts, and leaves them out without it.
+2. If you changed a library or added a file, run =tests/checks=. It says
+   whether every file parses and whether the libraries byte-compile without
+   warnings. It also checks the shell scripts with shellcheck, if you have
+   shellcheck installed.
 
-3. Bring this manual up to date with your change (see [[#document-every-change][Document every change]]).
+3. Bring this manual up to date with your change. See [[#document-every-change][Document every change]].
 
-They need Emacs and git, not an installed EaaLM. A test of a language's
-indentation also compiles its tree-sitter grammar into your clone the first
-time, which takes a C compiler.
+These checks need Emacs and git, not an installed EaaLM. A test of a
+language's indentation also builds that language's tree-sitter grammar in
+your clone the first time. For that, you need a C compiler.
 
-If an agent writes the change, turn this on once in your clone, before it
-starts:
+Does an agent write your change? Then run this once in your clone, before
+it starts:
 
 #+BEGIN_SRC sh
   git config core.hooksPath tests/hooks
 #+END_SRC
 
-Git then refuses the agent's commits until it passes =tests/finish=, which asks
-it about step 3. It answers with what it checked:
+Git then refuses the agent's commits until they pass =tests/finish=.
+=tests/finish= asks the agent whether it did step 3. The agent answers with
+what it checked:
 
 #+BEGIN_SRC sh
   README_CHECKED="the how-tos and the Libraries table" git commit
 #+END_SRC
 
-That is for agents only. The hook acts in the shells of Claude Code and
-OpenCode, and never stops a commit you make yourself.
+This hook is for agents only. It acts in the shells that Claude Code and
+OpenCode run, and it never stops a commit you make yourself.
 
-Try a change in a throwaway =emacs -Q --batch=, or with =M-x boot-reload= in an
-Emacs you can afford to restart. Verify key bindings, commands and variables
-against the installed packages (=elpaca/builds/=), not from memory.
+Try a change in a throwaway =emacs -Q --batch=. Or use =M-x boot-reload= in
+an Emacs that you can afford to restart. Check key bindings, commands and
+variables against the installed packages in =elpaca/builds/=. Don't trust
+your memory for them.
 
 ** Document every change
-Every feature and every key is documented in the manual, =docs/=, in the
-same commit: see [[./conventions.org#writing-documentation][Writing documentation]].
+The manual, =docs/=, documents every feature and every key. Change it in the
+same commit as the code. See [[./conventions.org#writing-documentation][Writing documentation]].
 
 ** Commit messages
 The summary line names the module or area it changes, then a colon,
@@ -154,190 +169,225 @@ about 60 characters.
 Magit's commit buffer (~c c~) helps you keep to it.
 
 ** Pull requests
-- Branch from =master=.
-- One topic per pull request; several small commits are fine when each one
-  stands on its own.
+- Start your branch from =master=.
+- Keep one topic per pull request. Several small commits are fine, as long
+  as each one stands on its own.
 - Rebase on =master= before you send it.
-- Run [[#the-checks][The checks]], and say what else you tested, and how.
+- Run [[#the-checks][The checks]]. Say what else you tested, and how.
 
-Nobody pushes to =master=, the owner included: it takes only pull requests that
-passed CI. The results come as a comment in the thread, with a link to each
-job and the message of each test that failed, and the comment is updated when
-you push again. If it is your first pull request here, GitHub waits for the
-owner's approval before it runs anything. The owner merges yours by hand after
-reading it; only the owner's own pull requests merge themselves (=tests/ship=
-sends the owner's branch up, turns that on and waits for the merge).
+Nobody pushes to =master=, not even the owner. It takes only pull requests
+that passed CI.
+
+CI posts its results as a comment in your pull request. The comment links
+to each job and quotes the message of each test that failed. When you push
+again, CI updates the comment. If this is your first pull request here,
+GitHub waits for the owner's approval before it runs anything.
+
+The owner reads your pull request and merges it by hand. Only the owner's
+own pull requests merge themselves. =tests/ship= sends the owner's branch
+up, turns on auto-merge and waits for the merge.
 
 * The pins
-=pins.eld= is what stable users get, so a change to it is a release. Two
-commands write it, for every package at once, the optional modules' included:
+=pins.eld= holds the commit of every package on the stable channel. It is
+what stable users get, so a change to it is a release. Two commands write
+it. Each one pins every package at once, the optional modules' packages
+too:
 
-| Command                    | What it pins                                                       |
-|----------------------------+--------------------------------------------------------------------|
-| =M-x eaalm-pins-installed= | what is installed here: after adding a package to a module         |
+| Command                    | What it pins                                                            |
+|----------------------------+-------------------------------------------------------------------------|
+| =M-x eaalm-pins-installed= | what is installed here: after adding a package to a module              |
 | =M-x eaalm-pins-latest=    | the newest commit of everything: to bring the stable channel up to date |
 
-To bring the channel up to date, be on stable yourself:
+To bring the channel up to date, you must be on stable yourself. Then:
 
-1. =M-x eaalm-pins-latest=. It only writes the file.
-2. Restart Emacs. It moves to the new pins, as everyone's will.
+1. Run =M-x eaalm-pins-latest=. It only writes the file.
+2. Restart Emacs. Emacs moves to the new pins, as everyone's will.
 3. Use it for a while. If something broke, =git checkout pins.eld= and a
    restart bring you back.
 4. Send =pins.eld= as a pull request.
 
-A package built from a local clone is pinned at the commit you have pushed;
-=M-x eaalm-pins-installed= refuses one that only you have.
+A package built from a local clone is pinned at the commit you have pushed.
+=M-x eaalm-pins-installed= refuses a commit that only you have.
 
 * Contributing a module
-Read the [[./modules-tutorial.org][Modules tutorial]] first. A new concern gets a new module:
-=modules/init-NAME.el= with the standard header, a line in the manifest of
-=init.el=, and an entry in [[./modules.org][Modules]].
-A module that only some users want goes in =contrib/= instead, with no line in
-the manifest: see [[./contrib-modules.org][Contrib modules]], whose sections show what one needs. It is
-tested like the rest: CI turns every contrib module on at once, loads each of
-its packages and types its samples (=tests/typed/contrib/=). A package for an existing concern goes in that
-concern's module; a choice of taste goes in =user-defaults.el=. A new package
-also needs its pin, in the same commit: see [[#the-pins][The pins]].
+Read the [[./modules-tutorial.org][Modules tutorial]] first. Then pick the right place for your
+change:
 
-A choice every new user should make can be a setup question: an
-=eaalm-setup-define= in the module it is about. =modules/init-defaults.el= has
-one to copy, and the function's docstring lists the parts. Keep them few.
+- A new concern gets a new module: =modules/init-NAME.el= with the standard
+  header, a line in the manifest of =init.el=, and an entry in [[./modules.org][Modules]].
+- A module that only some users want goes in =contrib/=, with no line in
+  the manifest. [[./contrib-modules.org][Contrib modules]] shows what one needs.
+- A package for an existing concern goes in that concern's module.
+- A choice of taste goes in =user-defaults.el=.
 
-The core is what every user wants, and what Emacs has built in when it
-costs nothing to install or to load. A language mode or a tool from a
-third-party package goes in =contrib/=. A contrib module covers one tool or
-one language family. To turn on several modules with one name, add a group
-to =boot-module-groups=, as =init-devops= is.
+The core holds what every user wants. It also holds what Emacs has built
+in, when that costs nothing to install or to load. A language mode or a
+tool from a third-party package goes in =contrib/=. A contrib module covers
+one tool or one language family. To turn on several modules with one name,
+add a group to =boot-module-groups=. =init-devops= is such a group.
 
-A module must earn its place: built-ins first, and a third-party package
-only when no built-in does the job, or does it much worse. A module that
-only installs a package with no configuration is better as a form in your
-own =lisp.d/= or your fork.
+A new package also needs its pin, in the same commit. See [[#the-pins][The pins]].
+
+CI tests contrib modules like the rest. It turns every contrib module on at
+once, loads each of its packages and types its samples from
+=tests/typed/contrib/=.
+
+Some choices every new user should make. Such a choice can be a setup
+question: an =eaalm-setup-define= in the module it is about.
+=modules/init-defaults.el= has one to copy, and the function's docstring
+lists the parts. Keep these questions few.
+
+A module must earn its place. Built-ins come first. Use a third-party
+package only when no built-in does the job, or when the built-in does it
+much worse. A module that only installs a package, with no configuration,
+is better as a form in your own =lisp.d/= or your fork.
 
 * Contributing a language
-A language has everything the others have when it has the pieces of the
-[[./modules-tutorial.org#case-study-a-language][Case study: a language]]: its tree-sitter mode, its house style proven by
-typing, its manual on ~C-c C-d m~, its servers in =eglot-autostart-servers=, a
-line in each of =eaalm-dape-adapters=, =eaalm-dape-fetchers= and
-=eaalm-debug-plain-debuggers= (those lines beside its mode, in its form's
-=:init=), and its rows in this manual's tables.
+A language has everything the others have when it has the pieces in
+[[./modules-tutorial.org#case-study-a-language][Case study: a language]]:
+
+- its tree-sitter mode;
+- its house style, proven by typing;
+- its manual on ~C-c C-d m~;
+- its servers in =eglot-autostart-servers=;
+- a line in each of =eaalm-dape-adapters=, =eaalm-dape-fetchers= and
+  =eaalm-debug-plain-debuggers=, in the =:init= of its mode's form;
+- its rows in this manual's tables.
 
 * Contributing a key binding
-Your own keys go in your user file, =lisp.d/user.el= (with
-=keymap-global-set=; it loads after the modules, so your keys win), or in
-your fork's modules. A key worth sharing:
-read the [[./conventions.org#key-bindings-conventions][Key bindings conventions]] to find its place, and *always* document
-it here, in the same commit.
+Your own keys go in your user file, =lisp.d/user.el=. Bind them with
+=keymap-global-set=. The user file loads after the modules, so your keys
+win. You can also put them in your fork's modules.
+
+Do you have a key worth sharing? Read the
+[[./conventions.org#key-bindings-conventions][Key bindings conventions]] to find its place. Then *always* document it in
+this manual, in the same commit.
 
 * Porting Doom Emacs's Evil work
-[[https://github.com/doomemacs/doomemacs][Doom Emacs]] does Vim keys thoroughly, and its license (MIT) lets EaaLM take
-its ideas and small pieces of its code. A port goes in =init-evil=, written
-as a plain =use-package= form (Doom's own macros do not work here), with a
-comment that says where it came from: the file under Doom's =modules/=, the
-commit read and the lines ported.
+[[https://github.com/doomemacs/doomemacs][Doom Emacs]] does Vim keys thoroughly. Its license (MIT) lets EaaLM take its
+ideas and small pieces of its code.
+
+A port goes in =init-evil=, written as a plain =use-package= form. Doom's own
+macros do not work here. A comment says where the code came from: the file
+under Doom's =modules/=, the commit you read and the lines you ported.
 
 #+BEGIN_SRC emacs-lisp
   ;; Doom: editor/evil/config.el@e48c738:100
   (setq evil-visual-update-x-selection-p nil)
 #+END_SRC
 
-To see what Doom changed since then, run =tests/doom-evil-diff=. It clones
-Doom's repositories into =~/.cache/eaalm/= the first time (or uses yours,
-named in =DOOM_MODULES= and =DOOM_CORE=), fetches them, and prints:
+To see what Doom changed since the last port, run =tests/doom-evil-diff=.
+The first time, it clones Doom's repositories into =~/.cache/eaalm/=. If you
+have your own clones, name them in =DOOM_MODULES= and =DOOM_CORE=. Then it
+fetches them and prints three things:
 
-1. the diff of Doom's =editor/evil= since the commit last ported (=ported=, at
-   the top of the script), and the hunks that touch Evil in Doom's modules
-   for what EaaLM ships too: Magit, Vertico, Dired, Wanderlust, Org, Eshell
-   and VC;
-2. Doom's pins of Evil and its extras next to =pins.eld='s: /same/,
-   /differs/, or only on one side;
-3. every =;; Doom:= comment whose lines changed or went away upstream, with
+1. The diff of Doom's =editor/evil= since the commit last ported. That
+   commit is =ported=, at the top of the script. It also prints the hunks
+   that touch Evil in Doom's modules for what EaaLM ships too: Magit,
+   Vertico, Dired, Wanderlust, Org, Eshell and VC.
+2. Doom's pins of Evil and its extras next to =pins.eld='s. Each line says
+   /same/, /differs/, or that only one side has it.
+3. Every =;; Doom:= comment whose lines changed or went away upstream, with
    what changed.
 
-Port what is worth it, as for any change: in a commit with its pins and
-its manual (an Evil user's keys are in [[./vim-users.org][Vim users]]), each port's comment
-moved to the new commit. Then set =ported= in the script to that commit, in
-the same pull request. Nothing else in EaaLM needs changing for a port: a
-holy user must never see one (see [[./conventions.org#use-package-forms][Use-package forms]]).
+Port what is worth it, as for any change. The commit carries its pins and
+its manual changes. An Evil user's keys are in [[./vim-users.org][Vim users]]. Move each port's
+comment to the new commit. Then set =ported= in the script to that commit,
+in the same pull request.
+
+Nothing else in EaaLM changes for a port. A user on Emacs keys must never
+see one (see [[./conventions.org#use-package-forms][Use-package forms]]).
 
 * Working with the agent
-Most changes here are written by the agent, and the
-rules for it are in =CLAUDE.md=: propose before editing, test in a
-throwaway Emacs, never commit secrets, document every change. Before it calls
-a job done it has to pass =tests/finish= (see [[#the-checks][The checks]]). If you work
-the same way, give your agent that file; if you work by hand, it is a good
-checklist too. When the agent needs to see more of Emacs, the answer is a tool
-in emacs-os-mcp, not a package here.
+The agent writes most changes to EaaLM. Its rules are in =CLAUDE.md=:
+propose a change before making it, test in a throwaway Emacs, never commit
+secrets, and document every change. Before it calls a job done, it must
+pass =tests/finish= (see [[#the-checks][The checks]]).
+
+If you work with an agent too, give it that file. If you work by hand, the
+file is a good checklist as well. When the agent needs to see more of Emacs,
+the answer is a new tool in emacs-os-mcp, not a package here.
 
 * Reviewing pull requests
-You can help by reviewing others' pull requests:
+You can help by reviewing other people's pull requests:
 
 - Check that it follows [[#contributing-code][Contributing code]] and the [[./conventions.org][Conventions]].
-- Check it out and use it: the features it touches, for a while, in your
-  own work. Typo fixes need no testing; code does.
+- Check it out and use it for a while, in your own work, with the features
+  it touches. A typo fix needs no testing, but code does.
 - Think about what it could break that your testing did not cover.
-- Report what you found, constructively and politely, and say how you
-  tested it.
+- Report what you found, politely and helpfully. Say how you tested it.
 
 ** Testing pull requests with Magit
-In Magit (~C-x g~): ~f a~ fetches every remote; to test a pull request, add the
-contributor's fork as a remote (~M a~), then check out their branch (~b b~).
-Back to =master= with ~b b~, and ~b k~ deletes the branch when you're done.
+Open Magit with ~C-x g~. Then:
+
+1. Press ~M a~ to add the contributor's fork as a remote.
+2. Press ~f a~ to fetch every remote.
+3. Press ~b b~ and pick their branch to check it out.
+
+When you're done, press ~b b~ to go back to =master=. Then press ~b k~ to
+delete their branch.
 
 * Testing
 EaaLM has few tests, and each one says something. They are written in ERT,
-Emacs's own test library, and they are for the people who read the code.
+Emacs's own test library. They are written for the people who read the
+code.
 
 ** What to test
-Not everything that can be tested needs a test. Each one explains a contract,
-a decision or a "why", and its name says which:
+Not everything that can be tested needs a test. Each test explains a
+contract, a decision or a reason. Its name says which, as in
 =eaalm-channel-the-users-edits-are-never-lost=.
 
-| Good tests                                          | Bad tests                                        |
-|-----------------------------------------------------+--------------------------------------------------|
-| a table of decisions: what loads, what is trusted   | setting a value and reading it back              |
-| what always holds, in whatever order things happen  | the default value of an option                   |
-| two places that must agree, and would drift apart   | that a feature is provided                       |
-| what happens when something fails, and afterwards   | the same check again for every field             |
+| Good tests                                         | Bad tests                            |
+|----------------------------------------------------+--------------------------------------|
+| a table of decisions: what loads, what is trusted  | setting a value and reading it back  |
+| what always holds, in whatever order things happen | the default value of an option       |
+| two places that must agree, and would drift apart  | that a feature is provided           |
+| what happens when something fails, and afterwards  | the same check again for every field |
 
 ** Writing one
-- A test file is named after the file it tests: =modules/init-foo.el= is tested
-  by =tests/eaalm-test-init-foo.el=, and =lib/foo.el= by
-  =tests/eaalm-test-foo.el=. There is nothing to register.
-- It starts with =(require 'eaalm-helper)=. A module is a file of =use-package=
-  forms, so a test evaluates just the form it is about:
-  =(eaalm-test-configure 'init-web 'css-mode)=. For a package that is not built
-  in, =eaalm-test-define= takes only the form's functions.
-- Nothing of yours is touched: temporary directories, no network, no server.
-  The one exception to "no network" is a tree-sitter grammar, fetched once.
+- A test file is named after the file it tests.
+  =tests/eaalm-test-init-foo.el= tests =modules/init-foo.el=, and
+  =tests/eaalm-test-foo.el= tests =lib/foo.el=. There is nothing to
+  register.
+- A test file starts with =(require 'eaalm-helper)=.
+- A module is a file of =use-package= forms, so a test evaluates just the
+  form it is about: =(eaalm-test-configure 'init-web 'css-mode)=. For a
+  package that is not built in, =eaalm-test-define= takes only the form's
+  functions.
+- A test touches nothing of yours. It uses temporary directories, no
+  network and no server. The one exception to "no network" is a tree-sitter
+  grammar, which a test fetches once.
 - Indentation is tested by typing. =tests/typed/= has a short file for each
-  language, in its formatter's style. The module's test types it key by key,
-  leaving the indentation to the mode, and the result has to be the same file.
-  Put a language's hard cases there.
-- See it fail without the code it is about before you trust it.
+  language, in the style of its formatter. The module's test types it in
+  key by key and leaves the indentation to the mode. The result must be the
+  same file. Put a language's hard cases there.
+- Watch a new test fail without the code it is about. Only then trust it.
 
-=tests/eaalm-test-eaalm-channel.el= is one to imitate: it tries the channels on
-small git repositories in a temporary directory. =tests/eaalm-test-README.el=
-is about the manual: every link leads to a heading, on its page or another,
-each page's table of contents has them all, every module and library is
-described, and =README.org= is what the index makes.
+Two test files are good models. =tests/eaalm-test-eaalm-channel.el= tries
+the channels on small git repositories in a temporary directory.
+=tests/eaalm-test-README.el= tests the manual. It checks that every link
+leads to a heading, on its page or another, and that each page's table of
+contents lists every heading. It checks that every module and library is
+described, and that =README.org= matches what the index makes.
 
 ** Where they run
-| When                | On                      | What                                                   |
-|---------------------+-------------------------+--------------------------------------------------------|
-| every pull request  | Emacs 31                | the checks, the tests, and a new user's first start    |
-| every night         | the newest Emacs 31     | the same, with every package installed again           |
-| every night         | Emacs's master branch   | the same, to see what the next Emacs will break        |
+| When               | On                    | What                                                |
+|--------------------+-----------------------+-----------------------------------------------------|
+| every pull request | Emacs 31              | the checks, the tests, and a new user's first start |
+| every night        | the newest Emacs 31   | the same, with every package installed again        |
+| every night        | Emacs's master branch | the same, to see what the next Emacs will break     |
 
-The badges at the top of this page show how the last ones went. The tests run
-in several parts at once, and =tests/run= adds parts as there are more files.
+The badges on [[https://github.com/emacs-os/EaaLM][EaaLM's GitHub page]] show how the last runs went. The
+tests run in several parts at once, and =tests/run= adds parts as the
+number of files grows.
 
-The first start is =tests/first-start=: an empty home, every package installed
-at its pin, once with Holy and once with Evil. No module may fail, and every
-code key and leader key has to name a command that exists. It runs only on
-GitHub.
+=tests/first-start= tries a new user's first start. It starts from an empty
+home directory and installs every package at its pin. It runs once with
+Emacs keys and once with Evil. No module may fail. Every code key and every
+leader key must name a command that exists. This test runs only on GitHub.
 
-=tests/finish= is something else: what an agent must pass at the end of every
-job. [[#the-checks][The checks]] says how to turn it on. It runs each test in =tests/finish.d/=, so
-far one. A new one is an executable file there: it gets the changed files on
-standard input, one a line, and passes by exiting 0.
+=tests/finish= is different. It is what an agent must pass at the end of
+every job, and [[#the-checks][The checks]] says how to turn it on. It runs each test in
+=tests/finish.d/=. So far there is one. To add one, put an executable file
+there. It gets the changed files on standard input, one per line, and it
+passes when it exits with 0.
