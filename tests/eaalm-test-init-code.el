@@ -7,6 +7,25 @@
                       'rust-ts-mode 'go-ts-mode 'lua-ts-mode)
 (eaalm-test-define 'init-code 'etags-regen 'semantic/symref/grep)
 
+(defvar eglot-autostart-servers)
+(defvar eaalm-dape-adapters)
+(defvar eaalm-debug-plain-debuggers)
+
+(ert-deftest init-code-a-language-brings-its-server-and-debuggers ()
+  "Rust's lines are beside its mode, and known once the module has loaded,
+with the mode not loaded: \[eglot-autostart-list] and F7 know every
+language from the start, and init-lsp finds Rust's entry to add clippy."
+  (let ((eglot-autostart-servers nil)
+        (eaalm-dape-adapters nil)
+        (eaalm-debug-plain-debuggers nil))
+    (eaalm-test-configure 'init-code 'rust-ts-mode)
+    (should-not (featurep 'rust-ts-mode))
+    (should (equal '(("rust-analyzer"))
+                   (cdr (eglot-autostart--entry 'rust-ts-mode))))
+    (should (equal '(rust-gdb lldb-dap)
+                   (cdr (assoc '(rust-mode rust-ts-mode) eaalm-dape-adapters))))
+    (should (assoc '(rust-mode rust-ts-mode) eaalm-debug-plain-debuggers))))
+
 (ert-deftest init-code-typing-gives-what-the-formatters-write ()
   "The Linux kernel's C, clang-format, rustfmt, gofmt and black, as it is
 typed: until its last bracket a file is one parse error, and the modes'

@@ -67,6 +67,16 @@
     (dolist (form (eaalm-test-forms module package))
       (eval form t))))
 
+(defun eaalm-test-init (module)
+  "Evaluate the `:init' of each of MODULE's `use-package' forms.
+A start does that whether or not a package loads, and it is where a
+language adds its server and debuggers to their tables.  Nothing is
+loaded, configured or bound."
+  (dolist (form (eaalm-test-read (eaalm-test-module-file module)))
+    (when (eq (car-safe form) 'use-package)
+      (dolist (init (seq-take-while #'consp (cdr (memq :init form))))
+        (eval init t)))))
+
 (defun eaalm-test-define (module &rest packages)
   "Evaluate only the definitions in MODULE's forms for PACKAGES.
 Those are the forms after `:preface'.  The package is not loaded or

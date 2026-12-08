@@ -382,10 +382,14 @@ concern.
    then falls back to it without a server.
 
 3. *The language server* (=lib/eglot-autostart.el=): one entry in
-   =eglot-autostart-servers=:
+   =eglot-autostart-servers=, added in the =:init= of the form above, beside the
+   mode, so that it is known from the start, before the mode loads:
 
    #+BEGIN_SRC emacs-lisp
-     ((lua-ts-mode lua-mode) ("lua-language-server"))
+     :init
+     (add-to-list 'eglot-autostart-servers
+                  '((lua-ts-mode lua-mode) ("lua-language-server"))
+                  t)
    #+END_SRC
 
    With =lua-language-server= on PATH, Eglot starts; the code keys ask it.
@@ -396,7 +400,8 @@ concern.
 5. *The debugger* (=init-dap=): a line in each of the three tables, the
    adapter for the mode (=eaalm-dape-adapters=), how to fetch it
    (=eaalm-dape-fetchers=), and the plain debugger (=eaalm-debug-plain-debuggers=,
-   none for Lua).
+   none for Lua). They go in the same =:init=, beside the server's line. The
+   tables are =lib/eaalm-code.el='s, and start empty: =init-dap= only reads them.
 
 6. *The proof*: a demo file in Lua's hard cases, typed key by key in Emacs
    until the copy comes out identical to the original. A sample of it goes

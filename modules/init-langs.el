@@ -10,6 +10,13 @@
 
 ;;; Code:
 
+;; The tables each language adds its server and debuggers to, and the
+;; helpers every language's setup shares (init-code loads it too).
+(use-package eaalm-code
+  :ensure nil
+  :load-path "lib"
+  :demand t)
+
 ;; GDScript: Godot's own style, tabs, as the Godot editor writes it.
 ;; Its indentation is python.el's, kept by gdscript-ts-mode: RET goes a
 ;; level in after a colon and out after return, DEL deletes a tab, a
@@ -70,6 +77,23 @@ For `post-self-insert-hook'."
     (add-hook 'post-self-insert-hook #'eaalm-gdscript-indent-closing-bracket nil t))
   :hook (gdscript-ts-mode . eaalm-gdscript-style)
   :init
+  ;; Its debuggers (init-dap), known from the start,
+  ;; before the mode loads.
+  (add-to-list 'eaalm-dape-adapters
+               '((gdscript-mode gdscript-ts-mode) godot)
+               t)
+  (add-to-list 'eaalm-dape-fetchers
+               '(godot
+                 :configs (godot) :needs ("godot")
+                 :prompt "Open the Godot editor, for dape to attach to"
+                 :command gdscript-godot-open-project-in-editor
+                 :then "F7 again once the editor is up"
+                 :installed eaalm-dape-godot-running-p)
+               t)
+  (add-to-list 'eaalm-debug-plain-debuggers
+               '((gdscript-mode gdscript-ts-mode)
+                 gdscript-godot-run-project-debug "gdscript-mode's debugger")
+               t)
   (add-to-list 'treesit-language-source-alist
                '(gdscript "https://github.com/PrestonKnopp/tree-sitter-gdscript"
                           "v6.1.0"))
@@ -86,6 +110,27 @@ For `post-self-insert-hook'."
 (use-package csharp-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server and debuggers (init-lsp, init-dap), known from the
+  ;; start, before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((csharp-ts-mode csharp-mode)
+                 ("csharp-ls") ("OmniSharp" "-lsp") ("omnisharp" "-lsp"))
+               t)
+  (add-to-list 'eaalm-dape-adapters
+               '((csharp-mode csharp-ts-mode) netcoredbg)
+               t)
+  (add-to-list 'eaalm-dape-fetchers
+               '(netcoredbg
+                 :configs (netcoredbg) :needs ("dotnet" "curl" "tar")
+                 :prompt "Fetch netcoredbg for dape (its GitHub release)"
+                 :script "rm -rf %1$s && mkdir -p %1$s && \
+url=https://github.com/Samsung/netcoredbg/releases/latest/download && \
+if [ \"$(uname)\" = Darwin ]; then curl -fsSL -o %1$s.zip \
+$url/netcoredbg-osx-arm64.zip && tar -xf %1$s.zip -C %1$s \
+--strip-components=1 netcoredbg && rm %1$s.zip; else curl -fsSL \
+$url/netcoredbg-linux-%2$s.tar.gz | tar -xz -C %1$s --strip-components=1; fi")
+               t)
   :preface
   (defun eaalm-previous-line-ends-p (bol regexp)
     "Return t if the code before BOL, past blank lines, ends with REGEXP."
@@ -158,6 +203,29 @@ An ANCHOR for `treesit-simple-indent-rules'."
 (use-package java-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server and debuggers (init-lsp, init-dap), known from the
+  ;; start, before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((java-ts-mode java-mode) ("jdtls"))
+               t)
+  (add-to-list 'eaalm-dape-adapters '((java-mode java-ts-mode) jdtls) t)
+  (add-to-list 'eaalm-dape-fetchers
+               '(java-debug
+                 :configs (jdtls) :needs ("jdtls" "curl")
+                 :prompt "Fetch java-debug for dape and jdtls (Maven Central)"
+                 :script "mkdir -p %1$s && v=$(curl -fsSL \
+https://repo1.maven.org/maven2/com/microsoft/java/\
+com.microsoft.java.debug.plugin/maven-metadata.xml | \
+sed -n 's:.*<release>\\(.*\\)</release>.*:\\1:p') && \
+curl -fsSL -o %1$s/java-debug.jar https://repo1.maven.org/maven2/com/\
+microsoft/java/com.microsoft.java.debug.plugin/$v/\
+com.microsoft.java.debug.plugin-$v.jar"
+                 :done eaalm-dape-java-debug-register)
+               t)
+  (add-to-list 'eaalm-debug-plain-debuggers
+               '((java-mode java-ts-mode) jdb "jdb")
+               t)
   :preface
   (defun eaalm-java-continuation-offset (&rest _)
     "Return the continuation indent: two levels.
@@ -222,6 +290,12 @@ An OFFSET for `treesit-simple-indent-rules', from `column-0'."
 (use-package clojure-ts-mode
   :ensure t
   :defer t
+  :init
+  ;; Its language server (init-lsp), known from the start,
+  ;; before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((clojure-ts-mode clojure-mode) ("clojure-lsp"))
+               t)
   :mode (("\\.\\(clj\\|edn\\)\\'" . clojure-ts-mode)
          ("\\.cljs\\'" . clojure-ts-clojurescript-mode)
          ("\\.cljc\\'" . clojure-ts-clojurec-mode)))
@@ -232,6 +306,22 @@ An OFFSET for `treesit-simple-indent-rules', from `column-0'."
 (use-package sh-script
   :ensure nil
   :defer t
+  :init
+  ;; Its language server and debuggers (init-lsp, init-dap), known from the
+  ;; start, before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((bash-ts-mode sh-mode) ("bash-language-server" "start"))
+               t)
+  (add-to-list 'eaalm-dape-adapters '((sh-mode bash-ts-mode) bash-debug) t)
+  (add-to-list 'eaalm-dape-fetchers
+               '(bash-debug
+                 :configs (bash-debug) :needs ("node" "curl" "unzip")
+                 :prompt "Fetch bash-debug for dape (Open VSX)"
+                 :open-vsx "rogalmic/bash-debug")
+               t)
+  (add-to-list 'eaalm-debug-plain-debuggers
+               '((sh-mode bash-ts-mode) eaalm-bash-trace "bash -x")
+               t)
   :preface
   (defun eaalm-sh-indent-after-case-pattern ()
     "Return the column under a case pattern alone on its line, or nil.
@@ -308,6 +398,13 @@ under a finished statement lines up with it.  For
 (use-package dockerfile-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server (init-lsp), known from the start,
+  ;; before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((dockerfile-ts-mode dockerfile-mode)
+                 ("docker-langserver" "--stdio"))
+               t)
   :preface
   (defvar eaalm-dockerfile-indent-offset 4
     "Columns a continued Dockerfile line is indented.")
@@ -345,6 +442,24 @@ An OFFSET for `treesit-simple-indent-rules', from `column-0'."
 (use-package ruby-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server and debuggers (init-lsp, init-dap), known from the
+  ;; start, before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((ruby-ts-mode ruby-mode) ("ruby-lsp") ("solargraph" "stdio"))
+               t)
+  (add-to-list 'eaalm-dape-adapters '((ruby-mode ruby-ts-mode) rdbg) t)
+  (add-to-list 'eaalm-dape-fetchers
+               '(rdbg
+                 :configs (rdbg) :needs ("gem")
+                 :prompt "Fetch rdbg for dape (gem install --user-install debug)"
+                 :script "gem install --user-install debug"
+                 :installed eaalm-dape-rdbg-installed-p)
+               t)
+  (add-to-list 'eaalm-debug-plain-debuggers
+               '((ruby-mode ruby-ts-mode)
+                 eaalm-rdbg-console "the rdbg console")
+               t)
   :preface
   (defun eaalm-ruby-brace-level-offset (_node _parent bol)
     "Return the column for the line at BOL: its bracket depth.
@@ -489,6 +604,30 @@ An OFFSET for `treesit-simple-indent-rules', from `column-0'."
 (use-package elixir-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server and debuggers (init-lsp, init-dap), known from the
+  ;; start, before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((elixir-ts-mode heex-ts-mode elixir-mode)
+                 ("expert" "--stdio") ("elixir-ls")
+                 ("language_server.sh") ("lexical"))
+               t)
+  (add-to-list 'eaalm-dape-adapters
+               '((elixir-mode elixir-ts-mode) elixir-ls)
+               t)
+  (add-to-list 'eaalm-dape-fetchers
+               '(elixir-ls
+                 :configs (elixir-ls) :needs ("elixir" "curl" "unzip")
+                 :prompt "Fetch ElixirLS for dape (its GitHub release)"
+                 :script "tag=$(curl -fsSLI -o /dev/null -w '%%{url_effective}' \
+https://github.com/elixir-lsp/elixir-ls/releases/latest) && \
+tag=${tag##*/} && curl -fsSL -o %1$s.zip https://github.com/elixir-lsp/\
+elixir-ls/releases/download/$tag/elixir-ls-$tag.zip && rm -rf %1$s && \
+unzip -q %1$s.zip -d %1$s && rm %1$s.zip && chmod +x %1$s/*.sh")
+               t)
+  (add-to-list 'eaalm-debug-plain-debuggers
+               '((elixir-mode elixir-ts-mode) eaalm-iex-mix "iex -S mix")
+               t)
   :preface
   (defun eaalm-elixir-map-entry-p (_node parent _bol)
     "Return t if PARENT holds a map's entries.

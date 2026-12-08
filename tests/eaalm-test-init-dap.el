@@ -16,6 +16,8 @@
 (defvar eaalm-dape-fetch-declined)
 (defvar eaalm-debug-plain-debuggers)
 (eaalm-test-define 'init-dap 'dape)
+;; The languages' adapters, fetchers and plain debuggers, as at a start.
+(mapc #'eaalm-test-init '(init-code init-web init-langs))
 
 (defun eaalm-test--choose (usable answers)
   "Return the config F7 picks for TypeScript, and what it asked.

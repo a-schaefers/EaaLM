@@ -372,6 +372,18 @@ For `prog-mode-hook'."
 (use-package c-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server and debuggers (init-lsp, init-dap), known from the
+  ;; start, before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((c-ts-mode c++-ts-mode c-mode c++-mode) ("clangd") ("ccls"))
+               t)
+  (add-to-list 'eaalm-dape-adapters
+               '((c-mode c-ts-mode c++-mode c++-ts-mode) gdb lldb-dap)
+               t)
+  (add-to-list 'eaalm-debug-plain-debuggers
+               '((c-mode c-ts-mode c++-mode c++-ts-mode) gdb "gdb")
+               t)
   :preface
   (defun eaalm-c-macro-line-p (_node _parent bol)
     "Return t if the line at BOL continues a macro; an indent matcher.
@@ -606,6 +618,26 @@ wherever point is on it."
 (use-package python
   :ensure nil
   :defer t
+  :init
+  ;; Its language server and debuggers (init-lsp, init-dap), known from the
+  ;; start, before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((python-ts-mode python-mode)
+                 ("basedpyright-langserver" "--stdio")
+                 ("pyright-langserver" "--stdio")
+                 ("pylsp") ("jedi-language-server") ("ruff" "server"))
+               t)
+  (add-to-list 'eaalm-dape-adapters '((python-mode python-ts-mode) debugpy) t)
+  (add-to-list 'eaalm-dape-fetchers
+               '(debugpy
+                 :configs (debugpy debugpy-module) :needs ("python3")
+                 :prompt "Fetch debugpy for dape (pip, into its own venv)"
+                 :script "python3 -m venv %1$s && \
+%1$s/bin/python -m pip install --upgrade debugpy")
+               t)
+  (add-to-list 'eaalm-debug-plain-debuggers
+               '((python-mode python-ts-mode) pdb "pdb")
+               t)
   :custom
   ;; PEP 8: 4 spaces, always; never guessed from the file at hand
   (python-indent-offset 4)
@@ -651,6 +683,18 @@ For `post-self-insert-hook'."
 (use-package rust-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server and debuggers (init-lsp, init-dap), known from the
+  ;; start, before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((rust-ts-mode rust-mode) ("rust-analyzer"))
+               t)
+  (add-to-list 'eaalm-dape-adapters
+               '((rust-mode rust-ts-mode) rust-gdb lldb-dap)
+               t)
+  (add-to-list 'eaalm-debug-plain-debuggers
+               '((rust-mode rust-ts-mode) eaalm-rust-gdb "rust-gdb")
+               t)
   :preface
   (defun eaalm-rust-path-at-point ()
     "Return the Rust path at point, like std::fs::read_to_string, or nil."
@@ -798,6 +842,21 @@ a function not closed, after a macro) goes a level in from its brace."
 (use-package go-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server and debuggers (init-lsp, init-dap), known from the
+  ;; start, before the mode loads.
+  (add-to-list 'eglot-autostart-servers '((go-ts-mode go-mode) ("gopls")) t)
+  (add-to-list 'eaalm-dape-adapters '((go-mode go-ts-mode) dlv gdb-go) t)
+  (add-to-list 'eaalm-dape-fetchers
+               '(dlv
+                 :configs (dlv) :needs ("go")
+                 :prompt "Fetch delve for dape (go install)"
+                 :script "GOBIN=%1$s/bin go install \
+github.com/go-delve/delve/cmd/dlv@latest")
+               t)
+  (add-to-list 'eaalm-debug-plain-debuggers
+               '((go-mode go-ts-mode) gdb "gdb")
+               t)
   :preface
   (defun eaalm-go-doc-at-point ()
     "Show go doc's documentation for the name at point."
@@ -819,6 +878,19 @@ a function not closed, after a macro) goes a level in from its brace."
 (use-package lua-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server and debuggers (init-lsp, init-dap), known from the
+  ;; start, before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((lua-ts-mode lua-mode) ("lua-language-server"))
+               t)
+  (add-to-list 'eaalm-dape-adapters '((lua-mode lua-ts-mode) lua-local) t)
+  (add-to-list 'eaalm-dape-fetchers
+               '(lua-local
+                 :configs (lua-local) :needs ("node" "curl" "unzip")
+                 :prompt "Fetch local-lua-debugger for dape (Open VSX)"
+                 :open-vsx "tomblind/local-lua-debugger-vscode")
+               t)
   :preface
   (defun eaalm-lua-version ()
     "Return the installed Lua's version, like \"5.4\", or nil."

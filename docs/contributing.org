@@ -203,7 +203,8 @@ A language has everything the others have when it has the pieces of the
 [[./modules-tutorial.org#case-study-a-language][Case study: a language]]: its tree-sitter mode, its house style proven by
 typing, its manual on ~C-c C-d m~, its servers in =eglot-autostart-servers=, a
 line in each of =eaalm-dape-adapters=, =eaalm-dape-fetchers= and
-=eaalm-debug-plain-debuggers=, and its rows in this manual's tables.
+=eaalm-debug-plain-debuggers= (those lines beside its mode, in its form's
+=:init=), and its rows in this manual's tables.
 
 * Contributing a key binding
 Your own keys go in your user file, =lisp.d/user.el= (with

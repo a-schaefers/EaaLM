@@ -13,6 +13,8 @@
 (require 'eglot-autostart)
 
 (eaalm-test-define 'init-ansible 'yaml-ts-mode)
+;; YAML's own server, as at a start.
+(eaalm-test-init 'init-web)
 
 (defun eaalm-test-ansible-server (file)
   "Return the program Eglot runs for FILE, once its mode has started."
