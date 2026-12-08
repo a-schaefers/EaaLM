@@ -201,6 +201,7 @@ The keywords used here, and when:
 |--------------+------------------------------------------------------------+----------------------------------------------------------------|
 | =:ensure=    | install: =t= from its archive, a recipe, or =nil= built in | every form after =init-elpaca=                                 |
 | =:defer t=   | load nothing now                                           | almost every package                                           |
+| =:defer 1=   | load once Emacs has been idle a second                     | what must be on soon, but not before the first frame (a clock) |
 | =:demand t=  | load now                                                   | only what must run at startup (the theme)                      |
 | =:load-path= | add a directory to the load path                           | the libraries: =:load-path "lib"=                              |
 | =:preface=   | runs first, even before =:init=                            | defining the form's functions and variables                    |
@@ -419,7 +420,9 @@ a good reason for doing it.
 ** Defer everything
 A package loads when it is first used, not at startup: =:defer t=, or a
 =:bind=, =:hook=, =:mode= or =:commands= that defers it. =:demand t= only for what
-must run at startup (the theme, the frame, the tab bar), and say why.
+must run at startup (the theme, the frame, the tab bar), and say why. What
+must be on soon but is not seen at once, a global mode such as pulsar or
+the clock, takes =:defer 1=: it loads a second after the frame is up.
 
 ** No require
 =require= in a module loads a package at startup. If a =:config= needs another

@@ -115,6 +115,8 @@ Features:
 - Completion's look: [[https://github.com/minad/marginalia][marginalia]] notes and a floating palette
   ([[https://github.com/tumashu/vertico-posframe][vertico-posframe]]).
 - Org: [[https://github.com/minad/org-modern][org-modern]], and [[https://github.com/snosov1/toc-org][toc-org]] for this manual's table of contents.
+- What can wait (smooth scrolling, pulsar, the clock, which-func, marginalia
+  and the icons) loads a second after the frame is up, not on the way to it.
 
 * Completion
 [[file:../modules/init-completion.el][modules/init-completion.el]]
