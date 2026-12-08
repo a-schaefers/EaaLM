@@ -318,11 +318,18 @@ img[align="left"] { float: left; margin: .3rem 1.8rem 1rem 0; }
 h2, h3, .outline-2 { clear: both; }
 
 figure { margin: 2rem 0; text-align: center; }
+/* A diagram draws its text in the page's scheme (its own style says so),
+   so its card takes the page's colors too: light text on cream would
+   vanish at night. */
 figure img[src$=".svg"] {
-  background: #fefaf0;
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
   border-radius: 1rem;
   padding: 1rem;
   box-shadow: var(--shadow);
+}
+@media (prefers-color-scheme: dark) {
+  figure img[src$=".svg"] { background: var(--paper-deep); }
 }
 figcaption { font-size: .9rem; color: var(--ink-soft); margin-top: .6rem; font-style: italic; }
 .figure-number { display: none; }
