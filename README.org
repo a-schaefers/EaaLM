@@ -1789,17 +1789,25 @@ client with =M-x emacs-os-mcp-claude-code-setup= or
 each registers under a name (automatic, or =M-x emacs-os-mcp-rename-instance=),
 and whichever holds port 8731 forwards calls to the others.
 
+Every Emacs also serves on a unix socket that only you can enter. To
+have Claude Code use it instead of the port, =C-u M-x
+emacs-os-mcp-claude-code-setup= copies an entry that runs emacs-os-mcp's
+bridge (python3); once all your clients use it, set =emacs-os-mcp-tcp=
+to nil and no port answers at all. =M-x eaalm-connect= accepts either
+entry. emacs-os-mcp's [[https://github.com/emacs-os/emacs-os-mcp#over-a-unix-socket-with-no-port][README]] has the details.
+
 ** Trust and security
 Giving an agent a persistent Emacs is a real trust boundary, and EaaLM
 draws it explicitly. emacs-os-mcp gives the agent total control of Emacs, and through it of your
 user account; it has no allowlists by design. So who may connect, and what
 each connection may say, is decided before the agent gets in:
 
-- *Only local, only with the key.* emacs-os-mcp listens on =127.0.0.1= alone
-  and answers only a bearer token. The token is made new at each login and
+- *Only local, only with the key.* emacs-os-mcp listens on =127.0.0.1= and
+  on unix sockets only you can enter (the port can be turned off), and
+  answers only a bearer token. The token is made new at each login and
   kept in a mode 600 file in your runtime directory (=/run/user/...=), which
-  is emptied when you log out; Claude Code reads it each time it connects and
-  holds no copy (=M-x emacs-os-mcp-rotate-token= replaces it). It checks Origin and Host so a
+  is emptied when you log out; Claude Code reads it each time it connects
+  (through the socket, at each message) and holds no copy (=M-x emacs-os-mcp-rotate-token= replaces it). It checks Origin and Host so a
   web page can't reach it through DNS rebinding. Connect only agents you
   trust.
 - *The commander is a guest, not you.* The commander talks to the
@@ -3104,6 +3112,7 @@ your PATH. A contrib module's programs matter only when you turn it on.
 | =sandbox-exec=, =tmux=, macOS              | the mail sandbox on a Mac                                   | [[#sandbox-contrib][Sandbox]]                   |
 | =pasta= (passt)                            | the web in the browse sandbox                               | [[#sandbox-contrib][Sandbox]]                   |
 | =osascript=, macOS                         | the new-mail notice on a Mac                                | [[#your-mail-on-disk][Your mail on disk]]       |
+| =python3=                                  | emacs-os-mcp's check and its socket bridge                  | [[#the-mcp-server][The MCP server]]            |
 
 * Contrib modules
 Optional modules for what not everyone does: Org and notes, mail, LaTeX,
