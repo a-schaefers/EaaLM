@@ -16,18 +16,19 @@
   - [[#talk-to-the-agent][Talk to the agent]]
   - [[#let-the-commander-answer-for-you][Let the commander answer for you]]
 - [[#your-first-request][Your first request]]
+- [[#if-something-fails][If something fails]]
 
 * What you need
 EaaLM is Emacs with an agent at its center. You need the agent's programs as
 well as Emacs:
 
-| What                                    | Why                                                |
-|-----------------------------------------+----------------------------------------------------|
-| [[https://github.com/a-schaefers/workbench][Workbench]]                               | gives the agent its subagents and sandboxed agents |
-| OpenCode 2.3 or newer                   | runs the agent and Workbench's subagents           |
-| =tmux=                                  | keeps the agent running in the background          |
-| Emacs 31 or newer, git and a C compiler | run EaaLM itself                                   |
-| Claude Code (=claude=), optional        | runs the agent instead of OpenCode, when installed |
+| What                                    | Why                                                                          |
+|-----------------------------------------+------------------------------------------------------------------------------|
+| [[https://github.com/a-schaefers/workbench][Workbench]]                               | gives the agent its subagents and sandboxed agents                           |
+| OpenCode 2.3 or newer                   | runs the agent and Workbench's subagents                                     |
+| =tmux=                                  | runs Claude Code's agent in the background, and each sandboxed agent's Emacs |
+| Emacs 31 or newer, git and a C compiler | run EaaLM itself                                                             |
+| Claude Code (=claude=), optional        | runs the agent instead of OpenCode, when installed                           |
 
 EaaLM runs on Linux, macOS and Windows. On Windows, install everything inside
 WSL2, Emacs too. EaaLM is a Linux program there.
@@ -143,6 +144,11 @@ keys move between the answers, and ~RET~ picks one:
 Emacs offers to restart if your answers need it. =M-x eaalm-setup= changes an
 answer later.
 
+The look you see in the tour video on the [[./index.org][front page]] uses the Aporetic
+fonts. Install them from your distribution or from [[https://github.com/protesilaos/aporetic][their repository]].
+Without them, Emacs uses your system's monospace font. [[./documentation.org#font][Font]] lists the
+fonts EaaLM uses.
+
 EaaLM never requires language servers, linters, debug adapters, ripgrep or
 Universal Ctags. It uses each of them when it is installed. ripgrep,
 Universal Ctags, =man-pages= and a language server for each of your
@@ -176,6 +182,12 @@ Three things work differently during the trial:
 To keep EaaLM, install it as above, in =~/.emacs.d=. Then delete =~/eaalm=.
 
 * Connect Emacs to Workbench
+The agent runs in Claude Code when it is installed, and in OpenCode
+otherwise. If you have Claude Code but want the agent in OpenCode, put
+=(setq eaalm-agent-program "opencode")= in [[./first-week.org#the-personal-file][the personal file]] and restart
+Emacs first. Read the path below that matches yours before you type to the
+agent.
+
 In Emacs, run =M-x eaalm-connect=. It checks each step of the connection and
 asks before it does a missing one. It writes a report in the
 =*eaalm-connect*= buffer, and then it opens the commander.
@@ -190,12 +202,6 @@ A line marked =ok= works. Any other line says what is wrong, and usually
 how to fix it. Do what it says, then run =M-x eaalm-connect= again. The
 lines about the [[#let-the-commander-answer-for-you][delegate token]] and [[./first-week.org#sandboxed-agents][sandboxed agents]] stay marked
 =todo= or =note= until you set those up. The agent works without them.
-
-The agent runs in Claude Code when it is installed, and in OpenCode
-otherwise. If you have Claude Code but want the agent in OpenCode, put
-=(setq eaalm-agent-program "opencode")= in [[./first-week.org#the-personal-file][the personal file]] and restart
-Emacs before you run =M-x eaalm-connect=. Read the path below that matches
-yours before you type.
 
 ** With Claude Code
 =M-x eaalm-connect= starts the agent in a tmux session named
@@ -214,14 +220,12 @@ each time. To allow one for good, pick the prompt's "don't ask again"
 answer, or add the tool with =/permissions= in Claude Code.
 
 ** With OpenCode alone
-With OpenCode alone, nothing runs in tmux. OpenCode's background service runs
-the agent instead. That service is OpenCode's own server process, which runs
-conversations with no terminal open.
-
-Workbench runs the agent's conversation with nobody at a terminal. On its
-own, the agent may only read files and run =wb=. Every other tool waits for
-your yes, and that includes the tools that drive Emacs. So take these steps
-before your first request:
+With OpenCode alone, nothing runs in tmux. Workbench has OpenCode's
+background service run the agent's conversation instead. That service is
+OpenCode's own server process, and it runs conversations with no terminal
+open. Since nobody sits at a terminal, the agent may only read files and
+run =wb= on its own. Every other tool waits for your yes, and that includes
+the tools that drive Emacs. So take these steps before your first request:
 
 1. Check that the agent's model is an API model, as [[#what-you-need][What you need]]
    explains.
@@ -261,9 +265,21 @@ a new conversation (=/new=) or a sandboxed agent (=/sandbox=) from the
 commander. Everything else works without it.
 
 Only you can make this token. Workbench refuses to make it from an agent's
-shell, so neither =M-x eaalm-connect= nor the agent can do it for you. Run
-this in your own terminal. It makes the token and saves it in =~/.authinfo=
-without showing it:
+shell, so neither =M-x eaalm-connect= nor the agent can do it for you.
+
+The easiest way is Workbench's web page. =wb server url= prints its link:
+
+1. Open the /Connect/ tab. Under /Programs connected/, type the name
+   =emacs-os-commander-as-user=.
+2. Pick /Speaks as you/ and press /Make a token/. The page shows the token
+   only this once.
+3. Add this line to =~/.authinfo=, with the token in place of =TOKEN=:
+   #+BEGIN_EXAMPLE
+     machine localhost port 8090 login emacs-os-commander-as-user password TOKEN
+   #+END_EXAMPLE
+
+Or run this in your own terminal instead. It makes the token and saves it in
+=~/.authinfo= without showing it:
 
 #+BEGIN_SRC sh
   t=$(wb server token add emacs-os-commander-as-user --as-user | grep -o 'wbu-[A-Za-z0-9_-]*' | head -1) \
@@ -297,3 +313,13 @@ That is the whole loop. You ask in the commander, and the agent works in
 your Emacs. Next, [[./first-week.org][Your first week]] shows you around. It covers the keys
 you use every day, where your own settings go and how EaaLM is put
 together. New to Emacs? Start with the [[./beginners-tutorial.org][Beginners tutorial]].
+
+* If something fails
+Three things help when something does not work:
+
+1. Run =M-x eaalm-doctor=. It checks EaaLM and lists what is missing or
+   wrong, a line each, with what to do.
+2. Run =M-x eaalm-connect= again, and read its report in the
+   =*eaalm-connect*= buffer. Each line that is not =ok= says what is wrong.
+3. Read [[./documentation.org#troubleshoot][Troubleshoot]] in the Documentation chapter. It covers loading
+   errors, packages, tree-sitter, language servers and the agent's tools.
