@@ -3,7 +3,8 @@
 ;;; Commentary:
 ;;
 ;; We're code reviewers now: Magit is the IDE, project.el finds the repos,
-;; eat gives a terminal where I am, better-shell-lite a shell.
+;; eat gives a terminal in the directory you are in, better-shell-lite a
+;; shell.
 
 ;;; Code:
 
@@ -45,10 +46,11 @@ Set it in `boot-personal-file' when yours live elsewhere.")
   :custom
   (ediff-split-window-function #'split-window-horizontally))
 
-;; A terminal where I am, for full-screen programs (htop, less, top, ...):
+;; A terminal in this buffer's directory, for full-screen programs (htop,
+;; less, top, ...):
 ;;
-;;   C-<return>      eat, a terminal in this buffer's directory
-;;   C-u C-<return>  a shell there instead (better-shell-lite, below)
+;;   M-x eaalm-terminal      eat, a terminal in this buffer's directory
+;;   C-u M-x eaalm-terminal  a shell there instead (better-shell-lite, below)
 (use-package eat
   :ensure t
   :defer t
@@ -62,11 +64,10 @@ With prefix argument ARG, open a shell there instead, reusing one
         (better-shell-for-current-dir)
       ;; A real terminal pages: the environment's PAGER is cat, for comint.
       (let ((process-environment (cons "PAGER=less" process-environment)))
-        (eat))))
-  :bind ("C-<return>" . eaalm-terminal))
+        (eat)))))
 
 ;; A shell in this buffer's directory, reusing one if it exists
-;; (C-u C-<return>).
+;; (C-u M-x eaalm-terminal).
 (use-package better-shell-lite
   :load-path "lib"
   :ensure nil

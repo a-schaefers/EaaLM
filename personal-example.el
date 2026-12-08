@@ -46,8 +46,8 @@
 
 ;;;; What loads
 
-;; Modules of init.el's manifest to skip, for example mail and media:
-;; (setq boot-disabled-modules '(init-comms init-media))
+;; Modules of init.el's manifest to skip, for example mail and Common Lisp:
+;; (setq boot-disabled-modules '(init-comms init-lisp))
 
 ;; Packages to skip: their `use-package' forms do nothing (Elpaca still
 ;; installs one that a form `:ensure's).  The name is the form's:
@@ -105,11 +105,6 @@
                             :encryption tls
                             :channels ("#emacs"))))
 
-;;;; Media and the web
-
-(setq jellyfin-server-url "https://jellyfin.example.com"
-      embr-passwd-encrypt-to "YOUR-GPG-KEY-ID")
-
 ;;;; Environment variables and PATH
 
 ;; For Emacs and what it starts, added to modules/init-env.el's: directories
@@ -134,6 +129,12 @@
 
 ;; Only for those named in `boot-enabled-modules'.  Each one's section of
 ;; README.org says what it needs.
+
+;; Media (init-media): your Jellyfin server; the account goes in ~/.authinfo.
+;; (setq jellyfin-server-url "https://jellyfin.example.com")
+
+;; Browser (init-browser): the GPG key of embr's password vault.
+;; (setq embr-passwd-encrypt-to "YOUR-GPG-KEY-ID")
 
 ;; Org (init-org): where your Org files live, the inbox and every file the
 ;; agenda reads; other agenda files; ask before a code block runs, in

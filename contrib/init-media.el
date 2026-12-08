@@ -1,9 +1,15 @@
-;;; init-media.el --- EMMS, Jellyfin, elcava, eww and the embr browser -*- lexical-binding: t; no-byte-compile: t; -*-
+;;; init-media.el --- Music and video: EMMS, mpv, Jellyfin, elcava -*- lexical-binding: t; no-byte-compile: t; -*-
 
 ;;; Commentary:
 ;;
-;; Music and video through EMMS and mpv, a Jellyfin library; eww for
-;; links and documentation, embr for pages that need a real browser.
+;; Music and video through EMMS and mpv, and a Jellyfin library with its
+;; video inside Emacs (mpv-canvas, which builds a C module on first use).
+;;
+;; Personal: the server in ~/.personal.el (`jellyfin-server-url'), the
+;; account in ~/.authinfo.
+;;
+;; Needed on the system: mpv; a C compiler and libmpv for video inside
+;; Emacs.
 
 ;;; Code:
 
@@ -55,46 +61,6 @@
   :defer t
   :config
   (setq elcava-style 'spectrum))
-
-;; Links open in eww: plain, fast, and good for documentation (rustdoc,
-;; Python's, the Emacs manuals online).  A page that needs JavaScript goes
-;; to embr: M-x embr-browse.
-(use-package browse-url
-  :ensure nil
-  :defer t
-  :custom
-  (browse-url-browser-function #'eww-browse-url))
-
-;; embr: a real browser (Chromium) rendered inside Emacs, for pages that
-;; need one.  The GPG key for its password vault goes in ~/.personal.el
-;; (`embr-passwd-encrypt-to').
-(use-package embr
-  :ensure (:host github :repo "emacs-os/embr.el" :files ("*.el" "*.py" "*.sh"))
-  :defer t
-  ;; :hook (embr-mode . embr-vimium-mode)
-  :config
-  (setq embr-browser-engine 'cloakbrowser
-        embr-hover-rate 60
-        embr-viewport-sizing 'dynamic
-        embr-screen-width (display-pixel-width)
-        embr-screen-height (display-pixel-height)
-        embr-color-scheme 'dark
-        embr-search-engine 'google
-        embr-scroll-method 'instant
-        embr-scroll-step 100
-        embr-jpeg-quality 80
-        embr-frame-source 'screencast
-        embr-render-backend 'auto
-        embr-display-method 'headed-offscreen
-        embr-perf-log nil
-        embr-session-restore t
-        embr-tab-bar t
-        embr-home-url "about:blank"
-        ;; .onion through Tor, .i2p through I2P; everything else direct
-        embr-proxy-rules '((".onion" socks5 "127.0.0.1:9050")
-                           (".i2p"   http   "127.0.0.1:4444")
-                           ;; ("*" socks5 "127.0.0.1:9050") ; everything through Tor
-                           )))
 
 (provide 'init-media)
 ;;; init-media.el ends here

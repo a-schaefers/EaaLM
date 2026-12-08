@@ -48,7 +48,7 @@ After an update, \[boot-user-file-diff] compares it with the template.")
 
 (defvar boot-disabled-modules nil
   "Modules of the manifest that `boot' skips, a list of symbols.
-Set it in `boot-personal-file', for example to (init-media init-comms).")
+Set it in `boot-personal-file', for example to (init-comms init-lisp).")
 
 (defvar boot-disabled-packages nil
   "Packages whose `use-package' forms do nothing, a list of symbols.
@@ -346,7 +346,6 @@ running Emacs:
       init-dap
       init-lisp
       init-comms
-      init-media
       init-ai
       ;; optional: `boot-enabled-modules'
       init-evil

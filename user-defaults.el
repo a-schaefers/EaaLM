@@ -32,9 +32,8 @@
 ;;   C-g                  quit: close the minibuffer, deactivate the region
 ;;   C-a                  first non-blank character, then the line's start
 ;;   C-o                  open a new line below, indented, and go there
-;;   C-<tab>, C-x C-o     the other window, or the last buffer when alone
 ;;   C-c d / C-c D        duplicate the line or region / and comment it
-;;   C-c k, C-c C-k       kill the whole line
+;;   C-c k                kill the whole line
 (use-package crux
   :ensure t
   :defer t
@@ -42,13 +41,9 @@
   :bind (("C-g"     . crux-keyboard-quit-dwim)
          ("C-a"     . crux-move-beginning-of-line)
          ("C-o"     . crux-smart-open-line)
-         ("C-<tab>" . crux-other-window-or-switch-buffer)
-         ("C-x C-o" . crux-other-window-or-switch-buffer)
-         ("C-c C-o" . crux-other-window-or-switch-buffer)
          ("C-c d"   . crux-duplicate-current-line-or-region)
          ("C-c D"   . crux-duplicate-and-comment-current-line-or-region)
-         ("C-c k"   . crux-kill-whole-line)
-         ("C-c C-k" . crux-kill-whole-line)))
+         ("C-c k"   . crux-kill-whole-line)))
 
 ;;;; Look
 

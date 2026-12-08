@@ -18,7 +18,7 @@ Layout:
   (`init-defaults.el`, `init-elpaca.el`, `init-look.el`, `init-env.el`,
   `init-completion.el`, `init-review.el`, `init-code.el`, `init-web.el`,
   `init-langs.el`, `init-lsp.el`, `init-dap.el`, `init-lisp.el`,
-  `init-comms.el`, `init-media.el`, `init-ai.el`, and the optional ones, off
+  `init-comms.el`, `init-ai.el`, and the optional ones, off
   unless enabled: `init-evil.el` and `init-leader.el`, the menu on M-m);
   `use-package` forms only.
 - `profiles/NAME/` -- the init (`early-init.el`, `init.el`) of a sandboxed
@@ -28,7 +28,7 @@ Layout:
   it must work in a terminal frame and in a graphical one. `contrib/init-sandbox.el` names them in
   `emacs-os-mcp-profiles`.
 - `contrib/` -- optional modules (`init-org.el`, `init-mail-notmuch.el`,
-  `init-functional.el`, ...), loaded only when the user names them in
+  `init-functional.el`, `init-media.el`, `init-browser.el`, ...), loaded only when the user names them in
   `boot-enabled-modules`, after the manifest and in that order
   (`boot-contrib`). Same rules as `modules/`; see "Contrib modules" below.
 - `personal-example.el` -- template for `~/.personal.el` (below).
@@ -368,7 +368,11 @@ Where this config differs from package conventions, it says so below.
 ### Key bindings
 
 - The modules are the user's configuration, so `C-c LETTER` and F5 to F9 are
-  fine there.
+  fine there, for keys the README documents.
+- A core module leaves Emacs's own keys alone (`C-s`, `C-<digit>`,
+  `S-<arrow>`, `C-x` keys): one that takes such a key does it as a named
+  default (`eaalm-default-p`), and the owner's own keys live in his
+  untracked lisp.d.
 - Libraries in `lib/` must not bind `C-c LETTER` or F5 to F9.
 - `C-c CTRL-CHAR`, `C-c DIGIT` and `C-c { } < > : ;` are for major modes;
   `C-c` plus other punctuation is for minor modes.

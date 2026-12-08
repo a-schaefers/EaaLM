@@ -268,7 +268,6 @@ The chapters, in the order to read them:
     - [[#debuggers][Debuggers]]
     - [[#lisp-and-paredit][Lisp and paredit]]
   - [[#communication][Communication]]
-  - [[#media][Media]]
   - [[#ai][AI]]
   - [[#evil-optional][Evil (optional)]]
   - [[#leader-optional][Leader (optional)]]
@@ -299,6 +298,8 @@ The chapters, in the order to read them:
   - [[#mobile-contrib][Mobile (contrib)]]
   - [[#reading-contrib][Reading (contrib)]]
   - [[#feeds-contrib][Feeds (contrib)]]
+  - [[#media-contrib][Media (contrib)]]
+  - [[#browser-contrib][Browser (contrib)]]
   - [[#mail-with-notmuch-contrib][Mail with notmuch (contrib)]]
   - [[#mail-with-gnus-contrib][Mail with Gnus (contrib)]]
   - [[#passwords-contrib][Passwords (contrib)]]
@@ -554,7 +555,7 @@ What loads is yours to decide, in =~/.personal.el=, without editing the
 repository:
 
 #+BEGIN_SRC emacs-lisp
-  (setq boot-disabled-modules '(init-comms init-media)   ; skip whole concerns
+  (setq boot-disabled-modules '(init-comms init-lisp)    ; skip whole concerns
         boot-disabled-packages '(minuet spacious-padding) ; skip single packages
         boot-enabled-modules '(init-leader)               ; turn on optional modules
         eaalm-disabled-defaults '(consult-search))        ; switch off one default
@@ -845,11 +846,11 @@ differ:
 - A /buffer/ is what a window shows: a file, a shell, a mail, a help page. A
   buffer stays open when no window shows it.
 
-Try it. Press ~C-3~: the window splits in two, side by side, both showing
+Try it. Press ~C-x 3~: the window splits in two, side by side, both showing
 this buffer. ~C-x o~ moves to
 the other window. There, ~C-x b~ switches it to another buffer: type
-=*scratch*= or pick one from the list. ~C-0~ closes the window you are in (the
-buffer stays open); ~C-1~ closes all the others. ~C-2~ splits one above the
+=*scratch*= or pick one from the list. ~C-x 0~ closes the window you are in (the
+buffer stays open); ~C-x 1~ closes all the others. ~C-x 2~ splits one above the
 other.
 
 ~C-x C-b~ lists all buffers, and ~C-x k~ kills one. Every key is in
@@ -1296,7 +1297,7 @@ Each takes effect at the next start.
 
 | Variable                 | What it does                                                                       |
 |--------------------------+------------------------------------------------------------------------------------|
-| =boot-disabled-modules=  | modules of the manifest to skip, e.g. =(init-comms init-media)=                    |
+| =boot-disabled-modules=  | modules of the manifest to skip, e.g. =(init-comms init-lisp)=                     |
 | =boot-disabled-packages= | packages whose =use-package= forms do nothing: nothing configured, bound or loaded |
 | =boot-enabled-modules=   | optional modules to load, of =boot-optional-modules= or =contrib/=: =(init-org)=  |
 
@@ -1322,6 +1323,7 @@ stays and keeps the rest of its setup:
 | =tab-bar-clock=       | the date and time at the right of the tab bar                         |
 | =f1-manual=           | ~F1~ opens this manual (Emacs's help stays on ~C-h~)                  |
 | =paredit-lisp=        | Paredit in Emacs Lisp, Common Lisp, IELM and ~M-:~                    |
+| =browse-in-eww=       | links open in eww (with the [[#browser-contrib][Browser]] module)                           |
 
 =M-x eaalm-defaults= lists them with whether each is on. A name that is no
 default gets a warning when Emacs starts.
@@ -1333,8 +1335,8 @@ Every one is optional; =personal-example.el= has them all, commented.
 |-------------------------------------------------+--------------------------------------------------------------------|
 | =user-full-name=, =user-mail-address=           | who you are, for mail and commits                                  |
 | =rcirc-default-nick=, =rcirc-server-alist=, ... | IRC: nick, names, servers and channels                             |
-| =jellyfin-server-url=                           | your Jellyfin server                                               |
-| =embr-passwd-encrypt-to=                        | the GPG key for embr's password vault                              |
+| =jellyfin-server-url=                           | your Jellyfin server (init-media)                                  |
+| =embr-passwd-encrypt-to=                        | the GPG key for embr's password vault (init-browser)               |
 | =eaalm-projects=                                | where your repositories live (=~/repos=), for Magit and project.el |
 | =trusted-content=                               | directories whose code may run to be checked or served             |
 | =my/local-clones=, =my/local-clones-directory=  | packages to build from your own checkouts                          |
@@ -1937,14 +1939,13 @@ with ~C-u C-SPC~.
 **** Window manipulation
 | Key                    | What it does                                              |
 |------------------------+-----------------------------------------------------------|
-| ~C-1~                  | keep only this window                                     |
-| ~C-2~                  | split below                                               |
-| ~C-3~                  | split right                                               |
-| ~C-0~                  | close this window                                         |
+| ~C-x 1~                | keep only this window                                     |
+| ~C-x 2~                | split below                                               |
+| ~C-x 3~                | split right                                               |
+| ~C-x 0~                | close this window                                         |
 | ~C-x o~                | the other window (then just ~o~ repeats)                  |
-| ~C-x C-o~ or ~C-c C-o~ | the other window, or the last buffer when alone (crux)    |
-| ~S-<right>~ / ~S-<left>~ | wider / narrower                                        |
-| ~S-<up>~ / ~S-<down>~  | taller / shorter                                          |
+| ~C-x }~ / ~C-x {~      | wider / narrower (then just ~}~ or ~{~ repeats)           |
+| ~C-x ^~                | taller                                                    |
 | ~C-x +~                | balance the windows                                       |
 | ~C-c <left>~ / ~C-c <right>~ | undo / redo layout changes in this tab              |
 | ~C-x 5 2~              | a new frame                                               |
@@ -2019,7 +2020,7 @@ by regexp. Across the project: ~C-x p r~ (=project-query-replace-regexp=), or
 | ~C-o~                  | open a new line below and go there, indented (crux)   |
 | ~C-c d~                | duplicate the line or region (crux)                   |
 | ~C-c D~                | duplicate it and comment the original (crux)          |
-| ~C-c k~ or ~C-c C-k~   | kill the whole line (crux)                            |
+| ~C-c k~                | kill the whole line (crux)                            |
 | ~M-z~                  | kill up to a character, not including it              |
 | ~M-;~                  | comment or uncomment                                  |
 | ~C-x C-;~              | comment the line                                      |
@@ -2088,9 +2089,9 @@ search. Every repository in =eaalm-projects= (=~/repos=) is known from the start
 | ~C-c p !~           | a shell command at the root                   |
 
 *** Shells
-~C-<return>~ opens a terminal in this buffer's directory: [[https://codeberg.org/akib/emacs-eat][eat]], fast enough
+=M-x eaalm-terminal= opens a terminal in this buffer's directory: [[https://codeberg.org/akib/emacs-eat][eat]], fast enough
 for full-screen programs (=htop=, =less=, =top=), where =PAGER= is =less=.
-~C-u C-<return>~ opens a shell there instead, reusing an idle one in that
+With ~C-u~ first it opens a shell there instead, reusing an idle one in that
 directory if it exists, else sending an idle one a =cd= (never over a
 command you typed and didn't send) (better-shell-lite). In a shell, a =file:line:col= in the
 output is a link into the code (~RET~ or a click); ~M-p~ / ~M-n~ walk the
@@ -2197,7 +2198,8 @@ that manual either way.
 | Lua         | the reference manual for the installed version, online, at the function                                            |
 | the rest    | the server's docs; ~C-c C-d m~ says there's no manual                                                              |
 
-Links open in eww; =M-x embr-browse= for a page that needs a real browser.
+With the [[#browser-contrib][Browser]] module, links open in eww, and =M-x embr-browse= is there for a page
+that needs a real browser.
 
 *** Definitions
 The language server where one runs; tags otherwise. Emacs Lisp and SLIME use
@@ -2715,6 +2717,10 @@ NickServ identifies you when =~/.authinfo= has the account. Type to talk,
 to the next channel with activity.
 
 ** Media and the web
+Music, video and the web in Emacs come with two contrib modules: [[#media-contrib][Media]]
+(EMMS, mpv, Jellyfin) and [[#browser-contrib][Browser]] (eww for links, embr). Turn them on
+in =boot-enabled-modules=; without them, links open in your desktop's browser.
+
 *** Music with EMMS
 EMMS plays audio through mpv. =M-x emms-browser= browses your music,
 =M-x emms-add-directory-tree= adds a folder to the playlist, =M-x emms= shows it
@@ -2844,8 +2850,7 @@ Features:
 - The setup questions (=lib/eaalm-setup.el=), asked in the completion box
   after the first start; =M-x eaalm-setup= changes an answer. The one here is
   [[#holy-or-evil][Holy or evil]].
-- Keys: ~F1~ this manual, ~C-c i~ =init.el=, ~C-1~ ~C-2~ ~C-3~ ~C-0~ windows,
-  ~S-<arrows>~ resize.
+- Keys: ~F1~ this manual (a [[#defaults-you-may-switch-off][default you may switch off]]), ~C-c i~ =init.el=.
 
 *** Elpaca
 [[file:modules/init-elpaca.el][modules/init-elpaca.el]]
@@ -2918,7 +2923,7 @@ Features:
 - [[https://magit.vc][Magit]], knowing every repository in =eaalm-projects=.
 - project.el, on ~C-x p~ and ~C-c p~, plus ~C-c p s g~ for live project search.
 - ediff side by side.
-- ~C-<return>~: a terminal in this directory (eat); ~C-u C-<return>~: a
+- =M-x eaalm-terminal=: a terminal in this directory (eat); with ~C-u~, a
   shell there (=lib/better-shell-lite.el=).
 
 ** Programming
@@ -3015,18 +3020,6 @@ Features:
 - [[https://github.com/wanderlust/wanderlust][Wanderlust]] for mail, the account in =~/.wl=, passwords from =~/.authinfo=.
 - rcirc for IRC, NickServ identification from =~/.authinfo=.
 
-** Media
-[[file:modules/init-media.el][modules/init-media.el]]
-
-Music, video and the web.
-
-Features:
-- [[https://www.gnu.org/software/emms/][EMMS]] through mpv, and the [[https://github.com/emacs-os/elcava][elcava]] visualizer.
-- [[https://github.com/emacs-os/jellyfin-emms-mpv.el][jellyfin-emms-mpv]] for a Jellyfin library, video inside Emacs with
-  [[https://github.com/emacs-os/mpv-canvas][mpv-canvas]].
-- eww for links; [[https://github.com/emacs-os/embr.el][embr]], a real browser inside Emacs, for pages that need
-  one.
-
 ** AI
 [[file:modules/init-ai.el][modules/init-ai.el]]
 
@@ -3062,9 +3055,8 @@ that you may not share.
 
 Features:
 - [[https://github.com/bbatsov/crux][crux]]: a smarter ~C-g~, ~C-a~ to the first
-  non-blank character, ~C-o~ to open an indented line below, ~C-<tab>~ and
-  ~C-x C-o~ (~C-c C-o~) for the other window or the last buffer, ~C-c d~ and
-  ~C-c D~ to duplicate, ~C-c k~ (~C-c C-k~) to kill the whole line. It is not
+  non-blank character, ~C-o~ to open an indented line below, ~C-c d~ and
+  ~C-c D~ to duplicate, ~C-c k~ to kill the whole line. It is not
   loaded when the Evil module is.
 - The look: every knob with the value in use, commented, and the pair of
   themes on ~F8~. See [[#the-knobs][The knobs]].
@@ -3112,9 +3104,9 @@ your PATH. A contrib module's programs matter only when you turn it on.
 | language servers, linters                  | exact definitions, completion, diagnostics                  | [[#core][Core]]                      |
 | debug adapters, or gdb, pdb and the like   | ~F7~                                                        | [[#core][Core]]                      |
 | =sbcl=                                     | Common Lisp through SLIME                                    | [[#core][Core]]                      |
-| =mpv=                                      | music and video                                             | [[#media][Media]]                     |
+| =mpv=                                      | music and video                                             | [[#media-contrib][Media]]               |
 | =mbsync= (isync) or =mpop=, =notmuch=     | your mail on disk, by IMAP or by POP                        | [[#your-mail-on-disk][Your mail on disk]]         |
-| embr's browser (its own setup)             | =M-x embr-browse=                                           | [[#media][Media]]                     |
+| embr's browser (its own setup)             | =M-x embr-browse=                                           | [[#browser-contrib][Browser]]             |
 | a language's own program                   | running Org's code blocks                                   | [[#org-contrib][Org]]                       |
 | Enchant, a dictionary, =pkg-config=        | spelling                                                    | [[#spelling-contrib][Spelling]]                  |
 | =pandoc=, a TeX distribution               | Markdown to other formats, PDF                              | [[#markdown-contrib][Markdown]]                  |
@@ -3182,6 +3174,8 @@ says which. Or ask the agent to turn one on.
 | [[#mobile-contrib][=init-mobile=]]                   | Kotlin, Swift and Dart, Flutter                           |
 | [[#reading-contrib][=init-reading=]]                 | PDFs and EPUB books (pdf-tools, nov)                      |
 | [[#feeds-contrib][=init-feeds=]]                     | blogs and news (elfeed)                                   |
+| [[#media-contrib][=init-media=]]                     | music and video, a Jellyfin library (EMMS, mpv)           |
+| [[#browser-contrib][=init-browser=]]                 | links in eww, and embr, a real browser inside Emacs       |
 | [[#mail-with-notmuch-contrib][=init-mail-notmuch=]]  | mail on your disk, found by searching (notmuch)           |
 | [[#mail-with-gnus-contrib][=init-mail-gnus=]]        | mail and news with Gnus, built in                         |
 | [[#passwords-contrib][=init-passwords=]]             | pass, the standard Unix password manager                  |
@@ -3976,6 +3970,34 @@ the personal file and delete them from =custom.el=.
       '(("https://planet.emacslife.com/atom.xml" emacs)
         "https://example.org/feed.xml"))
 #+end_src
+
+** Media (contrib)
+[[file:contrib/init-media.el][contrib/init-media.el]]
+
+Music and video in Emacs. How to use them: [[#media-and-the-web][Media and the web]].
+
+Features:
+- [[https://www.gnu.org/software/emms/][EMMS]] through mpv, and the [[https://github.com/emacs-os/elcava][elcava]] visualizer.
+- [[https://github.com/emacs-os/jellyfin-emms-mpv.el][jellyfin-emms-mpv]] for a Jellyfin library, video inside Emacs with
+  [[https://github.com/emacs-os/mpv-canvas][mpv-canvas]].
+
+Needs: =mpv=; for video inside Emacs, a C compiler and libmpv (mpv-canvas
+builds its module on first use).
+Personal: =jellyfin-server-url=, and the account in =~/.authinfo=.
+
+** Browser (contrib)
+[[file:contrib/init-browser.el][contrib/init-browser.el]]
+
+The web in Emacs. How to use it: [[#the-web][The web]].
+
+Features:
+- Links open in eww, Emacs's own browser: a [[#defaults-you-may-switch-off][default you may switch off]],
+  =browse-in-eww=, to send them to your desktop's browser again.
+- [[https://github.com/emacs-os/embr.el][embr]], a real Chromium inside Emacs, for pages that need one:
+  =M-x embr-browse=.
+
+Needs: embr's own setup (its README).
+Personal: =embr-passwd-encrypt-to=, the GPG key of its password vault.
 
 ** Mail with notmuch (contrib)
 [[file:contrib/init-mail-notmuch.el][contrib/init-mail-notmuch.el]]
