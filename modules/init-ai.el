@@ -69,12 +69,17 @@
   (if (executable-find "wb")
       (setq initial-buffer-choice #'emacs-os-commander-buffer)
     (setq inhibit-startup-screen nil))
-  ;; Claude Code is optional.  Without it the agent runs in OpenCode, and
-  ;; /new starts its conversations there, unless the personal file chose.
+  ;; Claude Code is optional.  Without it, or when the personal file sets
+  ;; `eaalm-agent-program' to "opencode", the agent runs in OpenCode, and
+  ;; /new starts its conversations there.  A driver the personal file
+  ;; names itself wins.  eaalm-connect defines the option, and is not
+  ;; loaded yet, so this reads only what the personal file set.
   (defvar emacs-os-commander-new-driver)
-  (unless (or (executable-find "claude")
-              (bound-and-true-p emacs-os-commander-new-driver))
-    (setq emacs-os-commander-new-driver "opencode")))
+  (unless (bound-and-true-p emacs-os-commander-new-driver)
+    (when (equal (or (bound-and-true-p eaalm-agent-program)
+                     (if (executable-find "claude") "claude" "opencode"))
+                 "opencode")
+      (setq emacs-os-commander-new-driver "opencode"))))
 
 ;; M-x eaalm-connect joins this Emacs to Workbench in one command: it
 ;; checks each step of the manual's "Connect Emacs to Workbench", does

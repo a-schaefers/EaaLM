@@ -152,7 +152,9 @@ is a secret and shows up nowhere."
   "OpenCode alone is enough, and its config file is the user's.
 Without Claude Code, connecting adds emacs-os-mcp to OpenCode's config
 file and keeps every other server there, and the old file beside it.
-Its token dispatches, since nothing listens in tmux.  A
+Its token dispatches, since nothing listens in tmux.  The same holds
+when Claude Code is installed but `eaalm-agent-program' chooses
+OpenCode.  A
 file with comments is not plain JSON: EaaLM leaves it alone and says
 what to add."
   (eaalm-test-with-directory directory
@@ -176,7 +178,14 @@ what to add."
                 (emacs-os-commander-directory directory))
             (should (member "--dispatch" (eaalm-connect--token-arguments)))
             (eaalm-test-with-programs '("wb" "tmux" "opencode" "claude")
-              (should-not (member "--dispatch" (eaalm-connect--token-arguments)))))
+              (should-not (member "--dispatch" (eaalm-connect--token-arguments)))
+              ;; The user may keep the agent in OpenCode while Claude
+              ;; Code is installed too.
+              (let ((eaalm-agent-program "opencode"))
+                (should (equal "opencode" (eaalm-connect-agent-program)))
+                (should (string-search "runs in OpenCode"
+                                       (cadr (eaalm-connect--check-programs))))
+                (should (member "--dispatch" (eaalm-connect--token-arguments))))))
           (write-region "{\"model\": \"m\", \"mcp\": {\"servers\": {\"krita\": {\"type\": \"local\"}}}}"
                         nil eaalm-connect-opencode-config-file nil 'silent)
           (should (eq 'todo (car (eaalm-connect--check-mcp))))
