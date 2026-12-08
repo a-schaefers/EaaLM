@@ -108,11 +108,13 @@ yes, so Workbench holds the agent to a short list.
 - *It may read and run =wb=.* On its own, the agent may read files and run
   =wb= commands. It may also use Workbench's tools, and OpenCode's skills and
   to-do list. Nothing else is allowed.
-- *Everything else needs your yes on the web page.* That includes
-  emacs-os-mcp's tools, so the agent cannot drive Emacs on its own. By
-  default, Workbench refuses each such request at once. After
-  =wb server answers on=, each request waits on Workbench's web page for
-  your answer instead. Turn that setting on if you use OpenCode alone.
+- *Everything else needs your yes.* That includes emacs-os-mcp's tools, so
+  the agent cannot drive Emacs on its own. While Workbench's answers
+  setting is off, Workbench refuses each such request at once. With it on,
+  you allow a request once or reject it, on Workbench's web page or with
+  the commander's ~C-c C-a~ and the delegate token. =M-x eaalm-connect=
+  asks, then turns the setting on with =wb server answers on=.
+  [[./quick-start.org#with-opencode-alone][With OpenCode alone]] shows the cards you answer.
 - *Nobody answering is a no.* A request that nobody answers within ten
   minutes is declined. The agent then goes on without it and says in its
   reply what it skipped.
