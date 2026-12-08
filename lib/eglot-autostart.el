@@ -42,7 +42,10 @@
 ;;   (use-package eglot-autostart
 ;;     :load-path "lib"
 ;;     :demand t
-;;     :config (eglot-autostart-mode 1))
+;;     :config
+;;     (add-to-list 'eglot-autostart-servers
+;;                  '((rust-ts-mode rust-mode) ("rust-analyzer")))
+;;     (eglot-autostart-mode 1))
 ;;
 ;; \\[eglot-autostart-list] shows which modes have a server here.
 ;; Loading this file changes nothing.
@@ -61,30 +64,7 @@
   :group 'eglot
   :prefix "eglot-autostart-")
 
-(defcustom eglot-autostart-servers
-  '(((c-ts-mode c++-ts-mode c-mode c++-mode) ("clangd") ("ccls"))
-    ((rust-ts-mode rust-mode) ("rust-analyzer"))
-    ((go-ts-mode go-mode) ("gopls"))
-    ((python-ts-mode python-mode)
-     ("basedpyright-langserver" "--stdio") ("pyright-langserver" "--stdio")
-     ("pylsp") ("jedi-language-server") ("ruff" "server"))
-    ((lua-ts-mode lua-mode) ("lua-language-server"))
-    ((bash-ts-mode sh-mode) ("bash-language-server" "start"))
-    ((js-ts-mode typescript-ts-mode tsx-ts-mode js-mode)
-     ("typescript-language-server" "--stdio"))
-    ((html-ts-mode mhtml-ts-mode mhtml-mode html-mode)
-     ("vscode-html-language-server" "--stdio"))
-    ((css-ts-mode css-mode) ("vscode-css-language-server" "--stdio"))
-    ((json-ts-mode js-json-mode) ("vscode-json-language-server" "--stdio"))
-    ((yaml-ts-mode yaml-mode) ("yaml-language-server" "--stdio"))
-    ((java-ts-mode java-mode) ("jdtls"))
-    ((csharp-ts-mode csharp-mode)
-     ("csharp-ls") ("OmniSharp" "-lsp") ("omnisharp" "-lsp"))
-    ((ruby-ts-mode ruby-mode) ("ruby-lsp") ("solargraph" "stdio"))
-    ((elixir-ts-mode heex-ts-mode elixir-mode)
-     ("expert" "--stdio") ("elixir-ls") ("language_server.sh") ("lexical"))
-    ((clojure-ts-mode clojure-mode) ("clojure-lsp"))
-    ((dockerfile-ts-mode dockerfile-mode) ("docker-langserver" "--stdio")))
+(defcustom eglot-autostart-servers nil
   "Language servers to start Eglot with, per major mode.
 Each entry is (MODES . SERVERS).  MODES is a major mode or a list of
 them; a mode derived from one of them matches too.  SERVERS are tried
@@ -94,7 +74,10 @@ entry's modes, or a string PROGRAM, which only needs to be found:
 Eglot's own `eglot-server-programs' says how to run it.  The first
 entry that matches the mode is the only one used.  One server serves
 all of an entry's modes in a project, and each mode keeps the language
-id Eglot knows it by."
+id Eglot knows it by.
+
+It starts empty: whoever sets up a language adds its entry, with
+`add-to-list', before or after this library loads."
   :type '(repeat (cons (choice symbol (repeat symbol))
                        (repeat (choice string (repeat sexp))))))
 

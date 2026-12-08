@@ -9,6 +9,13 @@
 
 ;;; Code:
 
+;; The tables each language adds its server and debuggers to, and the
+;; helpers every language's setup shares (init-code loads it too).
+(use-package eaalm-code
+  :ensure nil
+  :load-path "lib"
+  :demand t)
+
 ;; JavaScript: 2 spaces, not js.el's 4.  A method chain one level in
 ;; from the line it starts on, as TypeScript's own rule does, not lined
 ;; up past `return'; and a block's body one level in from its { line.
@@ -18,6 +25,30 @@
 (use-package js
   :ensure nil
   :defer t
+  :init
+  ;; Its language server and debuggers (init-lsp, init-dap), known from the
+  ;; start, before the mode loads.  TypeScript has the same server, so a
+  ;; project has one, and js-debug debugs both.
+  (add-to-list 'eglot-autostart-servers
+               '((js-ts-mode typescript-ts-mode tsx-ts-mode js-mode)
+                 ("typescript-language-server" "--stdio"))
+               t)
+  (add-to-list 'eaalm-dape-adapters '((js-mode js-ts-mode) js-debug-node) t)
+  (add-to-list 'eaalm-dape-fetchers
+               '(js-debug
+                 :configs (js-debug-node js-debug-ts-node js-debug-tsx
+                           js-debug-node-attach js-debug-chrome)
+                 :needs ("node" "curl" "tar")
+                 :prompt "Fetch js-debug for dape (its GitHub release)"
+                 :script "tag=$(curl -fsSLI -o /dev/null -w '%%{url_effective}' \
+https://github.com/microsoft/vscode-js-debug/releases/latest) && \
+tag=${tag##*/} && rm -rf %1$s && mkdir -p %1$s && \
+curl -fsSL https://github.com/microsoft/vscode-js-debug/releases/download/\
+$tag/js-debug-dap-$tag.tar.gz | tar -xz -C %1$s --strip-components=1")
+               t)
+  (add-to-list 'eaalm-debug-plain-debuggers
+               '((js-mode js-ts-mode) eaalm-node-inspect "node inspect")
+               t)
   :preface
   (defun eaalm-js-brace-level-offset (_node _parent bol)
     "Return the column for the line at BOL: its bracket depth.
@@ -42,6 +73,17 @@ An OFFSET for `treesit-simple-indent-rules'."
 (use-package typescript-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its debuggers (init-dap), known from the start, before the mode
+  ;; loads.  Its language server and js-debug are JavaScript's (above).
+  (add-to-list 'eaalm-dape-adapters
+               '((typescript-mode typescript-ts-mode tsx-ts-mode)
+                 js-debug-tsx js-debug-ts-node js-debug-node)
+               t)
+  (add-to-list 'eaalm-debug-plain-debuggers
+               '((typescript-mode typescript-ts-mode tsx-ts-mode)
+                 eaalm-node-inspect "node inspect")
+               t)
   :preface
   (defun eaalm-typescript-brace-level-offset (_node _parent bol)
     "Return the column for the line at BOL: its bracket depth.
@@ -65,6 +107,13 @@ An OFFSET for `treesit-simple-indent-rules'."
 (use-package json-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server (init-lsp), known from the start,
+  ;; before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((json-ts-mode js-json-mode)
+                 ("vscode-json-language-server" "--stdio"))
+               t)
   :preface
   (defun eaalm-json-brace-level-offset (_node _parent bol)
     "Return the column for the line at BOL: its bracket depth.
@@ -85,6 +134,13 @@ An OFFSET for `treesit-simple-indent-rules'."
 (use-package css-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server (init-lsp), known from the start,
+  ;; before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((css-ts-mode css-mode)
+                 ("vscode-css-language-server" "--stdio"))
+               t)
   :preface
   (defun eaalm-css-continuation-p (bol base)
     "Return t if the line at BOL continues a value; BASE is its depth.
@@ -122,6 +178,13 @@ An OFFSET for `treesit-simple-indent-rules'."
 (use-package html-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server (init-lsp), known from the start,
+  ;; before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((html-ts-mode mhtml-ts-mode mhtml-mode html-mode)
+                 ("vscode-html-language-server" "--stdio"))
+               t)
   :preface
   (defvar eaalm-html-void-elements
     '("area" "base" "br" "col" "embed" "hr" "img" "input" "link" "meta"
@@ -165,6 +228,12 @@ An OFFSET for `treesit-simple-indent-rules'."
 (use-package yaml-ts-mode
   :ensure nil
   :defer t
+  :init
+  ;; Its language server (init-lsp), known from the start,
+  ;; before the mode loads.
+  (add-to-list 'eglot-autostart-servers
+               '((yaml-ts-mode yaml-mode) ("yaml-language-server" "--stdio"))
+               t)
   :preface
   (defvar eaalm-yaml-indent-offset 2
     "Columns of one YAML indentation level.")

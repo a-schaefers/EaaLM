@@ -194,7 +194,8 @@ Language servers and linters when installed, the same keys without.
 
 Features:
 - Eglot, started when a server is on PATH and the file is in
-  =trusted-content= (=lib/eglot-autostart.el=).
+  =trusted-content= (=lib/eglot-autostart.el=). Each language names its
+  servers beside its mode.
 - The code keys (=eaalm-code-keys=): each one asks the server and falls back to
   tags, ripgrep, the manual, query-replace or indentation.
 - Flymake with the server's diagnostics or a linter's, [[https://github.com/emacs-sideline/sideline][sideline]] to show
@@ -209,7 +210,8 @@ debuggers without.
 
 Features:
 - [[https://github.com/svaante/dape][dape]], with an adapter per language (=eaalm-dape-adapters=), fetched on
-  demand (=eaalm-dape-fetchers=) into =~/.emacs.d/debug-adapters=.
+  demand (=eaalm-dape-fetchers=) into =~/.emacs.d/debug-adapters=. Each
+  language adds its lines beside its mode.
 - The plain debuggers for ~C-u F7~ and without an adapter
   (=eaalm-debug-plain-debuggers=): gdb, rust-gdb, pdb, jdb, =node inspect=,
   =bash -x=, rdbg, =iex -S mix=.
@@ -299,7 +301,7 @@ Small local libraries in =lib/=, code rather than configuration, loaded with
 | =eaalm-connect.el=     | =M-x eaalm-connect=: joins Emacs to Workbench                     |
 | =eaalm-doctor.el=      | =M-x eaalm-doctor= and =bin/eaalm=: what is missing or wrong      |
 | =eaalm-defaults.el=    | the defaults you may switch off, =M-x eaalm-defaults=              |
-| =eaalm-code.el=        | what the language setups share: tree-sitter indent rules and more  |
+| =eaalm-code.el=        | what the language setups share: indent rules, the debugger tables  |
 | =eaalm-manual.el=      | ~F1~: this manual in Emacs, its links, =M-x eaalm-manual-search=   |
 | =outbox-review.el=     | =M-x outbox-review=: read an agent's mail drafts, send on your yes |
 | =mail-fetch.el=        | =M-x mail-fetch=: fetch mail with mbsync or mpop, now or on a timer |

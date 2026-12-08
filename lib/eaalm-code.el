@@ -26,13 +26,17 @@
 ;; The helpers the language setups of the modules and contrib modules
 ;; share: tree-sitter indentation rules by bracket depth, the definition
 ;; a closing bracket indents anew, whitespace that a save deletes
-;; outside strings, and a buffer for a program's documentation.  A
+;; outside strings, and a buffer for a program's documentation; and the
+;; tables a language adds its language server and debuggers to.  A
 ;; library, so that a module using them depends on it rather than on
 ;; init-code.  Loading it changes nothing.
 
 ;;; Code:
 
 (require 'treesit)
+;; Its table of servers, which each language adds to.  Loading it changes
+;; nothing either.
+(require 'eglot-autostart)
 
 (defun eaalm-treesit-string-at-p (position)
   "Return t if tree-sitter has POSITION inside a string or a heredoc.
@@ -207,6 +211,32 @@ holding the columns of a level.  Rules prepended after this come first."
 (defun eaalm-indent-defuns-on-close ()
   "Make } or end indent anew the definition it closes, in this buffer."
   (add-hook 'post-self-insert-hook #'eaalm-indent-defun-on-close 90 t))
+
+;; Each language adds its entries beside its mode, in the `:init' of its
+;; form, so that they are known from the start, before the mode loads:
+;; `eglot-autostart-servers' (init-lsp starts them) and these three, which
+;; F7 reads (init-dap).
+
+(defvar eaalm-dape-adapters nil
+  "Debug adapters per language: (MODES CONFIGS...), the first usable used.
+CONFIGS are names in `dape-configs'; one is usable when its adapter is
+installed (its `ensure' passes).")
+
+(defvar eaalm-dape-fetchers nil
+  "Debug adapters F7 can fetch: (ID . PLIST), into `dape-adapter-dir'/ID.
+:configs   the configs in `dape-configs' it serves
+:needs     programs that must be on PATH to fetch and run it
+:prompt    what F7 asks, without the question mark
+:script    a shell command line: %1$s is its directory, %2$s the CPU
+           (amd64 or arm64)
+:open-vsx  instead, an extension NAMESPACE/NAME on Open VSX
+:command   instead, a command to run
+:then      what to say once :command ran
+:installed a predicate; by default, its directory exists
+:done      a function to call once fetched")
+
+(defvar eaalm-debug-plain-debuggers nil
+  "Debuggers without an adapter, per language: (MODES COMMAND NAME).")
 
 (provide 'eaalm-code)
 ;;; eaalm-code.el ends here

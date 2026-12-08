@@ -11,6 +11,15 @@
 (require 'eglot)
 (require 'eglot-autostart)
 
+(defconst eaalm-test-servers
+  '(((rust-ts-mode rust-mode) ("rust-analyzer"))
+    ((python-ts-mode python-mode)
+     ("basedpyright-langserver" "--stdio") ("pyright-langserver" "--stdio")
+     ("pylsp") ("jedi-language-server") ("ruff" "server"))
+    ((js-ts-mode typescript-ts-mode tsx-ts-mode js-mode)
+     ("typescript-language-server" "--stdio")))
+  "Servers for the tests: the table starts empty, and the modules fill it.")
+
 (ert-deftest eglot-autostart-when-a-server-starts ()
   "Only for a local file, in content you trust, with a server installed."
   (pcase-dolist
@@ -23,7 +32,8 @@
     (with-temp-buffer
       (setq buffer-file-name file
             major-mode 'rust-ts-mode)
-      (let ((started nil)
+      (let ((eglot-autostart-servers eaalm-test-servers)
+            (started nil)
             (inhibit-message t)
             (eglot-server-programs eglot-server-programs))
         (cl-letf (((symbol-function 'trusted-content-p) (lambda () trusted))
@@ -37,14 +47,16 @@
 
 (ert-deftest eglot-autostart-the-first-server-installed-wins ()
   "The list is in order of preference, whatever else is on the machine."
-  (eaalm-test-with-programs '("pylsp" "pyright-langserver" "ruff")
-    (should (equal '("pyright-langserver" "--stdio")
-                   (eglot-autostart-server 'python-ts-mode)))))
+  (let ((eglot-autostart-servers eaalm-test-servers))
+    (eaalm-test-with-programs '("pylsp" "pyright-langserver" "ruff")
+      (should (equal '("pyright-langserver" "--stdio")
+                     (eglot-autostart-server 'python-ts-mode))))))
 
 (ert-deftest eglot-autostart-a-mode-keeps-its-language-id ()
   "Registering our own server must not take away what Eglot calls a mode.
 A server that is told \"tsx\" instead of \"typescriptreact\" rejects JSX."
-  (let ((eglot-server-programs (copy-sequence eglot-server-programs)))
+  (let ((eglot-server-programs (copy-sequence eglot-server-programs))
+        (eglot-autostart-servers eaalm-test-servers))
     (eglot-autostart--register 'tsx-ts-mode '("some-server"))
     (should (member '(tsx-ts-mode :language-id "typescriptreact")
                     (car (rassoc '("some-server") eglot-server-programs))))))

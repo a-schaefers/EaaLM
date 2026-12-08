@@ -14,7 +14,8 @@
 ;;
 ;; The adapters looked for, in order (`eaalm-dape-adapters'), what F7 can
 ;; fetch (`eaalm-dape-fetchers', also M-x eaalm-dape-fetch), and the plain
-;; debugger (`eaalm-debug-plain-debuggers'):
+;; debugger (`eaalm-debug-plain-debuggers'), each language's entries beside
+;; its mode:
 ;;
 ;;   C, C++      gdb 14+ (gdb --interpreter=dap), lldb-dap       gdb
 ;;   Rust        rust-gdb (Rust's pretty printers), lldb-dap     rust-gdb
@@ -83,106 +84,11 @@
   (defvar gud-comint-buffer)
   (defvar gud-minor-mode)
   (defvar gdb-breakpoints-list)
-  (defvar eaalm-dape-adapters
-    '(((c-mode c-ts-mode c++-mode c++-ts-mode) gdb lldb-dap)
-      ((rust-mode rust-ts-mode) rust-gdb lldb-dap)
-      ((go-mode go-ts-mode) dlv gdb-go)
-      ((python-mode python-ts-mode) debugpy)
-      ((js-mode js-ts-mode) js-debug-node)
-      ((typescript-mode typescript-ts-mode tsx-ts-mode)
-       js-debug-tsx js-debug-ts-node js-debug-node)
-      ((sh-mode bash-ts-mode) bash-debug)
-      ((lua-mode lua-ts-mode) lua-local)
-      ((gdscript-mode gdscript-ts-mode) godot)
-      ((ruby-mode ruby-ts-mode) rdbg)
-      ((csharp-mode csharp-ts-mode) netcoredbg)
-      ((java-mode java-ts-mode) jdtls)
-      ((elixir-mode elixir-ts-mode) elixir-ls))
-    "Debug adapters per language: (MODES CONFIGS...), the first usable used.
-CONFIGS are names in `dape-configs'; one is usable when its adapter is
-installed (its `ensure' passes).")
-  (defvar eaalm-dape-fetchers
-    '((debugpy :configs (debugpy debugpy-module) :needs ("python3")
-               :prompt "Fetch debugpy for dape (pip, into its own venv)"
-               :script "python3 -m venv %1$s && \
-%1$s/bin/python -m pip install --upgrade debugpy")
-      (dlv :configs (dlv) :needs ("go")
-           :prompt "Fetch delve for dape (go install)"
-           :script "GOBIN=%1$s/bin go install \
-github.com/go-delve/delve/cmd/dlv@latest")
-      (js-debug :configs (js-debug-node js-debug-ts-node js-debug-tsx
-                                        js-debug-node-attach js-debug-chrome)
-                :needs ("node" "curl" "tar")
-                :prompt "Fetch js-debug for dape (its GitHub release)"
-                :script "tag=$(curl -fsSLI -o /dev/null -w '%%{url_effective}' \
-https://github.com/microsoft/vscode-js-debug/releases/latest) && \
-tag=${tag##*/} && rm -rf %1$s && mkdir -p %1$s && \
-curl -fsSL https://github.com/microsoft/vscode-js-debug/releases/download/\
-$tag/js-debug-dap-$tag.tar.gz | tar -xz -C %1$s --strip-components=1")
-      (bash-debug :configs (bash-debug) :needs ("node" "curl" "unzip")
-                  :prompt "Fetch bash-debug for dape (Open VSX)"
-                  :open-vsx "rogalmic/bash-debug")
-      (lua-local :configs (lua-local) :needs ("node" "curl" "unzip")
-                 :prompt "Fetch local-lua-debugger for dape (Open VSX)"
-                 :open-vsx "tomblind/local-lua-debugger-vscode")
-      (godot :configs (godot) :needs ("godot")
-             :prompt "Open the Godot editor, for dape to attach to"
-             :command gdscript-godot-open-project-in-editor
-             :then "F7 again once the editor is up"
-             :installed eaalm-dape-godot-running-p)
-      (rdbg :configs (rdbg) :needs ("gem")
-            :prompt "Fetch rdbg for dape (gem install --user-install debug)"
-            :script "gem install --user-install debug"
-            :installed eaalm-dape-rdbg-installed-p)
-      (netcoredbg :configs (netcoredbg) :needs ("dotnet" "curl" "tar")
-                  :prompt "Fetch netcoredbg for dape (its GitHub release)"
-                  :script "rm -rf %1$s && mkdir -p %1$s && \
-url=https://github.com/Samsung/netcoredbg/releases/latest/download && \
-if [ \"$(uname)\" = Darwin ]; then curl -fsSL -o %1$s.zip \
-$url/netcoredbg-osx-arm64.zip && tar -xf %1$s.zip -C %1$s \
---strip-components=1 netcoredbg && rm %1$s.zip; else curl -fsSL \
-$url/netcoredbg-linux-%2$s.tar.gz | tar -xz -C %1$s --strip-components=1; fi")
-      (java-debug :configs (jdtls) :needs ("jdtls" "curl")
-                  :prompt "Fetch java-debug for dape and jdtls (Maven Central)"
-                  :script "mkdir -p %1$s && v=$(curl -fsSL \
-https://repo1.maven.org/maven2/com/microsoft/java/\
-com.microsoft.java.debug.plugin/maven-metadata.xml | \
-sed -n 's:.*<release>\\(.*\\)</release>.*:\\1:p') && \
-curl -fsSL -o %1$s/java-debug.jar https://repo1.maven.org/maven2/com/\
-microsoft/java/com.microsoft.java.debug.plugin/$v/\
-com.microsoft.java.debug.plugin-$v.jar"
-                  :done eaalm-dape-java-debug-register)
-      (elixir-ls :configs (elixir-ls) :needs ("elixir" "curl" "unzip")
-                 :prompt "Fetch ElixirLS for dape (its GitHub release)"
-                 :script "tag=$(curl -fsSLI -o /dev/null -w '%%{url_effective}' \
-https://github.com/elixir-lsp/elixir-ls/releases/latest) && \
-tag=${tag##*/} && curl -fsSL -o %1$s.zip https://github.com/elixir-lsp/\
-elixir-ls/releases/download/$tag/elixir-ls-$tag.zip && rm -rf %1$s && \
-unzip -q %1$s.zip -d %1$s && rm %1$s.zip && chmod +x %1$s/*.sh"))
-    "Debug adapters F7 can fetch: (ID . PLIST), into `dape-adapter-dir'/ID.
-:configs   the configs in `dape-configs' it serves
-:needs     programs that must be on PATH to fetch and run it
-:prompt    what F7 asks, without the question mark
-:script    a shell command line: %1$s is its directory, %2$s the CPU
-           (amd64 or arm64)
-:open-vsx  instead, an extension NAMESPACE/NAME on Open VSX
-:command   instead, a command to run
-:then      what to say once :command ran
-:installed a predicate; by default, its directory exists
-:done      a function to call once fetched")
-  (defvar eaalm-debug-plain-debuggers
-    '(((rust-mode rust-ts-mode) eaalm-rust-gdb "rust-gdb")
-      ((python-mode python-ts-mode) pdb "pdb")
-      ((java-mode java-ts-mode) jdb "jdb")
-      ((js-mode js-ts-mode typescript-mode typescript-ts-mode tsx-ts-mode)
-       eaalm-node-inspect "node inspect")
-      ((sh-mode bash-ts-mode) eaalm-bash-trace "bash -x")
-      ((ruby-mode ruby-ts-mode) eaalm-rdbg-console "the rdbg console")
-      ((elixir-mode elixir-ts-mode) eaalm-iex-mix "iex -S mix")
-      ((gdscript-mode gdscript-ts-mode) gdscript-godot-run-project-debug
-       "gdscript-mode's debugger")
-      ((c-mode c-ts-mode c++-mode c++-ts-mode go-mode go-ts-mode) gdb "gdb"))
-    "Debuggers without an adapter, per language: (MODES COMMAND NAME).")
+  ;; The tables are lib/eaalm-code's, filled by each language beside its
+  ;; mode (init-code, init-web, init-langs and contrib).
+  (defvar eaalm-dape-adapters)
+  (defvar eaalm-dape-fetchers)
+  (defvar eaalm-debug-plain-debuggers)
   (defvar eaalm-dape-commands nil
     "The last F7 command line per project: an alist (ROOT . STRING).")
   (defvar eaalm-dape-main-breakpoint nil

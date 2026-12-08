@@ -14,6 +14,8 @@
 (require 'flymake)
 (require 'sh-script)
 (eaalm-test-define 'init-lsp 'eglot 'prog-mode 'flymake)
+;; The shell's server, as at a start.
+(eaalm-test-init 'init-langs)
 
 (defvar eaalm-code-keys)
 
