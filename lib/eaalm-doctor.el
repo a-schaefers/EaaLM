@@ -145,6 +145,8 @@
      :programs ("ansible-language-server" "ansible-doc") :module init-ansible)
     ("=systemd-lsp=, =just-lsp=" "systemd units and justfiles"
      :programs (("systemd-lsp" "just-lsp")) :module init-sysadmin)
+    ("=godot=" "running and debugging a Godot game"
+     :programs ("godot") :module init-godot)
     ("=jupytext=, =R=, =julia=" "notebooks, R and Julia")
     ("=ghc=, =ocaml=, =elm=, =gleam=" "functional languages")
     ("=guile= or =racket=" "Scheme and Racket"
