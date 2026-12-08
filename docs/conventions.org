@@ -81,6 +81,13 @@ conventions, it says so below.
   one nested form here waits for vertico, which Elpaca would otherwise queue
   twice).
 - Each form has a comment above it saying why the package is here.
+- Evil stays in =init-evil=, so that nothing of it reaches someone on Emacs
+  keys. A package's Evil tuning goes there, as =(use-package X :ensure nil
+  :defer t :config ...)=, and a package only Evil needs is =:ensure t= only
+  there: =:ensure= installs before =:if= is read. A contrib module tunes
+  Evil for its own modes in =(use-package evil :ensure nil :if (boot-loaded-p
+  'init-evil) :defer t :config ...)=. Code ported from Doom Emacs says where
+  it came from, =;; Doom: editor/evil/config.el@e48c738:100=.
 
 * Key bindings conventions
 ** Reserved prefixes

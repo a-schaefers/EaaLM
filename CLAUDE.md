@@ -251,6 +251,34 @@ loads when it is named in `boot-enabled-modules`.
   types its samples. Its test file is `tests/eaalm-test-init-NAME.el` as
   for any module.
 
+## Evil
+
+The owner and most users are on holy keys. Nothing done for Evil may
+change a holy user's Emacs: not a key, not a variable, not a package
+installed.
+
+- Evil code lives only in `modules/init-evil.el`, which loads only when
+  Evil is chosen. A package's Evil tuning goes there, as `(use-package X
+  :ensure nil :defer t :config ...)`, never in the module that installs
+  X.
+- A contrib module tunes Evil only for its own packages (the initial
+  state of its modes, a key of theirs), in `(use-package evil :ensure nil
+  :if (boot-loaded-p 'init-evil) :defer t :config ...)`.
+- A package only Evil needs is `:ensure t` only in init-evil. `:ensure`
+  comes before `:if` in `use-package-keywords`, so `(use-package X :ensure
+  t :if nil)` installs X all the same.
+- The leader's keys stay in `lib/leader-keys.el` (`leader-keys`), which
+  SPC and init-leader's M-m share; init-evil only puts them under SPC.
+- Doom Emacs (MIT) is the reference for Evil done well. Port its ideas and
+  small code on purpose, never its macros (`map!`, `after!`, `modulep!`,
+  `defadvice!`). A port carries a `;; Doom: FILE@SHA:LINES` comment: FILE
+  under the `modules/` directory of Doom's repositories (`editor/evil/config.el`
+  is doomemacs/modules', `doom/...` doomemacs/doomemacs'), SHA the commit
+  read, LINES the lines ported there (`:27-62`, `:100`).
+
+`tests/eaalm-test-init-evil.el` reads the files for the first three, and
+the holy first start checks that no Evil package is queued or loaded.
+
 ## Working here (MANDATORY)
 
 - Propose changes first; edit only after the owner approves. When the owner

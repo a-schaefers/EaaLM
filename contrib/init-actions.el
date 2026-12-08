@@ -44,7 +44,7 @@
 ;; change before that one instead).
 (use-package evil
   :ensure nil
-  :when (boot-loaded-p 'init-evil)
+  :if (boot-loaded-p 'init-evil)
   :defer t
   :config
   (keymap-unset evil-normal-state-map "C-." t))

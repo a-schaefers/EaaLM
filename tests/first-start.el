@@ -27,6 +27,7 @@
 (declare-function eaalm-test-typing-differs "eaalm-helper" (sample))
 (declare-function eaalm-channel--pending "eaalm-channel" (pins))
 (declare-function eaalm-channel--pins "eaalm-channel" ())
+(declare-function elpaca--queued "elpaca" (&optional n))
 (declare-function evil-local-mode "evil-core" (&optional arg))
 (declare-function evil-normalize-keymaps "evil-core" (&optional state))
 
@@ -164,6 +165,28 @@ keymap must come before theirs."
                                        (key-binding (kbd "SPC")))))))
            when problem collect problem))
 
+(defun eaalm-first-start--evil-p (name)
+  "Return t if NAME, a symbol or a string, is Evil's or of its family."
+  (and (string-match-p "\\`evil\\(?:-\\|\\'\\)"
+                       (if (symbolp name) (symbol-name name) name))
+       t))
+
+(defun eaalm-first-start--evil-left-out ()
+  "Return a line for each part of Evil that a holy start has.
+Nothing done for Evil may reach a holy user's Emacs: no package of
+its family queued, and so built, on the load path or loaded."
+  (append
+   (cl-loop for (id) in (elpaca--queued)
+            when (eaalm-first-start--evil-p id)
+            collect (format "holy, but %s is queued" id))
+   (cl-loop for directory in load-path
+            when (eaalm-first-start--evil-p
+                  (file-name-nondirectory (directory-file-name directory)))
+            collect (format "holy, but %s is on the load path" directory))
+   (cl-loop for feature in features
+            when (eaalm-first-start--evil-p feature)
+            collect (format "holy, but %s is loaded" feature))))
+
 ;;;; The check
 
 (defun eaalm-first-start-check (start file)
@@ -201,7 +224,9 @@ KEYS is `holy' or `evil'."
    (unless (eq (eq keys 'evil) (boot-loaded-p 'init-evil))
      (list (format "asked for %s, but skipped %S" keys boot-skipped)))
    (eaalm-first-start--dead-keys)
-   (and (eq keys 'evil) (eaalm-first-start--leader-everywhere))
+   (if (eq keys 'evil)
+       (eaalm-first-start--leader-everywhere)
+     (eaalm-first-start--evil-left-out))
    (eaalm-first-start--not-commands (mapcar #'cdr eaalm-code-keys))
    (eaalm-first-start--not-commands
     (seq-remove #'stringp (mapcar #'cadr leader-keys)))))
