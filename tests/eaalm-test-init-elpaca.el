@@ -40,6 +40,7 @@ module: \\[eaalm-pins-installed]."
     (should-not (seq-difference packages pins))))
 
 (defvar boot-disabled-packages)
+(defvar boot--lisp-d-flag)
 
 (ert-deftest init-elpaca-a-disabled-package-is-not-installed ()
   "A package the user turned off is not downloaded.
@@ -49,10 +50,16 @@ queues it.  A form that only configures (no `:ensure') is left to its
   (eval (seq-find (lambda (form) (equal (cadr form) 'eaalm-elpaca-skip-disabled))
                   (eaalm-test-read (eaalm-test-module-file 'init-elpaca)))
         t)
+  (dolist (form (eaalm-test-read "init.el"))
+    (when (memq (cadr form) '(boot--lisp-d-flag boot-package-disabled-p))
+      (eval form t)))
   (let ((boot-disabled-packages '(evil))
         (handler (lambda (name &rest _) (list 'installed name))))
     (should-not (eaalm-elpaca-skip-disabled handler 'evil :ensure t nil nil))
     (should (eaalm-elpaca-skip-disabled handler 'evil :ensure nil nil nil))
-    (should (eaalm-elpaca-skip-disabled handler 'magit :ensure t nil nil))))
+    (should (eaalm-elpaca-skip-disabled handler 'magit :ensure t nil nil))
+    ;; The user's own form in lisp.d installs their replacement.
+    (let ((boot--lisp-d-flag t))
+      (should (eaalm-elpaca-skip-disabled handler 'evil :ensure t nil nil)))))
 
 ;;; eaalm-test-init-elpaca.el ends here

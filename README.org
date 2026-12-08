@@ -1244,10 +1244,14 @@ package is configured is knowing its concern.
    packages. Then it loads Elpaca, installing it the first time. Modules after
    it may use =:ensure t=; modules before it (=init-defaults=) use built-ins and =lib/= only.
 5. =boot-contrib= loads the contrib modules named in =boot-enabled-modules=, in
-   the order they are named there; a name that is no module gets a warning.
+   the order they are named there, from =contrib/= or one of
+   =boot-contrib-directories=; a name that is no module gets a warning. A
+   module that needs another that did not load (its =;; Requires:= line, or
+   =boot-module-requires=) is skipped with a warning.
 6. =boot-lisp= creates =lisp.d/user.el= from =user-defaults.el= if it is
    missing, then loads every =.el= file of =lisp.d/= in alphabetical order,
-   each logged as =lisp.d/NAME=.
+   each logged as =lisp.d/NAME=. =boot-disabled-packages= does not apply
+   there: those forms are yours.
 7. At the end of init, =elpaca-wait= blocks until every package is installed
    and loaded. This is deliberate: it fixed real startup races.
 8. Hooks on =elpaca-after-init-hook= then run: the diff gutter, the MCP server,
@@ -1306,20 +1310,28 @@ module's settings, packages of your own) goes in =lisp.d/= instead (see
 [[#your-own-lisp-lispd][Your own Lisp: lisp.d]]).
 
 *** What loads
-Three lists, set in =~/.personal.el= and read by =boot=, decide what loads.
+These lists, set in =~/.personal.el= and read by =boot=, decide what loads.
 Each takes effect at the next start.
 
-| Variable                 | What it does                                                                       |
-|--------------------------+------------------------------------------------------------------------------------|
-| =boot-disabled-modules=  | modules of the manifest to skip, e.g. =(init-comms init-lisp)=                     |
-| =boot-disabled-packages= | packages whose =use-package= forms do nothing: nothing configured, bound or loaded |
-| =boot-enabled-modules=   | optional modules to load, of =boot-optional-modules= or =contrib/=: =(init-org)=  |
+| Variable                   | What it does                                                                       |
+|----------------------------+------------------------------------------------------------------------------------|
+| =boot-disabled-modules=    | modules of the manifest to skip, e.g. =(init-comms init-lisp)=                     |
+| =boot-disabled-packages=   | packages whose =use-package= forms do nothing: nothing configured, bound or loaded |
+| =boot-enabled-modules=     | optional modules to load, of =boot-optional-modules= or =contrib/=: =(init-org)=  |
+| =boot-contrib-directories= | more directories of modules, yours or a third party's: =("~/my-modules/")=         |
 
 [[#modules-at-a-glance][Modules at a glance]] has an example. A disabled package is named as in its =use-package= form, and
 it is not installed: a form that would install it does nothing at all,
 unless a package you use needs it. A form that only configures it and has its
-own =:if= is left alone. Skipped modules are listed in =boot-skipped=, not
-=boot-log=.
+own =:if= is left alone, and so is every form of yours in =lisp.d=: disable a
+package, then write your own form for it there, and yours replaces EaaLM's.
+Skipped modules are listed in =boot-skipped=, not =boot-log=.
+
+A module in =boot-contrib-directories= is an =init-NAME.el= that provides
+=init-NAME=, like a contrib module, and loads when you name it in
+=boot-enabled-modules=. A module that needs another says so on a line of its
+header, =;; Requires: init-comms=, and is skipped with a warning when that one
+did not load (or name them in =boot-module-requires=, an alist).
 
 What you turn off stays on the disk until you prune it: =M-x eaalm-prune=
 lists the packages nothing uses any more (those of a module or package you
@@ -3104,6 +3116,7 @@ Small local libraries in =lib/=, code rather than configuration, loaded with
 | =eaalm-channel.el=     | the stable and rolling channels, =M-x eaalm-update=, the pins     |
 | =eaalm-connect.el=     | =M-x eaalm-connect=: joins Emacs to Workbench                     |
 | =eaalm-defaults.el=    | the defaults you may switch off, =M-x eaalm-defaults=              |
+| =eaalm-code.el=        | what the language setups share: tree-sitter indent rules and more  |
 | =outbox-review.el=     | =M-x outbox-review=: read an agent's mail drafts, send on your yes |
 | =mail-fetch.el=        | =M-x mail-fetch=: fetch mail with mbsync or mpop, now or on a timer |
 

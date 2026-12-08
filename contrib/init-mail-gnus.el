@@ -1,4 +1,5 @@
 ;;; init-mail-gnus.el --- Mail and news with Gnus -*- lexical-binding: t; no-byte-compile: t; -*-
+;; Requires: init-comms
 
 ;;; Commentary:
 ;;

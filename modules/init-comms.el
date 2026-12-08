@@ -198,10 +198,11 @@ but there is none.  Send it anyway? ")))
     "The mail program: `wanderlust', `notmuch' or `gnus'.
 nil means not chosen yet, which is Wanderlust; \\[eaalm-setup] asks.  A
 value set in ~/.personal.el is never asked about.")
-  (defconst eaalm-mail-program-modules
+  (defvar eaalm-mail-program-modules
     '((notmuch . init-mail-notmuch)
       (gnus . init-mail-gnus))
-    "The contrib module each mail program needs: (PROGRAM . MODULE).")
+    "The contrib module each mail program needs: (PROGRAM . MODULE).
+A contrib module of another mail program adds itself here.")
   (defun eaalm-mail-program-restart ()
     "Return what a restart will do for the mail program just chosen, or nil."
     (when-let* ((module (alist-get eaalm-mail-program
