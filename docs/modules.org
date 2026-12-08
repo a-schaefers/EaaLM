@@ -312,14 +312,26 @@ not a module. =user-defaults.el= is its template, and your copy loads after
 every module (see [[./first-week.org#your-own-lisp-lispd][Your own Lisp: lisp.d]]).
 
 Features:
-- [[https://github.com/bbatsov/crux][crux]] gives you a ~C-g~ that also closes the minibuffer from another
-  window, ~C-a~ to the first non-blank character and ~C-o~ to open an
-  indented line below. ~C-c d~ and ~C-c D~ duplicate, and ~C-c k~ kills the
-  whole line. crux is not loaded when the Evil module is.
+- Keys from the [[https://github.com/bbatsov/crux][crux]] package, in the table below. crux is not loaded
+  when the Evil module is.
 - The look section lists every knob with the value in use, commented out,
   and the pair of themes on ~F8~. See [[./documentation.org#the-knobs][The knobs]].
 - Commented examples show your own keys, a package of your own, and a
   change to a module's package after it loads.
+
+These are the crux keys:
+
+| Key     | What it does                                                                                     |
+|---------+--------------------------------------------------------------------------------------------------|
+| ~C-g~   | quits, and also closes the minibuffer from another window or the completions list from inside it |
+| ~C-a~   | goes to the first non-blank character, and pressed again to the start of the line                |
+| ~C-o~   | opens a new, indented line below and moves there                                                 |
+| ~C-c d~ | duplicates the line, or the lines of the region                                                  |
+| ~C-c D~ | duplicates them and comments out the original                                                    |
+| ~C-c k~ | kills the whole line                                                                             |
+
+The first three replace Emacs's own keys. To get those back, delete the
+crux form from your user file.
 
 * Libraries
 The libraries in =lib/= are small and local. They hold code rather than

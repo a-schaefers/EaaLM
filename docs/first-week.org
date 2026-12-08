@@ -17,8 +17,8 @@ is put together. If you have not installed EaaLM yet, start with the
   - [[#the-function-keys][The function keys]]
   - [[#the-emacs-tutorial][The Emacs tutorial]]
   - [[#universal-argument][Universal argument]]
-  - [[#module-and-package-discovery][Module and package discovery]]
-  - [[#key-bindings-discovery][Key bindings discovery]]
+  - [[#find-a-module-or-package][Find a module or package]]
+  - [[#find-a-key][Find a key]]
   - [[#describe-functions][Describe functions]]
   - [[#when-something-is-wrong][When something is wrong]]
 - [[#working-with-the-agent][Working with the agent]]
@@ -68,11 +68,9 @@ To switch a key off, put its default's name in =eaalm-disabled-defaults=
 in [[#the-personal-file][the personal file]]. At the next start, that key does what it does
 in plain Emacs. [[./documentation.org#defaults-you-may-switch-off][Defaults you may switch off]] lists every default.
 
-Your user file binds three keys to commands from the crux package. ~C-g~
-also closes the minibuffer when you are in another window. ~C-a~ goes to
-the first non-blank character, then to the start of the line. ~C-o~ opens
-an indented line below. You may delete those lines, as [[#your-own-lisp-lispd][Your own Lisp:
-lisp.d]] says.
+Your user file also changes three Emacs keys, ~C-g~, ~C-a~ and ~C-o~, with
+commands from the crux package. [[./modules.org#the-user-file][The user file]] says what each one does,
+and how to get Emacs's own keys back.
 
 Coming from Vim? Choose /Evil/ instead, and you get Vim's keys. ~SPC~ then
 opens EaaLM's commands, as a leader key does in Vim. See [[./vim-users.org][Vim users]].
@@ -114,7 +112,7 @@ example:
   you type]].
 - ~C-u C-c !~ lists the whole project's diagnostics.
 
-** Module and package discovery
+** Find a module or package
 Every module is one short file. A comment at its top says what it does and
 lists its keys. These help you find where a package is set up, or read
 its code:
@@ -125,7 +123,9 @@ its code:
 - ~M-x elpaca-manager~ lists every package that Elpaca, EaaLM's package
   manager, knows about, installed or not.
 
-** Key bindings discovery
+** Find a key
+Emacs shows you its keys in several ways:
+
 - ~M-x~ shows each command's key and the first line of its documentation
   beside it. So running commands by name teaches you their keys.
 - ~C-h~ after the first keys of a sequence lists every key that can

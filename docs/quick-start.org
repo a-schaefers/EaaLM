@@ -79,21 +79,22 @@ You will meet these names in the manual:
 EaaLM is built for the agent to drive, and the agent comes from
 [[https://github.com/a-schaefers/workbench][Workbench]]. So set up Workbench before Emacs:
 
-1. Install OpenCode and the Workbench plugin, as Workbench's README says.
-   If you want the agent to run in Claude Code, install Claude Code too.
-   Then add the plugin there as well, as the README's
-   [[https://github.com/a-schaefers/workbench#claude-code-workbench-cli-only][Claude Code Workbench]] shows:
+1. OpenCode and Workbench. Install OpenCode and the Workbench plugin, as
+   Workbench's README says.
+2. Optional: Claude Code and its plugin. Do this step only if you want the
+   agent to run in Claude Code. Install Claude Code, then add the Workbench
+   plugin to it, as the README's [[https://github.com/a-schaefers/workbench#claude-code-workbench-cli-only][Claude Code Workbench]] shows:
    #+BEGIN_SRC sh
      claude plugin marketplace add a-schaefers/workbench
      claude plugin install workbench@workbench
    #+END_SRC
-2. Start OpenCode (or Claude Code) in one of your projects, pick the
+3. Start OpenCode (or Claude Code) in one of your projects, pick the
    strongest model you have, and type =/workbench=.
-3. Workbench's web app starts with it, at http://localhost:8090. The
+4. Workbench's web app starts with it, at http://localhost:8090. The
    first session also puts the =wb= command in =~/.local/bin=. In a
    terminal, =wb server url= prints the link to open, with the key the web
    app asks for. If =wb= is not found, add =~/.local/bin= to your PATH.
-4. Talk to the agent, in the CLI or in the web app. Tell it how you work and
+5. Talk to the agent, in the CLI or in the web app. Tell it how you work and
    what hardware you have. It sets up the models with you. It can use API
    models only, or let your GPU do part of the work. [[#what-you-need][What you need]] says
    where the agent itself can use a local model.
@@ -120,6 +121,10 @@ Move your own configuration out of the way, then clone EaaLM:
   git clone https://github.com/emacs-os/EaaLM ~/.emacs.d
   emacs
 #+END_SRC
+
+Move a =~/.emacs= or =~/.emacs.el= file out of the way too, if you have
+one. Emacs loads that file instead of =~/.emacs.d/init.el=, so EaaLM would
+not start.
 
 To try EaaLM before you move anything, see [[#try-it-beside-your-own-configuration][Try it beside your own
 configuration]]. To go back to your own configuration later, see
@@ -173,13 +178,17 @@ Emacs then uses =~/eaalm= as its configuration directory. EaaLM's packages,
 your setup answers and [[./first-week.org#your-own-lisp-lispd][lisp.d]] all go there, and your own configuration
 stays as it was. Run =emacs= without the option to get your own configuration back.
 
-Three things work differently during the trial:
+Four things work differently during the trial:
 
 - If you have a =~/.emacs= or =~/.emacs.el= file, Emacs loads it instead of
   =~/eaalm/init.el=. Rename that file while you try EaaLM.
 - [[./first-week.org#the-personal-file][The personal file]] is still =~/.personal.el=, outside =~/eaalm=.
 - Workbench hides =~/.emacs.d= from its subagents, but not =~/eaalm=. Run
   =wb hide ~/eaalm= while you try EaaLM.
+- The agent's instructions name =~/.emacs.d= as your configuration. They
+  come with the commander and don't know about the trial. During the
+  trial, =~/.emacs.d= holds your own configuration. So when you ask the
+  agent to change EaaLM, say that it lives in =~/eaalm=.
 
 To keep EaaLM, install it as above, in =~/.emacs.d=. Then delete =~/eaalm=.
 
@@ -225,8 +234,12 @@ answer, or add the tool with =/permissions= in Claude Code.
 With OpenCode alone, you approve the agent's actions on Workbench's web
 page. Each time the agent wants a tool, a card shows up there. The card says
 which tool the agent wants and what it would do with it. You press /Allow
-once/ or /Reject/. Expect one card per action the agent takes in Emacs. A
-card nobody answers within ten minutes is declined.
+once/ or /Reject/. A card nobody answers within ten minutes is declined.
+
+Expect one card per action the agent takes in Emacs. A card can't allow a
+tool for good, because it has no "always" answer. Workbench leaves that
+answer to OpenCode's own terminal, and on this path no terminal is open. A
+card whose text is too long to show in full offers only /Reject/.
 
 Take these steps before your first request:
 
@@ -269,10 +282,17 @@ the commits.
 
 ** Let the commander answer for you
 This step is optional with either program. It makes a second token, the
-/delegate token/, which lets the commander speak as you. With it, you answer
-the agent's permission prompts from Emacs with ~C-c C-a~. You can also start
-a new conversation (=/new=) or a sandboxed agent (=/sandbox=) from the
-commander. Everything else works without it.
+/delegate token/, which lets the commander speak as you. With it, you
+answer the agent's questions and permission prompts from Emacs with
+~C-c C-a~. You can also start a new conversation (=/new=) or a sandboxed
+agent (=/sandbox=) from the commander. Everything else works without it.
+
+~C-c C-a~ answers the same prompts as Workbench's web page, so it works only
+after you run =wb server answers on=. With OpenCode alone, ~C-c C-a~ answers the cards. With Claude Code, it
+answers the prompts that wait in the tmux session. The first answer counts,
+whether it comes from tmux or from Emacs. On both paths, ~C-c C-a~ allows a
+prompt once or rejects it. Claude Code's "don't ask again" answer is only
+in its tmux session.
 
 Only you can make this token. Workbench refuses to make it from an agent's
 shell, so neither =M-x eaalm-connect= nor the agent can do it for you.

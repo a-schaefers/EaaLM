@@ -137,15 +137,9 @@ package's manual gives. EaaLM adds a few in the places Emacs keeps for the
 user: ~C-c~ and a letter, and ~F5~ to ~F9~. So learning EaaLM is learning
 Emacs. Apart from EaaLM's own keys, what you learn here works in any Emacs.
 
-Your user file binds three keys to commands from crux:
-
-- ~C-g~ quits as usual. It also closes the minibuffer when you are in
-  another window, and the completions list when you are in that.
-- ~C-a~ goes to the first non-blank character, and pressed again to the
-  start of the line.
-- ~C-o~ opens a new, indented line below and moves there.
-
-They are yours to keep or delete. See [[./modules.org#the-user-file][The user file]].
+On /Holy/, your user file changes three Emacs keys, ~C-g~, ~C-a~ and ~C-o~,
+with commands from crux. They are yours to keep or delete. [[./modules.org#the-user-file][The user file]]
+says what each one does.
 
 /Evil/ turns on the optional module =init-evil= and leaves crux out. It
 keeps the function keys, ~C-c l~, ~C-`~ and ~M-/~. See [[./vim-users.org][Vim users]].
