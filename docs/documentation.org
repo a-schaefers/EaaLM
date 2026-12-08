@@ -16,6 +16,7 @@ bug, and you are welcome to report it (see [[./contributing.org][Contributing]])
   - [[#update-eaalm][Update EaaLM]]
   - [[#update-packages][Update packages]]
   - [[#roll-back][Roll back]]
+  - [[#remove-eaalm][Remove EaaLM]]
 - [[#how-the-modules-fit-together][How the modules fit together]]
   - [[#purpose][Purpose]]
   - [[#structure][Structure]]
@@ -63,6 +64,7 @@ bug, and you are welcome to report it (see [[./contributing.org][Contributing]])
   - [[#org-documents][Org documents]]
 - [[#the-emacs-os-commander][The emacs-os commander]]
   - [[#commander-keys][Commander keys]]
+  - [[#what-eaalm-connect-changes][What eaalm-connect changes]]
   - [[#commander-setup][Commander setup]]
   - [[#models-and-media][Models and media]]
   - [[#the-mcp-server][The MCP server]]
@@ -144,8 +146,8 @@ You can also decide in =~/.personal.el=. Then EaaLM never asks:
 
 A new install holds about 100 MB of package sources. That is because git
 fetches each package's files for the commit in use, not its whole history.
-An install from before EaaLM did this holds about 300 MB. To shrink it,
-delete =~/.emacs.d/elpaca= and restart, and everything is installed again.
+If yours holds much more, delete =~/.emacs.d/elpaca= and restart. Elpaca
+then installs everything again.
 
 The pins in =pins.eld= are EaaLM's alone. A package you add yourself in
 =lisp.d= is never written there, so your checkout stays EaaLM's and its
@@ -225,6 +227,37 @@ commit in =~/.emacs.d/elpaca/sources/PACKAGE/= (=git log=, then
 
 If a change of your own broke something, press ~C-x g~ for Magit, then ~l l~
 for the log. Put the cursor on the commit and press ~V V~ to revert it.
+
+** Remove EaaLM
+To go back to your own configuration, quit Emacs and put your old directory
+back:
+
+#+BEGIN_SRC sh
+  mv ~/.emacs.d ~/.emacs.d.eaalm   # keep EaaLM aside, or delete it
+  mv ~/.emacs.d.bak ~/.emacs.d
+#+END_SRC
+
+If you only [[./quick-start.org#try-it-beside-your-own-configuration][tried it beside your own configuration]], delete =~/eaalm=
+instead.
+
+EaaLM keeps almost everything in its own directory. That includes the
+packages, the grammars, your setup answers and lisp.d. A few things live
+outside it. Remove them too if you want no trace left:
+
+| What                                       | How to remove it                                                                  |
+|--------------------------------------------+-----------------------------------------------------------------------------------|
+| your personal file, if you made one        | delete =~/.personal.el=                                                           |
+| the commander's tokens, in =~/.authinfo=   | delete the lines with =login emacs-os-commander= and =emacs-os-commander-as-user= |
+| the agent token, in Workbench              | =wb server token revoke emacs-os-commander=                                       |
+| the delegate token, if you made one        | =wb server token revoke emacs-os-commander-as-user=                               |
+| Claude Code's entry for emacs-os-mcp       | =claude mcp remove --scope user emacs=                                            |
+| OpenCode's entry for emacs-os-mcp          | delete =emacs= under =mcp= and =servers= in =~/.config/opencode/opencode.json=    |
+| the agent's tmux session, with Claude Code | =tmux kill-session -t emacs-os-commander=                                         |
+| Workbench's web app                        | =wb server off=                                                                   |
+
+emacs-os-mcp's token lives in =/run/user/UID/emacs-os-mcp/=, which is emptied
+when you log out. On a Mac it is inside the Emacs directory. Claude Code,
+OpenCode and Workbench have their own steps to uninstall them.
 
 * How the modules fit together
 This section is an overview. The [[./modules-tutorial.org][Modules tutorial]] explains how to write
@@ -1085,6 +1118,25 @@ Workbench that offers sandbox profiles, and the commander tells you when
 yours does not. The [[https://github.com/emacs-os/emacs-os-commander][emacs-os-commander]] README has the rest, under
 Sandboxed conversations.
 
+** What eaalm-connect changes
+=M-x eaalm-connect= changes these things on your system, and asks before each
+of the first three:
+
+- It starts Workbench's web app with =wb server on=, if it is not running.
+- It adds emacs-os-mcp to the agent's MCP servers, under the name =emacs=.
+  Claude Code keeps the entry in =~/.claude.json=. Without Claude Code, the
+  entry goes in OpenCode's =~/.config/opencode/opencode.json=, and the old
+  file stays beside it as =opencode.json~=. The entry holds no copy of
+  emacs-os-mcp's token. It reads the token file each time it connects.
+- It makes the commander's agent token with =wb server token add=. When the
+  agent runs in OpenCode, the token also starts its conversation. It adds the
+  token to =~/.authinfo= and never shows it. A new =~/.authinfo= is readable
+  by you alone.
+- It starts the agent in a tmux session named =emacs-os-commander=, when
+  the agent runs in Claude Code.
+
+[[#remove-eaalm][Remove EaaLM]] says how to take each of them back.
+
 ** Commander setup
 =M-x eaalm-connect= does all of this for you. These are the steps by hand.
 Steps 2 and 4 depend on the program that runs the agent.
@@ -1120,10 +1172,21 @@ token and saves it in one go, without showing it:
 With OpenCode alone, the commander needs a /dispatching/ token instead. It
 lets you talk to the agent with no terminal open. Each line you send with
 it starts a conversation in that directory, or carries on the one it
-started. OpenCode's background service runs that conversation. To make the
-token, add =--dispatch --driver opencode --no-boot= after =--repo "$dir"=.
-Without =--no-boot=, the same command also makes Workbench's web app start
-with the machine. [[./quick-start.org#with-opencode-alone][With OpenCode alone]] says what that conversation may do on its own.
+started. OpenCode's background service runs that conversation. This
+command makes a dispatching token and saves it in the same way:
+
+#+BEGIN_SRC sh
+  dir=~/.emacs.d/elpaca/sources/emacs-os-commander   # the directory in the banner
+  t=$(wb server token add emacs-os-commander --repo "$dir" --dispatch --driver opencode --no-boot \
+        | grep -o 'wba-[A-Za-z0-9_-]*' | head -1) \
+    && [ -n "$t" ] \
+    && printf 'machine localhost port 8090 login emacs-os-commander password %s\n' "$t" >> ~/.authinfo \
+    && echo saved
+#+END_SRC
+
+Without =--no-boot=, the command also makes Workbench's web app start when
+the machine boots. [[./quick-start.org#with-opencode-alone][With OpenCode alone]] says what that conversation may do
+on its own.
 
 A few commands speak as you, so they need a second token, the delegate
 token. Workbench treats what the commander sends with it as your own
