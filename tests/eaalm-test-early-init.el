@@ -65,4 +65,20 @@ A threshold that init set, in lisp.d say, is the user's and stays."
        (run-hooks 'emacs-startup-hook)
        (should (= gc-cons-threshold 12345678))))))
 
+(defvar eaalm-startup-gc-backstop-seconds)
+
+(ert-deftest eaalm-test-early-init-gc-comes-back-during-a-long-init ()
+  "A first start that installs packages is never idle until it is over.
+Garbage collection comes back anyway, while init still waits on a
+process, so memory does not grow for the whole install."
+  (let ((eaalm-startup-gc-backstop-seconds 0.2))
+    (eaalm-test--start
+     (lambda ()
+       (should (= gc-cons-threshold most-positive-fixnum))
+       ;; Init waiting for Elpaca's builds: no idle time, no startup hook.
+       (let ((process (start-process "build" nil "sleep" "1")))
+         (while (process-live-p process)
+           (accept-process-output process 0.1)))
+       (should (= gc-cons-threshold eaalm-gc-cons-threshold))))))
+
 ;;; eaalm-test-early-init.el ends here

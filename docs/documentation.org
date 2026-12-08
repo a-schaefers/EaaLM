@@ -402,7 +402,9 @@ EaaLM's files are laid out like this:
    would otherwise consult. The handlers come back at the end of
    =after-init-hook=, once the packages are loaded. Garbage collection
    comes back when Emacs is first idle, at a threshold of 100 MB
-   (=eaalm-gc-cons-threshold=).
+   (=eaalm-gc-cons-threshold=). On a first start, Emacs is busy
+   installing packages for minutes, so it also comes back after 5 seconds
+   (=eaalm-startup-gc-backstop-seconds=), idle or not.
 2. =init.el= defines =boot= and =boot-reload=. Then it loads =~/.personal.el=
    (=boot-personal=), which the log names =personal=. Next,
    =boot-disable-packages= makes =use-package= skip the forms of
