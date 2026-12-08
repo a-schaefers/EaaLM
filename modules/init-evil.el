@@ -18,6 +18,9 @@
 ;;   shells and most other built-in and popular modes.
 ;; - evil-commentary (gc), evil-surround (ys, cs, ds; S in visual) and
 ;;   evil-matchit (% between tags and keywords, not only brackets).
+;; - evil-org, Vim's keys for Org's headings, tables and lists, with the
+;;   Org module, and evil-terminal-cursor-changer: the cursor's shape
+;;   says the state in a terminal too.
 ;; - A leader key, SPC in normal, visual and motion states, in every
 ;;   buffer (Magit and Dired too), with which-key naming each prefix.
 ;;   SPC SPC is M-x.
@@ -66,6 +69,25 @@
         evil-respect-visual-line-mode t
         evil-split-window-below t
         evil-vsplit-window-right t)
+  ;; Doom's choices, those that are only a setting: Y yanks to the end of
+  ;; the line, leaving insert state expands no abbrev, :s and :g take Vim's
+  ;; \< and \d, an ex command from visual char state takes the characters
+  ;; selected, * and # find symbols, :s highlights only in its window, a
+  ;; macro goes on past the end of a line, and the cursor's shape says the
+  ;; state.  Left out: C-u scrolling or deleting (C-u stays the universal
+  ;; argument), g C-g (no key ends in C-g here), Doom's cursor colors, and
+  ;; a mode line without the state.
+  ;; Doom: editor/evil/config.el@e48c738:27-62
+  (setq evil-want-Y-yank-to-eol t
+        evil-want-abbrev-expand-on-insert-exit nil
+        evil-ex-search-vim-style-regexp t
+        evil-ex-visual-char-range t
+        evil-symbol-word-search t
+        evil-ex-interactive-search-highlight 'selected-window
+        evil-kbd-macro-suppress-motion-error t
+        evil-normal-state-cursor 'box
+        evil-insert-state-cursor 'bar
+        evil-visual-state-cursor 'hollow)
   :preface
   (defun eaalm-evil-lookup ()
     "Show the documentation for the symbol at point, as \\`C-c C-d d' does.
@@ -80,6 +102,11 @@ mode has that key, a man page, as in Evil."
     (add-to-list 'evil-buffer-regexps (cons regexp 'emacs)))
   ;; K is the documentation key of every language, C-c C-d d.
   (setq evil-lookup-func #'eaalm-evil-lookup)
+  ;; Moving in visual state leaves the clipboard alone: each move would
+  ;; start a process in a terminal or on Wayland, and flood a clipboard
+  ;; manager.  y copies.
+  ;; Doom: editor/evil/config.el@e48c738:100
+  (setq evil-visual-update-x-selection-p nil)
   (evil-mode 1))
 
 (use-package evil-collection
@@ -112,6 +139,40 @@ mode has that key, a man page, as in Evil."
   :after evil
   :config
   (global-evil-matchit-mode 1))
+
+;; The cursor's shape says the state in a terminal too (Emacs alone
+;; changes it only in a graphical frame), in the terminals that can.
+;; Despite its name it needs nothing of Evil's.
+;; Doom: os/tty/config.el@e48c738:39-46
+(use-package evil-terminal-cursor-changer
+  :ensure t
+  :hook (tty-setup . evil-terminal-cursor-changer-activate))
+
+;; Org's headings, tables and lists in Vim's keys, with the Org module
+;; (contrib's init-org); the agenda has evil-collection's.
+;; Doom: lang/org/config.el@e48c738:1027-1038
+(use-package evil-org
+  :ensure t
+  :defer t
+  :preface
+  (defun eaalm-evil-org-setup ()
+    "Turn on Vim keys for Org in this buffer, if the Org module loaded."
+    (when (boot-loaded-p 'init-org)
+      (evil-org-mode 1)
+      (evil-normalize-keymaps)))
+  :hook (org-mode . eaalm-evil-org-setup)
+  :config
+  (evil-org-set-key-theme))
+
+;; Eldoc shows the documentation at once after a change in normal state,
+;; as it does after Emacs's own editing commands.
+;; Doom: editor/evil/config.el@e48c738:155-161
+(use-package eldoc
+  :ensure nil
+  :defer t
+  :config
+  (eldoc-add-command 'evil-normal-state 'evil-insert 'evil-change
+                     'evil-delete 'evil-replace))
 
 ;; Wanderlust has no keys in evil-collection and many of its own: the
 ;; folders, the summary and the message start in Emacs state, as the embr
