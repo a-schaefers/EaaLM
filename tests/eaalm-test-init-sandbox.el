@@ -133,4 +133,35 @@ could take half done."
       (should-not (outbox-review-draft-dropped draft))
       (should-not (outbox-review-draft-problems draft)))))
 
+(ert-deftest init-sandbox-the-agents-draft-tool-writes-the-same-draft ()
+  "The mail profile's `mail_draft' tool writes what its send key writes.
+An agent that drafts in one call must leave the review the same file,
+names stripped from the recipients, the mail it answers taken whichever
+way the agent spells its id (bare, id:, or in angle brackets)."
+  (require 'outbox-review)
+  (dolist (answers '("m1@example.org" "id:m1@example.org" "<m1@example.org>"))
+    (ert-info (answers)
+      (eaalm-test-with-directory home
+        (make-directory (expand-file-name "outbox" home))
+        (eaalm-test--profile-after-init
+         "mail" home
+         `(eaalm-profile-mail-draft-tool
+           "Ann Example <ann@example.org>, \"Doe, John\" <john@example.org>"
+           "Re: Lunch" "Yes, Thursday.\n" nil ,answers))
+        (let* ((files (directory-files (expand-file-name "outbox" home) t
+                                       "\\.draft\\'"))
+               (draft (outbox-review--parse
+                       (with-temp-buffer
+                         (set-buffer-multibyte nil)
+                         (insert-file-contents-literally (car files))
+                         (buffer-string))
+                       (car files))))
+          (should (length= files 1))
+          (should (equal '("ann@example.org" "john@example.org")
+                         (outbox-review-draft-to draft)))
+          (should (equal "Re: Lunch" (outbox-review-draft-subject draft)))
+          (should (equal "m1@example.org" (outbox-review-draft-answers draft)))
+          (should (equal "Yes, Thursday.\n" (outbox-review-draft-body draft)))
+          (should-not (outbox-review-draft-problems draft)))))))
+
 ;;; eaalm-test-init-sandbox.el ends here

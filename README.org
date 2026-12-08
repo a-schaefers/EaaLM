@@ -4099,6 +4099,12 @@ your mail that a fetcher outside the sandbox keeps (mbsync and =notmuch new=;
 the one directory it may write. The profile is there once the personal file
 says where the mail and the outbox are (below).
 
+The agent there gets three tools of its own, so that it works in a few calls:
+=mail_list= (a folder's messages, newest first, narrowed by a notmuch query),
+=mail_read= (one message: its headers, its text, HTML as text, and the names of
+its attachments) and =mail_draft= (a draft to the outbox, the same file ~C-c C-c~
+writes). It is told to use them, and that there is no shell to fall back on.
+
 A profile's init is in =profiles/NAME/=: it starts no server, loads nothing
 personal and uses built-ins, or what the system installs (notmuch's own
 Lisp). Your own profiles go in =emacs-os-mcp-profiles=, in the personal
