@@ -12,7 +12,7 @@
 ;;
 ;; - Evil, Vim's keys and states, with undo through Emacs's own
 ;;   `undo-redo' (u and C-r).  C-u stays Emacs's universal argument,
-;;   which this configuration's keys rely on (C-u F5, C-u F7, C-u M-/);
+;;   which this configuration's keys rely on (C-u F5, C-u F7, C-u C-c !);
 ;;   scroll up with C-b.  C-z switches between Vim and Emacs keys.
 ;; - evil-collection: Vim keys in Magit, Dired, help, the minibuffer, the
 ;;   shells and most other built-in and popular modes.
@@ -41,7 +41,7 @@
 ;;   SPC q  quit      q quit Emacs
 ;;
 ;; Everything else keeps its Emacs key: F1 to F12, C-` for the commander,
-;; C-c l for the code keys, M-/ for AI completion.  K is C-c C-d d, the
+;; C-c l for the code keys, M-/ for hippie-expand.  K is C-c C-d d, the
 ;; documentation for the symbol at point.  Buffers with keys of their own
 ;; (the embr browser, the Jellyfin galleries, mpv, Wanderlust, rcirc)
 ;; start in Emacs keys; C-z switches.  paredit stays on in Lisp buffers and works

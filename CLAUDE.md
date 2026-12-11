@@ -709,7 +709,7 @@ Commit messages follow the same rules:
   - "the personal file" (`~/.personal.el`), "lisp.d", and "the user file"
     (`lisp.d/user.el`).
   - "the house style", not "the house rules".
-  - "AI" only as an adjective: AI-native, AI completion (minuet).
+  - "AI" only as an adjective: AI-native.
   - The company and product names (Claude Code, OpenCode) only for those
     programs.
 - Brand names sparingly where the story is told; full lists (providers,

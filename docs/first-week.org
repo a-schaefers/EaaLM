@@ -58,7 +58,7 @@ last column gives that name:
 | ~C-`~ and ~F12~                                                   | bring up the commander                                        | none              |
 | ~F1~                                                              | open this manual (Emacs's help stays on ~C-h~)                | =f1-manual=       |
 | ~C-s~ and ~C-r~                                                   | search the buffer with consult (isearch stays on ~C-M-s~)     | =consult-search=  |
-| ~M-/~                                                             | complete at point, with AI or with hippie-expand              | none              |
+| ~M-/~                                                             | expand text at point with hippie-expand                       | none              |
 | ~C-<next>~ and ~C-<prior>~ (Ctrl+PageDown and Ctrl+PageUp)        | go to the next or previous tab, instead of scrolling sideways | none              |
 | ~C-x C-b~ and ~M-z~                                               | list buffers in ibuffer, and zap up to a character            | none              |
 | ~C-M-n~, ~C-M-p~, ~M-(~, ~M-"~, ~M-s~, ~M-r~, in tree-sitter code | move and edit by brackets, as Paredit does in Lisp            | =structural-keys= |
@@ -108,8 +108,6 @@ example:
   input.
 - ~C-u F7~ runs the language's plain debugger, such as gdb or pdb, even
   when a debug adapter is installed.
-- ~C-u M-/~ switches AI completion to the next model. See [[./documentation.org#completion-as-you-type][Completion as
-  you type]].
 - ~C-u C-c !~ lists the whole project's diagnostics. ~C-c !~ alone lists
   the buffer's. Both are among [[./documentation.org#language-servers-and-linters][the code keys]].
 

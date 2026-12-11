@@ -273,7 +273,7 @@ Features:
 - You keep your own templates in one file, by language. They work as soon
   as you save it.
 - The module uses keys of its own, so ~TAB~ still indents and ~M-/~ is still
-  AI completion.
+  hippie-expand.
 
 | Key             | What it does                                                          |
 |-----------------+-----------------------------------------------------------------------|

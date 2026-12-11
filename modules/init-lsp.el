@@ -34,7 +34,7 @@
 ;;                                             `trusted-content')
 ;;   C-c l q      stop the server   C-c l s    restart it
 ;;   TAB          with a server: indent, or complete when indented;
-;;                C-M-i completes anywhere, M-/ asks the AI (init-ai)
+;;                C-M-i completes anywhere, M-/ is hippie-expand
 
 ;;; Code:
 
@@ -372,7 +372,7 @@ For `flymake-mode-hook'."
   (sideline-flymake-max-lines 1))
 
 ;; Completion as you type, from the server; only where one runs (see
-;; `eaalm-lsp-buffer-setup').  Elsewhere: C-M-i, and M-/ (init-ai).
+;; `eaalm-lsp-buffer-setup').  Elsewhere: C-M-i, and M-/ (hippie-expand).
 (use-package corfu
   :ensure t
   :defer t

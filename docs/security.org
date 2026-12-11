@@ -435,10 +435,6 @@ Emacs reads the new one.
 - *Sandboxed agents* send what they read, your mail or the pages, to their
   model's provider. For a mail agent on your Claude subscription, that is
   Anthropic. When the model runs on this machine, nothing is sent.
-- *AI completion* (~M-/~) is off until you name a model in
-  =eaalm-completion-models=. Then it sends the text around the cursor to that
-  model, but only when you ask for a completion. A model on this machine gets
-  nothing over the network.
 - *No telemetry.* EaaLM, emacs-os-mcp, the commander and Workbench report
   nothing about you to anyone. They use the network only for what you ask:
   your packages and their updates, your mail and the web.

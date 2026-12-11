@@ -1,5 +1,5 @@
-;; EaaLM's stable packages: a lock file for Elpaca.  -*- mode: lisp-data -*-
-;; Written by M-x eaalm-pins-latest and M-x eaalm-pins-installed.
+;; Pins: a lock file for Elpaca.  -*- mode: lisp-data -*-
+;; Written by M-x eaalm-pins-latest, eaalm-pins-installed or eaalm-pins-mine.
 (
 (aio :source "EaaLM pins" :directory "emacs-aio"
  :recipe (:ref "a20c99aafef021b77b0a00735659142d4cf49682"
@@ -241,9 +241,6 @@
 (minions :source "EaaLM pins" :directory "minions"
  :recipe (:ref "242e82614151b304a597429c06b4265ea6b099b1"
   :package "minions" :fetcher github :repo "tarsius/minions" :files ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo" "doc/dir" "doc/*.info" "doc/*.texi" "doc/*.texinfo" "lisp/*.el" "docs/dir" "docs/*.info" "docs/*.texi" "docs/*.texinfo" (:exclude ".dir-locals.el" "test.el" "tests.el" "*-test.el" "*-tests.el" "LICENSE" "README*" "*-pkg.el")) :id minions :type git :protocol https :inherit t))
-(minuet :source "EaaLM pins" :directory "minuet-ai"
- :recipe (:ref "7b9822d97972fd4a936a8ea3826ee8d2f215f5b2"
-  :package "minuet" :fetcher github :repo "milanglacier/minuet-ai.el" :files ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo" "doc/dir" "doc/*.info" "doc/*.texi" "doc/*.texinfo" "lisp/*.el" "docs/dir" "docs/*.info" "docs/*.texi" "docs/*.texinfo" (:exclude ".dir-locals.el" "test.el" "tests.el" "*-test.el" "*-tests.el" "LICENSE" "README*" "*-pkg.el")) :id minuet :type git :protocol https :inherit t))
 (modus-themes :source "EaaLM pins" :directory "modus-themes"
  :recipe (:ref "8059d6b1d9ff4a16068710eb5a581b1bdfde6dfc"
   :package "modus-themes" :fetcher github :repo "protesilaos/modus-themes" :files ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo" "doc/dir" "doc/*.info" "doc/*.texi" "doc/*.texinfo" "lisp/*.el" "docs/dir" "docs/*.info" "docs/*.texi" "docs/*.texinfo" (:exclude ".dir-locals.el" "test.el" "tests.el" "*-test.el" "*-tests.el" "LICENSE" "README*" "*-pkg.el")) :id modus-themes :type git :protocol https :inherit t))
@@ -307,9 +304,6 @@
 (pdf-tools :source "EaaLM pins" :directory "pdf-tools"
  :recipe (:ref "365f88238f46f9b1425685562105881800f10386"
   :package "pdf-tools" :fetcher github :repo "vedang/pdf-tools" :files (:defaults "README" ("build" "Makefile") ("build" "server")) :id pdf-tools :type git :protocol https :inherit t))
-(plz :source "EaaLM pins" :directory "plz"
- :recipe (:ref "e2d07838e3b64ee5ebe59d4c3c9011adefb7b58e"
-  :package "plz" :repo ("https://github.com/alphapapa/plz.el.git" . "plz") :tar "0.9.1" :host gnu :files ("*" (:exclude ".git" "LICENSE")) :id plz :type git :protocol https :inherit t))
 (posframe :source "EaaLM pins" :directory "posframe"
  :recipe (:ref "1a6a25c58559ef43821a071c43b23de5cbc3cc3a"
   :package "posframe" :fetcher github :repo "tumashu/posframe" :files ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo" "doc/dir" "doc/*.info" "doc/*.texi" "doc/*.texinfo" "lisp/*.el" "docs/dir" "docs/*.info" "docs/*.texi" "docs/*.texinfo" (:exclude ".dir-locals.el" "test.el" "tests.el" "*-test.el" "*-tests.el" "LICENSE" "README*" "*-pkg.el")) :id posframe :type git :protocol https :inherit t))
