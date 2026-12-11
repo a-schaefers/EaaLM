@@ -205,6 +205,10 @@ otherwise. Read the path below that matches yours before you type to the
 agent. The end of [[#with-opencode-alone][With OpenCode alone]] says how to pick OpenCode when
 you have both.
 
+If you also want another MCP-capable AI client outside the commander to
+drive this Emacs, ask that agent to register emacs-os-mcp for itself.
+[[./documentation.org#the-mcp-server][The MCP server]] has a short prompt you can paste to it.
+
 ** With Claude Code
 =M-x eaalm-connect= starts the agent in a tmux session named
 =emacs-os-commander=. The commander's header line turns green when the
