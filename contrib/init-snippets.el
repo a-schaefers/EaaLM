@@ -10,7 +10,7 @@
 ;;   M-} / M-{   the next / previous field; past the last one it is done
 ;;
 ;; They are on keys of their own on purpose: TAB keeps indenting (and
-;; completing with a language server), and M-/ stays the AI's.
+;; completing with a language server), and M-/ stays hippie-expand.
 ;;
 ;; Four templates are here, for every mode: today, now, todo and fixme.
 ;; Yours go in ~/.emacs.d/templates (`tempel-path'), by major mode, and

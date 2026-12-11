@@ -670,7 +670,6 @@ comments.
 | =eaalm-keys=                                    | the keys, =holy= or =evil=; when set, EaaLM does not ask           |
 | =eaalm-channel=                                 | package versions, =stable= or =rolling=; when set, EaaLM does not ask |
 | =eaalm-theme-dark=, =eaalm-theme-light=         | the two themes ~F8~ switches between                               |
-| =eaalm-completion-models=                       | the models ~M-/~ completes code with                               |
 | =eaalm-agent-program=                           | the program the agent runs in, ="claude"= or ="opencode"=          |
 
 ** Passwords in authinfo
@@ -683,7 +682,6 @@ the same way.
   machine SMTP-HOST login USERNAME port 587 password PASSWORD
   machine irc.libera.chat login NICK port 6697 password PASSWORD
   machine JELLYFIN-HOST login USERNAME password PASSWORD
-  machine api.example.com login apikey password KEY
   machine localhost port 8090 login emacs-os-commander password wba-...
 #+END_EXAMPLE
 
@@ -757,7 +755,7 @@ modules, packages and defaults on and off. See [[#what-loads][What loads]] and
 
 #+BEGIN_SRC emacs-lisp
   (setq boot-disabled-modules '(init-comms)
-        boot-disabled-packages '(minuet)
+        boot-disabled-packages '(spacious-padding)
         boot-enabled-modules '(init-org)
         eaalm-disabled-defaults '(consult-search))
 #+END_SRC
@@ -851,7 +849,6 @@ and the languages fill them.
 | =eaalm-defaults=                    | a default you may switch off                            | =eaalm-defaults=  |
 | =eaalm-mail-program-modules=        | a mail program and the module it needs                  | =init-comms=      |
 | =leader-keys=                       | an entry of the menu on ~M-m~ (~SPC~ in Evil)           | =leader-keys=     |
-| =eaalm-completion-indent-variables= | a mode's indent step, which ~M-/~ tells the model       | =init-ai=         |
 
 ** Change EaaLM itself
 =~/.emacs.d= is your clone of EaaLM, and you can commit a change there.
@@ -1491,7 +1488,7 @@ To rename a symbol, use ~C-c l r~ (see [[#language-servers-and-linters][Language
 | ~M-z~                  | kill up to a character, not including it              |
 | ~M-;~                  | comment or uncomment                                  |
 | ~C-x C-;~              | comment the line                                      |
-| ~M-/~                  | AI completion at point (see [[#completion-as-you-type][Completion as you type]]) |
+| ~M-/~                  | expand text at point with hippie-expand (see [[#completion-as-you-type][Completion as you type]]) |
 | ~M-y~                  | paste an earlier kill                                 |
 | ~C-x u~ or ~C-/~       | undo; ~C-?~ redo                                      |
 | ~M-q~                  | fill the paragraph; in code, reindent the function    |
@@ -1588,7 +1585,7 @@ are the same in every language, as [[#the-code-keys][The code keys]] explains.
 |--------------+-----------------------------------------------------------------------------------------------------------------------------|
 | highlighting | Tree-sitter colors the code. It is built into Emacs, and every language with a tree-sitter mode uses it.                    |
 | indenting    | Tree-sitter indents too. It follows Emacs's own rules until you turn on [[#the-house-style][the house style]] (~F6~).       |
-| writing      | You type, with the server's completion as you go and minuet on demand. Or the agent writes it, through the commander.       |
+| writing      | You type, with the server's completion as you go and hippie-expand (~M-/~) everywhere. Or the agent writes it, through the commander. |
 | navigating   | ~M-.~ jumps to a definition, ~M-?~ lists references and ~M-,~ jumps back. They use the server, or tags without one.         |
 | searching    | Consult and ripgrep find files and search them.                                                                             |
 | checking     | The server's diagnostics show on their line as you type. Without a server, a linter's do.                                   |
@@ -1925,48 +1922,17 @@ As you type, the gutter shows what changed since the last commit. Files
 the agent changes on disk reload by themselves.
 
 ** Completion as you type
-Where a language server runs, its completion pops up as you type
-(corfu). In every buffer, minuet gives you AI completion when you ask for
-it. It loads the first time you press its key:
+Where a language server runs, its completion pops up as you type (corfu),
+after three letters or a =.=. ~TAB~ indents the line, or completes when
+the line is already indented.
 
-| Key                   | What it does                                                 |
-|-----------------------+--------------------------------------------------------------|
-| ~M-/~                 | complete at point                                            |
-| ~C-u M-/~             | the next model, and after the last hippie-expand; remembered |
-| ~TAB~ / ~M-a~ / ~M-w~ | accept it / a line / a word                                  |
-| ~M-n~ / ~M-p~         | next / previous suggestion                                   |
-| ~M-e~                 | dismiss                                                      |
+In every buffer, with or without a language server, ~M-/~ runs Emacs's own
+hippie-expand (from =better-defaults.el=). Press ~M-/~ again to cycle
+through expansions from open buffers, file names and lines. ~C-M-i~ runs
+Emacs's standard completion at point.
 
-You name the models in [[./first-week.org#the-personal-file][the personal file]]. Any service or local server
-with an OpenAI-compatible API works:
-
-#+BEGIN_SRC emacs-lisp
-  (setq eaalm-completion-models
-        '(("My service" :url "https://api.example.com/v1/chat/completions"
-           :model "fast-coder" :options (:max_tokens 256 :temperature 0.1))
-          ("Local" :url "http://localhost:11434/v1/chat/completions" ; Ollama
-           :model "your-model" :timeout 60 :options (:max_tokens 128))))
-#+END_SRC
-
-The first model is the default. A service's key goes in =~/.authinfo=,
-as =machine api.example.com login apikey password KEY=. When you press
-~M-/~, the code around the cursor is sent to the model. Without a model,
-~M-/~ is Emacs's own hippie-expand, and nothing leaves your machine.
-
-EaaLM cleans each suggestion before it shows it. Chat models sometimes
-answer as if in a chat, even when told not to. They wrap the code in a
-markdown fence (=```=), or put a backtick at its start or end. Some write
-their line breaks as the two characters =\n= on one line, or send the
-code as one quoted string. EaaLM drops the fences and those backticks,
-and turns the =\n= into real line breaks. A =\n= inside a string in the
-code stays as it is. When you type an opening bracket or quote,
-electric-pair-mode puts its closer after the cursor. The model often
-writes that closer too, and EaaLM shows it only once.
-
-EaaLM also tells the model how far the mode indents a level: 4 spaces in
-Python, 2 in Emacs Lisp, or a tab in a buffer that indents with tabs.
-Without that, minuet tells it the width of a tab, which is 8 in every
-mode, and the suggestions come back indented 8 columns a level.
+For larger edits and multi-line code, ask the agent through
+[[#the-emacs-os-commander][the commander]] (~C-`~ or ~F12~).
 
 * Lisp
 ** SLIME

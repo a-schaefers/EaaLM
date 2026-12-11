@@ -73,10 +73,10 @@ terminal, Konsole, kitty and iTerm2.
 
 ** Keys that stay Emacs's
 - ~C-u~ stays Emacs's universal argument, because EaaLM's keys use it:
-  ~C-u F5~, ~C-u F7~ and ~C-u M-/~. To scroll up, press ~C-b~.
+  ~C-u F5~, ~C-u F7~ and ~C-u C-c !~. To scroll up, press ~C-b~.
 - ~C-z~ switches between Vim keys and Emacs keys, in any buffer.
 - Everything else keeps its Emacs key. That means ~F1~ to ~F12~, ~C-`~ for
-  the commander, ~C-c l~ for the code keys and ~M-/~ for AI completion.
+  the commander, ~C-c l~ for the code keys and ~M-/~ for hippie-expand.
 - ~K~ shows the documentation for the symbol at point, as ~C-c C-d d~ does
   in that language. It asks the language server first, and otherwise opens
   the language's own manual. In Lisp, it opens Emacs's help. Where no mode

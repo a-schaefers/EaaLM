@@ -52,7 +52,7 @@
 ;; Packages to skip: their `use-package' forms do nothing, and they are
 ;; not installed (M-x eaalm-prune deletes one already on the disk).  The
 ;; name is the form's:
-;; (setq boot-disabled-packages '(minuet spacious-padding))
+;; (setq boot-disabled-packages '(spacious-padding pulsar))
 
 ;; Optional modules to load: init-leader, a menu of keys on M-m, and any of
 ;; contrib/ (Org, mail, LaTeX, more languages: docs/contrib-modules.org),
@@ -135,18 +135,6 @@
 ;; that is installed, and OpenCode otherwise.  Set "opencode" to keep the
 ;; agent in OpenCode while Claude Code is installed too.
 ;; (setq eaalm-agent-program "opencode")
-
-;;;; AI completion (M-/)
-
-;; The models M-/ completes code with, the first one by default; C-u M-/ goes
-;; to the next.  Any OpenAI-compatible service or local server.  A service's
-;; key goes in ~/.authinfo: machine HOST login apikey password KEY.  The code
-;; around the cursor is sent to it.
-;; (setq eaalm-completion-models
-;;       '(("My service" :url "https://api.example.com/v1/chat/completions"
-;;          :model "fast-coder" :options (:max_tokens 256 :temperature 0.1))
-;;         ("Local" :url "http://localhost:11434/v1/chat/completions" ; Ollama
-;;          :model "your-model" :timeout 60 :options (:max_tokens 128))))
 
 ;;;; Contrib modules
 

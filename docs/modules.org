@@ -54,8 +54,8 @@ it.
 Features:
 - better-defaults, copied into =lib/=, turns off the menu, tool and scroll
   bars. It gives buffers unique names, turns on =save-place-mode= and
-  =savehist-mode=, and keeps backups in one directory. It puts ibuffer on
-  ~C-x C-b~, and ~M-z~ zaps up to a character.
+  =savehist-mode=, and keeps backups in one directory. It puts hippie-expand
+  on ~M-/~, ibuffer on ~C-x C-b~, and ~M-z~ zaps up to a character.
 - You answer questions with ~y~ or ~n~. Minibuffers can be recursive, and you
   can't edit the prompt by mistake.
 - Files reload when they change on disk, so the agent's edits show at once.
@@ -278,8 +278,7 @@ Features:
 * AI
 [[file:../modules/init-ai.el][modules/init-ai.el]]
 
-=init-ai= lets the agent work in this Emacs, and gives you AI completion as
-you type.
+=init-ai= lets the agent work in this Emacs.
 
 Features:
 - [[https://github.com/emacs-os/emacs-os-mcp][emacs-os-mcp]] is the MCP server that lets Claude Code and OpenCode drive
@@ -288,8 +287,6 @@ Features:
   where you talk to the agent. It is on ~F12~ and ~C-`~.
 - =M-x eaalm-connect= (=lib/eaalm-connect.el=) joins this Emacs to Workbench
   in one command.
-- [[https://github.com/milanglacier/minuet-ai.el][minuet]] offers AI completion at point on ~M-/~, from a remote, local or
-  offline model.
 
 * Evil (optional)
 [[file:../modules/init-evil.el][modules/init-evil.el]]
