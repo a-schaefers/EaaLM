@@ -184,6 +184,121 @@ With prefix argument ARG, switch to the next one instead."
           ;; expansions like a plain M-/ would.
           (t (setq this-command 'hippie-expand)
              (hippie-expand nil))))
+  ;; Chat models do not always answer with bare code, despite minuet's
+  ;; prompt.  On 2026-12-10, testing M-/ through minuet's own pipeline
+  ;; with a local Qwen4 35B-A3B (thinking off) and DeepSeek V4.1 Flash in
+  ;; Emacs Lisp, Python, C, Lua and Rust, near-empty files most of all,
+  ;; suggestions came wrapped in a markdown fence (```emacs-lisp ...
+  ;; ```), or with a lone backtick at one end, markdown's inline code:
+  ;; `(defun hello-world`.  Accepting one put the fence in the file.  A
+  ;; backtick at one end that pairs with one inside, as in echo `date`,
+  ;; is code and stays.
+  (defun eaalm-completion-drop-fences (completion)
+    "Return COMPLETION without markdown fence lines or backticks at its ends.
+Backticks at one end only go when they do not pair with others."
+    (let* ((code (replace-regexp-in-string "^[ \t]*```[^\n]*\\(\n\\|\\'\\)" ""
+                                           completion))
+           (odd (= 1 (% (seq-count (lambda (c) (eq c ?`)) code) 2)))
+           (start (string-prefix-p "`" code))
+           (end (string-match-p "`[ \t\n]*\\'" code)))
+      (when (or (and start end) (and start odd))
+        (setq code (replace-regexp-in-string "\\``+" "" code)))
+      (when (or (and start end) (and end odd))
+        (setq code (replace-regexp-in-string "`+[ \t\n]*\\'" "" code)))
+      code))
+  ;; In the same tests (2026-12-10) a model sometimes wrote its line
+  ;; breaks as the two characters \n, all on one line (in Lua, `return
+  ;; ... \nend'), or sent the code as one JSON string, quotes and all.
+  ;; Either one put a single line of broken code in the file.  Only a
+  ;; completion of one line is touched (a line break at an end aside, as
+  ;; a fence leaves), and a \n inside a string literal stays, so
+  ;; print("a\nb") is kept as written.  So does ?\n, Emacs Lisp's newline
+  ;; character.
+  (defun eaalm-completion-real-newlines (completion)
+    "Return COMPLETION with its escaped line breaks made real.
+That is only when it is one line, line breaks at its ends aside.  A
+\\n inside string quotes stays, and so does one after ?.  A COMPLETION
+that is one JSON string holding several lines of code becomes that
+code; a string of one line, such as \"hello\", stays a string."
+    (let ((code (and (string-match-p "\\`[ \t\n]*\".*\"[ \t\n]*\\'" completion)
+                     (ignore-errors
+                       (json-parse-string (string-trim completion))))))
+      (when (and (stringp code) (string-search "\n" code))
+        (setq completion code)))
+    (if (string-search "\n" (string-trim completion))
+        completion
+      (let ((quote nil) (i 0) (out nil) (n (length completion)))
+        (while (< i n)
+          (let ((c (aref completion i)))
+            (cond ((and (eq c ?\\) (< (1+ i) n)
+                        (or quote (and (> i 0)
+                                       (eq (aref completion (1- i)) ??))))
+                   ;; An escape in a string, or a Lisp character: as is.
+                   (push (substring completion i (+ i 2)) out)
+                   (setq i (+ i 2)))
+                  ((and (eq c ?\\) (< (1+ i) n)
+                        (eq (aref completion (1+ i)) ?n))
+                   (push "\n" out)
+                   (setq i (+ i 2)))
+                  (t (cond ((eq c quote) (setq quote nil))
+                           ((and (not quote) (memq c '(?\" ?')))
+                            (setq quote c)))
+                     (push (string c) out)
+                     (setq i (1+ i))))))
+        (apply #'concat (nreverse out)))))
+  (defun eaalm-completion-clean (completions)
+    "Return COMPLETIONS, a list of strings, each one cleaned for the buffer.
+This is a `:filter-return' on minuet's parser, so every provider's
+suggestions go through it."
+    (mapcar (lambda (completion)
+              (eaalm-completion-real-newlines
+               (eaalm-completion-drop-fences completion)))
+            completions))
+  ;; minuet tells the model "use <tab-width> spaces for a tab", and
+  ;; `tab-width' is 8 in every mode, so on 2026-12-10 Python and Emacs
+  ;; Lisp suggestions came back indented 8 columns a level.  Tell the
+  ;; model the mode's own indent step instead.
+  (declare-function minuet--wrap-in-comment "minuet" (text))
+  (defvar eaalm-completion-indent-variables
+    '((gdscript-ts-mode . gdscript-indent-offset)
+      (gdscript-mode . gdscript-indent-offset)
+      (python-base-mode . python-indent-offset)
+      (c-ts-base-mode . c-ts-mode-indent-offset)
+      (c-mode . c-basic-offset)
+      (c++-mode . c-basic-offset)
+      (rust-ts-mode . rust-ts-mode-indent-offset)
+      (rust-mode . rust-indent-offset)
+      (lua-ts-mode . lua-ts-indent-offset)
+      (lua-mode . lua-indent-level)
+      (typescript-ts-base-mode . typescript-ts-mode-indent-offset)
+      (js-base-mode . js-indent-level)
+      (sh-base-mode . sh-basic-offset)
+      (ruby-base-mode . ruby-indent-level)
+      (go-ts-mode . go-ts-mode-indent-offset)
+      (lisp-data-mode . lisp-body-indent)
+      (scheme-mode . lisp-body-indent)
+      (clojure-mode . lisp-body-indent)
+      (clojure-ts-mode . lisp-body-indent))
+    "Alist of (MODE . VARIABLE): the variable that holds MODE's indent step.
+The first entry whose mode the buffer's derives from, and whose variable
+holds a number, gives the step; without one it is `standard-indent'.")
+  (defun eaalm-completion-indent-step ()
+    "Return how many columns this buffer's mode indents a level."
+    (or (seq-some (pcase-lambda (`(,mode . ,variable))
+                    (and (derived-mode-p mode)
+                         (boundp variable)
+                         (integerp (symbol-value variable))
+                         (symbol-value variable)))
+                  eaalm-completion-indent-variables)
+        standard-indent))
+  (defun eaalm-completion-indent-comment ()
+    "Return the indentation line of minuet's prompt, for this buffer's mode.
+It replaces `minuet--add-tab-comment', which gives `tab-width'."
+    (minuet--wrap-in-comment
+     (if indent-tabs-mode
+         "indentation: use \t for a tab"
+       (format "indentation: indent each level by %d spaces"
+               (eaalm-completion-indent-step)))))
   :bind (("M-/" . eaalm-complete)
          :map minuet-active-mode-map
          ("TAB" . minuet-accept-suggestion)
@@ -195,7 +310,21 @@ With prefix argument ARG, switch to the next one instead."
   :custom
   (minuet-provider 'openai-compatible)
   (minuet-n-completions 1)
-  (minuet-context-window 8192))
+  (minuet-context-window 8192)
+  ;; minuet trims a suggestion's end that repeats the text after point,
+  ;; but by default only from 15 characters on.  electric-pair-mode puts
+  ;; a closing ) or quote after point as you type, and the model writes
+  ;; its own as well, so on 2026-12-10 a lone ) came out twice.  The
+  ;; start is the same: in Lua, with point just past `greet(name)', a
+  ;; suggestion began with another ) (minuet trims from 2 characters).
+  ;; Trim any overlap, even one character long.
+  (minuet-after-cursor-filter-length 1)
+  (minuet-before-cursor-filter-length 1)
+  :config
+  (advice-add 'minuet--parse-completion-itmes-default
+              :filter-return #'eaalm-completion-clean)
+  (advice-add 'minuet--add-tab-comment
+              :override #'eaalm-completion-indent-comment))
 
 (provide 'init-ai)
 ;;; init-ai.el ends here
