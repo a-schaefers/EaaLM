@@ -1283,6 +1283,22 @@ socket, set =emacs-os-mcp-tcp= to nil, and no port answers at all.
 =M-x eaalm-connect= accepts either entry. emacs-os-mcp's
 [[https://github.com/emacs-os/emacs-os-mcp#over-a-unix-socket-with-no-port][README]] has the details.
 
+Any other AI client that speaks MCP can drive this Emacs too. You do not
+have to edit its configuration by hand. Ask that agent to register
+emacs-os-mcp itself, using the bridge script so it reads the token on each
+connection and never copies a secret into its config file:
+
+#+BEGIN_EXAMPLE
+  Read emacs-os-mcp's README in ~/.emacs.d/elpaca/sources/emacs-os-mcp and
+  register emacs-os-mcp as a stdio MCP server named "emacs" in your MCP
+  config. Use tools/emacs-os-mcp-bridge with Emacs's door.sock and token
+  file, and never copy the token into the config. Verify the handshake,
+  then connect and call state.
+#+END_EXAMPLE
+
+Start Emacs first so the socket and token file exist. After the client
+reloads its MCP config, its new sessions have the =emacs= tools ready.
+
 * Trust and security
 Giving an agent your Emacs is a real question of trust, and EaaLM draws
 its lines on purpose. [[./security.org][Security]] is the chapter about them. It says who may
